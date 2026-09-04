@@ -1,0 +1,172 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< locali >>
+rect 262 689 408 708
+rect 262 655 276 689
+rect 310 655 360 689
+rect 394 655 408 689
+rect 262 617 408 655
+rect 262 583 276 617
+rect 310 583 360 617
+rect 394 583 408 617
+rect 262 569 408 583
+rect 262 125 408 139
+rect 262 91 276 125
+rect 310 91 360 125
+rect 394 91 408 125
+rect 262 53 408 91
+rect 262 19 276 53
+rect 310 19 360 53
+rect 394 19 408 53
+rect 262 0 408 19
+<< viali >>
+rect 276 655 310 689
+rect 360 655 394 689
+rect 276 583 310 617
+rect 360 583 394 617
+rect 276 91 310 125
+rect 360 91 394 125
+rect 276 19 310 53
+rect 360 19 394 53
+<< obsli1 >>
+rect 134 545 200 611
+rect 470 545 536 611
+rect 134 523 174 545
+rect 496 523 536 545
+rect 55 479 174 523
+rect 55 445 74 479
+rect 108 445 174 479
+rect 55 407 174 445
+rect 55 373 74 407
+rect 108 373 174 407
+rect 55 335 174 373
+rect 55 301 74 335
+rect 108 301 174 335
+rect 55 263 174 301
+rect 55 229 74 263
+rect 108 229 174 263
+rect 55 185 174 229
+rect 226 185 260 523
+rect 318 185 352 523
+rect 410 185 444 523
+rect 496 479 615 523
+rect 496 445 562 479
+rect 596 445 615 479
+rect 496 407 615 445
+rect 496 373 562 407
+rect 596 373 615 407
+rect 496 335 615 373
+rect 496 301 562 335
+rect 596 301 615 335
+rect 496 263 615 301
+rect 496 229 562 263
+rect 596 229 615 263
+rect 496 185 615 229
+rect 134 163 174 185
+rect 496 163 536 185
+rect 134 97 200 163
+rect 470 97 536 163
+<< obsli1c >>
+rect 74 445 108 479
+rect 74 373 108 407
+rect 74 301 108 335
+rect 74 229 108 263
+rect 562 445 596 479
+rect 562 373 596 407
+rect 562 301 596 335
+rect 562 229 596 263
+<< metal1 >>
+rect 264 689 406 708
+rect 264 655 276 689
+rect 310 655 360 689
+rect 394 655 406 689
+rect 264 617 406 655
+rect 264 583 276 617
+rect 310 583 360 617
+rect 394 583 406 617
+rect 264 571 406 583
+rect 55 479 114 507
+rect 55 445 74 479
+rect 108 445 114 479
+rect 55 407 114 445
+rect 55 373 74 407
+rect 108 373 114 407
+rect 55 335 114 373
+rect 55 301 74 335
+rect 108 301 114 335
+rect 55 263 114 301
+rect 55 229 74 263
+rect 108 229 114 263
+rect 55 201 114 229
+rect 556 479 615 507
+rect 556 445 562 479
+rect 596 445 615 479
+rect 556 407 615 445
+rect 556 373 562 407
+rect 596 373 615 407
+rect 556 335 615 373
+rect 556 301 562 335
+rect 596 301 615 335
+rect 556 263 615 301
+rect 556 229 562 263
+rect 596 229 615 263
+rect 556 201 615 229
+rect 264 125 406 137
+rect 264 91 276 125
+rect 310 91 360 125
+rect 394 91 406 125
+rect 264 53 406 91
+rect 264 19 276 53
+rect 310 19 360 53
+rect 394 19 406 53
+rect 264 0 406 19
+<< obsm1 >>
+rect 217 201 269 507
+rect 309 201 361 507
+rect 401 201 453 507
+<< metal2 >>
+rect 28 379 642 507
+rect 28 201 642 329
+<< labels >>
+rlabel metal2 s 28 379 642 507 6 DRAIN
+port 1 nsew
+rlabel viali s 360 655 394 689 6 GATE
+port 2 nsew
+rlabel viali s 360 583 394 617 6 GATE
+port 2 nsew
+rlabel viali s 360 91 394 125 6 GATE
+port 2 nsew
+rlabel viali s 360 19 394 53 6 GATE
+port 2 nsew
+rlabel viali s 276 655 310 689 6 GATE
+port 2 nsew
+rlabel viali s 276 583 310 617 6 GATE
+port 2 nsew
+rlabel viali s 276 91 310 125 6 GATE
+port 2 nsew
+rlabel viali s 276 19 310 53 6 GATE
+port 2 nsew
+rlabel locali s 262 569 408 708 6 GATE
+port 2 nsew
+rlabel locali s 262 0 408 139 6 GATE
+port 2 nsew
+rlabel metal1 s 264 571 406 708 6 GATE
+port 2 nsew
+rlabel metal1 s 264 0 406 137 6 GATE
+port 2 nsew
+rlabel metal2 s 28 201 642 329 6 SOURCE
+port 3 nsew
+rlabel metal1 s 55 201 114 507 6 SUBSTRATE
+port 4 nsew
+rlabel metal1 s 556 201 615 507 6 SUBSTRATE
+port 4 nsew
+<< properties >>
+string FIXED_BBOX 0 0 614 708
+string LEFclass BLOCK
+string LEFview TRUE
+string GDS_END 6083552
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds
+string GDS_START 6072448
+<< end >>

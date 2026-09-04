@@ -1,0 +1,25 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_pr__pfet_01v8__example_55959141808526  sky130_fd_pr__pfet_01v8__example_55959141808526_0
+timestamp 1785844050
+transform 0 1 2151 1 0 1044
+box -1 0 101 1
+use sky130_fd_pr__pfet_01v8__example_55959141808526  sky130_fd_pr__pfet_01v8__example_55959141808526_1
+timestamp 1785844050
+transform 0 -1 2019 1 0 1044
+box -1 0 101 1
+use sky130_fd_pr__pfet_01v8__example_55959141808526  sky130_fd_pr__pfet_01v8__example_55959141808526_2
+timestamp 1785844050
+transform 0 -1 2019 1 0 888
+box -1 0 101 1
+use sky130_fd_pr__pfet_01v8__example_55959141808526  sky130_fd_pr__pfet_01v8__example_55959141808526_3
+timestamp 1785844050
+transform 0 1 2151 1 0 888
+box -1 0 101 1
+<< properties >>
+string GDS_END 66018912
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 66011220
+<< end >>

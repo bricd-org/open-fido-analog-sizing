@@ -1,0 +1,65 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_io__gpio_ovtv2_hotswap_guardrings  sky130_fd_io__gpio_ovtv2_hotswap_guardrings_0
+timestamp 1785844050
+transform 1 0 -2627 0 1 -3247
+box 0 0 1 1
+use sky130_fd_io__tk_em2o_cdns_55959141808167  sky130_fd_io__tk_em2o_cdns_55959141808167_0
+timestamp 1785844050
+transform 0 1 19925 -1 0 2781
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_0
+timestamp 1785844050
+transform -1 0 7030 0 1 2482
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_1
+timestamp 1785844050
+transform -1 0 547 0 -1 2614
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_2
+timestamp 1785844050
+transform -1 0 547 0 1 2070
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_3
+timestamp 1785844050
+transform -1 0 3788 0 1 2070
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_4
+timestamp 1785844050
+transform -1 0 3788 0 1 2482
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_5
+timestamp 1785844050
+transform -1 0 7030 0 1 2070
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_6
+timestamp 1785844050
+transform -1 0 10272 0 -1 2614
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_7
+timestamp 1785844050
+transform -1 0 10272 0 1 2072
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_8
+timestamp 1785844050
+transform -1 0 13515 0 1 2070
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_9
+timestamp 1785844050
+transform -1 0 13515 0 -1 2614
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_10
+timestamp 1785844050
+transform 1 0 19921 0 1 2070
+box 0 0 1 1
+use sky130_fd_pr__via_pol1__example_5595914180833  sky130_fd_pr__via_pol1__example_5595914180833_11
+timestamp 1785844050
+transform 1 0 19921 0 1 2482
+box 0 0 1 1
+<< properties >>
+string GDS_END 70783294
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 70461152
+<< end >>

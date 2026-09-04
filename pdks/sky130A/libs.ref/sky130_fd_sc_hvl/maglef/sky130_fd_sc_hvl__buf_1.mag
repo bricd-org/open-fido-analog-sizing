@@ -1,0 +1,61 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< nwell >>
+rect -66 377 546 897
+<< pwell >>
+rect 5 217 267 283
+rect 5 43 467 217
+rect -26 -43 506 43
+<< locali >>
+rect 23 435 110 751
+rect 23 99 73 435
+rect 293 293 359 652
+<< obsli1 >>
+rect 0 797 480 831
+rect 146 435 257 751
+rect 135 257 201 349
+rect 395 257 445 601
+rect 135 223 445 257
+rect 109 73 359 187
+rect 395 99 445 223
+rect 0 -17 480 17
+<< metal1 >>
+rect 0 791 480 837
+rect 0 689 480 763
+rect 0 51 480 125
+rect 0 -23 480 23
+<< labels >>
+rlabel locali s 293 293 359 652 6 A
+port 1 nsew signal input
+rlabel metal1 s 0 51 480 125 6 VGND
+port 2 nsew ground bidirectional
+rlabel metal1 s 0 -23 480 23 8 VNB
+port 3 nsew ground bidirectional
+rlabel pwell s -26 -43 506 43 8 VNB
+port 3 nsew ground bidirectional
+rlabel pwell s 5 43 467 217 6 VNB
+port 3 nsew ground bidirectional
+rlabel pwell s 5 217 267 283 6 VNB
+port 3 nsew ground bidirectional
+rlabel metal1 s 0 791 480 837 6 VPB
+port 4 nsew power bidirectional
+rlabel nwell s -66 377 546 897 6 VPB
+port 4 nsew power bidirectional
+rlabel metal1 s 0 689 480 763 6 VPWR
+port 5 nsew power bidirectional
+rlabel locali s 23 99 73 435 6 X
+port 6 nsew signal output
+rlabel locali s 23 435 110 751 6 X
+port 6 nsew signal output
+<< properties >>
+string FIXED_BBOX 0 0 480 814
+string LEFclass CORE
+string LEFsite unithv
+string LEFsymmetry X Y
+string LEFview TRUE
+string GDS_END 821242
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_sc_hvl/gds/sky130_fd_sc_hvl.gds
+string GDS_START 813686
+<< end >>

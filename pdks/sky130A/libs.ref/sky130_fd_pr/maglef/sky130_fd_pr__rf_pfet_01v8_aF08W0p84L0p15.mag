@@ -1,0 +1,151 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< obsli1 >>
+rect 140 198 682 214
+rect 140 164 142 198
+rect 176 164 214 198
+rect 248 164 286 198
+rect 320 164 358 198
+rect 392 164 430 198
+rect 464 164 502 198
+rect 536 164 574 198
+rect 608 164 646 198
+rect 680 164 682 198
+rect 140 146 682 164
+rect 50 84 84 100
+rect 50 12 84 50
+rect 50 -38 84 -22
+rect 136 -38 170 100
+rect 222 84 256 100
+rect 222 12 256 50
+rect 222 -38 256 -22
+rect 308 -38 342 100
+rect 394 84 428 100
+rect 394 12 428 50
+rect 394 -38 428 -22
+rect 480 -38 514 100
+rect 566 84 600 100
+rect 566 12 600 50
+rect 566 -38 600 -22
+rect 652 -38 686 100
+rect 738 84 772 100
+rect 738 12 772 50
+rect 738 -38 772 -22
+<< obsli1c >>
+rect 142 164 176 198
+rect 214 164 248 198
+rect 286 164 320 198
+rect 358 164 392 198
+rect 430 164 464 198
+rect 502 164 536 198
+rect 574 164 608 198
+rect 646 164 680 198
+rect 50 50 84 84
+rect 50 -22 84 12
+rect 222 50 256 84
+rect 222 -22 256 12
+rect 394 50 428 84
+rect 394 -22 428 12
+rect 566 50 600 84
+rect 566 -22 600 12
+rect 738 50 772 84
+rect 738 -22 772 12
+<< metal1 >>
+rect 130 198 692 210
+rect 130 164 142 198
+rect 176 164 214 198
+rect 248 164 286 198
+rect 320 164 358 198
+rect 392 164 430 198
+rect 464 164 502 198
+rect 536 164 574 198
+rect 608 164 646 198
+rect 680 164 692 198
+rect 130 152 692 164
+rect 44 84 90 100
+rect 44 50 50 84
+rect 84 50 90 84
+rect 44 12 90 50
+rect 44 -22 50 12
+rect 84 -22 90 12
+rect 44 -118 90 -22
+rect 216 84 262 100
+rect 216 50 222 84
+rect 256 50 262 84
+rect 216 12 262 50
+rect 216 -22 222 12
+rect 256 -22 262 12
+rect 216 -118 262 -22
+rect 388 84 434 100
+rect 388 50 394 84
+rect 428 50 434 84
+rect 388 12 434 50
+rect 388 -22 394 12
+rect 428 -22 434 12
+rect 388 -118 434 -22
+rect 560 84 606 100
+rect 560 50 566 84
+rect 600 50 606 84
+rect 560 12 606 50
+rect 560 -22 566 12
+rect 600 -22 606 12
+rect 560 -118 606 -22
+rect 732 84 778 100
+rect 732 50 738 84
+rect 772 50 778 84
+rect 732 12 778 50
+rect 732 -22 738 12
+rect 772 -22 778 12
+rect 732 -118 778 -22
+rect 44 -178 778 -118
+<< obsm1 >>
+rect 127 -38 179 100
+rect 299 -38 351 100
+rect 471 -38 523 100
+rect 643 -38 695 100
+<< obsm2 >>
+rect 120 -46 186 108
+rect 292 -46 358 108
+rect 464 -46 530 108
+rect 636 -46 702 108
+<< metal3 >>
+rect 120 42 702 108
+rect 120 -46 186 42
+rect 292 -46 358 42
+rect 464 -46 530 42
+rect 636 -46 702 42
+<< labels >>
+rlabel metal3 s 636 -46 702 42 8 DRAIN
+port 1 nsew
+rlabel metal3 s 464 -46 530 42 8 DRAIN
+port 1 nsew
+rlabel metal3 s 292 -46 358 42 8 DRAIN
+port 1 nsew
+rlabel metal3 s 120 42 702 108 6 DRAIN
+port 1 nsew
+rlabel metal3 s 120 -46 186 42 8 DRAIN
+port 1 nsew
+rlabel metal1 s 130 152 692 210 6 GATE
+port 2 nsew
+rlabel metal1 s 732 -118 778 100 8 SOURCE
+port 3 nsew
+rlabel metal1 s 560 -118 606 100 8 SOURCE
+port 3 nsew
+rlabel metal1 s 388 -118 434 100 8 SOURCE
+port 3 nsew
+rlabel metal1 s 216 -118 262 100 8 SOURCE
+port 3 nsew
+rlabel metal1 s 44 -118 90 100 8 SOURCE
+port 3 nsew
+rlabel metal1 s 44 -178 778 -118 8 SOURCE
+port 3 nsew
+<< properties >>
+string FIXED_BBOX 0 0 816 392
+string LEFclass BLOCK
+string LEFview TRUE
+string GDS_END 9214434
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds
+string GDS_START 9202506
+<< end >>

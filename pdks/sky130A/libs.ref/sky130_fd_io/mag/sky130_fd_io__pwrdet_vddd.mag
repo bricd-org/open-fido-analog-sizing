@@ -1,0 +1,117 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use nfet_CDNS_52468879185886  nfet_CDNS_52468879185886_0
+timestamp 1785844050
+transform 1 0 6822 0 -1 29806
+box -1 0 257 1
+use nfet_CDNS_52468879185887  nfet_CDNS_52468879185887_0
+timestamp 1785844050
+transform 0 -1 4538 1 0 5681
+box -1 0 1601 1
+use nfet_CDNS_52468879185887  nfet_CDNS_52468879185887_1
+timestamp 1785844050
+transform 0 -1 5268 1 0 5681
+box -1 0 1601 1
+use nfet_CDNS_52468879185887  nfet_CDNS_52468879185887_2
+timestamp 1785844050
+transform 0 -1 3808 1 0 5681
+box -1 0 1601 1
+use nfet_CDNS_52468879185889  nfet_CDNS_52468879185889_0
+timestamp 1785844050
+transform 1 0 5838 0 1 29284
+box -1 0 1601 1
+use nfet_CDNS_52468879185893  nfet_CDNS_52468879185893_0
+timestamp 1785844050
+transform 0 1 5484 1 0 30383
+box -1 0 9065 1
+use nfet_CDNS_52468879185906  nfet_CDNS_52468879185906_0
+timestamp 1785844050
+transform 1 0 7300 0 1 28512
+box -1 0 101 1
+use nfet_CDNS_52468879185907  nfet_CDNS_52468879185907_0
+timestamp 1785844050
+transform 1 0 6934 0 1 28912
+box -1 0 101 1
+use nfet_CDNS_52468879185907  nfet_CDNS_52468879185907_1
+timestamp 1785844050
+transform 1 0 6934 0 1 28540
+box -1 0 101 1
+use nfet_CDNS_52468879185908  nfet_CDNS_52468879185908_0
+timestamp 1785844050
+transform -1 0 5804 0 -1 7190
+box -1 0 101 1
+use nfet_CDNS_52468879185909  nfet_CDNS_52468879185909_0
+timestamp 1785844050
+transform 0 -1 6382 1 0 5752
+box -1 0 801 1
+use nfet_CDNS_52468879185909  nfet_CDNS_52468879185909_1
+timestamp 1785844050
+transform 1 0 5864 0 1 28912
+box -1 0 801 1
+use nfet_CDNS_52468879185909  nfet_CDNS_52468879185909_2
+timestamp 1785844050
+transform 1 0 5864 0 1 28540
+box -1 0 801 1
+use nfet_CDNS_52468879185910  nfet_CDNS_52468879185910_0
+timestamp 1785844050
+transform 0 -1 6382 1 0 6724
+box -1 0 401 1
+use pfet_CDNS_52468879185895  pfet_CDNS_52468879185895_0
+timestamp 1785844050
+transform 1 0 6481 0 -1 21952
+box -1 0 257 1
+use pfet_CDNS_52468879185902  pfet_CDNS_52468879185902_0
+timestamp 1785844050
+transform 1 0 3039 0 1 3291
+box -1 0 569 1
+use pfet_CDNS_52468879185903  pfet_CDNS_52468879185903_0
+timestamp 1785844050
+transform 0 -1 6618 1 0 3820
+box -1 0 857 1
+use pfet_CDNS_52468879185904  pfet_CDNS_52468879185904_0
+timestamp 1785844050
+transform 1 0 4267 0 1 4491
+box -1 0 1601 1
+use pfet_CDNS_52468879185904  pfet_CDNS_52468879185904_1
+timestamp 1785844050
+transform 1 0 4267 0 1 4161
+box -1 0 1601 1
+use pfet_CDNS_52468879185905  pfet_CDNS_52468879185905_0
+timestamp 1785844050
+transform 1 0 4211 0 1 3767
+box -1 0 1657 1
+use PYbentRes_CDNS_52468879185900  PYbentRes_CDNS_52468879185900_0
+timestamp 1785844050
+transform 0 -1 8198 -1 0 39549
+box -50 -1458 -49 1
+use PYres_CDNS_52468879185901  PYres_CDNS_52468879185901_0
+timestamp 1785844050
+transform 1 0 2875 0 1 27044
+box 15 0 3112 1
+use s8_esd_res250only_small  s8_esd_res250only_small_0
+timestamp 1785844050
+transform 1 0 3440 0 -1 26854
+box 0 0 2270 404
+use sky130_fd_io__top_pwrdetv2_res1  sky130_fd_io__top_pwrdetv2_res1_0
+timestamp 1785844050
+transform 1 0 526 0 1 192
+box 84 39338 1885 39407
+use sky130_fd_io__top_pwrdetv2_res6  sky130_fd_io__top_pwrdetv2_res6_0
+timestamp 1785844050
+transform 1 0 9836 0 1 1275
+box 84 26 805 38273
+use sky130_fd_io__top_pwrdetv2_res7  sky130_fd_io__top_pwrdetv2_res7_0
+timestamp 1785844050
+transform 1 0 7315 0 1 23547
+box 27 3454 388 3523
+use sky130_fd_io__top_pwrdetv2_res7  sky130_fd_io__top_pwrdetv2_res7_1
+timestamp 1785844050
+transform 1 0 6489 0 1 23547
+box 27 3454 388 3523
+<< properties >>
+string GDS_END 7039312
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 6203958
+<< end >>

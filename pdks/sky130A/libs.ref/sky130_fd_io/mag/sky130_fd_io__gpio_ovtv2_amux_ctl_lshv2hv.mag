@@ -1,0 +1,41 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_pr__nfet_01v8__example_55959141808474  sky130_fd_pr__nfet_01v8__example_55959141808474_0
+timestamp 1785844050
+transform 1 0 97 0 -1 1655
+box -1 0 101 1
+use sky130_fd_pr__nfet_01v8__example_55959141808483  sky130_fd_pr__nfet_01v8__example_55959141808483_0
+timestamp 1785844050
+transform 0 -1 698 1 0 369
+box -1 0 881 1
+use sky130_fd_pr__nfet_01v8__example_55959141808484  sky130_fd_pr__nfet_01v8__example_55959141808484_0
+timestamp 1785844050
+transform 0 -1 698 1 0 89
+box -1 0 101 1
+use sky130_fd_pr__nfet_01v8__example_55959141808485  sky130_fd_pr__nfet_01v8__example_55959141808485_0
+timestamp 1785844050
+transform 1 0 379 0 -1 1655
+box -1 0 257 1
+use sky130_fd_pr__pfet_01v8__example_55959141808481  sky130_fd_pr__pfet_01v8__example_55959141808481_0
+timestamp 1785844050
+transform 0 1 6720 -1 0 -151
+box -1 0 101 1
+use sky130_fd_pr__pfet_01v8__example_55959141808481  sky130_fd_pr__pfet_01v8__example_55959141808481_1
+timestamp 1785844050
+transform 0 1 6720 1 0 -95
+box -1 0 101 1
+use sky130_fd_pr__pfet_01v8__example_55959141808482  sky130_fd_pr__pfet_01v8__example_55959141808482_0
+timestamp 1785844050
+transform 0 1 7018 -1 0 415
+box -1 0 201 1
+use sky130_fd_pr__pfet_01v8__example_55959141808482  sky130_fd_pr__pfet_01v8__example_55959141808482_1
+timestamp 1785844050
+transform 0 1 6696 -1 0 415
+box -1 0 201 1
+<< properties >>
+string GDS_END 65769948
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 65754644
+<< end >>

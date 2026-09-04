@@ -1,0 +1,17 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_io__sio_hotswap_latch  sky130_fd_io__sio_hotswap_latch_0
+timestamp 1785844050
+transform 1 0 0 0 1 0
+box -248 109 16985 8269
+use sky130_fd_io__sio_hotswap_log  sky130_fd_io__sio_hotswap_log_0
+timestamp 1785844050
+transform -1 0 2287 0 -1 8269
+box -2357 -38 2089 2798
+<< properties >>
+string GDS_END 88805686
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 88805358
+<< end >>

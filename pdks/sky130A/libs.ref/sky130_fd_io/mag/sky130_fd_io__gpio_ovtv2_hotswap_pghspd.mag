@@ -1,0 +1,57 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_io__tk_em1o_cdns_5595914180879  sky130_fd_io__tk_em1o_cdns_5595914180879_0
+timestamp 1785844050
+transform -1 0 2944 0 1 380
+box 0 0 1 1
+use sky130_fd_io__tk_em1o_cdns_5595914180880  sky130_fd_io__tk_em1o_cdns_5595914180880_0
+timestamp 1785844050
+transform 0 -1 3296 1 0 574
+box 0 0 1 1
+use sky130_fd_io__tk_em1o_cdns_5595914180880  sky130_fd_io__tk_em1o_cdns_5595914180880_1
+timestamp 1785844050
+transform -1 0 3257 0 -1 600
+box 0 0 1 1
+use sky130_fd_io__tk_em1s_cdns_5595914180881  sky130_fd_io__tk_em1s_cdns_5595914180881_0
+timestamp 1785844050
+transform -1 0 647 0 1 455
+box 0 0 1 1
+use sky130_fd_io__tk_em1s_cdns_5595914180881  sky130_fd_io__tk_em1s_cdns_5595914180881_1
+timestamp 1785844050
+transform 1 0 407 0 1 733
+box 0 0 1 1
+use sky130_fd_io__tk_em1s_cdns_5595914180882  sky130_fd_io__tk_em1s_cdns_5595914180882_0
+timestamp 1785844050
+transform 1 0 176 0 1 634
+box 0 0 1 1
+use sky130_fd_pr__nfet_01v8__example_5595914180883  sky130_fd_pr__nfet_01v8__example_5595914180883_0
+timestamp 1785844050
+transform -1 0 2826 0 1 57
+box -1 0 257 1
+use sky130_fd_pr__nfet_01v8__example_5595914180885  sky130_fd_pr__nfet_01v8__example_5595914180885_0
+timestamp 1785844050
+transform 1 0 1510 0 1 57
+box -1 0 881 1
+use sky130_fd_pr__nfet_01v8__example_5595914180886  sky130_fd_pr__nfet_01v8__example_5595914180886_0
+timestamp 1785844050
+transform -1 0 3138 0 1 57
+box -1 0 257 1
+use sky130_fd_pr__nfet_01v8__example_5595914180887  sky130_fd_pr__nfet_01v8__example_5595914180887_0
+timestamp 1785844050
+transform 1 0 574 0 1 57
+box -1 0 881 1
+use sky130_fd_pr__nfet_01v8__example_5595914180888  sky130_fd_pr__nfet_01v8__example_5595914180888_0
+timestamp 1785844050
+transform 1 0 281 0 1 57
+box -1 0 101 1
+use sky130_fd_pr__nfet_01v8__example_5595914180888  sky130_fd_pr__nfet_01v8__example_5595914180888_1
+timestamp 1785844050
+transform 1 0 125 0 1 57
+box -1 0 101 1
+<< properties >>
+string GDS_END 70962940
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 70942552
+<< end >>

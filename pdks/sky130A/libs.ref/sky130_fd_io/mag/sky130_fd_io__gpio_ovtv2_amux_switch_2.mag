@@ -1,0 +1,53 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_io__res75only_small  sky130_fd_io__res75only_small_0
+timestamp 1785844050
+transform 0 -1 -104 -1 0 701
+box 0 0 882 404
+use sky130_fd_io__res75only_small  sky130_fd_io__res75only_small_1
+timestamp 1785844050
+transform 0 -1 -104 1 0 551
+box 0 0 882 404
+use sky130_fd_pr__nfet_01v8__example_55959141808516  sky130_fd_pr__nfet_01v8__example_55959141808516_0
+timestamp 1785844050
+transform 0 1 558 -1 0 745
+box -1 0 257 1
+use sky130_fd_pr__nfet_01v8__example_55959141808516  sky130_fd_pr__nfet_01v8__example_55959141808516_1
+timestamp 1785844050
+transform 0 1 558 -1 0 1187
+box -1 0 257 1
+use sky130_fd_pr__nfet_01v8__example_55959141808519  sky130_fd_pr__nfet_01v8__example_55959141808519_0
+timestamp 1785844050
+transform 0 1 2393 1 0 489
+box -1 0 257 1
+use sky130_fd_pr__nfet_01v8__example_55959141808519  sky130_fd_pr__nfet_01v8__example_55959141808519_1
+timestamp 1785844050
+transform 0 -1 11518 1 0 489
+box -1 0 257 1
+use sky130_fd_pr__nfet_01v8__example_55959141808522  sky130_fd_pr__nfet_01v8__example_55959141808522_0
+timestamp 1785844050
+transform 0 -1 11518 1 0 801
+box -1 0 413 1
+use sky130_fd_pr__nfet_01v8__example_55959141808522  sky130_fd_pr__nfet_01v8__example_55959141808522_1
+timestamp 1785844050
+transform 0 1 2393 1 0 801
+box -1 0 413 1
+use sky130_fd_pr__nfet_01v8__example_55959141808523  sky130_fd_pr__nfet_01v8__example_55959141808523_0
+timestamp 1785844050
+transform 0 -1 9412 -1 0 1213
+box -1 0 725 1
+use sky130_fd_pr__nfet_01v8__example_55959141808523  sky130_fd_pr__nfet_01v8__example_55959141808523_1
+timestamp 1785844050
+transform 0 -1 6499 1 0 489
+box -1 0 725 1
+use sky130_fd_pr__pfet_01v8__example_55959141808514  sky130_fd_pr__pfet_01v8__example_55959141808514_0
+timestamp 1785844050
+transform 0 -1 8616 1 0 -1883
+box -1 0 569 1
+<< properties >>
+string GDS_END 65330900
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 65037240
+<< end >>

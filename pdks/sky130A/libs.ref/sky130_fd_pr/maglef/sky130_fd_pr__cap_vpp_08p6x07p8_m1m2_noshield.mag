@@ -1,0 +1,148 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< pwell >>
+rect 673 765 688 783
+<< obsm1 >>
+rect -176 1504 1540 1568
+rect -176 64 -122 1476
+rect -88 64 -60 1476
+rect -32 92 -4 1504
+rect 24 64 52 1476
+rect 80 92 108 1504
+rect 136 64 164 1476
+rect 192 92 220 1504
+rect 248 64 276 1476
+rect 304 92 332 1504
+rect 360 64 388 1476
+rect 416 92 444 1504
+rect 472 64 500 1476
+rect 528 92 556 1504
+rect 584 64 612 1476
+rect 640 92 668 1504
+rect 696 64 724 1476
+rect 752 92 780 1504
+rect 808 64 836 1476
+rect 864 92 892 1504
+rect 920 64 948 1476
+rect 976 92 1004 1504
+rect 1032 64 1060 1476
+rect 1088 92 1116 1504
+rect 1144 64 1172 1476
+rect 1200 92 1228 1504
+rect 1256 64 1284 1476
+rect 1312 92 1340 1504
+rect 1368 64 1396 1476
+rect 1424 92 1452 1504
+rect 1486 92 1540 1504
+rect -176 0 1540 64
+<< metal2 >>
+rect -176 1504 1540 1568
+rect -176 64 -122 1476
+rect -88 92 -60 1504
+rect -32 64 -4 1476
+rect 24 92 52 1504
+rect 80 64 108 1476
+rect 136 92 164 1504
+rect 192 64 220 1476
+rect 248 92 276 1504
+rect 304 64 332 1476
+rect 360 92 388 1504
+rect 416 64 444 1476
+rect 472 92 500 1504
+rect 528 64 556 1476
+rect 584 92 612 1504
+rect 640 64 668 1476
+rect 696 92 724 1504
+rect 752 64 780 1476
+rect 808 92 836 1504
+rect 864 64 892 1476
+rect 920 92 948 1504
+rect 976 64 1004 1476
+rect 1032 92 1060 1504
+rect 1088 64 1116 1476
+rect 1144 92 1172 1504
+rect 1200 64 1228 1476
+rect 1256 92 1284 1504
+rect 1312 64 1340 1476
+rect 1368 92 1396 1504
+rect 1424 64 1452 1476
+rect 1486 92 1540 1504
+rect -176 0 1540 64
+<< labels >>
+rlabel metal2 s 1424 64 1452 1476 6 C0
+port 1 nsew
+rlabel metal2 s 1312 64 1340 1476 6 C0
+port 1 nsew
+rlabel metal2 s 1200 64 1228 1476 6 C0
+port 1 nsew
+rlabel metal2 s 1088 64 1116 1476 6 C0
+port 1 nsew
+rlabel metal2 s 976 64 1004 1476 6 C0
+port 1 nsew
+rlabel metal2 s 864 64 892 1476 6 C0
+port 1 nsew
+rlabel metal2 s 752 64 780 1476 6 C0
+port 1 nsew
+rlabel metal2 s 640 64 668 1476 6 C0
+port 1 nsew
+rlabel metal2 s 528 64 556 1476 6 C0
+port 1 nsew
+rlabel metal2 s 416 64 444 1476 6 C0
+port 1 nsew
+rlabel metal2 s 304 64 332 1476 6 C0
+port 1 nsew
+rlabel metal2 s 192 64 220 1476 6 C0
+port 1 nsew
+rlabel metal2 s 80 64 108 1476 6 C0
+port 1 nsew
+rlabel metal2 s -32 64 -4 1476 4 C0
+port 1 nsew
+rlabel metal2 s -176 64 -122 1476 4 C0
+port 1 nsew
+rlabel metal2 s -176 0 1540 64 6 C0
+port 1 nsew
+rlabel metal2 s 1486 92 1540 1504 6 C1
+port 2 nsew
+rlabel metal2 s 1368 92 1396 1504 6 C1
+port 2 nsew
+rlabel metal2 s 1256 92 1284 1504 6 C1
+port 2 nsew
+rlabel metal2 s 1144 92 1172 1504 6 C1
+port 2 nsew
+rlabel metal2 s 1032 92 1060 1504 6 C1
+port 2 nsew
+rlabel metal2 s 920 92 948 1504 6 C1
+port 2 nsew
+rlabel metal2 s 808 92 836 1504 6 C1
+port 2 nsew
+rlabel metal2 s 696 92 724 1504 6 C1
+port 2 nsew
+rlabel metal2 s 584 92 612 1504 6 C1
+port 2 nsew
+rlabel metal2 s 472 92 500 1504 6 C1
+port 2 nsew
+rlabel metal2 s 360 92 388 1504 6 C1
+port 2 nsew
+rlabel metal2 s 248 92 276 1504 6 C1
+port 2 nsew
+rlabel metal2 s 136 92 164 1504 6 C1
+port 2 nsew
+rlabel metal2 s 24 92 52 1504 6 C1
+port 2 nsew
+rlabel metal2 s -88 92 -60 1504 4 C1
+port 2 nsew
+rlabel metal2 s -176 1504 1540 1568 6 C1
+port 2 nsew
+rlabel pwell s 673 765 688 783 6 SUB
+port 3 nsew
+<< properties >>
+string FIXED_BBOX 0 0 1716 1568
+string LEFclass BLOCK
+string LEFview TRUE
+string GDS_END 181916
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds
+string GDS_START 169646
+string device primitive
+<< end >>

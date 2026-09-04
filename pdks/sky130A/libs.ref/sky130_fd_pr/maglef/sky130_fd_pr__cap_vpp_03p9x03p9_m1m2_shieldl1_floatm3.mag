@@ -1,0 +1,82 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< pwell >>
+rect 40 27 64 78
+<< obsli1 >>
+rect -211 -211 143 143
+<< obsm1 >>
+rect -211 77 143 143
+rect -211 -145 -145 77
+rect -117 -7 -89 49
+rect -61 -7 -7 49
+rect 21 -7 49 49
+rect -117 -61 49 -7
+rect -117 -117 -89 -61
+rect -61 -117 -7 -61
+rect 21 -117 49 -61
+rect 77 -145 143 77
+rect -211 -211 143 -145
+<< metal2 >>
+rect -211 77 -89 143
+rect -211 21 -145 77
+rect -61 49 -7 143
+rect 21 77 143 143
+rect -117 21 49 49
+rect 77 21 143 77
+rect -61 -7 -7 21
+rect -211 -61 143 -7
+rect -61 -89 -7 -61
+rect -211 -145 -145 -89
+rect -117 -117 49 -89
+rect -211 -211 -89 -145
+rect -61 -211 -7 -117
+rect 77 -145 143 -89
+rect 21 -211 143 -145
+<< metal3 >>
+rect -422 -422 354 354
+<< labels >>
+rlabel metal2 s 77 21 143 77 6 C0
+port 1 nsew
+rlabel metal2 s 77 -145 143 -89 8 C0
+port 1 nsew
+rlabel metal2 s 21 77 143 143 6 C0
+port 1 nsew
+rlabel metal2 s 21 -211 143 -145 8 C0
+port 1 nsew
+rlabel metal2 s -211 77 -89 143 4 C0
+port 1 nsew
+rlabel metal2 s -211 21 -145 77 4 C0
+port 1 nsew
+rlabel metal2 s -211 -145 -145 -89 2 C0
+port 1 nsew
+rlabel metal2 s -211 -211 -89 -145 2 C0
+port 1 nsew
+rlabel metal2 s -61 49 -7 143 4 C1
+port 2 nsew
+rlabel metal2 s -61 -7 -7 21 4 C1
+port 2 nsew
+rlabel metal2 s -61 -89 -7 -61 2 C1
+port 2 nsew
+rlabel metal2 s -61 -211 -7 -117 2 C1
+port 2 nsew
+rlabel metal2 s -117 21 49 49 4 C1
+port 2 nsew
+rlabel metal2 s -117 -117 49 -89 2 C1
+port 2 nsew
+rlabel metal2 s -211 -61 143 -7 2 C1
+port 2 nsew
+rlabel metal3 s -422 -422 354 354 2 MET3
+port 4 nsew
+rlabel pwell s 40 27 64 78 6 SUB
+port 3 nsew
+<< properties >>
+string FIXED_BBOX 0 0 776 776
+string LEFclass BLOCK
+string LEFview TRUE
+string GDS_END 59910
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds
+string GDS_START 55686
+string device primitive
+<< end >>

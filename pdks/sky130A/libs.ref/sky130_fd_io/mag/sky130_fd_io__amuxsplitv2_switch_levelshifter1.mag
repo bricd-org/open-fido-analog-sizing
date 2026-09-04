@@ -1,0 +1,45 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use nfet_CDNS_5595914180818  nfet_CDNS_5595914180818_0
+timestamp 1785844050
+transform 1 0 665 0 1 1190
+box -1 0 121 1
+use nfet_CDNS_5595914180818  nfet_CDNS_5595914180818_1
+timestamp 1785844050
+transform 1 0 489 0 1 1190
+box -1 0 121 1
+use nfet_CDNS_5595914180818  nfet_CDNS_5595914180818_2
+timestamp 1785844050
+transform 1 0 203 0 1 1190
+box -1 0 121 1
+use nfet_CDNS_5595914180820  nfet_CDNS_5595914180820_0
+timestamp 1785844050
+transform -1 0 1091 0 1 884
+box -1 0 889 1
+use nfet_CDNS_5595914180820  nfet_CDNS_5595914180820_1
+timestamp 1785844050
+transform -1 0 1091 0 1 554
+box -1 0 889 1
+use nfet_CDNS_5595914180821  nfet_CDNS_5595914180821_0
+timestamp 1785844050
+transform -1 0 491 0 1 160
+box -1 0 289 1
+use nfet_CDNS_5595914180821  nfet_CDNS_5595914180821_1
+timestamp 1785844050
+transform -1 0 835 0 1 160
+box -1 0 289 1
+use pfet_CDNS_5595914180822  pfet_CDNS_5595914180822_0
+timestamp 1785844050
+transform 1 0 156 0 1 4004
+box -1 0 101 1
+use pfet_CDNS_5595914180822  pfet_CDNS_5595914180822_1
+timestamp 1785844050
+transform 1 0 156 0 1 3554
+box -1 0 101 1
+<< properties >>
+string GDS_END 770478
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 729424
+<< end >>

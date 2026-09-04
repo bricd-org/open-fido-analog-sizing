@@ -1,0 +1,40 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< obsli1 >>
+rect 60 2518 1984 2584
+rect 60 126 126 2518
+rect 286 2292 1758 2358
+rect 286 352 352 2292
+rect 688 1890 1356 1956
+rect 688 754 754 1890
+rect 921 921 1123 1723
+rect 1290 754 1356 1890
+rect 688 688 1356 754
+rect 1692 352 1758 2292
+rect 286 286 1758 352
+rect 1918 126 1984 2518
+rect 60 60 1984 126
+<< obsm1 >>
+rect 64 2522 1980 2580
+rect 64 122 122 2522
+rect 290 2296 1754 2354
+rect 290 348 348 2296
+rect 692 1894 1352 1952
+rect 692 750 750 1894
+rect 921 933 1123 1711
+rect 1294 750 1352 1894
+rect 692 692 1352 750
+rect 1696 348 1754 2296
+rect 290 290 1754 348
+rect 1922 122 1980 2522
+rect 64 64 1980 122
+<< properties >>
+string FIXED_BBOX 0 0 1940 2540
+string LEFclass BLOCK
+string LEFview TRUE
+string GDS_END 8779906
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds
+string GDS_START 8732342
+<< end >>

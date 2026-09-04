@@ -1,0 +1,48 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< nwell >>
+rect -66 377 834 897
+<< pwell >>
+rect 81 43 699 294
+rect -26 -43 794 43
+<< obsli1 >>
+rect 0 797 768 831
+rect 100 536 648 750
+rect 147 272 213 405
+rect 294 339 360 536
+rect 403 272 469 405
+rect 550 339 616 536
+rect 115 72 661 272
+rect 0 -17 768 17
+<< metal1 >>
+rect 0 791 768 837
+rect 0 689 768 763
+rect 0 51 768 125
+rect 0 -23 768 23
+<< labels >>
+rlabel metal1 s 0 51 768 125 6 VGND
+port 1 nsew ground bidirectional
+rlabel metal1 s 0 -23 768 23 8 VNB
+port 2 nsew ground bidirectional
+rlabel pwell s -26 -43 794 43 8 VNB
+port 2 nsew ground bidirectional
+rlabel pwell s 81 43 699 294 6 VNB
+port 2 nsew ground bidirectional
+rlabel metal1 s 0 791 768 837 6 VPB
+port 3 nsew power bidirectional
+rlabel nwell s -66 377 834 897 6 VPB
+port 3 nsew power bidirectional
+rlabel metal1 s 0 689 768 763 6 VPWR
+port 4 nsew power bidirectional
+<< properties >>
+string FIXED_BBOX 0 0 768 814
+string LEFclass CORE
+string LEFsite unithv
+string LEFsymmetry X Y
+string LEFview TRUE
+string GDS_END 954958
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_sc_hvl/gds/sky130_fd_sc_hvl.gds
+string GDS_START 948128
+<< end >>

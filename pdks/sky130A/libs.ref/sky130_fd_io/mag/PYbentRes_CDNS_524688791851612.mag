@@ -1,0 +1,17 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use PYL1_CDNS_524688791857  PYL1_CDNS_524688791857_0
+timestamp 1785844050
+transform 1 0 -50 0 1 -162
+box 0 0 1 1
+use PYL1_CDNS_524688791857  PYL1_CDNS_524688791857_1
+timestamp 1785844050
+transform 1 0 -50 0 1 0
+box 0 0 1 1
+<< properties >>
+string GDS_END 98029122
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 98028386
+<< end >>

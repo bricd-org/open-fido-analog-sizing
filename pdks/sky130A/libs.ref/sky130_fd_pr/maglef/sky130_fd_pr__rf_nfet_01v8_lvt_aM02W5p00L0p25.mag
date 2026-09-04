@@ -1,0 +1,77 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< locali >>
+rect 191 1160 203 1194
+rect 237 1160 275 1194
+rect 309 1160 347 1194
+rect 381 1160 393 1194
+rect 191 40 203 74
+rect 237 40 275 74
+rect 309 40 347 74
+rect 381 40 393 74
+<< viali >>
+rect 203 1160 237 1194
+rect 275 1160 309 1194
+rect 347 1160 381 1194
+rect 203 40 237 74
+rect 275 40 309 74
+rect 347 40 381 74
+<< obsli1 >>
+rect 58 132 92 1102
+rect 169 108 203 1126
+rect 275 108 309 1126
+rect 381 108 415 1126
+rect 492 132 526 1102
+<< metal1 >>
+rect 191 1194 393 1214
+rect 191 1160 203 1194
+rect 237 1160 275 1194
+rect 309 1160 347 1194
+rect 381 1160 393 1194
+rect 191 1148 393 1160
+rect 191 74 393 86
+rect 191 40 203 74
+rect 237 40 275 74
+rect 309 40 347 74
+rect 381 40 393 74
+rect 191 20 393 40
+<< obsm1 >>
+rect 46 120 104 1114
+rect 160 120 212 1114
+rect 266 120 318 1114
+rect 372 120 424 1114
+rect 480 120 538 1114
+<< obsm2 >>
+rect 20 642 564 1114
+rect 20 120 564 592
+<< labels >>
+rlabel viali s 347 1160 381 1194 6 GATE
+port 1 nsew
+rlabel viali s 347 40 381 74 6 GATE
+port 1 nsew
+rlabel viali s 275 1160 309 1194 6 GATE
+port 1 nsew
+rlabel viali s 275 40 309 74 6 GATE
+port 1 nsew
+rlabel viali s 203 1160 237 1194 6 GATE
+port 1 nsew
+rlabel viali s 203 40 237 74 6 GATE
+port 1 nsew
+rlabel locali s 191 1160 393 1194 6 GATE
+port 1 nsew
+rlabel locali s 191 40 393 74 6 GATE
+port 1 nsew
+rlabel metal1 s 191 1148 393 1214 6 GATE
+port 1 nsew
+rlabel metal1 s 191 20 393 86 6 GATE
+port 1 nsew
+<< properties >>
+string FIXED_BBOX 0 0 544 1194
+string LEFclass BLOCK
+string LEFview TRUE
+string GDS_END 5961564
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds
+string GDS_START 5946668
+<< end >>

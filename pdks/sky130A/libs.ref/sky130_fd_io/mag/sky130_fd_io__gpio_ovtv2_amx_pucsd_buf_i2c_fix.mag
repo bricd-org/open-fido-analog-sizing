@@ -1,0 +1,17 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_pr__nfet_01v8__example_55959141808487  sky130_fd_pr__nfet_01v8__example_55959141808487_0
+timestamp 1785844050
+transform 1 0 120 0 1 639
+box -1 0 1177 1
+use sky130_fd_pr__pfet_01v8__example_55959141808486  sky130_fd_pr__pfet_01v8__example_55959141808486_0
+timestamp 1785844050
+transform 1 0 120 0 1 80
+box -1 0 1177 1
+<< properties >>
+string GDS_END 65560080
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 65549148
+<< end >>

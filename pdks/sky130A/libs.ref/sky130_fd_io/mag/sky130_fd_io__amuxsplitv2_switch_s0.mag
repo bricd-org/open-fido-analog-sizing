@@ -1,0 +1,37 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use nfet_CDNS_5595914180817  nfet_CDNS_5595914180817_0
+timestamp 1785844050
+transform -1 0 1091 0 1 1590
+box -1 0 121 1
+use nfet_CDNS_5595914180825  nfet_CDNS_5595914180825_0
+timestamp 1785844050
+transform 1 0 869 0 -1 4256
+box -1 0 51 1
+use nfet_CDNS_5595914180825  nfet_CDNS_5595914180825_1
+timestamp 1785844050
+transform -1 0 919 0 1 3601
+box -1 0 51 1
+use pfet_CDNS_5595914180813  pfet_CDNS_5595914180813_0
+timestamp 1785844050
+transform 1 0 442 0 1 3554
+box -1 0 121 1
+use pfet_CDNS_5595914180824  pfet_CDNS_5595914180824_0
+timestamp 1785844050
+transform 1 0 1170 0 -1 4256
+box -1 0 51 1
+use pfet_CDNS_5595914180824  pfet_CDNS_5595914180824_1
+timestamp 1785844050
+transform 1 0 1170 0 -1 3801
+box -1 0 51 1
+use sky130_fd_io__amuxsplitv2_switch_levelshifter1  sky130_fd_io__amuxsplitv2_switch_levelshifter1_0
+timestamp 1785844050
+transform 1 0 20 0 1 0
+box 155 160 1092 4005
+<< properties >>
+string GDS_END 792160
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 770546
+<< end >>

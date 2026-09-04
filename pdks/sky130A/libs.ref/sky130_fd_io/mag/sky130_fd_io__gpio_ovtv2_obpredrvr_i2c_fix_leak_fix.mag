@@ -1,0 +1,17 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_io__gpio_ovtv2_obpredrvr_new_i2c_fix_leak_fix  sky130_fd_io__gpio_ovtv2_obpredrvr_new_i2c_fix_leak_fix_0
+timestamp 1785844050
+transform 1 0 -49 0 1 28727
+box 574 -18915 25844 4978
+use sky130_fd_io__gpio_ovtv2_obpredrvr_old  sky130_fd_io__gpio_ovtv2_obpredrvr_old_0
+timestamp 1785844050
+transform 0 1 23158 -1 0 30683
+box -69 787 13433 4825
+<< properties >>
+string GDS_END 69043826
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 69027968
+<< end >>

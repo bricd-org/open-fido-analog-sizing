@@ -1,0 +1,21 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use sky130_fd_io__gpio_ovtv2_amux_decoder_i2c_fix  sky130_fd_io__gpio_ovtv2_amux_decoder_i2c_fix_0
+timestamp 1785844050
+transform 1 0 11738 0 1 2297
+box -2594 -3132 4658 863
+use sky130_fd_io__gpio_ovtv2_amux_drvr_i2c_fix  sky130_fd_io__gpio_ovtv2_amux_drvr_i2c_fix_0
+timestamp 1785844050
+transform 1 0 981 0 1 558
+box -142 -204 23702 2758
+use sky130_fd_io__gpio_ovtv2_amux_ls_i2c_fix  sky130_fd_io__gpio_ovtv2_amux_ls_i2c_fix_0
+timestamp 1785844050
+transform 1 0 1902 0 1 606
+box -3270 -8769 21849 1655
+<< properties >>
+string GDS_END 66005962
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 65994812
+<< end >>

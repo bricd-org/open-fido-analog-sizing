@@ -1,0 +1,68 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< nwell >>
+rect -66 377 546 897
+<< pwell >>
+rect -26 -43 506 43
+<< locali >>
+rect 215 437 265 706
+rect 123 387 265 437
+rect 306 635 422 763
+rect 123 214 173 387
+rect 306 353 359 635
+rect 58 86 173 214
+rect 207 300 359 353
+rect 207 100 273 300
+<< obsli1 >>
+rect 0 797 480 831
+rect 43 689 173 757
+rect 43 635 124 689
+rect 356 125 437 214
+rect 307 57 437 125
+rect 0 -17 480 17
+<< metal1 >>
+rect 0 791 480 837
+rect 0 689 480 763
+rect 0 51 480 125
+rect 0 -23 480 23
+<< labels >>
+rlabel metal1 s 0 51 480 125 6 VGND
+port 1 nsew ground bidirectional
+rlabel metal1 s 0 -23 480 23 8 VNB
+port 2 nsew ground bidirectional
+rlabel pwell s -26 -43 506 43 8 VNB
+port 2 nsew ground bidirectional
+rlabel metal1 s 0 791 480 837 6 VPB
+port 3 nsew power bidirectional
+rlabel nwell s -66 377 546 897 6 VPB
+port 3 nsew power bidirectional
+rlabel metal1 s 0 689 480 763 6 VPWR
+port 4 nsew power bidirectional
+rlabel locali s 58 86 173 214 6 HI
+port 5 nsew signal output
+rlabel locali s 123 214 173 387 6 HI
+port 5 nsew signal output
+rlabel locali s 123 387 265 437 6 HI
+port 5 nsew signal output
+rlabel locali s 215 437 265 706 6 HI
+port 5 nsew signal output
+rlabel locali s 207 100 273 300 6 LO
+port 6 nsew signal output
+rlabel locali s 207 300 359 353 6 LO
+port 6 nsew signal output
+rlabel locali s 306 353 359 635 6 LO
+port 6 nsew signal output
+rlabel locali s 306 635 422 763 6 LO
+port 6 nsew signal output
+<< properties >>
+string FIXED_BBOX 0 0 480 814
+string LEFclass CORE
+string LEFsite unithv
+string LEFsymmetry X Y
+string LEFview TRUE
+string GDS_END 966632
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_sc_hvl/gds/sky130_fd_sc_hvl.gds
+string GDS_START 959822
+<< end >>

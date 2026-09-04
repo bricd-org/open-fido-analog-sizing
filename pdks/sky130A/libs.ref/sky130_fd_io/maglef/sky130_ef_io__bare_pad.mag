@@ -1,0 +1,50 @@
+magic
+tech sky130A
+timestamp 1785844050
+<< metal4 >>
+rect -540 6988 6000 7000
+rect -540 -528 -528 6988
+rect -410 6730 5870 6870
+rect -410 -270 -270 6730
+rect 5730 -270 5870 6730
+rect -410 -410 5870 -270
+rect 5988 -528 6000 6988
+rect -540 -540 6000 -528
+<< via4 >>
+rect -528 6870 5988 6988
+rect -528 -410 -410 6870
+rect 5870 -410 5988 6870
+rect -528 -528 5988 -410
+<< metal5 >>
+rect -540 6988 6000 7000
+rect -540 -528 -528 6988
+rect -410 -410 5870 6870
+rect 5988 -528 6000 6988
+rect -540 -540 6000 -528
+<< labels >>
+rlabel metal5 s -540 -540 6000 7000 6 PAD
+port 1 nsew
+rlabel via4 s -528 -528 5988 -410 8 PAD
+port 1 nsew
+rlabel via4 s 5870 -410 5988 6870 6 PAD
+port 1 nsew
+rlabel via4 s -528 -410 -410 6870 4 PAD
+port 1 nsew
+rlabel via4 s -528 6870 5988 6988 6 PAD
+port 1 nsew
+rlabel metal4 s -540 -540 6000 -270 8 PAD
+port 1 nsew
+rlabel metal4 s 5730 -270 6000 6730 6 PAD
+port 1 nsew
+rlabel metal4 s -540 -270 -270 6730 4 PAD
+port 1 nsew
+rlabel metal4 s -540 6730 6000 7000 6 PAD
+port 1 nsew
+<< properties >>
+string FIXED_BBOX 0 0 6540 7540
+string LEFclass BLOCK
+string LEFview TRUE
+string GDS_END 11530
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_ef_io__bare_pad.gds
+string GDS_START 134
+<< end >>

@@ -1,0 +1,63 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+<< pwell >>
+rect 106 40 126 51
+<< obsli1 >>
+rect 119 112 253 128
+rect 119 78 133 112
+rect 167 78 205 112
+rect 239 78 253 112
+rect 119 62 253 78
+rect 83 12 117 28
+rect 83 -38 117 -22
+rect 169 -38 203 28
+rect 255 12 289 28
+rect 255 -38 289 -22
+<< obsli1c >>
+rect 133 78 167 112
+rect 205 78 239 112
+rect 83 -22 117 12
+rect 255 -22 289 12
+<< metal1 >>
+rect 121 112 251 124
+rect 121 78 133 112
+rect 167 78 205 112
+rect 239 78 251 112
+rect 121 66 251 78
+rect 77 12 123 31
+rect 77 -22 83 12
+rect 117 -22 123 12
+rect 77 -118 123 -22
+rect 249 12 295 31
+rect 249 -22 255 12
+rect 289 -22 295 12
+rect 249 -118 295 -22
+rect 77 -178 295 -118
+<< obsm1 >>
+rect 160 -38 212 31
+<< metal2 >>
+rect 160 -38 212 31
+<< labels >>
+rlabel metal2 s 160 -38 212 31 8 DRAIN
+port 1 nsew
+rlabel metal1 s 121 66 251 124 6 GATE
+port 2 nsew
+rlabel metal1 s 249 -118 295 31 8 SOURCE
+port 3 nsew
+rlabel metal1 s 77 -118 123 31 8 SOURCE
+port 3 nsew
+rlabel metal1 s 77 -178 295 -118 8 SOURCE
+port 3 nsew
+rlabel pwell s 106 40 126 51 6 SUBSTRATE
+port 4 nsew
+<< properties >>
+string FIXED_BBOX 0 0 228 306
+string LEFclass BLOCK
+string LEFview TRUE
+string GDS_END 10444648
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_pr/gds/sky130_fd_pr.gds
+string GDS_START 10441006
+string device primitive
+<< end >>

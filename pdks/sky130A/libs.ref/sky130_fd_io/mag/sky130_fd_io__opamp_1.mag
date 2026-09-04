@@ -1,0 +1,21 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1785844050
+use nfet_CDNS_524688791851003  nfet_CDNS_524688791851003_0
+timestamp 1785844050
+transform 1 0 3678 0 -1 -1219
+box -1 0 101 1
+use sky130_fd_io__opamp_biasgen_1  sky130_fd_io__opamp_biasgen_1_0
+timestamp 1785844050
+transform 1 0 2747 0 1 -1600
+box -547 101 4298 12731
+use sky130_fd_io__opamp_stage  sky130_fd_io__opamp_stage_0
+timestamp 1785844050
+transform 1 0 0 0 1 0
+box 0 13 2688 8673
+<< properties >>
+string GDS_END 80813592
+string GDS_FILE $PDKPATH/libs.ref/sky130_fd_io/gds/sky130_fd_io.gds
+string GDS_START 80811266
+<< end >>
