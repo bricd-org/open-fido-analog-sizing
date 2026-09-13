@@ -1,2 +1,2 @@
-lookup_tables/* linguist-vendored
-pdks/* linguist-vendored
+lookup_tables/** linguist-vendored
+pdks/** linguist-vendored
