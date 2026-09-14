@@ -2,7 +2,7 @@
   "design": "example_ota_5t",
   "source": "C:\\Users\\acham\\Documents\\Open_Source_IC\\PROJECTS\\llm-analog-sizing\\topologies\\example_ota_5t\\example_ota_5t.sch",
   "sized_schematic": "C:\\Users\\acham\\Documents\\Open_Source_IC\\PROJECTS\\llm-analog-sizing\\results\\example_ota_5t\\example_ota_5t_sized.sch",
-  "written": "2026-09-14T17:07:24",
+  "written": "2026-09-14T17:13:03",
   "original_sizes": {
     "M3": {
       "W": "4",
@@ -35,55 +35,34 @@
       "mult": "1"
     }
   },
-  "applied_sizes": {
-    "M1": {
-      "W": "24",
-      "L": "0.5"
-    },
-    "M2": {
-      "W": "24",
-      "L": "0.5"
-    },
-    "M3": {
-      "W": "8",
-      "L": "1"
-    },
-    "M4": {
-      "W": "8",
-      "L": "1"
-    },
-    "M5": {
-      "W": "24",
-      "L": "1"
-    }
-  },
+  "applied_sizes": {},
   "final_sizes": {
     "M3": {
-      "W": "8",
+      "W": "4",
       "L": "1",
       "nf": "1",
       "mult": "1"
     },
     "M4": {
-      "W": "8",
+      "W": "4",
       "L": "1",
       "nf": "1",
       "mult": "1"
     },
     "M1": {
-      "W": "24",
+      "W": "4",
       "L": "0.5",
       "nf": "1",
       "mult": "1"
     },
     "M2": {
-      "W": "24",
+      "W": "4",
       "L": "0.5",
       "nf": "1",
       "mult": "1"
     },
     "M5": {
-      "W": "24",
+      "W": "4",
       "L": "1",
       "nf": "1",
       "mult": "1"
