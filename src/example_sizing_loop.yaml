@@ -12,10 +12,14 @@ objective:
   maximize: gbw_mhz
 
 # The search space. Every combination is tried, in order.
+#
+# Biasing belongs to the circuit, so the tail reference is a topology instance
+# like any other and can be searched alongside the geometry.
 sweep:
   input_pair_w: [4, 8, 16, 24]
   input_pair_l: [0.5]
   load_w: [8]
   load_l: [1.0, 2.0]
-  tail_w: [12, 24]
+  tail_w: [24]
   tail_l: [1.0]
+  tail_bias_v: [0.70, 0.75, 0.80]

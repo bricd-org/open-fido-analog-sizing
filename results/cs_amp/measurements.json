@@ -9,18 +9,18 @@
   },
   "measurements": {
     "siso_amp_AC": {
-      "gain_db": 29.9547,
-      "gbw_mhz": 908.212,
-      "pm_deg": 271.754
+      "gain_db": 27.5006,
+      "gbw_mhz": 55.5843,
+      "pm_deg": 272.387
     },
     "siso_amp_OP": {
-      "isup_ua": 1000.0,
-      "power_uw": 1800.0,
-      "vout_v": 12.9924
+      "isup_ua": 50.0,
+      "power_uw": 90.0,
+      "vout_v": 2.12367
     },
     "siso_amp_NOISE": {
-      "vnoise_nv_rthz": 9.22157,
-      "vnoise_rms_uv_rms": 51.6794
+      "vnoise_nv_rthz": 2381.98,
+      "vnoise_rms_uv_rms": 627.809
     }
   },
   "specs": {
@@ -44,8 +44,8 @@
     "gain_db": true,
     "gbw_mhz": true,
     "pm_deg": true,
-    "power_uw": false,
-    "vnoise_nv_rthz": true
+    "power_uw": true,
+    "vnoise_nv_rthz": false
   },
   "units": {
     "gain_db": "dB",

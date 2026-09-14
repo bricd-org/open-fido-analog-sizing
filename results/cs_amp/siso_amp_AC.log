@@ -13,11 +13,11 @@ Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 Using SPARSE 1.3 as Direct Linear Solver
 
 No. of Data Rows : 361
-gain_db             =  2.99547e+01
-gbw_hz              =  9.08212e+08
-ph_ugb              =  9.17542e+01
-MEAS gain_db 29.9547
-MEAS gbw_mhz 908.212
-MEAS pm_deg 271.754
+gain_db             =  2.75006e+01
+gbw_hz              =  5.55843e+07
+ph_ugb              =  9.23872e+01
+MEAS gain_db 27.5006
+MEAS gbw_mhz 55.5843
+MEAS pm_deg 272.387
 binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/cs_amp/siso_amp_AC.raw"
 ngspice-47 done

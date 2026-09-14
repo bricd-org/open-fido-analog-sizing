@@ -29,6 +29,10 @@ kinds come later.
 * Instantiate the placeholder symbol for the kind you are measuring
   (`dut_amp.sym`) and wire the stimuli to its standard ports. The framework
   fills that empty socket with the real circuit at netlist time.
+* Supply the **stimulus, the rails and the load** -- never the bias. A circuit
+  biases itself; the socket carries signal I/O and supplies only. Tie off the
+  ports a given circuit does not use with an Xschem `noconn`, and let its
+  `config.yaml` map them to `NC`.
 * Refer to operating conditions as parameters — `'VDD_V'`, `'VCM_V'`, `'CL_F'`
   — never as literals. The framework emits a `.param` line from the topology's
   `config.yaml`, so one testbench serves every design.

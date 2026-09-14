@@ -1,6 +1,6 @@
 {
   "design": "example_ota_5t",
-  "chosen": "2026-09-14T19:56:07",
+  "chosen": "2026-09-15T02:18:46",
   "objective": "gbw_mhz",
   "point": {
     "input_pair_w": 24,
@@ -8,7 +8,8 @@
     "load_w": 8,
     "load_l": 1.0,
     "tail_w": 24,
-    "tail_l": 1.0
+    "tail_l": 1.0,
+    "tail_bias_v": 0.75
   },
   "sizes": {
     "M1": {
@@ -30,6 +31,9 @@
     "M5": {
       "W": 24,
       "L": 1.0
+    },
+    "V1": {
+      "value": 0.75
     }
   },
   "measurements": {

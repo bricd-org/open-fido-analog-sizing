@@ -16,11 +16,17 @@ connects the two, and the sizing loop itself runs entirely headless.
   testbenches/<tb>.sch   +      plot                        plots/*.png
 ```
 
-A **topology** is the circuit alone — ports, devices, default sizes. A
-**testbench** is a standard measurement setup that knows nothing about any
-particular circuit. The framework binds the two at netlist time using the port
-map in `config.yaml`, so one circuit can be measured by every applicable
-testbench and one testbench serves every circuit.
+A **topology** is the circuit as you would hand it to a colleague: its devices,
+its default sizes and its own biasing. Only signal I/O and supply rails come out
+as ports. A **testbench** is a standard measurement setup that knows nothing
+about any particular circuit — it supplies the stimulus, the rails and the load.
+The framework binds the two at netlist time using the port map in `config.yaml`,
+so one circuit can be measured by every applicable testbench and one testbench
+serves every circuit.
+
+Because biasing lives in the circuit, a bias source is tunable exactly like a
+device size, and a sizing loop can search the operating point alongside the
+geometry.
 
 Your drawings are never modified: sized copies go to their own run directory
 alongside the decks, logs, measurements and a record of what changed.

@@ -30,7 +30,7 @@ sa=0 sb=0 sd=0
 model=nfet_01v8
 spiceprefix=X
 }
-C {isource.sym} 0 -120 0 0 {name=I0 value=1m}
+C {isource.sym} 0 -120 0 0 {name=I0 value=0.05m}
 C {devices/ipin.sym} -90 0 0 0 {name=P4 lab=INP}
 C {devices/opin.sym} 80 -60 0 0 {name=P9 lab=OUTP}
 C {iopin.sym} 0 -180 0 1 {name=p1 lab=VDD}

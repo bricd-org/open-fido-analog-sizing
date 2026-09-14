@@ -64,9 +64,17 @@ Design (workflow.py)      topology folder in -> sized circuit + measurements out
 
 ### Topologies and testbenches are separate user content
 
-- `topologies/<name>/` — **one circuit**: `<name>.sch` (circuit only: ports,
-  devices, default sizes — no sources, stimuli or directives), `<name>.sym` (the
-  port list), `config.yaml` (interface, port map, conditions, specs).
+- `topologies/<name>/` — **one circuit**: `<name>.sch` (devices, default sizes
+  **and its own biasing**), `<name>.sym` (the port list), `config.yaml`
+  (interface, port map, conditions, specs).
+- **Only signal I/O and supply rails are ports.** A bias voltage or current is
+  part of the circuit and lives inside it as a `vsource`/`isource` instance —
+  never a port for a testbench to drive. Stimulus, rails, load and directives
+  stay in the testbench.
+- Bias instances are tunable like device sizes: `set_sizes({"V1": {"value":
+  0.75}})`, `asz run cs_amp -s I0.value=30u`. `Design.bias` lists them and
+  `asz devices` shows them under *bias*. A sizing loop should search them
+  alongside the geometry.
 - `testbenches/<tb>.sch` — **standard measurement setups**, circuit-agnostic.
   They instantiate a generic placeholder symbol (`dut_amp.sym`) as the DUT.
 
@@ -252,6 +260,15 @@ Python API.
 
 Newest first. Add an entry for every change to structure, contracts or
 conventions, with the commit that made it.
+
+### Biasing moved into the circuit
+- **Ports are signal I/O and supplies only.** Bias voltages and currents are
+  now instances inside the topology (`V1` in the OTA, `I0` in cs_amp), not
+  ports a testbench drives. Docs updated throughout; `Design.bias` and the
+  *bias* line in `asz devices` surface them, and the example loop now
+  searches the OTA's tail reference alongside the device geometry.
+- (user) `cs_amp` load current lowered to 50 µA; `dut_amp.sym` widened to
+  cover several amplifier shapes.
 
 ### Second topology, and unconnected ports
 - **`NC` port mapping.** `interface.ports` accepts `NC` for a standard

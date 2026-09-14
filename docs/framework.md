@@ -39,8 +39,10 @@ at the two ends of the flow:
 
 ### Topology and testbench are drawn separately
 
-A **topology** (`topologies/<name>/`) is the circuit alone: ports, devices and
-default sizes. No sources, no stimuli, no simulator directives.
+A **topology** (`topologies/<name>/`) is the circuit as it would be handed to
+a colleague: its devices, its default sizes, **and its own biasing**. Only the
+signal I/O and the supply rails come out as ports. Nothing about how it will
+be measured is in it -- no stimulus, no load, no simulator directives.
 
 A **testbench** (`testbenches/<tb>.sch`) is a standard measurement setup that
 knows nothing about any particular circuit. It instantiates a generic
@@ -113,6 +115,36 @@ XDUT VDD OUTP INP VSS cs_amp_sized
 `asz devices <design>` lists them under *not wired*. Every port the circuit's
 symbol *does* have must still be mapped; leaving one out is an error, because a
 silently floating circuit port is a bug rather than a decision.
+
+
+### Biasing belongs to the circuit
+
+A bias reference is a design decision, not a measurement condition, so it lives
+in the topology rather than in the testbench. That has two consequences worth
+knowing.
+
+First, **the placeholder socket only ever carries signal I/O and supplies**.
+There is no `VB` pin for a testbench to drive, which is what lets a single
+`dut_amp` socket serve circuits that bias themselves in completely different
+ways -- a resistor string, a diode-connected reference, a current mirror.
+
+Second, **a bias instance is tunable exactly like a device size**. It is an
+instance of the topology with a `value` parameter, so the same mechanism reaches
+it:
+
+```python
+d.set_sizes({"M1": {"W": 24}, "V1": {"value": 0.75}})   # geometry and bias
+```
+```powershell
+asz run cs_amp -s M1.W=2 -s I0.value=30u
+```
+
+A sizing loop can therefore search the operating current alongside the geometry,
+which is usually where the interesting trade sits. In the worked example,
+raising the OTA's tail reference from 0.70 V to 0.80 V trades gain (35.7 dB ->
+23.0 dB) for bandwidth (68 MHz -> 125 MHz) and power (85 uW -> 227 uW).
+
+`asz devices <design>` lists these instances under *bias*.
 
 ### The measurement contract
 
@@ -272,10 +304,16 @@ Styling is [scienceplots](https://github.com/garrettj403/SciencePlots) with
 `topologies/<name>/` holds exactly three files: `<name>.sch`, `<name>.sym` and
 `config.yaml`. Copy `example_ota_5t/` as a starting point.
 
-* The **schematic** is the circuit only. Ports are `devices/ipin.sym`,
-  `devices/opin.sym` and `devices/iopin.sym`; use exactly one port symbol per
-  net and plain `lab_pin` labels elsewhere on the same net. No voltage sources,
-  no `code_shown` block, no `.lib` line.
+* The **schematic** carries the circuit and its biasing. Ports are
+  `devices/ipin.sym`, `devices/opin.sym` and `devices/iopin.sym`; use exactly
+  one port symbol per net and plain `lab_pin` labels elsewhere on the same net.
+* **Only signal I/O and supply rails are ports.** A bias voltage or current is
+  part of the circuit, so it goes *inside* as an ordinary `vsource`/`isource`
+  instance -- not a port for the testbench to drive. The 5T OTA holds its tail
+  reference `V1` this way; the common-source stage holds its load current `I0`.
+* What still stays out: the supply source, the input stimulus, the load
+  capacitance, the `.lib` line and any `code_shown` block. Those belong to the
+  testbench, which is why one circuit can be measured by several of them.
 * Devices must be sky130 symbols with `W` and `L` attributes and stable instance
   names (`M1`, `M2`, ...) -- those names are the keys a sizing script uses.
   Anything carrying both `W` and `L` is picked up as sizable.

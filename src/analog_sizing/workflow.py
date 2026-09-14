@@ -184,6 +184,20 @@ class Design:
     def devices(self) -> list[Instance]:
         return self.schematic.devices
 
+    @property
+    def bias(self) -> list[Instance]:
+        """Internal bias sources and references.
+
+        Biasing belongs to the circuit, not to the testbench, so these live in
+        the topology. They are tunable exactly like device sizes -- 
+        ``set_sizes({"I0": {"value": "30u"}})`` -- which lets a sizing loop
+        choose the operating current alongside the geometry.
+        """
+        return [
+            inst for inst in self.schematic.instances
+            if not inst.is_device and inst.get("value") is not None
+        ]
+
     def sizes(self) -> dict[str, dict[str, str]]:
         return self.schematic.sizes()
 
@@ -215,6 +229,14 @@ class Design:
                 )
         else:
             lines.append("  devices    : none found (nothing carries both W and L)")
+        if self.bias:
+            width = max(len(b.name) for b in self.bias)
+            lines.append("  bias       :")
+            for b in self.bias:
+                lines.append(
+                    f"    {b.name:<{width}}  {b.symbol.rsplit('/', 1)[-1]:<24} "
+                    f"value={b.get('value')}"
+                )
         if self.topology.specs:
             lines.append("  specs      :")
             for key, bound in self.topology.specs.items():

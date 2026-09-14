@@ -50,13 +50,18 @@ def candidates(sweep: dict):
 
 
 def sizes_for(point: dict) -> dict[str, dict[str, object]]:
-    """Turn one point of the sweep into per-instance device sizes."""
+    """Turn one point of the sweep into per-instance parameters.
+
+    Biasing lives inside the circuit, so the tail reference V1 is just another
+    topology instance: its value is searched alongside the device geometry.
+    """
     return {
         "M1": {"W": point["input_pair_w"], "L": point["input_pair_l"]},
         "M2": {"W": point["input_pair_w"], "L": point["input_pair_l"]},
         "M3": {"W": point["load_w"], "L": point["load_l"]},
         "M4": {"W": point["load_w"], "L": point["load_l"]},
         "M5": {"W": point["tail_w"], "L": point["tail_l"]},
+        "V1": {"value": point["tail_bias_v"]},
     }
 
 
@@ -85,6 +90,7 @@ def main() -> None:
         nan = float("nan")
         print(
             f"[{i:02d}] Win={point['input_pair_w']:>2} Lload={point['load_l']:>3} "
+            f"Vb={point['tail_bias_v']:.2f} "
             f"| gain {measured.get('gain_db', nan):5.1f} dB"
             f"  GBW {measured.get('gbw_mhz', nan):6.2f} MHz"
             f"  PM {measured.get('pm_deg', nan):5.1f} deg"

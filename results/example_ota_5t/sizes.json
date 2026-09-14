@@ -2,7 +2,7 @@
   "design": "example_ota_5t",
   "source": "C:\\Users\\acham\\Documents\\Open_Source_IC\\PROJECTS\\llm-analog-sizing\\topologies\\example_ota_5t\\example_ota_5t.sch",
   "sized_schematic": "C:\\Users\\acham\\Documents\\Open_Source_IC\\PROJECTS\\llm-analog-sizing\\results\\example_ota_5t\\example_ota_5t_sized.sch",
-  "written": "2026-09-15T01:45:31",
+  "written": "2026-09-15T02:23:23",
   "original_sizes": {
     "M3": {
       "W": "4",
@@ -55,6 +55,9 @@
     "M5": {
       "W": "24",
       "L": "1"
+    },
+    "V1": {
+      "value": "0.75"
     }
   },
   "final_sizes": {
