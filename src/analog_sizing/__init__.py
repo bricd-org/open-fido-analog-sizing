@@ -30,6 +30,7 @@ from .connector import (
     symbol_pins,
 )
 from .workflow import Design, DesignError, TestbenchRun, list_designs
+from .plotting import PLOTTERS, plot_design
 from .units import UNITS, Unit, axis_label, format_value, unit_for
 from .xschem import Xschem, XschemError
 from .paths import REPO_ROOT
@@ -65,6 +66,8 @@ __all__ = [
     "unit_for",
     "format_value",
     "axis_label",
+    "plot_design",
+    "PLOTTERS",
     "REPO_ROOT",
 ]
 

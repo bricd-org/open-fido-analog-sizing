@@ -19,6 +19,7 @@ the input directory; everything after that is headless:
   devices   show a design's sizable devices and their current sizes
   size      apply sizes and write the sized schematic
   run       netlist + simulate a design
+  plot      simulate and write annotated measurement plots
   open      open a design's sized schematic in the GUI at the end
 """
 
@@ -275,6 +276,23 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0 if all(r.ok for r in runs.values()) else 1
 
 
+def cmd_plot(args: argparse.Namespace) -> int:
+    design = Design(args.design)
+    testbenches = args.testbench or design.testbenches
+    runs = {tb: design.run(tb, check=not args.no_check) for tb in testbenches}
+    design.save()
+    _report(design, runs)
+    written = design.plot(dpi=args.dpi)
+    if not written:
+        print("no plots produced -- no analysis with a plotter reported data",
+              file=sys.stderr)
+        return 1
+    print(f"plots  : {design.plot_dir}")
+    for path in written:
+        print(f"         {path.name}")
+    return 0
+
+
 def cmd_open(args: argparse.Namespace) -> int:
     design = Design(args.design)
     target = design.open(source=args.source)
@@ -365,6 +383,16 @@ def build_parser() -> argparse.ArgumentParser:
     rn.add_argument("-v", "--verbose", action="store_true")
     rn.add_argument("--no-check", action="store_true")
     rn.set_defaults(func=cmd_run)
+
+    pl = sub.add_parser(
+        "plot", help="simulate a design and write annotated measurement plots")
+    pl.add_argument("design")
+    pl.add_argument(
+        "-t", "--testbench", action="append",
+        help="plot only this testbench (default: those config.yaml selects)")
+    pl.add_argument("--dpi", type=int, default=200)
+    pl.add_argument("--no-check", action="store_true")
+    pl.set_defaults(func=cmd_plot)
 
     op = sub.add_parser("open", help="open a design's sized schematic in the GUI")
     op.add_argument("design")

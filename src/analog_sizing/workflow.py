@@ -31,6 +31,7 @@ Every artifact of a run lands in one directory::
         diso_amp_AC.log / .raw        ngspice output
         sizes.json                    sizes applied, and the ones they replaced
         measurements.json             what each testbench reported
+        plots/diso_amp_AC.png         annotated measurement plots
 """
 
 from __future__ import annotations
@@ -148,6 +149,11 @@ class Design:
     def workdir(self) -> Path:
         """Run directory holding every artifact for this design."""
         return self.cfg.output_dir / self.name
+
+    @property
+    def plot_dir(self) -> Path:
+        """Where measurement plots for this design are written."""
+        return self.cfg.check_writable(self.workdir / "plots")
 
     @property
     def sized_path(self) -> Path:
@@ -386,6 +392,15 @@ class Design:
         return bool(verdict) and all(verdict.values())
 
     # ------------------------------------------------------------------
+    def plot(self, *, dpi: int = 200) -> list[Path]:
+        """Plot every analysis that has a plotter, into ``plot_dir``.
+
+        Uses the results already in hand, so call it after ``run_all()``.
+        """
+        from .plotting import plot_design
+
+        return plot_design(self, dpi=dpi)
+
     def open(self, *, source: bool = False) -> Path:
         """Open the result in the Xschem GUI. The one interactive step."""
         target = self.source if source else self.sized_path
