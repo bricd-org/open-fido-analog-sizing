@@ -94,17 +94,17 @@ class Xschem:
         argv += [*args, c.to_container(sch)]
 
         produced = out / f"{sch.stem}.spice"
-        before = produced.stat().st_mtime if produced.exists() else None
+        # Remove any previous netlist first, so "the file is there afterwards"
+        # is an unambiguous success signal. Comparing timestamps instead is
+        # unreliable in a tight sizing loop, where two runs can land inside one
+        # filesystem timestamp tick.
+        produced.unlink(missing_ok=True)
+
         run_env = {**self.library_env(sch.parent), **(env or {})}
         res = c.run(argv, workdir=out, env=run_env, check=False)
         if not produced.is_file():
             raise XschemError(
                 f"xschem produced no netlist for {sch.name}\n"
-                f"--- stdout ---\n{res.stdout}\n--- stderr ---\n{res.stderr}"
-            )
-        if before is not None and produced.stat().st_mtime == before:
-            raise XschemError(
-                f"xschem did not update {produced.name}; it probably errored out\n"
                 f"--- stdout ---\n{res.stdout}\n--- stderr ---\n{res.stderr}"
             )
         return produced

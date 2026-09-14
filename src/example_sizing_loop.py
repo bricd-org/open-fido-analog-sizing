@@ -1,92 +1,102 @@
 """Worked example of the headless automation loop.
 
-The user draws ``topologies/example_ota_5t.sch`` in the Xschem GUI. This script then
-runs without any GUI at all: it reads the devices out of the drawing, tries a
-few sizing candidates, and writes the best one back as a schematic the user can
-open at the end.
+The user draws ``topologies/example_ota_5t/`` in the Xschem GUI -- the circuit,
+its symbol, and a ``config.yaml`` saying what it is and what it must achieve.
+This script then runs without any GUI at all: it reads the devices out of the
+drawing, tries sizing candidates against the standard testbenches, and writes
+the best one back as a circuit the user can open at the end.
 
-    conda run -n gmid --no-capture-output python simulations/example_sizing_loop.py
-    asz open example_ota_5t    # look at the result in Xschem
+    conda run -n gmid --no-capture-output python src/example_sizing_loop.py
+    asz open example_ota_5t          # look at the result in Xschem
 
-Replace :func:`candidates` with an optimizer (or an LLM proposing sizes) and the
-rest of the loop stays the same.
+Its tunables -- which design, what to search, what to optimise -- live in
+``example_sizing_loop.yaml`` next to this file. Replace :func:`candidates` with
+a real optimizer (or an LLM proposing sizes) and the rest of the loop stays the
+same.
 """
 
 from __future__ import annotations
 
-import numpy as np
+import itertools
+import json
+from pathlib import Path
+
+import yaml
 
 from analog_sizing import Design
 
-DESIGN = "example_ota_5t"
-MIN_GAIN_DB = 30.0
+CONFIG = Path(__file__).with_suffix(".yaml")
 
 
-def measure(result) -> dict[str, float]:
-    """Pull DC gain, bandwidth and unity-gain frequency out of the AC plot."""
-    ac = result.by_name("AC")
-    freq = np.abs(ac["frequency"])
-    gain = np.abs(ac["v(out)"])
-    dc_gain = gain[0]
-    below = gain < dc_gain / np.sqrt(2)
-    unity = gain < 1.0
+def load_settings() -> dict:
+    return yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+
+
+def candidates(sweep: dict):
+    """Every combination of the swept variables -- swap for a real optimizer."""
+    keys = list(sweep)
+    for values in itertools.product(*(sweep[k] for k in keys)):
+        yield dict(zip(keys, values))
+
+
+def sizes_for(point: dict) -> dict[str, dict[str, object]]:
+    """Turn one point of the sweep into per-instance device sizes."""
     return {
-        "gain_db": 20 * np.log10(dc_gain),
-        "bw_hz": float(freq[int(np.argmax(below))]) if below.any() else float("nan"),
-        "ugb_hz": float(freq[int(np.argmax(unity))]) if unity.any() else float("nan"),
+        "M1": {"W": point["input_pair_w"], "L": point["input_pair_l"]},
+        "M2": {"W": point["input_pair_w"], "L": point["input_pair_l"]},
+        "M3": {"W": point["load_w"], "L": point["load_l"]},
+        "M4": {"W": point["load_w"], "L": point["load_l"]},
+        "M5": {"W": point["tail_w"], "L": point["tail_l"]},
     }
 
 
-def candidates():
-    """The sizing candidates to try -- swap this for a real optimizer."""
-    for w_in in (4, 8, 16):
-        for l_load in (1.0, 2.0):
-            yield {
-                "M1": {"W": w_in, "L": 0.5},
-                "M2": {"W": w_in, "L": 0.5},
-                "M3": {"W": 8, "L": l_load},
-                "M4": {"W": 8, "L": l_load},
-                "M5": {"W": 12, "L": 1.0},
-            }
-
-
 def main() -> None:
-    design = Design(DESIGN)
+    settings = load_settings()
+    design = Design(settings["design"])
+    objective = settings["objective"]["maximize"]
+
     print(design.describe())
     print()
 
-    best = None
-    for i, sizes in enumerate(candidates(), start=1):
-        design.set_sizes(sizes)
-        result = design.simulate(check=False)
-        if not result.ok:
-            print(f"[{i:02d}] simulation failed: {result.log_tail(3)}")
+    best: tuple[dict, dict[str, float]] | None = None
+    for i, point in enumerate(candidates(settings["sweep"]), start=1):
+        design.set_sizes(sizes_for(point))
+        measured = design.measure(check=False)
+        if not measured:
+            print(f"[{i:02d}] {point} -> simulation produced no measurements")
             continue
-        m = measure(result)
+
+        met = design.meets_specs()
+        score = measured.get(objective, float("-inf"))
         flag = ""
-        if m["gain_db"] >= MIN_GAIN_DB and (best is None or m["ugb_hz"] > best[1]["ugb_hz"]):
-            best, flag = (dict(sizes), m), "  <- best so far"
+        if met and (best is None or score > best[1].get(objective, float("-inf"))):
+            best, flag = (dict(point), dict(measured)), "  <- best so far"
+
         print(
-            f"[{i:02d}] Win={sizes['M1']['W']:>2} Lload={sizes['M3']['L']:>3} "
-            f"| gain {m['gain_db']:5.1f} dB  BW {m['bw_hz']/1e3:7.1f} kHz  "
-            f"UGB {m['ugb_hz']/1e6:6.2f} MHz{flag}"
+            f"[{i:02d}] Win={point['input_pair_w']:>2} Lload={point['load_l']:>3} "
+            f"| gain {measured.get('gain_db', float('nan')):5.1f} dB"
+            f"  GBW {measured.get('gbw_hz', float('nan'))/1e6:6.2f} MHz"
+            f"  PM {measured.get('pm_deg', float('nan')):5.1f} deg"
+            f"  P {measured.get('power_w', float('nan'))*1e6:6.1f} uW"
+            f"  {'specs met' if met else 'specs NOT met'}{flag}"
         )
 
     if best is None:
-        print(f"\nno candidate met the {MIN_GAIN_DB} dB gain target")
+        print("\nno candidate met every spec in the topology's config.yaml")
         return
 
-    sizes, metrics = best
+    point, measured = best
     design.reset_sizes()
-    design.set_sizes(sizes)
-    result = design.simulate()
+    design.set_sizes(sizes_for(point))
+    design.run_all()
     sized = design.save()
 
     print()
-    print(f"best: gain {metrics['gain_db']:.1f} dB, UGB {metrics['ugb_hz']/1e6:.2f} MHz")
-    print(f"sized schematic : {sized}")
-    print(f"run directory   : {design.workdir}")
-    print(f"view it with    : asz open {design.name}")
+    print(f"best ({objective} = {measured[objective]:.4g}): {point}")
+    print(json.dumps(design.measurements(), indent=2))
+    print(f"sized circuit : {sized}")
+    print(f"run directory : {design.workdir}")
+    print(f"view it with  : asz open {design.name}")
 
 
 if __name__ == "__main__":

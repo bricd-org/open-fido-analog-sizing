@@ -1,0 +1,21 @@
+# Tunables for example_sizing_loop.py.
+#
+# The *design targets* are not here -- they live with the circuit, in
+# topologies/<design>/config.yaml, and the loop checks candidates against them.
+# This file only says which design to size, what to search, and what to optimise.
+
+design: example_ota_5t
+
+objective:
+  # Among the candidates that meet every spec, keep the one with the largest
+  # value of this measurement.
+  maximize: gbw_hz
+
+# The search space. Every combination is tried, in order.
+sweep:
+  input_pair_w: [4, 8, 16, 24]
+  input_pair_l: [0.5]
+  load_w: [8]
+  load_l: [1.0, 2.0]
+  tail_w: [12, 24]
+  tail_l: [1.0]
