@@ -37,6 +37,12 @@ Declares the interface (which decides which testbenches apply), the port map
 that binds this circuit to them, the operating conditions, and the target
 specifications. See `example_ota_5t/config.yaml`, which is commented throughout.
 
+The placeholder socket a testbench uses carries the widest interface of its
+kind, so map any port your circuit does not have to **`NC`** — a
+common-source stage has no `INN` or `OUTN`. Ports your symbol *does* have
+must all be mapped. `asz devices <design>` lists the `NC` ones under
+*not wired*.
+
 ## Working with them
 
 ```powershell

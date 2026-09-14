@@ -197,8 +197,14 @@ class Design:
             f"{self.topology.interface.output} out "
             f"({self.topology.interface.kind})",
             f"  ports      : {', '.join(self.ports)}",
-            f"  testbenches: {', '.join(self.testbenches) or 'none'}",
         ]
+        unconnected = self.topology.interface.unconnected
+        if unconnected:
+            lines.append(
+                f"  not wired  : {', '.join(unconnected)} "
+                f"(testbench ports this circuit does not have)"
+            )
+        lines.append(f"  testbenches: {', '.join(self.testbenches) or 'none'}")
         if self.devices:
             width = max(len(d.name) for d in self.devices)
             lines.append("  devices    :")

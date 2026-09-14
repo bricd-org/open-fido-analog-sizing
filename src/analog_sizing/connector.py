@@ -12,23 +12,29 @@ The two halves are drawn independently and never reference each other:
 Netlisting a testbench on its own therefore yields a call to an **empty**
 subcircuit::
 
-    x1 INP INN OUT VB VDD VSS dut_amp
-    .subckt dut_amp INP INN OUT VB VDD VSS
+    x1 INP INN net1 VDD 0 OUT dut_amp
+    .subckt dut_amp INP INN OUTN VDD VSS OUTP
     .ends
 
 The connector fills that wrapper in, mapping the testbench's standard port
 names onto the topology's own port names using ``config.yaml``::
 
-    .subckt dut_amp INP INN OUT VB VDD VSS
-    XDUT INP INN OUT VB VDD VSS example_ota_5t
+    .subckt dut_amp INP INN OUTN VDD VSS OUTP
+    XDUT VDD OUTP INP INN VSS example_ota_5t
     .ends
-    .subckt example_ota_5t inp inn out vb VDD VSS
+    .subckt example_ota_5t VDD OUTP INP INN VSS
     ...
     .ends
 
 Because the binding happens on the netlist, neither drawing has to match the
 other's pin geometry or naming -- only ``config.yaml`` has to say which port is
 which.
+
+A standard port the circuit does not have is mapped to ``NC``. It stays a port
+of the wrapper, so the testbench can still drive or tie it off in its own
+drawing, but it is simply not passed to the circuit. That is what lets one
+``dut_amp`` socket serve a differential-in/differential-out amplifier and a
+single-ended common-source stage alike.
 """
 
 from __future__ import annotations
@@ -38,7 +44,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
 
+#: Value in ``interface.ports`` for a standard testbench port this topology does
+#: not have. The testbench still drives it -- its own drawing ties that pin off
+#: with a ``noconn`` -- but the wrapper leaves it unconnected to the circuit.
+NC = "NC"
+
 __all__ = [
+    "NC",
     "ConnectorError",
     "Interface",
     "TopologyConfig",
@@ -91,8 +103,26 @@ class Interface:
     output: str = "single_ended"
     kind: str = "amp"
     dut_symbol: str = "dut_amp"
-    #: standard testbench port -> port name on this topology's symbol
+    #: standard testbench port -> port name on this topology's symbol, or ``NC``
     ports: Mapping[str, str] = field(default_factory=dict)
+
+    @property
+    def connected(self) -> dict[str, str]:
+        """The port map with the ``NC`` entries dropped."""
+        return {
+            standard: str(topology)
+            for standard, topology in self.ports.items()
+            if str(topology).strip().upper() != NC
+        }
+
+    @property
+    def unconnected(self) -> list[str]:
+        """Standard testbench ports this topology does not have."""
+        return [
+            standard
+            for standard, topology in self.ports.items()
+            if str(topology).strip().upper() == NC
+        ]
 
     @property
     def code(self) -> str:
@@ -247,15 +277,25 @@ def build_deck(
         raise ConnectorError(f"unterminated '.subckt {wrapper}' in the testbench netlist")
 
     standard_ports = lines[start].split()[2:]
-    missing = [p for p in interface.ports.values() if p not in topology_pins]
+    connected = interface.connected
+
+    missing = [p for p in connected.values() if p not in topology_pins]
     if missing:
         raise ConnectorError(
             f"config.yaml maps ports {missing} that {subckt_name}'s symbol does "
-            f"not have; its pins are {topology_pins}"
+            f"not have; its pins are {topology_pins}. "
+            f"Use {NC} for a testbench port this topology lacks."
+        )
+
+    doubled = [p for p in set(connected.values()) if list(connected.values()).count(p) > 1]
+    if doubled:
+        raise ConnectorError(
+            f"config.yaml maps more than one testbench port onto {doubled} of "
+            f"{subckt_name}; each topology port takes exactly one."
         )
 
     # the wrapper calls the topology with the topology's own pin order
-    reverse = {v: k for k, v in interface.ports.items()}
+    reverse = {v: k for k, v in connected.items()}
     call_nets: list[str] = []
     for pin in topology_pins:
         standard = reverse.get(pin)

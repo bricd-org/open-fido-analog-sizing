@@ -57,8 +57,8 @@ Netlisting a testbench on its own leaves the DUT socket empty -- Xschem emits a
 call to a subcircuit that has no body:
 
 ```spice
-x1 INP INN OUT VB VDD 0 dut_amp
-.subckt dut_amp INP INN OUT VB VDD VSS
+x1 INP INN net1 VDD 0 OUT dut_amp
+.subckt dut_amp INP INN OUTN VDD VSS OUTP
 .ends
 ```
 
@@ -66,10 +66,10 @@ The connector fills that in, using the `interface.ports` map from the topology's
 `config.yaml` to line the standard port names up with the circuit's own:
 
 ```spice
-.subckt dut_amp INP INN OUT VB VDD VSS
-XDUT INP INN OUT VB VDD VSS example_ota_5t_sized
+.subckt dut_amp INP INN OUTN VDD VSS OUTP
+XDUT VDD OUTP INP INN VSS example_ota_5t_sized
 .ends
-.subckt example_ota_5t_sized inp inn out vb VDD VSS
+.subckt example_ota_5t_sized VDD OUTP INP INN VSS
 ...
 .ends
 ```
@@ -82,6 +82,37 @@ neither drawing has to match the other's pin geometry or naming -- only
 The connector also prepends what neither drawing should hard-code: the `.lib`
 line for the configured PDK and corner, a `.param` line built from
 `conditions:`, and `.temp`.
+
+
+### Ports a circuit does not have
+
+One placeholder socket serves every circuit of a kind, so it carries the widest
+interface that kind can have -- `dut_amp` has `INP`, `INN`, `OUTP`, `OUTN`,
+`VDD`, `VSS`. A circuit that uses only some of them maps the rest to `NC`:
+
+```yaml
+ports:
+  INP: INP
+  INN: NC     # a common-source stage has no inverting input
+  OUTP: OUTP
+  OUTN: NC    # ... and no inverting output
+  VDD: VDD
+  VSS: VSS
+```
+
+`NC` ports stay ports of the wrapper, so the testbench's own drawing still
+decides what happens to them -- typically an Xschem `noconn` on the pin. They
+are simply not passed through to the circuit:
+
+```spice
+.subckt dut_amp INP INN OUTN VDD VSS OUTP
+XDUT VDD OUTP INP VSS cs_amp_sized
+.ends
+```
+
+`asz devices <design>` lists them under *not wired*. Every port the circuit's
+symbol *does* have must still be mapped; leaving one out is an error, because a
+silently floating circuit port is a bug rather than a decision.
 
 ### The measurement contract
 
@@ -251,7 +282,8 @@ Styling is [scienceplots](https://github.com/garrettj403/SciencePlots) with
 * The **symbol** is the port list testbenches connect to. The order pins appear
   in the file is the subcircuit port order.
 * `config.yaml` declares the interface, the port map, conditions and specs. The
-  example's is commented throughout.
+  example's is commented throughout. Map any standard testbench port the
+  circuit does not have to `NC`.
 
 ### A testbench
 

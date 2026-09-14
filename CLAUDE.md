@@ -90,6 +90,11 @@ Consequences worth remembering:
   frequency, say) live in the testbench's own `.control` block.
 - Testbench names are derived: `<si|di><so|do>_<kind>_<analysis>`, from
   `interface.input`/`output`/`kind` and `analyses` in `config.yaml`.
+- A placeholder socket carries the widest interface of its kind, so a circuit
+  maps the ports it lacks to **`NC`** (`Interface.connected` /
+  `.unconnected`). `NC` ports stay wrapper ports — the testbench's own
+  drawing ties them off with `noconn` — but are not passed to the circuit.
+  Every port the circuit's symbol *has* must still be mapped.
 
 ### The measurement contract
 
@@ -198,7 +203,7 @@ GDS/MAG stripped). **Simulations never use it** — they use the container's
 ## Conventions
 
 - Files and folders named `example_*` are the single shipped demonstration
-  (`topologies/example_ota_5t/`, `testbenches/diso_amp_*.sch`,
+  (`topologies/example_ota_5t/`, `testbenches/*_amp_*.sch`,
   `src/example_sizing_loop.py`, `src/example_plot_best.py`). Keep it to one
   example.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
@@ -247,6 +252,17 @@ Python API.
 
 Newest first. Add an entry for every change to structure, contracts or
 conventions, with the commit that made it.
+
+### Second topology, and unconnected ports
+- **`NC` port mapping.** `interface.ports` accepts `NC` for a standard
+  testbench port the circuit does not have, so one `dut_amp` socket serves
+  both the differential OTA and a single-ended common-source stage.
+  Surfaced by `asz devices` as *not wired*.
+- `01c7103` (user) Added `topologies/cs_amp/` and the `siso_amp_*`
+  testbenches; redrew the OTA with `INP`/`INN`/`OUTP` ports and no separate
+  bias port; removed `requirements.txt`. **Note:** `cs_amp` as drawn has no
+  valid operating point — an ideal 1 mA load into a W=1 µm device pushes the
+  output to ~13 V. It needs W ≈ 20–25 µm, or a smaller load current.
 
 ### Units and measurement plots
 - **Search result vs last run.** `sizes.json` records whatever the *last* run

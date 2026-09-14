@@ -1,0 +1,11 @@
+** sch_path: /foss/designs/PROJECTS/llm-analog-sizing/results/cs_amp/cs_amp_sized.sch
+**.subckt cs_amp_sized VDD OUTP INP VSS
+*.ipin INP
+*.opin OUTP
+*.iopin VDD
+*.iopin VSS
+XM1 OUTP INP VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=1
+I0 VDD OUTP 1m
+**.ends
+.end
