@@ -11,7 +11,7 @@
     "siso_amp_AC": {
       "gain_db": 27.5006,
       "gbw_mhz": 55.5843,
-      "pm_deg": 272.387
+      "pm_deg": 92.3872
     },
     "siso_amp_OP": {
       "isup_ua": 50.0,

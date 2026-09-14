@@ -247,6 +247,11 @@ GDS/MAG stripped). **Simulations never use it** — they use the container's
   Index the vector instead: `index = points_per_decade * log10(fspot/fstart)`,
   then `inoise_spectrum[$&idx]`, which lands exactly on the grid point.
 - ngspice noise vectors are **amplitude** densities (V/√Hz), not V²/Hz.
+- **Phase margin must be measured relative to the low-frequency phase**:
+  `pm_deg = 180 + (ph_ugb - ph_dc)`, with `cph()` (unwrapped) not `ph()`.
+  An inverting stage starts at 180°, so the naive `180 + ph_ugb` reported 272°
+  for a common-source amp that actually had 92° — and it *passed* a `min: 60`
+  spec. Both `*_amp_AC` testbenches use the relative form.
 - The container's `~/.spiceinit` already sets `ngbehavior=hsa` and
   `ng_nomodcheck`, which sky130 requires.
 
@@ -262,6 +267,10 @@ Newest first. Add an entry for every change to structure, contracts or
 conventions, with the commit that made it.
 
 ### Biasing moved into the circuit
+- **Phase-margin fix.** `diso_amp_AC` and `siso_amp_AC` now measure phase
+  relative to its DC value using `cph()`. cs_amp went 272° -> 92°; the OTA is
+  unchanged at 80.93°. `plot_ac`'s zero-margin line follows the same relative
+  definition instead of sitting at -180°.
 - **Ports are signal I/O and supplies only.** Bias voltages and currents are
   now instances inside the topology (`V1` in the OTA, `I0` in cs_amp), not
   ports a testbench drives. Docs updated throughout; `Design.bias` and the

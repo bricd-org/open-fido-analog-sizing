@@ -106,7 +106,10 @@ def plot_ac(run, measured: Mapping[str, float], title: str):
     bot.semilogx(freq, phase_deg, linewidth=1.4, color="C1")
     bot.set_ylabel("phase (deg)")
     bot.set_xlabel("frequency (Hz)")
-    bot.axhline(-180.0, **_CURSOR)
+    # Zero-margin line. Phase margin is measured relative to the low-frequency
+    # phase, so for an inverting stage -- which starts at 180 deg -- the danger
+    # line sits 180 deg below that, not at -180.
+    bot.axhline(float(phase_deg[0]) - 180.0, **_CURSOR)
     if gbw_hz and pm_deg is not None and np.isfinite(pm_deg):
         phase_at_gbw = float(np.interp(gbw_hz, freq, phase_deg))
         bot.plot([gbw_hz], [phase_at_gbw], "o", markersize=4, color="C1", zorder=3)

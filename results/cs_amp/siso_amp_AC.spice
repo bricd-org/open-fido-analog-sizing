@@ -17,13 +17,18 @@ Cload OUT 0 'CL_F'
   save all
   ac dec 40 1 1G
 
-  * open-loop gain [dB], gain-bandwidth product [MHz], phase margin [deg]
-  let gph_deg = 180/pi * ph(v(OUT))
+  * open-loop gain [dB], gain-bandwidth product [MHz], phase margin [deg].
+  * Phase is measured RELATIVE to its low-frequency value, so an inverting
+  * stage -- whose phase starts at 180 deg -- reports the same margin as a
+  * non-inverting one. cph is the unwrapped phase, so a sweep that crosses
+  * +/-180 deg does not jump.
+  let gph_deg = 180/pi * cph(v(OUT))
   meas ac gain_db find vdb(OUT) at=1
   meas ac gbw_hz  when vdb(OUT)=0
+  meas ac ph_dc   find gph_deg at=1
   meas ac ph_ugb  find gph_deg when vdb(OUT)=0
   let gbw_mhz = gbw_hz / 1e6
-  let pm_deg  = 180 + ph_ugb
+  let pm_deg  = 180 + (ph_ugb - ph_dc)
 
   echo MEAS gain_db $&gain_db
   echo MEAS gbw_mhz $&gbw_mhz

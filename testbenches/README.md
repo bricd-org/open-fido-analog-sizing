@@ -12,6 +12,22 @@ and carries the measurement commands.
 | `diso_amp_OP.sch` | the same amplifier, operating point | `isup_ua`, `power_uw`, `vout_v` |
 | `diso_amp_NOISE.sch` | the same amplifier, noise (one input driven, so the referral gain is the differential gain) | `vnoise_nv_rthz` at 1 kHz, `vnoise_rms_uv_rms` |
 
+## Phase margin
+
+The `*_AC` testbenches measure phase **relative to its low-frequency value**:
+
+```spice
+let gph_deg = 180/pi * cph(v(OUT))
+meas ac ph_dc   find gph_deg at=1
+meas ac ph_ugb  find gph_deg when vdb(OUT)=0
+let pm_deg  = 180 + (ph_ugb - ph_dc)
+```
+
+Without the `ph_dc` term an inverting stage reports nonsense: its open-loop
+phase starts at 180 deg, so a common-source amplifier with a perfectly healthy
+92 deg of margin came out as 272 deg — and passed a `min: 60` spec for the wrong
+reason. `cph` is the unwrapped phase, so a sweep crossing ±180 deg does not jump.
+
 ## Naming
 
 `<input><output>_<kind>_<analysis>.sch`, where input is `si`/`di`

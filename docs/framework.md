@@ -286,7 +286,7 @@ against, so a plot and `measurements.json` cannot disagree:
 
 | analysis | plot | cursors and annotations |
 | --- | --- | --- |
-| `AC` | magnitude and phase vs frequency | unity-gain and DC-gain lines, a cursor at GBW; DC gain, GBW and phase margin labelled |
+| `AC` | magnitude and phase vs frequency | unity-gain, DC-gain and zero-margin lines, a cursor at GBW; DC gain, GBW and phase margin labelled |
 | `NOISE` | input-referred density, log-log | cursor at the quoted spot frequency, the density there labelled, integrated rms in a corner box |
 
 `src/analog_sizing/plotting.py` holds one plotter per analysis in the `PLOTTERS`
