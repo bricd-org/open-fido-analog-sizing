@@ -22,11 +22,12 @@ interface:
   # Standard testbench port -> the port name on this topology's own symbol.
   # This is the whole connection between the two drawings; nothing else in
   # either file has to agree.
+  # Mark as 'NC' for unconnected ports. The testbench will not drive or measure those ports.
   ports:
-    INP: inp
-    INN: inn
-    OUT: out
-    VB: vb
+    INP: INP
+    INN: INN
+    OUTP: OUTP
+    OUTN: NC
     VDD: VDD
     VSS: VSS
 
@@ -43,7 +44,6 @@ analyses:
 conditions:
   VDD_V: 1.8      # supply voltage
   VCM_V: 0.9      # input common-mode level
-  VB_V: 0.75      # tail bias
   CL_F: 1p        # load capacitance
   temp: 27        # simulation temperature, degrees C
   corner: tt      # sky130 model corner

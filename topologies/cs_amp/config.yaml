@@ -1,0 +1,47 @@
+name: cs_amp
+
+interface:
+  # Pick either 'single_ended' or 'differential' for the input and output.
+  input: single_ended
+  output: single_ended
+  kind: amp
+
+  # The generic placeholder symbol those testbenches instantiate.
+  dut_symbol: dut_amp
+
+  # Standard testbench port -> the port name on this topology's own symbol.
+  # Mark as 'NC' for unconnected ports. The testbench will not drive or measure those ports.
+  ports:
+    INP: INP
+    INN: NC
+    OUTP: OUTP
+    OUTN: NC
+    VDD: VDD
+    VSS: VSS
+
+# Select analyses to run.
+analyses:
+  - AC
+  - OP
+  - NOISE
+
+# Operating conditions. Emitted as a .param line, so a testbench refers to them.
+conditions:
+  VDD_V: 1.8      # supply voltage
+  VCM_V: 0.9      # input common-mode level
+  CL_F: 1p        # load capacitance
+  temp: 27        # simulation temperature, degrees C
+  corner: tt      # sky130 model corner
+
+# Design targets, checked against the MEAS values the testbenches report.
+specs:
+  gain_db:              # open-loop gain, dB
+    min: 10
+  gbw_mhz:              # gain-bandwidth product, MHz
+    min: 5
+  pm_deg:               # phase margin, degrees
+    min: 60
+  power_uw:             # supply power, microwatts
+    max: 1000
+  vnoise_nv_rthz:       # input-referred noise density at 1 kHz, nV/sqrt(Hz)
+    max: 400

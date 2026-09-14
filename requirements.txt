@@ -1,7 +1,0 @@
-# Dependencies are declared once, in pyproject.toml. Installing the project
-# installs them, and keeps the framework itself importable:
-#
-#     pip install -e .
-#
-# This file exists only for tools that expect a requirements.txt.
--e .
