@@ -1,0 +1,63 @@
+# Framework configuration -- shared by everyone, committed to git.
+#
+# NOTHING HERE MAY BE MACHINE-SPECIFIC. Where the repository sits on disk, where
+# the container mounts the host filesystem and where the PDKs live are all
+# *discovered at runtime* (see `asz status`), so a fresh checkout on a new
+# machine needs no edits at all.
+#
+# To override something for one machine, create "config.local.toml" next to this
+# file (same schema, git-ignored) or set an ANALOG_SIZING_* environment
+# variable. See docs/framework.md.
+
+[docker]
+# Name of the long-lived container used for all tool invocations. Change it in
+# config.local.toml if you named yours differently.
+container = "iic-osic-tools_xserver"
+image = "hpretl/iic-osic-tools:latest"
+
+# Leave both empty: the bind mount the repository is shared through is read from
+# the container with `docker inspect`, whatever it is called and wherever the
+# repository is checked out. Set them only if that cannot work.
+host_mount = ""
+container_mount = ""
+
+# Start the container automatically when a tool is invoked and it is stopped.
+autostart = true
+
+# Where a *newly created* container mounts the host directory. Only used when
+# the framework has to create the container itself.
+default_container_mount = "/foss/designs"
+
+[pdk]
+name = "sky130A"
+# Leave empty to use the container's own $PDK_ROOT.
+root = ""
+# Used only if the container does not set $PDK_ROOT.
+fallback_root = "/foss/pdks"
+
+[tools]
+# Prepended to PATH inside the container (login shells print banner noise, so
+# we use non-login shells and set PATH explicitly).
+path = "/foss/tools/bin:/foss/tools/sak"
+ngspice = "ngspice"
+xschem = "xschem"
+
+[sim]
+# Output directory for raw-netlist runs, relative to the repo root.
+workdir = "simulations/results"
+
+[workflow]
+# Where the user drops schematics drawn in the Xschem GUI.
+input_dir = "topologies"
+# Where each design's run directory (sized .sch, netlist, raw, log) is created.
+output_dir = "results"
+# Appended to the sized schematic's file name.
+sized_suffix = "_sized"
+# Extra directories added to XSCHEM_USER_LIBRARY_PATH, for designs that use
+# their own symbols or sub-schematics. Paths are relative to the repo root.
+library_paths = []
+
+# Directories the framework must never write into (relative to the repo root).
+# lookup_tables/ holds curated sweep data and is treated as input only; every
+# write goes through Config.check_writable(), which refuses these paths.
+read_only_dirs = ["lookup_tables"]

@@ -1,1 +1,19 @@
 .vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Per-machine framework overrides
+config.local.toml
+
+# Simulation waveforms: large and regenerable, so they are not committed.
+# Everything else a run produces -- sized schematics, netlists, logs,
+# sizes.json, plots -- IS tracked, under results/ and simulations/results/.
+*.raw
+# ...except the curated sweep data, which is part of the repository.
+!lookup_tables/**/*.raw

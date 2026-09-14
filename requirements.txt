@@ -1,4 +1,5 @@
 # Python packages needed for this project.
+# Install the framework itself with:  pip install -e .
 
 numpy
 matplotlib
