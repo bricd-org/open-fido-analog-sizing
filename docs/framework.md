@@ -28,25 +28,73 @@ Everything the automation does is headless. The GUI is used only by the human,
 at the two ends of the flow:
 
 ```
-  1. draw             2. automate (no GUI)                    3. review
-  ──────────          ───────────────────────────────         ─────────────
-  Xschem GUI          asz / Python:                           Xschem GUI
-       │              read devices out of the .sch                 │
-       │              apply candidate sizes                        │
-  topologies/    ──>  netlist headlessly  ──>  ngspice   ──>  results/<design>/
-   example_*.sch        (repeat)                              <design>_sized.sch
+  1. draw                     2. automate (no GUI)              3. review
+  ---------------------       -------------------------         -------------
+  topologies/<name>/          asz / Python:                      Xschem GUI
+      <name>.sch               read devices, apply sizes              ^
+      <name>.sym               connect topology <-> testbench         |
+      config.yaml              netlist, simulate, measure             |
+  testbenches/<tb>.sch         check against config.yaml specs   results/<name>/
 ```
 
-1. **Draw.** Build a testbench in the Xschem GUI — devices, stimuli, and a
-   `code_shown` block holding the simulator directives — and save it in
-   `topologies/`. `topologies/example_ota_5t.sch` is a working example to copy.
-2. **Automate.** A script reads the instances, applies sizes, netlists and
-   simulates, as many times as it likes. No window is ever opened.
-3. **Review.** The sized schematic lands in `results/<design>/` and the user
-   opens it in the GUI to see their own drawing with the chosen dimensions.
+### Topology and testbench are drawn separately
 
-**The input schematic is never modified.** Sizes are applied to a copy in the
-run directory, so the user's drawing stays exactly as they left it.
+A **topology** (`topologies/<name>/`) is the circuit alone: ports, devices and
+default sizes. No sources, no stimuli, no simulator directives.
+
+A **testbench** (`testbenches/<tb>.sch`) is a standard measurement setup that
+knows nothing about any particular circuit. It instantiates a generic
+placeholder symbol as the device under test, wires the stimuli to it, and
+carries the measurement commands.
+
+Neither references the other. The framework binds them at netlist time, which
+means one circuit can be measured by every applicable testbench, and one
+testbench serves every circuit of that shape.
+
+### How the connector binds them
+
+Netlisting a testbench on its own leaves the DUT socket empty -- Xschem emits a
+call to a subcircuit that has no body:
+
+```spice
+x1 INP INN OUT VB VDD 0 dut_amp
+.subckt dut_amp INP INN OUT VB VDD VSS
+.ends
+```
+
+The connector fills that in, using the `interface.ports` map from the topology's
+`config.yaml` to line the standard port names up with the circuit's own:
+
+```spice
+.subckt dut_amp INP INN OUT VB VDD VSS
+XDUT INP INN OUT VB VDD VSS example_ota_5t_sized
+.ends
+.subckt example_ota_5t_sized inp inn out vb VDD VSS
+...
+.ends
+```
+
+The port *order* comes from the topology's `.sym` file, since that is what
+Xschem's `@pinlist` expands to. Because the binding happens on the netlist,
+neither drawing has to match the other's pin geometry or naming -- only
+`config.yaml` has to say which port is which.
+
+The connector also prepends what neither drawing should hard-code: the `.lib`
+line for the configured PDK and corner, a `.param` line built from
+`conditions:`, and `.temp`.
+
+### The measurement contract
+
+A testbench reports whatever it measures as lines in the ngspice log:
+
+```spice
+meas ac gain_db find vdb(OUT) at=1
+echo MEAS gain_db $&gain_db
+```
+
+The framework harvests every `MEAS <key> <value>` line into a dict and checks it
+against `specs:` in the topology's `config.yaml`. Adding a measurement to a
+testbench needs no framework change.
 
 ### Run directory
 
@@ -54,76 +102,93 @@ Every artifact of a design ends up in one place:
 
 ```
 results/example_ota_5t/
-    example_ota_5t_sized.sch      the schematic with the applied sizes  <- open this
-    example_ota_5t_sized.spice    netlist generated from it
-    example_ota_5t_sized.log      ngspice log
-    example_ota_5t_sized.raw      waveforms (the only git-ignored output)
+    example_ota_5t_sized.sch      the circuit with the applied sizes  <- open this
+    example_ota_5t_sized.sym      its symbol, copied so it opens standalone
+    example_ota_5t_sized.spice    the circuit netlisted on its own
+    diso_amp_AC.spice             the combined deck actually simulated
+    diso_amp_AC.log               ngspice log, including the MEAS lines
+    diso_amp_AC.raw               waveforms (the only git-ignored output)
     sizes.json                    sizes applied, and the ones they replaced
+    measurements.json             what each testbench reported, and the verdict
 ```
 
-`sizes.json` records `original_sizes` (as drawn), `applied_sizes` (what the
-script changed) and `final_sizes` (what the sized schematic now says), so a run
-is reproducible and reviewable without opening anything.
+**The input files are never modified.** Sizes are applied to a copy in the run
+directory, so your drawings stay exactly as you left them.
 
 ### From Python
 
 ```python
 from analog_sizing import Design
 
-d = Design("example_ota_5t")     # resolves topologies/example_ota_5t.sch
-print(d.describe())              # the sizable devices and current sizes
+d = Design("example_ota_5t")     # topologies/example_ota_5t/
+print(d.describe())              # interface, ports, devices, specs
+print(d.testbenches)             # ['diso_amp_AC', 'diso_amp_OP']
 
 for sizes in candidates:         # an optimizer, a sweep, an LLM...
     d.set_sizes(sizes)           # {"M1": {"W": 16, "L": 0.5}, ...}
-    result = d.simulate()        # re-netlist + ngspice, headless
-    score(result["v(out)"])
+    m = d.measure()              # {'gain_db': 35.6, 'gbw_hz': 4.9e7, ...}
+    if d.meets_specs():
+        keep(sizes, m)
 
-sized = d.save()                 # results/example_ota_5t/example_ota_5t_sized.sch
+sized = d.save()                 # results/example_ota_5t/..._sized.sch
 ```
 
-`set_sizes` always starts from the user's original drawing and re-applies the
+`set_sizes` always starts from the original drawing and re-applies the
 accumulated changes, so a long loop never drifts. `reset_sizes()` goes back to
 the drawing; `original_sizes()` and `sizes()` report before and after.
 
-`simulate()` requires the schematic to carry its own simulator directives, which
-is how a testbench drawn in the GUI normally works. For finer control,
-`d.netlist()` gives you the `.spice` file and you can drive `Ngspice` yourself.
+`d.run(tb)` runs one testbench and returns a `TestbenchRun` with its
+`measurements` and the raw `SimResult`; `d.build_deck(tb)` stops after writing
+the combined deck, which is the thing to look at when a run misbehaves.
 
-`simulations/example_sizing_loop.py` is this whole flow end to end. It is the
-one worked example in the repository; files tagged `example_*` are
-demonstrations, everything else is yours.
+`src/example_sizing_loop.py` is this whole flow end to end. Its tunables live in
+`src/example_sizing_loop.yaml`; the design targets stay with the circuit.
 
 ### From the command line
 
 ```powershell
-asz designs                                  # what is waiting in topologies/
-asz devices example_ota_5t                   # devices and their current sizes
-asz run example_ota_5t -s M1.W=16 -s M1.L=1  # size + netlist + simulate
-asz size example_ota_5t -s M5.W=12           # just write the sized schematic
-asz open example_ota_5t                      # open the sized result in the GUI
+asz designs                                  # topologies, flagging incomplete ones
+asz devices example_ota_5t                   # interface, ports, devices, specs
+asz run example_ota_5t                       # all its testbenches, headless
+asz run example_ota_5t -t diso_amp_AC        # just one
+asz run example_ota_5t -s M1.W=16 -s M1.L=1  # with sizes applied
+asz size example_ota_5t -s M5.W=12           # just write the sized circuit
+asz open example_ota_5t                      # open the result in the GUI
 asz open example_ota_5t --source             # open the original drawing instead
 ```
 
 `asz open` is the only command that opens a window.
 
-## Drawing a schematic the framework can drive
+## Drawing content the framework can drive
 
-Copy `topologies/example_ota_5t.sch` and edit it in the GUI, or follow these
-rules:
+### A topology
 
-* Devices must be sky130 symbols with `W` and `L` attributes
-  (`sky130_fd_pr/nfet_01v8.sym` and friends). Anything carrying both `W` and `L`
-  is picked up as sizable; everything else is left alone.
-* Give every device a stable instance name (`M1`, `M2`, ...). That name is the
-  key a sizing script uses, so renaming a device in the GUI renames it in the
-  script.
-* Put the simulator directives in a `code_shown` symbol
-  (*Insert* → `devices/code_shown.sym`) — the `.lib` line, `.control` block and
-  analyses. See the `COMMANDS` block in the example.
-* Save into `topologies/`. Sub-schematics and custom symbols next to it are
-  found automatically (the input directory is added to
-  `XSCHEM_USER_LIBRARY_PATH`); add further directories via
-  `workflow.library_paths` in `config.toml`.
+`topologies/<name>/` holds exactly three files: `<name>.sch`, `<name>.sym` and
+`config.yaml`. Copy `example_ota_5t/` as a starting point.
+
+* The **schematic** is the circuit only. Ports are `devices/ipin.sym`,
+  `devices/opin.sym` and `devices/iopin.sym`; use exactly one port symbol per
+  net and plain `lab_pin` labels elsewhere on the same net. No voltage sources,
+  no `code_shown` block, no `.lib` line.
+* Devices must be sky130 symbols with `W` and `L` attributes and stable instance
+  names (`M1`, `M2`, ...) -- those names are the keys a sizing script uses.
+  Anything carrying both `W` and `L` is picked up as sizable.
+* The **symbol** is the port list testbenches connect to. The order pins appear
+  in the file is the subcircuit port order.
+* `config.yaml` declares the interface, the port map, conditions and specs. The
+  example's is commented throughout.
+
+### A testbench
+
+* Instantiate the placeholder symbol for the kind of block being measured
+  (`dut_amp.sym`) and wire the stimuli to its standard ports.
+* Refer to operating conditions as parameters (`'VDD_V'`, `'CL_F'`), never
+  literals -- the framework supplies them from `config.yaml`.
+* Do not add a `.lib` line; the framework emits it.
+* End the `.control` block with `write` then `quit 0`, and echo one
+  `MEAS <key> <value>` line per measurement.
+* Name it `<in><out>_<kind>_<analysis>.sch`, e.g. `diso_amp_AC.sch`; a
+  topology's `interface` and `analyses` select it.
 
 ## Setup
 
@@ -153,11 +218,11 @@ do the `conda run` for you.
 | `asz up` / `asz down` | start / stop the container (creating it if needed) |
 | `asz shell` | interactive shell inside the container, at the repo root |
 | `asz exec -- <cmd>` | run any command in the container |
-| `asz designs` | list the schematics in the input directory |
-| `asz devices <design>` | show a design's sizable devices |
-| `asz size <design> -s M1.W=12` | apply sizes, write the sized schematic |
-| `asz run <design> [-s ...]` | size + netlist + simulate, headless |
-| `asz open <design>` | open the sized schematic in the GUI |
+| `asz designs` | list the topologies in the input directory |
+| `asz devices <design>` | show a topology: interface, ports, devices, specs |
+| `asz size <design> -s M1.W=12` | apply sizes, write the sized circuit |
+| `asz run <design> [-s ...] [-t tb]` | connect to its testbenches and simulate |
+| `asz open <design>` | open the sized circuit in the GUI |
 | `asz ngspice <netlist>` | batch simulation of a raw `.spice` file |
 | `asz netlist <sch>` | headless Xschem netlisting of any schematic |
 | `asz xschem [sch]` | open the Xschem GUI on any path |
@@ -166,7 +231,7 @@ do the `conda run` for you.
 ## Lower-level Python API
 
 ```python
-from analog_sizing import Ngspice, Xschem, Schematic, Container
+from analog_sizing import Ngspice, Xschem, Schematic, Container, symbol_pins
 
 sim = Ngspice()
 res = sim.run("path/to/a/testbench.spice")            # any netlist file
@@ -174,14 +239,15 @@ vg  = res["v(v-sweep)"]                               # numpy array
 gm  = res["@m.xm1.msky130_fd_pr__nfet_01v8[gm]"]
 res = sim.run_source(netlist_text, name="iter_017")   # generated netlist
 
-sch = Schematic("topologies/example_ota_5t.sch")              # read/write a .sch
+sch = Schematic("topologies/example_ota_5t/example_ota_5t.sch")   # read/write
 sch.set_sizes({"M1": {"W": 12, "L": 0.5}})
-sch.save("somewhere/example_ota_5t_sized.sch")
+sch.save("results/scratch/example_ota_5t_sized.sch")
 
 xs = Xschem()
-xs.netlist("topologies/example_ota_5t.sch")                   # headless
-xs.open("topologies/example_ota_5t.sch")                      # GUI
+xs.netlist("testbenches/diso_amp_AC.sch", outdir="results/scratch")   # headless
+xs.open("topologies/example_ota_5t/example_ota_5t.sch")               # GUI
 
+symbol_pins("topologies/example_ota_5t/example_ota_5t.sym")   # port order
 Container().run(["magic", "-dnull", "-noconsole", "-T", "sky130A"])
 ```
 
@@ -240,7 +306,8 @@ to one computer use either of:
 * **environment variables** -- `ANALOG_SIZING_ROOT`, `ANALOG_SIZING_CONTAINER`,
   `ANALOG_SIZING_IMAGE`, `ANALOG_SIZING_HOST_MOUNT`,
   `ANALOG_SIZING_CONTAINER_MOUNT`, `ANALOG_SIZING_PDK_ROOT`,
-  `ANALOG_SIZING_PDK`, `ANALOG_SIZING_INPUT_DIR`, `ANALOG_SIZING_OUTPUT_DIR`
+  `ANALOG_SIZING_PDK`, `ANALOG_SIZING_INPUT_DIR`,
+  `ANALOG_SIZING_TESTBENCH_DIR`, `ANALOG_SIZING_OUTPUT_DIR`
   (highest priority -- handy for CI, or for driving two containers side by side).
 
 A `config.local.toml` on a machine whose container is named differently:
@@ -278,18 +345,21 @@ default_container_mount = "/foss/designs"   # only when creating a container
 name = "sky130A"
 root = ""                                   # empty = the container's $PDK_ROOT
 fallback_root = "/foss/pdks"
+model_library = "combined/sky130.lib.spice" # the connector's .lib line
 
 [tools]
 path = "/foss/tools/bin:/foss/tools/sak"
 
 [sim]
-workdir = "simulations/results"
+workdir = "results"         # fallback for raw-netlist runs (asz ngspice <file>)
 
 [workflow]
-input_dir  = "topologies"   # where the user's drawings live
-output_dir = "results"      # where run directories are created
-sized_suffix = "_sized"
-library_paths = []          # extra symbol/sub-schematic directories
+input_dir     = "topologies"   # one folder per circuit
+testbench_dir = "testbenches"  # standard measurement setups
+output_dir    = "results"      # where run directories are created
+sized_suffix  = "_sized"
+library_paths = []             # extra symbol/sub-schematic directories
+read_only_dirs = ["lookup_tables"]
 ```
 
 ## Writing sky130 netlists
@@ -341,31 +411,30 @@ The container's `~/.spiceinit` already sets `ngbehavior=hsa` and
 ```
 config.toml                       framework configuration
 pyproject.toml                    installable package (editable into "gmid")
-scripts/setup_env.{ps1,sh}        one-time install + health check
-scripts/asz.{ps1,sh}              run the CLI without activating the env
+scripts/                          convenience wrappers around the CLI
 src/analog_sizing/
-    config.py                     config.toml loading
+    config.py                     settings, discovery, read-only path guard
     container.py                  docker lifecycle, path translation, exec
     schematic.py                  Xschem .sch reader/writer
-    workflow.py                   Design: schematic in, sized schematic out
+    connector.py                  binds a topology to a testbench
+    workflow.py                   Design: topology in, sized topology out
     ngspice.py                    batch runs -> SimResult
     rawfile.py                    ngspice .raw reader
     xschem.py                     headless netlisting + GUI launch
     cli.py                        the `asz` command
-topologies/                       input schematics drawn in the GUI
-    example_ota_5t.sch            the one worked example (tagged `example_*`)
-results/<design>/                 per-design outputs incl. the sized .sch
-simulations/example_sizing_loop.py   the worked example, end to end
-simulations/results/              outputs of raw-netlist runs
+src/example_sizing_loop.py/.yaml  the worked example sizing script
+topologies/<name>/                user content: one circuit (.sch, .sym, config.yaml)
+testbenches/                      user content: standard measurement setups
+results/<design>/                 generated outputs incl. the sized circuit
 lookup_tables/                    READ-ONLY curated sweep data
 docs/                             documentation
 ```
 
 ### What is tracked, and what is not
 
-Outputs **are** committed: sized schematics, netlists, logs, `sizes.json` and
-plots under `results/` and `simulations/results/`, so a sizing result can be
-reviewed, diffed and shared. The only generated files git ignores are `.raw`
+Outputs **are** committed: sized circuits, decks, logs, `sizes.json` and
+`measurements.json` under `results/`, so a sizing result can be reviewed,
+diffed and shared. The only generated files git ignores are `.raw`
 waveforms — large, and regenerable by re-running.
 
 ### Read-only directories
@@ -387,5 +456,8 @@ The list is `workflow.read_only_dirs` in `config.toml`.
 Exactly one example flow ships with the repository, tagged with an `example_`
 prefix so it is obvious what is a demonstration and what is real work:
 
-* `topologies/example_ota_5t.sch` — the input schematic (a 5T OTA testbench);
-* `simulations/example_sizing_loop.py` — the script that sizes it.
+* `topologies/example_ota_5t/` — the input circuit, symbol and config.yaml
+  (a 5-transistor OTA);
+* `testbenches/diso_amp_AC.sch` and `diso_amp_OP.sch` — the measurement
+  setups its `config.yaml` selects;
+* `src/example_sizing_loop.py` + `.yaml` — the script that sizes it.

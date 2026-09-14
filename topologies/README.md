@@ -1,26 +1,53 @@
 # Topologies
 
-**Input directory.** Draw a testbench in the Xschem GUI and save it here; the
-automation picks it up from this folder by name.
+**User content only.** One folder per circuit, drawn by you in the Xschem GUI.
+The framework reads these files and never writes to them.
 
-```powershell
-asz designs                    # list what is here
-asz devices example_ota_5t     # sizable devices of one design
-asz run example_ota_5t         # netlist + simulate it, headless
+```
+topologies/<name>/
+    <name>.sch      the circuit alone
+    <name>.sym      its symbol
+    config.yaml     what it is, and what it must achieve
 ```
 
-Files here are **never modified** by the framework. Sized copies are written to
-`results/<design>/<design>_sized.sch`.
+### `<name>.sch` — the circuit
 
-`example_ota_5t.sch` is the single worked example shipped with the repo — a
-5-transistor OTA testbench. Files named `example_*` are demonstrations; copy one
-as the starting point for a real design.
+Devices, wiring, ports and default device parameters. **Nothing else**: no
+voltage sources, no stimuli, no `.control` block, no `.lib` line, no measurement
+commands. Those belong to the testbenches, so the same circuit can be measured
+by any of them.
 
-A schematic the framework can drive needs:
+* Ports are `devices/ipin.sym`, `devices/opin.sym` and `devices/iopin.sym` —
+  signals in, signals out, and supply rails. Use exactly one port symbol per
+  net; plain `lab_pin` labels elsewhere on the same net.
+* Devices need stable instance names (`M1`, `M2`, …). Those names are the keys a
+  sizing script uses, so renaming one in the GUI renames it in the script.
+* Anything carrying both `W` and `L` is picked up as sizable.
 
-* sky130 device symbols with `W`/`L` attributes and stable instance names
-  (`M1`, `M2`, ...) — those names are the keys a sizing script uses;
-* a `devices/code_shown.sym` block with the `.lib` line and the `.control`
-  analyses, so the netlist is self-contained.
+### `<name>.sym` — the symbol
 
-Details and gotchas: [../docs/framework.md](../docs/framework.md).
+The port list testbenches connect to. **The order the pins appear in this file
+is the subcircuit port order**, which is why the framework reads it rather than
+guessing. Draw it in Xschem (*Symbol → Make symbol from schematic* gives you a
+starting point).
+
+### `config.yaml` — the design data
+
+Declares the interface (which decides which testbenches apply), the port map
+that binds this circuit to them, the operating conditions, and the target
+specifications. See `example_ota_5t/config.yaml`, which is commented throughout.
+
+## Working with them
+
+```powershell
+asz designs                    # list topologies, flagging incomplete ones
+asz devices example_ota_5t     # interface, ports, devices, specs
+asz run example_ota_5t         # connect to its testbenches and simulate
+```
+
+`example_ota_5t/` is the single worked example shipped with the repo — a
+5-transistor OTA. Files and folders named `example_*` are demonstrations; copy
+one as the starting point for a real design.
+
+Sized copies are written to `results/<name>/`, never here.
+Details: [../docs/framework.md](../docs/framework.md).
