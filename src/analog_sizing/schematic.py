@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterator, Mapping
 
+from .fsutil import write_text
+
 __all__ = ["Schematic", "Instance", "SchematicError", "format_value"]
 
 
@@ -395,8 +397,7 @@ class Schematic:
         """
         target = Path(path).resolve() if path else self.path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(self.dumps(), encoding="utf-8", newline="\n")
-        return target
+        return write_text(target, self.dumps())
 
     def reload(self) -> "Schematic":
         """Re-read from disk, discarding queued edits."""

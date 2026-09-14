@@ -25,8 +25,9 @@ so one circuit can be measured by every applicable testbench and one testbench
 serves every circuit.
 
 Because biasing lives in the circuit, a bias source is tunable exactly like a
-device size, and a sizing loop can search the operating point alongside the
-geometry.
+device size: a sizing config names `INSTANCE.PARAM` targets, so the loop searches
+the operating point alongside the geometry and the value drawn in the `.sch` is
+only a default.
 
 Your drawings are never modified: sized copies go to their own run directory
 alongside the decks, logs, measurements and a record of what changed.
@@ -65,9 +66,16 @@ if d.meets_specs():
     pngs = d.plot()             # results/example_ota_5t/plots/*.png
 ```
 
-Two scripts are the whole flow end to end: `src/example_sizing_loop.py` searches
-for sizes that meet the specs, then `src/example_plot_best.py` re-simulates what
-it settled on and writes annotated measurement plots.
+Two scripts are the whole flow end to end. Both take a sizing config, so the
+same code sizes any topology:
+
+```powershell
+python src/example_sizing_loop.py                         # example_ota_5t
+python src/example_plot_best.py
+
+python src/example_sizing_loop.py src/cs_amp_sizing.yaml  # cs_amp
+python src/example_plot_best.py src/cs_amp_sizing.yaml
+```
 
 ## Units
 
@@ -91,8 +99,8 @@ number already in that unit — so the ngspice log, `measurements.json`, a
 | `testbenches/` | **user content** — standard measurement setups and DUT placeholder symbols |
 | `results/<name>/` | generated: sized circuit, decks, logs, measurements, `plots/` |
 | `src/analog_sizing/` | the framework |
-| `src/example_sizing_loop.py` | the worked example sizing script (`.yaml` holds its tunables) |
-| `src/example_plot_best.py` | re-simulates the sized design and plots the measurements |
+| `src/example_sizing_loop.py` | the sizing loop; `*_sizing.yaml` / `example_sizing_loop.yaml` hold what to sweep |
+| `src/example_plot_best.py` | re-simulates the chosen design and plots the measurements |
 | `scripts/` | convenience wrappers around the CLI |
 | `lookup_tables/` | **read-only** curated sweep data; the framework never writes here |
 | `docs/` | documentation |

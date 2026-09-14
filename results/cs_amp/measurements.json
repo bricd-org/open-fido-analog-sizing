@@ -38,6 +38,10 @@
     },
     "vnoise_nv_rthz": {
       "max": 400
+    },
+    "vout_v": {
+      "min": 0.4,
+      "max": 1.4
     }
   },
   "specs_met": {
@@ -45,7 +49,8 @@
     "gbw_mhz": true,
     "pm_deg": true,
     "power_uw": true,
-    "vnoise_nv_rthz": false
+    "vnoise_nv_rthz": false,
+    "vout_v": false
   },
   "units": {
     "gain_db": "dB",

@@ -12,9 +12,6 @@ objective:
   maximize: gbw_mhz
 
 # The search space. Every combination is tried, in order.
-#
-# Biasing belongs to the circuit, so the tail reference is a topology instance
-# like any other and can be searched alongside the geometry.
 sweep:
   input_pair_w: [4, 8, 16, 24]
   input_pair_l: [0.5]
@@ -22,4 +19,18 @@ sweep:
   load_l: [1.0, 2.0]
   tail_w: [24]
   tail_l: [1.0]
-  tail_bias_v: [0.70, 0.75, 0.80]
+  tail_bias_v: [0.65, 0.70, 0.75, 0.80]
+
+# Which instance parameters each swept variable drives, as INSTANCE.PARAM.
+# One variable can drive several instances, which is how a matched pair stays
+# matched. Biasing belongs to the circuit, so the tail reference V1 is reached
+# the same way as a device dimension -- whatever value the .sch carries is only
+# a default, and the loop overrides it.
+apply:
+  input_pair_w: [M1.W, M2.W]
+  input_pair_l: [M1.L, M2.L]
+  load_w: [M3.W, M4.W]
+  load_l: [M3.L, M4.L]
+  tail_w: [M5.W]
+  tail_l: [M5.L]
+  tail_bias_v: [V1.value]

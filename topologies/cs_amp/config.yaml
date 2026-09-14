@@ -45,3 +45,6 @@ specs:
     max: 1000
   vnoise_nv_rthz:       # input-referred noise density at 1 kHz, nV/sqrt(Hz)
     max: 400
+  vout_v:               # output operating point must sit inside the rails with
+    min: 0.4            # headroom left for signal swing -- with an ideal current
+    max: 1.4            # source load, a bad bias simply runs the node past VDD

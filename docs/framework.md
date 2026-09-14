@@ -139,12 +139,15 @@ d.set_sizes({"M1": {"W": 24}, "V1": {"value": 0.75}})   # geometry and bias
 asz run cs_amp -s M1.W=2 -s I0.value=30u
 ```
 
-A sizing loop can therefore search the operating current alongside the geometry,
-which is usually where the interesting trade sits. In the worked example,
-raising the OTA's tail reference from 0.70 V to 0.80 V trades gain (35.7 dB ->
-23.0 dB) for bandwidth (68 MHz -> 125 MHz) and power (85 uW -> 227 uW).
+A sizing loop therefore searches the operating point alongside the geometry,
+which is usually where the interesting trade sits — and it means the value drawn
+in the `.sch` is only a default that the loop overrides, so a poor default costs
+nothing. In the worked example, raising the OTA's tail reference from 0.70 V to
+0.80 V trades gain (35.7 dB -> 23.0 dB) for bandwidth (68 MHz -> 125 MHz) and
+power (85 uW -> 227 uW).
 
-`asz devices <design>` lists these instances under *bias*.
+`asz devices <design>` lists these instances under *bias*. See
+[Sizing configs](#sizing-configs) for how a sweep reaches them.
 
 ### The measurement contract
 
@@ -211,8 +214,8 @@ the drawing; `original_sizes()` and `sizes()` report before and after.
 `measurements` and the raw `SimResult`; `d.build_deck(tb)` stops after writing
 the combined deck, which is the thing to look at when a run misbehaves.
 
-`src/example_sizing_loop.py` is this whole flow end to end. Its tunables live in
-`src/example_sizing_loop.yaml`; the design targets stay with the circuit.
+`src/example_sizing_loop.py` is this whole flow end to end; see
+[Sizing configs](#sizing-configs). The design targets stay with the circuit.
 
 ### From the command line
 
@@ -334,6 +337,50 @@ Styling is [scienceplots](https://github.com/garrettj403/SciencePlots) with
   `MEAS <key> <value>` line per measurement.
 * Name it `<in><out>_<kind>_<analysis>.sch`, e.g. `diso_amp_AC.sch`; a
   topology's `interface` and `analyses` select it.
+
+## Sizing configs
+
+A sizing run is described by a YAML file handed to the loop script:
+
+```powershell
+python src/example_sizing_loop.py                         # example_ota_5t
+python src/example_sizing_loop.py src/cs_amp_sizing.yaml  # cs_amp
+python src/example_plot_best.py src/cs_amp_sizing.yaml    # then plot it
+```
+
+```yaml
+design: cs_amp
+objective:
+  maximize: gbw_mhz
+sweep:
+  device_w: [1, 2, 4, 8]
+  device_l: [0.15, 0.5]
+  bias_i:   [10u, 20u, 30u, 50u]
+apply:
+  device_w: [M1.W]
+  device_l: [M1.L]
+  bias_i:   [I0.value]
+```
+
+`sweep` is the search space; `apply` says which instance parameters each variable
+drives, as `INSTANCE.PARAM`. Nothing about the circuit is hard-coded in Python,
+so the same script sizes any topology.
+
+Two things follow from naming targets this way:
+
+* One variable can drive several instances, which is how a matched pair stays
+  matched — `input_pair_w: [M1.W, M2.W]`.
+* **A bias source is reached exactly like a device dimension**, because it is
+  just another instance with a parameter. `bias_i: [I0.value]` searches the
+  operating current; `tail_bias_v: [V1.value]` searches a gate reference. The
+  value in the `.sch` is only a starting point.
+
+A sweep variable with no `apply` entry, or an `apply` target that is not
+`INSTANCE.PARAM`, is an error rather than a silently ignored line.
+
+The *design targets* stay with the circuit in `topologies/<design>/config.yaml`;
+the loop asks the framework whether each candidate meets them, and keeps the
+best of those that do.
 
 ## Setup
 
@@ -570,8 +617,10 @@ src/analog_sizing/
     rawfile.py                    ngspice .raw reader
     xschem.py                     headless netlisting + GUI launch
     cli.py                        the `asz` command
-src/example_sizing_loop.py/.yaml  the worked example sizing script
-src/example_plot_best.py          re-simulate the sized design and plot it
+src/example_sizing_loop.py        the sizing loop (takes a config path)
+src/example_sizing_loop.yaml      sizing config for example_ota_5t
+src/cs_amp_sizing.yaml            sizing config for cs_amp
+src/example_plot_best.py          re-simulate the chosen design and plot it
 topologies/<name>/                user content: one circuit (.sch, .sym, config.yaml)
 testbenches/                      user content: standard measurement setups
 results/<design>/                 generated outputs incl. the sized circuit

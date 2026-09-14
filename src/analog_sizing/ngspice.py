@@ -12,6 +12,7 @@ import numpy as np
 
 from .config import Config, get_config
 from .container import Container, ExecResult
+from .fsutil import write_text
 from .rawfile import RawPlot, read_raw
 
 __all__ = ["Ngspice", "NgspiceError", "SimResult"]
@@ -185,7 +186,7 @@ class Ngspice:
         out_dir = self.cfg.sim_workdir
         out_dir.mkdir(parents=True, exist_ok=True)
         path = self.cfg.check_writable(out_dir / f"{name}.spice")
-        path.write_text(netlist_text, encoding="utf-8", newline="\n")
+        write_text(path, netlist_text)
         kwargs.setdefault("workdir", out_dir)
         return self.run(path, **kwargs)
 

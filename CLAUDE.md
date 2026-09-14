@@ -38,6 +38,7 @@ There is **no test suite**. Verification is:
 
 1. `asz doctor` — must print "all checks passed";
 2. `conda run -n gmid --no-capture-output python src/example_sizing_loop.py`
+   (add `src/cs_amp_sizing.yaml` for the other circuit)
    — searches 16 candidates. At default sizes the circuit gives ~38.4 dB gain,
    Vout ~0.596 V and 859 nV/√Hz. The noise spec is the binding constraint: only
    the widest input pair meets 400 nV/√Hz, and the best is ~104.5 MHz GBW at
@@ -73,8 +74,12 @@ Design (workflow.py)      topology folder in -> sized circuit + measurements out
   stay in the testbench.
 - Bias instances are tunable like device sizes: `set_sizes({"V1": {"value":
   0.75}})`, `asz run cs_amp -s I0.value=30u`. `Design.bias` lists them and
-  `asz devices` shows them under *bias*. A sizing loop should search them
-  alongside the geometry.
+  `asz devices` shows them under *bias*. A sizing loop searches them
+  alongside the geometry, so the value drawn in the `.sch` is only a default.
+- Sizing runs are described by a YAML config (`src/*_sizing.yaml`,
+  `src/example_sizing_loop.yaml`) with `sweep` plus an `apply` map naming
+  `INSTANCE.PARAM` targets. Nothing circuit-specific is hard-coded in the
+  loop script; both scripts take the config path as argv[1].
 - `testbenches/<tb>.sch` — **standard measurement setups**, circuit-agnostic.
   They instantiate a generic placeholder symbol (`dut_amp.sym`) as the DUT.
 
@@ -265,6 +270,18 @@ Python API.
 
 Newest first. Add an entry for every change to structure, contracts or
 conventions, with the commit that made it.
+
+### Sweeps became data-driven
+- **`apply` map.** A sizing config now names `INSTANCE.PARAM` targets, so the
+  loop script is circuit-agnostic and bias sources are swept like geometry.
+  Added `src/cs_amp_sizing.yaml`; both scripts take a config path.
+- **`fsutil.write_text`.** Every host-side write retries: a file the
+  container just wrote can be briefly locked, and Windows then reports
+  `OSError: [Errno 22]` on a perfectly valid path, killing a long search
+  partway through.
+- Added a `vout_v` spec to `topologies/cs_amp/config.yaml` — with an ideal
+  current-source load a bad bias runs the output past VDD, and without an
+  operating-point bound the search cannot tell that apart from a good design.
 
 ### Biasing moved into the circuit
 - **Phase-margin fix.** `diso_amp_AC` and `siso_amp_AC` now measure phase

@@ -1,13 +1,17 @@
 """Re-simulate the design the search chose, and plot the measurements.
 
 This is the step after `example_sizing_loop.py`: the loop searches, this script
-takes the sizes it settled on, runs every testbench one final time, and turns
+takes the values it settled on, runs every testbench one final time, and turns
 the swept data into annotated plots.
 
-    conda run -n gmid --no-capture-output python src/example_sizing_loop.py
-    conda run -n gmid --no-capture-output python src/example_plot_best.py
+    python src/example_sizing_loop.py                        # the OTA
+    python src/example_plot_best.py
 
-The sizes come from ``results/<design>/best_sizes.json``, which only the sizing
+    python src/example_sizing_loop.py src/cs_amp_sizing.yaml # the CS stage
+    python src/example_plot_best.py src/cs_amp_sizing.yaml
+
+It takes the same config the loop was given, so it plots the same design. The
+values come from ``results/<design>/best_sizes.json``, which only the sizing
 loop writes. Reading ``sizes.json`` instead would be wrong: every ``asz run``
 and ``asz plot`` overwrites that with whatever it just simulated, so it stops
 describing the search result as soon as anything else touches the design.
@@ -25,12 +29,12 @@ import yaml
 
 from analog_sizing import Design, DesignError, format_value
 
-CONFIG = Path(__file__).parent / "example_sizing_loop.yaml"
+DEFAULT_CONFIG = Path(__file__).parent / "example_sizing_loop.yaml"
 BEST_RECORD = "best_sizes.json"
 
 
-def best_sizes(design: Design) -> tuple[dict, dict]:
-    """The sizes the loop settled on, plus the rest of its record."""
+def best_values(design: Design) -> tuple[dict, dict]:
+    """The values the loop settled on, plus the rest of its record."""
     record = design.workdir / BEST_RECORD
     if not record.is_file():
         raise DesignError(
@@ -41,15 +45,16 @@ def best_sizes(design: Design) -> tuple[dict, dict]:
     data = json.loads(record.read_text(encoding="utf-8"))
     sizes = data.get("sizes")
     if not sizes:
-        raise DesignError(f"{record} records no sizes; re-run the sizing loop.")
+        raise DesignError(f"{record} records no values; re-run the sizing loop.")
     return sizes, data
 
 
-def main() -> int:
-    settings = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+def main(argv: list[str]) -> int:
+    config = Path(argv[1]) if len(argv) > 1 else DEFAULT_CONFIG
+    settings = yaml.safe_load(config.read_text(encoding="utf-8"))
     design = Design(settings["design"])
 
-    sizes, record = best_sizes(design)
+    sizes, record = best_values(design)
     print(f"{design.name}: re-simulating the design the search chose "
           f"({record.get('chosen', 'time unknown')})")
     print(f"  objective: {record.get('objective')}  at  {record.get('point')}")
@@ -85,4 +90,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv))

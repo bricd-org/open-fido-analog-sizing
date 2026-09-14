@@ -52,6 +52,7 @@ from .connector import (
     symbol_pins,
 )
 from .container import Container
+from .fsutil import write_text
 from .ngspice import Ngspice, SimResult
 from .schematic import Instance, Schematic, SchematicError, format_value
 from .units import unit_for
@@ -294,7 +295,8 @@ class Design:
 
     def _write_records(self) -> None:
         self.workdir.mkdir(parents=True, exist_ok=True)
-        (self.workdir / "sizes.json").write_text(
+        write_text(
+            self.workdir / "sizes.json",
             json.dumps(
                 {
                     "design": self.name,
@@ -307,11 +309,10 @@ class Design:
                 },
                 indent=2,
             ),
-            encoding="utf-8",
-            newline="\n",
         )
         if self._last:
-            (self.workdir / "measurements.json").write_text(
+            write_text(
+                self.workdir / "measurements.json",
                 json.dumps(
                     {
                         "design": self.name,
@@ -330,8 +331,6 @@ class Design:
                     },
                     indent=2,
                 ),
-                encoding="utf-8",
-                newline="\n",
             )
 
     # ------------------------------------------------------------------
@@ -367,8 +366,7 @@ class Design:
             title=f"{self.name} on {testbench}",
         )
         deck = self.cfg.check_writable(self.workdir / f"{testbench}.spice")
-        deck.write_text(deck_text, encoding="utf-8", newline="\n")
-        return deck
+        return write_text(deck, deck_text)
 
     def run(self, testbench: str, *, check: bool = True) -> TestbenchRun:
         """Build and simulate one testbench against the current sizes."""
