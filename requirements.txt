@@ -1,0 +1,4 @@
+# Python packages needed for this project.
+
+numpy
+matplotlib
