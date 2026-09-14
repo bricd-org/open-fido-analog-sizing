@@ -9,7 +9,7 @@ design: example_ota_5t
 objective:
   # Among the candidates that meet every spec, keep the one with the largest
   # value of this measurement.
-  maximize: gbw_hz
+  maximize: gbw_mhz
 
 # The search space. Every combination is tried, in order.
 sweep:

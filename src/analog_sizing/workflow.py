@@ -53,6 +53,7 @@ from .connector import (
 from .container import Container
 from .ngspice import Ngspice, SimResult
 from .schematic import Instance, Schematic, SchematicError, format_value
+from .units import unit_for
 from .xschem import Xschem
 
 __all__ = ["Design", "DesignError", "TestbenchRun", "list_designs"]
@@ -288,6 +289,10 @@ class Design:
                             k: dict(v) for k, v in self.topology.specs.items()
                         },
                         "specs_met": self.topology.check_specs(self.measurements()),
+                        "units": {
+                            key: (unit_for(key).symbol if unit_for(key) else "")
+                            for key in self.measurements()
+                        },
                     },
                     indent=2,
                 ),

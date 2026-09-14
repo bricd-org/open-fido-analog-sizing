@@ -33,6 +33,7 @@ from .container import Container, ContainerError
 from .ngspice import Ngspice, NgspiceError
 from .rawfile import read_raw
 from .schematic import SchematicError
+from .units import format_value, unit_for
 from .connector import ConnectorError
 from .workflow import Design, DesignError, list_designs
 from .xschem import Xschem, XschemError
@@ -223,13 +224,19 @@ def _report(design: Design, runs) -> None:
         status = "ok" if run.ok else f"FAILED (exit {run.result.returncode})"
         print(f"  {name:<20} {status}")
         for key, value in run.measurements.items():
-            print(f"    {key:<12} {value:>14.6g}")
+            unit = unit_for(key)
+            print(f"    {key:<20} {value:>13.6g} {unit.symbol if unit else ''}")
     verdict = design.specs_met()
     if verdict:
         print("  specs:")
         for key, met in verdict.items():
-            bound = " ".join(f"{k}={v}" for k, v in design.topology.specs[key].items())
-            print(f"    {key:<12} {'PASS' if met else 'FAIL'}   ({bound})")
+            bound = " ".join(
+                format_value(key, float(v)) + f" {k}"
+                for k, v in design.topology.specs[key].items()
+            )
+            print(f"    {key:<20} {'PASS' if met else 'FAIL'}   "
+                  f"(measured {format_value(key, design.measurements()[key])}, "
+                  f"limit {bound})")
 
 
 def cmd_size(args: argparse.Namespace) -> int:

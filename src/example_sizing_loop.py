@@ -18,12 +18,11 @@ same.
 from __future__ import annotations
 
 import itertools
-import json
 from pathlib import Path
 
 import yaml
 
-from analog_sizing import Design
+from analog_sizing import Design, format_value
 
 CONFIG = Path(__file__).with_suffix(".yaml")
 
@@ -72,12 +71,14 @@ def main() -> None:
         if met and (best is None or score > best[1].get(objective, float("-inf"))):
             best, flag = (dict(point), dict(measured)), "  <- best so far"
 
+        nan = float("nan")
         print(
             f"[{i:02d}] Win={point['input_pair_w']:>2} Lload={point['load_l']:>3} "
-            f"| gain {measured.get('gain_db', float('nan')):5.1f} dB"
-            f"  GBW {measured.get('gbw_hz', float('nan'))/1e6:6.2f} MHz"
-            f"  PM {measured.get('pm_deg', float('nan')):5.1f} deg"
-            f"  P {measured.get('power_w', float('nan'))*1e6:6.1f} uW"
+            f"| gain {measured.get('gain_db', nan):5.1f} dB"
+            f"  GBW {measured.get('gbw_mhz', nan):6.2f} MHz"
+            f"  PM {measured.get('pm_deg', nan):5.1f} deg"
+            f"  P {measured.get('power_uw', nan):6.1f} uW"
+            f"  Vn {measured.get('vnoise_nv_rthz', nan):6.1f} nV/rtHz"
             f"  {'specs met' if met else 'specs NOT met'}{flag}"
         )
 
@@ -92,8 +93,9 @@ def main() -> None:
     sized = design.save()
 
     print()
-    print(f"best ({objective} = {measured[objective]:.4g}): {point}")
-    print(json.dumps(design.measurements(), indent=2))
+    print(f"best ({objective} = {format_value(objective, measured[objective])}): {point}")
+    for key, value in design.measurements().items():
+        print(f"  {key:<20} {format_value(key, value)}")
     print(f"sized circuit : {sized}")
     print(f"run directory : {design.workdir}")
     print(f"view it with  : asz open {design.name}")

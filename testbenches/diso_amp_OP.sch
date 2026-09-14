@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 T {diso_amp_OP -- differential-input single-ended-output amplifier, operating point} 60 -560 0 0 0.6 0.6 {}
-T {measures: isup_a, power_w, vout_v} 60 -535 0 0 0.4 0.4 {}
+T {measures: isup_ua [uA], power_uw [uW], vout_v [V]} 60 -535 0 0 0.4 0.4 {}
 N 380 -330 320 -330 {}
 N 380 -300 320 -300 {}
 N 380 -270 320 -270 {}
@@ -54,13 +54,14 @@ value=".control
   save all
   op
 
-  * DC operating point and supply power
-  let isup   = abs(i(vsup))
-  let power_w = isup * v(VDD)
+  * supply current [uA], supply power [uW], output operating point [V]
+  let isup    = abs(i(vsup))
+  let isup_ua = isup * 1e6
+  let power_uw = isup * v(VDD) * 1e6
   let vout_v  = v(OUT)
 
-  echo MEAS isup_a $&isup
-  echo MEAS power_w $&power_w
+  echo MEAS isup_ua $&isup_ua
+  echo MEAS power_uw $&power_uw
   echo MEAS vout_v $&vout_v
 
   write

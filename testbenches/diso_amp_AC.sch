@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 T {diso_amp_AC -- differential-input single-ended-output amplifier, AC analysis} 60 -560 0 0 0.6 0.6 {}
-T {measures: gain_db, gbw_hz, pm_deg} 60 -535 0 0 0.4 0.4 {}
+T {measures: gain_db [dB], gbw_mhz [MHz], pm_deg [deg]} 60 -535 0 0 0.4 0.4 {}
 N 380 -330 320 -330 {}
 N 380 -300 320 -300 {}
 N 380 -270 320 -270 {}
@@ -54,15 +54,16 @@ value=".control
   save all
   ac dec 40 1 1G
 
-  * DC gain, gain-bandwidth product and phase margin
+  * open-loop gain [dB], gain-bandwidth product [MHz], phase margin [deg]
   let gph_deg = 180/pi * ph(v(OUT))
-  meas ac gain_db  find vdb(OUT) at=1
-  meas ac gbw_hz   when vdb(OUT)=0
-  meas ac ph_ugb   find gph_deg when vdb(OUT)=0
-  let pm_deg = 180 + ph_ugb
+  meas ac gain_db find vdb(OUT) at=1
+  meas ac gbw_hz  when vdb(OUT)=0
+  meas ac ph_ugb  find gph_deg when vdb(OUT)=0
+  let gbw_mhz = gbw_hz / 1e6
+  let pm_deg  = 180 + ph_ugb
 
   echo MEAS gain_db $&gain_db
-  echo MEAS gbw_hz $&gbw_hz
+  echo MEAS gbw_mhz $&gbw_mhz
   echo MEAS pm_deg $&pm_deg
 
   write
