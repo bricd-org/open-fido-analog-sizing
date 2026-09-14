@@ -1,4 +1,4 @@
-"""Re-simulate the sized design once more and plot the measurements.
+"""Re-simulate the design the search chose, and plot the measurements.
 
 This is the step after `example_sizing_loop.py`: the loop searches, this script
 takes the sizes it settled on, runs every testbench one final time, and turns
@@ -7,9 +7,10 @@ the swept data into annotated plots.
     conda run -n gmid --no-capture-output python src/example_sizing_loop.py
     conda run -n gmid --no-capture-output python src/example_plot_best.py
 
-The sizes come from ``results/<design>/sizes.json``, which the loop wrote, so
-what gets plotted is exactly what was chosen -- no re-running of the search and
-no chance of plotting a different circuit than the one that was picked.
+The sizes come from ``results/<design>/best_sizes.json``, which only the sizing
+loop writes. Reading ``sizes.json`` instead would be wrong: every ``asz run``
+and ``asz plot`` overwrites that with whatever it just simulated, so it stops
+describing the search result as soon as anything else touches the design.
 
 PNGs land in ``results/<design>/plots/``.
 """
@@ -25,11 +26,12 @@ import yaml
 from analog_sizing import Design, DesignError, format_value
 
 CONFIG = Path(__file__).parent / "example_sizing_loop.yaml"
+BEST_RECORD = "best_sizes.json"
 
 
-def sized_sizes(design: Design) -> dict[str, dict[str, str]]:
-    """The sizes the loop settled on, read back from its record."""
-    record = design.workdir / "sizes.json"
+def best_sizes(design: Design) -> tuple[dict, dict]:
+    """The sizes the loop settled on, plus the rest of its record."""
+    record = design.workdir / BEST_RECORD
     if not record.is_file():
         raise DesignError(
             f"{record} does not exist yet.\n"
@@ -37,15 +39,20 @@ def sized_sizes(design: Design) -> dict[str, dict[str, str]]:
             "design that search settled on."
         )
     data = json.loads(record.read_text(encoding="utf-8"))
-    return data.get("final_sizes") or {}
+    sizes = data.get("sizes")
+    if not sizes:
+        raise DesignError(f"{record} records no sizes; re-run the sizing loop.")
+    return sizes, data
 
 
 def main() -> int:
     settings = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     design = Design(settings["design"])
 
-    sizes = sized_sizes(design)
-    print(f"{design.name}: re-simulating the sized design")
+    sizes, record = best_sizes(design)
+    print(f"{design.name}: re-simulating the design the search chose "
+          f"({record.get('chosen', 'time unknown')})")
+    print(f"  objective: {record.get('objective')}  at  {record.get('point')}")
     for instance, params in sizes.items():
         print(f"  {instance:<4} " + " ".join(f"{k}={v}" for k, v in params.items()))
     design.set_sizes(sizes)
@@ -56,10 +63,9 @@ def main() -> int:
         status = "ok" if run.ok else f"FAILED (exit {run.result.returncode})"
         print(f"  {testbench:<20} {status}")
 
-    measured = design.measurements()
     verdict = design.specs_met()
     print()
-    for key, value in measured.items():
+    for key, value in design.measurements().items():
         mark = ""
         if key in verdict:
             mark = "  PASS" if verdict[key] else "  FAIL"
@@ -69,12 +75,13 @@ def main() -> int:
     plots = design.plot()
     print()
     if not plots:
-        print("no plots produced -- no analysis with a plotter reported data")
+        print("no plots produced -- no analysis with a plotter reported data",
+              file=sys.stderr)
         return 1
     print(f"plots written to {design.plot_dir}")
     for path in plots:
         print(f"  {path.name}")
-    return 0 if design.meets_specs() else 0
+    return 0
 
 
 if __name__ == "__main__":

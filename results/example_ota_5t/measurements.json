@@ -10,18 +10,18 @@
   },
   "measurements": {
     "diso_amp_AC": {
-      "gain_db": 38.3526,
-      "gbw_mhz": 17.6559,
-      "pm_deg": 87.8676
+      "gain_db": 31.697,
+      "gbw_mhz": 104.455,
+      "pm_deg": 80.9348
     },
     "diso_amp_OP": {
-      "isup_ua": 13.0464,
-      "power_uw": 23.4836,
-      "vout_v": 0.596
+      "isup_ua": 84.7774,
+      "power_uw": 152.599,
+      "vout_v": 0.400774
     },
     "diso_amp_NOISE": {
-      "vnoise_nv_rthz": 858.775,
-      "vnoise_rms_uv_rms": 1168.88
+      "vnoise_nv_rthz": 339.064,
+      "vnoise_rms_uv_rms": 398.929
     }
   },
   "specs": {
@@ -43,10 +43,10 @@
   },
   "specs_met": {
     "gain_db": true,
-    "gbw_mhz": false,
+    "gbw_mhz": true,
     "pm_deg": true,
     "power_uw": true,
-    "vnoise_nv_rthz": false
+    "vnoise_nv_rthz": true
   },
   "units": {
     "gain_db": "dB",

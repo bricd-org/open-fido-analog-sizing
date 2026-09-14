@@ -12,9 +12,9 @@ results/<design>/
     <testbench>.spice       the combined deck actually simulated
     <testbench>.log         ngspice log, including the MEAS lines
     <testbench>.raw         waveforms (not committed -- regenerate by re-running)
-    sizes.json              sizes applied, and the ones they replaced
-    measurements.json       what each testbench reported, its units, and the
-                            spec verdict
+    sizes.json              sizes the LAST run used (any run overwrites this)
+    measurements.json       what the LAST run measured, its units, spec verdict
+    best_sizes.json         what the sizing loop chose (only the loop writes it)
     plots/<testbench>.png   annotated measurement plots
 ```
 

@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+**Keep this file current.** Every change to the project's structure, contracts
+or conventions is recorded in the [Change log](#change-log) at the bottom, and
+the relevant section above is updated in the same commit.
+
 ## What this is
 
 LLM-assisted analog circuit sizing. Python runs on the **host** in a conda
@@ -25,6 +29,7 @@ asz designs                  # topologies, flagging incomplete ones
 asz devices example_ota_5t   # interface, ports, devices, specs
 asz run example_ota_5t       # connect to its testbenches and simulate, headless
 asz run example_ota_5t -t diso_amp_AC -s M1.W=16   # one testbench, with sizes
+asz plot example_ota_5t      # simulate and write annotated plots to results/<d>/plots/
 asz open example_ota_5t      # the ONLY command that opens a GUI window
 asz exec -- <cmd>            # run anything inside the container
 ```
@@ -33,9 +38,12 @@ There is **no test suite**. Verification is:
 
 1. `asz doctor` — must print "all checks passed";
 2. `conda run -n gmid --no-capture-output python src/example_sizing_loop.py`
-   — the full flow over 16 candidates. At default sizes the circuit gives
-   ~38.4 dB gain and Vout ~0.596 V; the best candidate meeting every spec is
-   ~104 MHz GBW at ~31.7 dB, ~81° PM, ~153 µW.
+   — searches 16 candidates. At default sizes the circuit gives ~38.4 dB gain,
+   Vout ~0.596 V and 859 nV/√Hz. The noise spec is the binding constraint: only
+   the widest input pair meets 400 nV/√Hz, and the best is ~104.5 MHz GBW at
+   ~31.7 dB, ~80.9° PM, ~153 µW, ~339 nV/√Hz.
+3. `conda run -n gmid --no-capture-output python src/example_plot_best.py`
+   — re-simulates that design and writes two PNGs.
 
 After editing `pyproject.toml` dependencies, re-run `setup_env`. Editing files
 under `src/` needs no reinstall (editable install).
@@ -47,7 +55,9 @@ Design (workflow.py)      topology folder in -> sized circuit + measurements out
   ├── Connector (connector.py)   binds a topology to a standard testbench
   ├── Schematic (schematic.py)   parse/rewrite Xschem .sch parameters
   ├── Xschem (xschem.py)         headless netlisting, GUI launch
-  └── Ngspice (ngspice.py)       batch runs -> SimResult (rawfile.py parses .raw)
+  ├── Ngspice (ngspice.py)       batch runs -> SimResult (rawfile.py parses .raw)
+  ├── units.py                   default units; the registry behind every key
+  └── plotting.py                annotated measurement plots, one per analysis
         └── Container (container.py)   docker exec + host<->container paths
               └── Config (config.py) / paths.py   discovery and settings
 ```
@@ -76,6 +86,8 @@ Consequences worth remembering:
 - The `.lib` line is emitted by the framework, never by a testbench.
 - Operating conditions reach testbenches as `.param` names from
   `conditions:` — testbenches refer to `'VDD_V'`, `'CL_F'`, never literals.
+- Constants describing *the measurement* rather than the design (a noise spot
+  frequency, say) live in the testbench's own `.control` block.
 - Testbench names are derived: `<si|di><so|do>_<kind>_<analysis>`, from
   `interface.input`/`output`/`kind` and `analyses` in `config.yaml`.
 
@@ -84,6 +96,32 @@ Consequences worth remembering:
 A testbench echoes `MEAS <key> <value>` lines; `parse_measurements()` harvests
 them from the ngspice log and `TopologyConfig.check_specs()` compares them to
 `specs:`. Adding a measurement needs no framework change.
+
+**The value must already be in the project's default unit, and the key must name
+that unit.** Nothing rescales it afterwards.
+
+### Units
+
+| quantity | unit | key suffix |
+| --- | --- | --- |
+| gain, CMRR, PSRR | dB | `_db` |
+| gain-bandwidth product | MHz | `_mhz` |
+| power | microwatt | `_uw` |
+| voltage noise density | nV/√Hz | `_nv_rthz` |
+| current noise density | pA/√Hz | `_pa_rthz` |
+
+`units.py` maps a key to its symbol, its factor to SI, and a plot-axis label;
+unknown keys fall back to a suffix table (`_deg`, `_v`, `_ua`, `_v_per_us`, …).
+Use `format_value(key, value)` whenever printing a measurement.
+
+### Plots
+
+`plotting.PLOTTERS` maps an analysis suffix (`diso_amp_AC` → `AC`) to a plotter.
+Each draws the swept curve, adds measurement cursors and annotates the values
+the specs are written against. An analysis with no plotter is skipped. PNGs go
+to `results/<design>/plots/` via `Design.plot_dir`, so the read-only guard
+applies. Style is scienceplots with `no-latex` — **`use_style()` must import
+`scienceplots`**, since that import is what registers the styles.
 
 ### Nothing about one machine may be hardcoded
 
@@ -143,8 +181,13 @@ tight sizing loop can land inside one filesystem timestamp tick.
 ### Generated outputs are tracked
 
 `results/` is committed — sized circuits, decks, logs, `sizes.json`,
-`measurements.json`. Only `*.raw` waveforms are git-ignored (with
-`!lookup_tables/**/*.raw`, since that curated data is tracked).
+`measurements.json`, `plots/*.png`. Only `*.raw` waveforms are git-ignored
+(with `!lookup_tables/**/*.raw`, since that curated data is tracked).
+
+`sizes.json` and `measurements.json` describe **the last run**, whatever it was;
+every `asz run` and `asz plot` overwrites them. A search result that must
+survive later runs goes in its own file — the example loop writes
+`best_sizes.json`, which only it writes and which `example_plot_best.py` reads.
 
 ### Two different PDK copies
 
@@ -156,10 +199,12 @@ GDS/MAG stripped). **Simulations never use it** — they use the container's
 
 - Files and folders named `example_*` are the single shipped demonstration
   (`topologies/example_ota_5t/`, `testbenches/diso_amp_*.sch`,
-  `src/example_sizing_loop.py`). Keep it to one example.
+  `src/example_sizing_loop.py`, `src/example_plot_best.py`). Keep it to one
+  example.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
   LF — consumed inside the Linux container. Write them with `newline="\n"`.
 - Commit to the `framework-setup` branch; do not commit to `main`.
+- Record every change in the [Change log](#change-log).
 
 ## Xschem file-format facts (learned the hard way)
 
@@ -173,7 +218,7 @@ GDS/MAG stripped). **Simulations never use it** — they use the container's
 - Connectivity is geometric: a wire endpoint must land exactly on a pin. Split
   wires at T-junctions so every endpoint coincides.
 
-## sky130 netlist gotchas (all cost real debugging time)
+## sky130 / ngspice gotchas (all cost real debugging time)
 
 - Use `libs.tech/combined/sky130.lib.spice`, **not** `libs.tech/ngspice/...` —
   the latter fails in ngspice 47 with `Undefined parameter [l]`.
@@ -185,10 +230,50 @@ GDS/MAG stripped). **Simulations never use it** — they use the container's
   exist in AC; `write` then aborts with "no writable vector found".
 - Per-instance operating point values: `save @m.xm1.msky130_fd_pr__nfet_01v8[gm]`
   — inner name is `m<model>` for `XM1`.
+- **`meas` does not work on noise plots** ("limited to tran, dc, sp, or ac").
+  Index the vector instead: `index = points_per_decade * log10(fspot/fstart)`,
+  then `inoise_spectrum[$&idx]`, which lands exactly on the grid point.
+- ngspice noise vectors are **amplitude** densities (V/√Hz), not V²/Hz.
 - The container's `~/.spiceinit` already sets `ngbehavior=hsa` and
   `ng_nomodcheck`, which sky130 requires.
 
 ## Reference
 
 `docs/framework.md` is the full documentation: workflow, how to draw a topology
-and a testbench, portability and overrides, CLI reference, Python API.
+and a testbench, units, plots, portability and overrides, CLI reference,
+Python API.
+
+## Change log
+
+Newest first. Add an entry for every change to structure, contracts or
+conventions, with the commit that made it.
+
+### Units and measurement plots
+- **Search result vs last run.** `sizes.json` records whatever the *last* run
+  simulated, so `asz run`/`asz plot` overwrite it. The sizing loop therefore
+  writes its own `best_sizes.json`, and `example_plot_best.py` reads that --
+  otherwise an intervening `asz plot` silently made it plot the wrong circuit.
+- `c424e64` Document units and plots across the READMEs and the guide.
+- `1f95915` **Measurement plots.** `plotting.py` with one plotter per analysis
+  (`PLOTTERS`), `Design.plot()`/`plot_dir`, `asz plot`, and
+  `src/example_plot_best.py`, which re-simulates the sizes the loop settled on
+  (read back from `sizes.json`) and writes annotated PNGs.
+- `24ae8f7` **Default units.** Every measurement key names its own unit
+  (`gbw_mhz`, `power_uw`, `vnoise_nv_rthz`); `units.py` is the registry. Added
+  `diso_amp_NOISE`, which made the noise density the binding spec for the
+  example.
+
+### Topologies split from testbenches
+- `2907736`, `a36d88b` Documentation for the split.
+- `ed3eed7` Loop tunables moved to `example_sizing_loop.yaml`; `Xschem.netlist`
+  stopped comparing timestamps (unreliable inside one filesystem tick).
+- `d6d65a6` **The split.** `topologies/<name>/` holds one circuit (`.sch`,
+  `.sym`, `config.yaml`); `simulations/` became `testbenches/` holding standard
+  circuit-agnostic setups; `connector.py` binds them at netlist level. The
+  sizing script moved to `src/`.
+
+### Framework foundation
+- `9a9f4f2` **Initial framework.** `analog_sizing` package and the `asz` CLI
+  driving ngspice and Xschem inside the container: runtime discovery of repo
+  root, bind mount and PDK root; surgical `.sch` editing; raw-file reader;
+  read-only guard on `lookup_tables/`.

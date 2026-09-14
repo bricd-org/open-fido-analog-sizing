@@ -7,17 +7,23 @@ drawing, tries sizing candidates against the standard testbenches, and writes
 the best one back as a circuit the user can open at the end.
 
     conda run -n gmid --no-capture-output python src/example_sizing_loop.py
+    conda run -n gmid --no-capture-output python src/example_plot_best.py
     asz open example_ota_5t          # look at the result in Xschem
 
 Its tunables -- which design, what to search, what to optimise -- live in
-``example_sizing_loop.yaml`` next to this file. Replace :func:`candidates` with
-a real optimizer (or an LLM proposing sizes) and the rest of the loop stays the
-same.
+``example_sizing_loop.yaml`` next to this file. The design *targets* do not:
+they live with the circuit, in ``topologies/<design>/config.yaml``, and this
+loop asks the framework whether a candidate meets them.
+
+Replace :func:`candidates` with a real optimizer (or an LLM proposing sizes) and
+the rest of the loop stays the same.
 """
 
 from __future__ import annotations
 
 import itertools
+import json
+from datetime import datetime
 from pathlib import Path
 
 import yaml
@@ -25,6 +31,11 @@ import yaml
 from analog_sizing import Design, format_value
 
 CONFIG = Path(__file__).with_suffix(".yaml")
+
+#: Where the loop records what it chose. Only this script writes it, so a later
+#: ``asz run`` or ``asz plot`` -- which overwrite sizes.json with whatever they
+#: just simulated -- cannot be mistaken for the search result.
+BEST_RECORD = "best_sizes.json"
 
 
 def load_settings() -> dict:
@@ -92,12 +103,32 @@ def main() -> None:
     design.run_all()
     sized = design.save()
 
+    record = design.workdir / BEST_RECORD
+    record.write_text(
+        json.dumps(
+            {
+                "design": design.name,
+                "chosen": datetime.now().isoformat(timespec="seconds"),
+                "objective": objective,
+                "point": point,
+                "sizes": sizes_for(point),
+                "measurements": design.measurements(),
+                "specs_met": design.specs_met(),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+
     print()
     print(f"best ({objective} = {format_value(objective, measured[objective])}): {point}")
     for key, value in design.measurements().items():
         print(f"  {key:<20} {format_value(key, value)}")
     print(f"sized circuit : {sized}")
+    print(f"chosen sizes  : {record}")
     print(f"run directory : {design.workdir}")
+    print("plot it with  : python src/example_plot_best.py")
     print(f"view it with  : asz open {design.name}")
 
 
