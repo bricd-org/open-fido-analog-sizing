@@ -12,8 +12,8 @@ connects the two, and the sizing loop itself runs entirely headless.
   topologies/<name>/     +
       <name>.sch           --> size, connect, netlist,  --> results/<name>/
       <name>.sym               simulate, measure,           <name>_sized.sch
-      config.yaml              check against specs          measurements.json
-  testbenches/<tb>.sch   +
+      config.yaml              check against specs,         measurements.json
+  testbenches/<tb>.sch   +      plot                        plots/*.png
 ```
 
 A **topology** is the circuit alone — ports, devices, default sizes. A
@@ -44,6 +44,7 @@ asz status                      # repo, mount and PDK as discovered here
 asz designs                     # topologies waiting in topologies/
 asz devices example_ota_5t      # interface, ports, devices, specs
 asz run example_ota_5t          # connect to its testbenches and simulate
+asz plot example_ota_5t         # simulate and write annotated plots
 asz open example_ota_5t         # look at the sized circuit in Xschem
 ```
 
@@ -52,12 +53,29 @@ from analog_sizing import Design
 
 d = Design("example_ota_5t")
 d.set_sizes({"M1": {"W": 16, "L": 0.5}, "M2": {"W": 16, "L": 0.5}})
-m = d.measure()                 # {'gain_db': 35.6, 'gbw_hz': 4.9e7, ...}
+m = d.measure()                 # {'gain_db': 35.6, 'gbw_mhz': 49.5, ...}
 if d.meets_specs():
     sized = d.save()            # results/example_ota_5t/example_ota_5t_sized.sch
+    pngs = d.plot()             # results/example_ota_5t/plots/*.png
 ```
 
-`src/example_sizing_loop.py` is the whole flow end to end.
+Two scripts are the whole flow end to end: `src/example_sizing_loop.py` searches
+for sizes that meet the specs, then `src/example_plot_best.py` re-simulates what
+it settled on and writes annotated measurement plots.
+
+## Units
+
+Every measurement carries its unit in its own name, and testbenches report the
+number already in that unit — so the ngspice log, `measurements.json`, a
+`config.yaml` spec and a plot axis all show the same number.
+
+| quantity | unit | example key |
+| --- | --- | --- |
+| gain, CMRR, PSRR | dB | `gain_db` |
+| gain-bandwidth product | MHz | `gbw_mhz` |
+| power | microwatt | `power_uw` |
+| voltage noise density | nV/sqrt(Hz) | `vnoise_nv_rthz` |
+| current noise density | pA/sqrt(Hz) | `inoise_pa_rthz` |
 
 ## Layout
 
@@ -65,9 +83,10 @@ if d.meets_specs():
 | --- | --- |
 | `topologies/<name>/` | **user content** — one circuit: `.sch`, `.sym`, `config.yaml` |
 | `testbenches/` | **user content** — standard measurement setups and DUT placeholder symbols |
-| `results/<name>/` | generated: sized circuit, decks, logs, measurements |
+| `results/<name>/` | generated: sized circuit, decks, logs, measurements, `plots/` |
 | `src/analog_sizing/` | the framework |
 | `src/example_sizing_loop.py` | the worked example sizing script (`.yaml` holds its tunables) |
+| `src/example_plot_best.py` | re-simulates the sized design and plots the measurements |
 | `scripts/` | convenience wrappers around the CLI |
 | `lookup_tables/` | **read-only** curated sweep data; the framework never writes here |
 | `docs/` | documentation |

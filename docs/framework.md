@@ -88,13 +88,17 @@ line for the configured PDK and corner, a `.param` line built from
 A testbench reports whatever it measures as lines in the ngspice log:
 
 ```spice
-meas ac gain_db find vdb(OUT) at=1
-echo MEAS gain_db $&gain_db
+meas ac gbw_hz when vdb(OUT)=0
+let gbw_mhz = gbw_hz / 1e6
+echo MEAS gbw_mhz $&gbw_mhz
 ```
 
 The framework harvests every `MEAS <key> <value>` line into a dict and checks it
 against `specs:` in the topology's `config.yaml`. Adding a measurement to a
 testbench needs no framework change.
+
+The value must already be in the project's default unit for that quantity, and
+the key must name that unit -- see [Units](#units).
 
 ### Run directory
 
@@ -109,7 +113,9 @@ results/example_ota_5t/
     diso_amp_AC.log               ngspice log, including the MEAS lines
     diso_amp_AC.raw               waveforms (the only git-ignored output)
     sizes.json                    sizes applied, and the ones they replaced
-    measurements.json             what each testbench reported, and the verdict
+    measurements.json             what each testbench reported, its units
+                                  and the spec verdict
+    plots/diso_amp_AC.png         annotated measurement plots
 ```
 
 **The input files are never modified.** Sizes are applied to a copy in the run
@@ -126,11 +132,12 @@ print(d.testbenches)             # ['diso_amp_AC', 'diso_amp_OP']
 
 for sizes in candidates:         # an optimizer, a sweep, an LLM...
     d.set_sizes(sizes)           # {"M1": {"W": 16, "L": 0.5}, ...}
-    m = d.measure()              # {'gain_db': 35.6, 'gbw_hz': 4.9e7, ...}
+    m = d.measure()              # {'gain_db': 35.6, 'gbw_mhz': 49.5, ...}
     if d.meets_specs():
         keep(sizes, m)
 
 sized = d.save()                 # results/example_ota_5t/..._sized.sch
+pngs  = d.plot()                 # results/example_ota_5t/plots/*.png
 ```
 
 `set_sizes` always starts from the original drawing and re-applies the
@@ -153,11 +160,79 @@ asz run example_ota_5t                       # all its testbenches, headless
 asz run example_ota_5t -t diso_amp_AC        # just one
 asz run example_ota_5t -s M1.W=16 -s M1.L=1  # with sizes applied
 asz size example_ota_5t -s M5.W=12           # just write the sized circuit
+asz plot example_ota_5t                      # simulate and write plots/
 asz open example_ota_5t                      # open the result in the GUI
 asz open example_ota_5t --source             # open the original drawing instead
 ```
 
 `asz open` is the only command that opens a window.
+
+## Units
+
+Every measurement carries its unit **in its own name**, and a testbench echoes
+the number already in that unit. The value in the ngspice log, in
+`measurements.json`, in a `config.yaml` spec and on a plot axis is therefore the
+same number -- nothing is silently rescaled anywhere.
+
+| quantity | unit | key suffix | example key |
+| --- | --- | --- | --- |
+| gain, CMRR, PSRR | dB | `_db` | `gain_db`, `cmrr_db`, `psrr_db` |
+| gain-bandwidth product | MHz | `_mhz` | `gbw_mhz` |
+| power | microwatt | `_uw` | `power_uw` |
+| voltage noise density | nV/sqrt(Hz) | `_nv_rthz` | `vnoise_nv_rthz` |
+| current noise density | pA/sqrt(Hz) | `_pa_rthz` | `inoise_pa_rthz` |
+
+`src/analog_sizing/units.py` is the registry: the symbol to print, the factor to
+SI for when a calculation needs it, and the quantity name for a plot axis. Keys
+it does not know fall back to a suffix table (`_deg`, `_v`, `_ua`, `_v_per_us`,
+...), so a measurement named by the convention gets its unit for free.
+
+```python
+from analog_sizing import format_value, axis_label
+
+format_value("gbw_mhz", 104.45)      # '104.5 MHz'
+axis_label("vnoise_nv_rthz")         # 'input-referred voltage noise density (nV/sqrt(Hz))'
+```
+
+Specs in `config.yaml` are written in the same units, so they read as the design
+intent rather than as SI arithmetic:
+
+```yaml
+specs:
+  gain_db:         {min: 30}     # dB
+  gbw_mhz:         {min: 20}     # MHz
+  power_uw:        {max: 1000}   # microwatts
+  vnoise_nv_rthz:  {max: 400}    # nV/sqrt(Hz) at the testbench's spot frequency
+```
+
+## Plots
+
+After a search settles on a design, the measured curves can be turned into
+annotated figures:
+
+```powershell
+asz plot example_ota_5t          # the sizes the topology currently carries
+```
+```bash
+python src/example_plot_best.py  # the sizes the sizing loop settled on
+```
+
+PNGs land in `results/<design>/plots/`, one per analysis that has a plotter.
+Each carries measurement cursors and annotates the values the specs are written
+against, so a plot and `measurements.json` cannot disagree:
+
+| analysis | plot | cursors and annotations |
+| --- | --- | --- |
+| `AC` | magnitude and phase vs frequency | unity-gain and DC-gain lines, a cursor at GBW; DC gain, GBW and phase margin labelled |
+| `NOISE` | input-referred density, log-log | cursor at the quoted spot frequency, the density there labelled, integrated rms in a corner box |
+
+`src/analog_sizing/plotting.py` holds one plotter per analysis in the `PLOTTERS`
+registry, keyed by the analysis suffix of the testbench name (`diso_amp_AC` ->
+`AC`). Adding a plot for a new analysis is one function and one registry entry;
+an analysis with no plotter is simply skipped.
+
+Styling is [scienceplots](https://github.com/garrettj403/SciencePlots) with
+`no-latex`, so no LaTeX installation is needed.
 
 ## Drawing content the framework can drive
 
@@ -222,6 +297,7 @@ do the `conda run` for you.
 | `asz devices <design>` | show a topology: interface, ports, devices, specs |
 | `asz size <design> -s M1.W=12` | apply sizes, write the sized circuit |
 | `asz run <design> [-s ...] [-t tb]` | connect to its testbenches and simulate |
+| `asz plot <design>` | simulate and write annotated measurement plots |
 | `asz open <design>` | open the sized circuit in the GUI |
 | `asz ngspice <netlist>` | batch simulation of a raw `.spice` file |
 | `asz netlist <sch>` | headless Xschem netlisting of any schematic |
@@ -418,14 +494,18 @@ src/analog_sizing/
     schematic.py                  Xschem .sch reader/writer
     connector.py                  binds a topology to a testbench
     workflow.py                   Design: topology in, sized topology out
+    units.py                      the project's default units
+    plotting.py                   annotated measurement plots
     ngspice.py                    batch runs -> SimResult
     rawfile.py                    ngspice .raw reader
     xschem.py                     headless netlisting + GUI launch
     cli.py                        the `asz` command
 src/example_sizing_loop.py/.yaml  the worked example sizing script
+src/example_plot_best.py          re-simulate the sized design and plot it
 topologies/<name>/                user content: one circuit (.sch, .sym, config.yaml)
 testbenches/                      user content: standard measurement setups
 results/<design>/                 generated outputs incl. the sized circuit
+results/<design>/plots/           annotated measurement plots
 lookup_tables/                    READ-ONLY curated sweep data
 docs/                             documentation
 ```
@@ -458,6 +538,7 @@ prefix so it is obvious what is a demonstration and what is real work:
 
 * `topologies/example_ota_5t/` — the input circuit, symbol and config.yaml
   (a 5-transistor OTA);
-* `testbenches/diso_amp_AC.sch` and `diso_amp_OP.sch` — the measurement
-  setups its `config.yaml` selects;
-* `src/example_sizing_loop.py` + `.yaml` — the script that sizes it.
+* `testbenches/diso_amp_AC.sch`, `diso_amp_OP.sch` and `diso_amp_NOISE.sch` —
+  the measurement setups its `config.yaml` selects;
+* `src/example_sizing_loop.py` + `.yaml` — the script that sizes it;
+* `src/example_plot_best.py` — the script that plots what it settled on.

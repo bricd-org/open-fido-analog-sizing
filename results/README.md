@@ -13,7 +13,9 @@ results/<design>/
     <testbench>.log         ngspice log, including the MEAS lines
     <testbench>.raw         waveforms (not committed -- regenerate by re-running)
     sizes.json              sizes applied, and the ones they replaced
-    measurements.json       what each testbench reported, and the spec verdict
+    measurements.json       what each testbench reported, its units, and the
+                            spec verdict
+    plots/<testbench>.png   annotated measurement plots
 ```
 
 These outputs are **tracked in git** so a sizing result can be reviewed, diffed
@@ -22,6 +24,18 @@ and shared. Only `.raw` waveform files are ignored, being large and regenerable.
 Produce one with:
 
 ```powershell
-asz run example_ota_5t
-asz open example_ota_5t
+asz run example_ota_5t          # simulate, check specs
+asz plot example_ota_5t         # simulate and write plots/
+asz open example_ota_5t         # look at the sized circuit in Xschem
 ```
+
+or, for the design a sizing search settled on:
+
+```powershell
+conda run -n gmid --no-capture-output python src/example_sizing_loop.py
+conda run -n gmid --no-capture-output python src/example_plot_best.py
+```
+
+Every measured value is in the project's default unit for that quantity, which
+the key name states outright (`gbw_mhz`, `power_uw`, `vnoise_nv_rthz`) — see
+[../docs/framework.md](../docs/framework.md#units).
