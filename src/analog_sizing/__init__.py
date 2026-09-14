@@ -22,7 +22,14 @@ from .container import Container, ContainerError, ExecResult
 from .ngspice import Ngspice, NgspiceError, SimResult
 from .rawfile import RawPlot, read_raw
 from .schematic import Instance, Schematic, SchematicError
-from .workflow import Design, DesignError, list_designs
+from .connector import (
+    ConnectorError,
+    Interface,
+    TopologyConfig,
+    parse_measurements,
+    symbol_pins,
+)
+from .workflow import Design, DesignError, TestbenchRun, list_designs
 from .xschem import Xschem, XschemError
 from .paths import REPO_ROOT
 
@@ -43,7 +50,13 @@ __all__ = [
     "SchematicError",
     "Design",
     "DesignError",
+    "TestbenchRun",
     "list_designs",
+    "ConnectorError",
+    "Interface",
+    "TopologyConfig",
+    "parse_measurements",
+    "symbol_pins",
     "Xschem",
     "XschemError",
     "REPO_ROOT",

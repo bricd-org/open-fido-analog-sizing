@@ -33,6 +33,7 @@ from .container import Container, ContainerError
 from .ngspice import Ngspice, NgspiceError
 from .rawfile import read_raw
 from .schematic import SchematicError
+from .connector import ConnectorError
 from .workflow import Design, DesignError, list_designs
 from .xschem import Xschem, XschemError
 
@@ -193,17 +194,22 @@ def cmd_designs(args: argparse.Namespace) -> int:
     cfg = get_config()
     designs = list_designs(cfg)
     if not designs:
-        print(f"no schematics in {cfg.input_dir}")
-        print("Draw a testbench in the Xschem GUI and save it there.")
+        print(f"no topologies in {cfg.input_dir}")
+        print("Each topology is a folder holding <name>.sch, <name>.sym and config.yaml.")
         return 0
-    print(f"input directory : {cfg.input_dir}")
-    print(f"output directory: {cfg.output_dir}")
+    print(f"topologies : {cfg.input_dir}")
+    print(f"testbenches: {cfg.testbench_dir}")
+    print(f"results    : {cfg.output_dir}")
     print()
-    for path in designs:
-        run = cfg.output_dir / path.stem
-        sized = run / f"{path.stem}{cfg.workflow.sized_suffix}.sch"
-        status = "sized" if sized.is_file() else "-"
-        print(f"  {path.stem:<24} {status}")
+    for folder in designs:
+        sized = cfg.output_dir / folder.name / f"{folder.name}{cfg.workflow.sized_suffix}.sch"
+        missing = [
+            f for f in (f"{folder.name}.sym", "config.yaml")
+            if not (folder / f).is_file()
+        ]
+        note = f"INCOMPLETE (missing {', '.join(missing)})" if missing else (
+            "sized" if sized.is_file() else "-")
+        print(f"  {folder.name:<24} {note}")
     return 0
 
 
@@ -212,21 +218,31 @@ def cmd_devices(args: argparse.Namespace) -> int:
     return 0
 
 
+def _report(design: Design, runs) -> None:
+    for name, run in runs.items():
+        status = "ok" if run.ok else f"FAILED (exit {run.result.returncode})"
+        print(f"  {name:<20} {status}")
+        for key, value in run.measurements.items():
+            print(f"    {key:<12} {value:>14.6g}")
+    verdict = design.specs_met()
+    if verdict:
+        print("  specs:")
+        for key, met in verdict.items():
+            bound = " ".join(f"{k}={v}" for k, v in design.topology.specs[key].items())
+            print(f"    {key:<12} {'PASS' if met else 'FAIL'}   ({bound})")
+
+
 def cmd_size(args: argparse.Namespace) -> int:
     design = Design(args.design)
     sizes = _parse_assignments(args.set or [])
     if sizes:
         design.set_sizes(sizes)
-    if args.simulate:
-        res = design.simulate(check=not args.no_check)
-        print(f"plots   : {', '.join(p.plotname for p in res.plots)}")
-        print(f"raw     : {res.rawfile}")
     sized = design.save()
     print(design.describe())
     print()
-    print(f"sized schematic : {sized}")
-    print(f"run directory   : {design.workdir}")
-    print(f"open it with    : asz open {design.name}")
+    print(f"sized circuit : {sized}")
+    print(f"run directory : {design.workdir}")
+    print(f"open it with  : asz open {design.name}")
     return 0
 
 
@@ -234,20 +250,22 @@ def cmd_run(args: argparse.Namespace) -> int:
     design = Design(args.design)
     if args.set:
         design.set_sizes(_parse_assignments(args.set))
-    res = design.simulate(check=not args.no_check)
-    art = design.artifacts()
-    print(f"design  : {design.name}")
-    print(f"exit    : {res.returncode}")
-    for p in res.plots:
-        print(f"plot    : {p.plotname}  ({p.npoints} points, {len(p.variables)} vars)")
-    print(f"sized   : {art.schematic}")
-    print(f"netlist : {art.netlist}")
-    print(f"raw     : {art.rawfile}")
-    print(f"log     : {art.logfile}")
+    testbenches = args.testbench or design.testbenches
+    if not testbenches:
+        print(f"error: {design.name}'s config.yaml selects no analyses",
+              file=sys.stderr)
+        return 1
+    runs = {tb: design.run(tb, check=not args.no_check) for tb in testbenches}
+    design.save()
+    print(f"design : {design.name}")
+    _report(design, runs)
+    print(f"sized  : {design.sized_path}")
+    print(f"run dir: {design.workdir}")
     if args.verbose:
-        print("--- log ---")
-        print(res.stdout)
-    return 0 if res.ok else 1
+        for run in runs.values():
+            print(f"--- {run.testbench} log ---")
+            print(run.result.stdout)
+    return 0 if all(r.ok for r in runs.values()) else 1
 
 
 def cmd_open(args: argparse.Namespace) -> int:
@@ -309,31 +327,33 @@ def build_parser() -> argparse.ArgumentParser:
 
     # -- design workflow (schematic in, sized schematic out) ---------------
     sub.add_parser(
-        "designs", help="list schematics available in the input directory"
+        "designs", help="list the topologies available in the input directory"
     ).set_defaults(func=cmd_designs)
 
-    dv = sub.add_parser("devices", help="show the sizable devices of a design")
+    dv = sub.add_parser("devices", help="show a topology: interface, devices, specs")
     dv.add_argument("design", help="design name, or path to a .sch")
     dv.set_defaults(func=cmd_devices)
 
     sz = sub.add_parser(
         "size",
-        help="apply sizes to a design and write the sized schematic",
+        help="apply sizes to a topology and write the sized circuit",
     )
     sz.add_argument("design")
     sz.add_argument(
         "-s", "--set", action="append", metavar="INST.PARAM=VALUE",
         help="e.g. -s M1.W=12 -s M1.L=0.5 (repeatable)",
     )
-    sz.add_argument("--simulate", action="store_true", help="also simulate the result")
-    sz.add_argument("--no-check", action="store_true")
     sz.set_defaults(func=cmd_size)
 
-    rn = sub.add_parser("run", help="netlist + simulate a design, headless")
+    rn = sub.add_parser("run", help="connect a topology to its testbenches and simulate")
     rn.add_argument("design")
     rn.add_argument(
         "-s", "--set", action="append", metavar="INST.PARAM=VALUE",
         help="sizes to apply before running (repeatable)",
+    )
+    rn.add_argument(
+        "-t", "--testbench", action="append",
+        help="run only this testbench (default: those config.yaml selects)",
     )
     rn.add_argument("-v", "--verbose", action="store_true")
     rn.add_argument("--no-check", action="store_true")
@@ -359,6 +379,7 @@ def main(argv: list[str] | None = None) -> int:
         XschemError,
         SchematicError,
         DesignError,
+        ConnectorError,
         ReadOnlyPathError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)

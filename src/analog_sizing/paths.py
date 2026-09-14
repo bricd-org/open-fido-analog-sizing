@@ -59,7 +59,8 @@ CONFIG_FILE = REPO_ROOT / "config.toml"
 LOCAL_CONFIG_FILE = REPO_ROOT / "config.local.toml"
 
 TOPOLOGIES_DIR = REPO_ROOT / "topologies"
-SIMULATIONS_DIR = REPO_ROOT / "simulations"
+TESTBENCH_DIR = REPO_ROOT / "testbenches"
+RESULTS_DIR = REPO_ROOT / "results"
 #: Curated sweep data. Read-only: the framework never writes here
 #: (enforced by ``Config.check_writable``).
 LOOKUP_DIR = REPO_ROOT / "lookup_tables"
@@ -69,7 +70,8 @@ __all__ = [
     "CONFIG_FILE",
     "LOCAL_CONFIG_FILE",
     "TOPOLOGIES_DIR",
-    "SIMULATIONS_DIR",
+    "TESTBENCH_DIR",
+    "RESULTS_DIR",
     "LOOKUP_DIR",
     "find_repo_root",
 ]

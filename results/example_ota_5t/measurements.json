@@ -1,0 +1,43 @@
+{
+  "design": "example_ota_5t",
+  "conditions": {
+    "VDD_V": 1.8,
+    "VCM_V": 0.9,
+    "VB_V": 0.75,
+    "CL_F": "1p",
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "diso_amp_AC": {
+      "gain_db": 38.3526,
+      "gbw_hz": 17655900.0,
+      "pm_deg": 87.8676
+    },
+    "diso_amp_OP": {
+      "isup_a": 1.30464e-05,
+      "power_w": 2.34836e-05,
+      "vout_v": 0.596
+    }
+  },
+  "specs": {
+    "gain_db": {
+      "min": 30
+    },
+    "gbw_hz": {
+      "min": "20e6"
+    },
+    "pm_deg": {
+      "min": 60
+    },
+    "power_w": {
+      "max": 0.001
+    }
+  },
+  "specs_met": {
+    "gain_db": true,
+    "gbw_hz": false,
+    "pm_deg": true,
+    "power_w": true
+  }
+}
