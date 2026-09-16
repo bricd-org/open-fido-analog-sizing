@@ -1,0 +1,121 @@
+name: fdda
+description: >
+  Fully differential difference amplifier with its common-mode feedback loop.
+  Two PMOS input pairs (V_PP/V_PN and V_NP/V_NN) share one folded-cascode
+  output stage; the CMFB half of the circuit senses (V_OP+V_ON)/2 against the
+  internal V_CM reference and drives V_CMFB, the gate of the PMOS current
+  sources MP5/MP6. FDDA and CMFB are one circuit here -- the CMFB loop is
+  closed inside the topology, so a testbench only ever sees signal ports and
+  rails.
+
+interface:
+  # Two differential inputs and a differential output -> prefix "dido".
+  # kind "fdda" because the socket this circuit plugs into carries four input
+  # pins, not the two that dut_amp offers.
+  input: differential
+  output: differential
+  kind: fdda
+
+  dut_symbol: dut_fdda
+
+  # Standard testbench port -> the port name on fdda.sym.
+  ports:
+    INPP: V_PP
+    INPN: V_PN
+    INNP: V_NP
+    INNN: V_NN
+    OUTP: V_OP
+    OUTN: V_ON
+    VDD: VDD
+    VSS: VSS
+
+# testbenches/dido_fdda_<analysis>.sch
+analyses:
+  - AC
+  - OP
+  - SLEW
+  - CMRR
+  - PSRR
+  - NOISE
+
+# Emitted as a .param line, so a testbench refers to them by these names.
+conditions:
+  VDD_V: 1.8      # supply voltage
+  VCM_V: 0.9      # input common-mode level (valid range 0.8 V .. 1.0 V)
+  CL_F: 2p        # load capacitance on EACH output; 2 pF per side is the
+                  # 1 pF differential load the design is specified against
+  temp: 27        # simulation temperature, degrees C
+  corner: tt      # sky130 model corner
+
+# Design targets, checked against the MEAS values the testbenches report.
+# Every value is already in the project's default unit for that quantity --
+# the key name says which. See src/analog_sizing/units.py.
+specs:
+  gain_db:              # differential open-loop gain, dB
+    min: 72
+  gbw_mhz:              # gain-bandwidth product, MHz
+    min: 1
+  pm_deg:               # phase margin, degrees
+    min: 60
+  sr_v_per_us:          # differential slew rate, V/us
+    min: 1
+  cmrr_db:              # common-mode rejection at 1 kHz, dB
+    min: 120
+  psrr_db:              # supply rejection at 1 kHz, dB
+    min: 60
+  power_uw:             # quiescent supply power, microwatts
+    max: 40
+  vnoise_nv_rthz:       # input-referred noise density at 1 kHz, nV/sqrt(Hz)
+    max: 250
+
+  # Operating-point bounds. A folded cascode whose CMFB loop has stopped
+  # working still reports a large small-signal gain, so the bias point is
+  # bounded outright rather than assumed.
+  vout_cm_v:            # output common mode -- the CMFB loop's whole job
+    min: 0.75
+    max: 1.05
+  vout_diff_v:          # residual differential offset at the output
+    min: -0.10
+    max: 0.10
+
+  # Active area is computed from the sizes, not simulated, so no testbench
+  # reports it and check_specs() skips it. The optimizer reads this budget.
+  area_um2:
+    max: 5000
+
+# How a design variable reaches the schematic.
+#
+# The gm/ID flow sizes eight matched groups and five bias voltages; this map is
+# the only place that says which instances each one drives. Entries are
+# "INSTANCE.PARAM", optionally scaled by "*factor" -- MP9/MP10 each carry half
+# the current of MP13 and so are drawn half as wide.
+#
+# Active area is derived from this map: for each W_n/L_n pair, the sum of the
+# scale factors is the device count, which reproduces the reference design's
+# area formula (4,2,2,2,4,2,4,2).
+sizing:
+  apply:
+    W_1: [MP1.W, MP2.W, MP3.W, MP4.W]
+    L_1: [MP1.L, MP2.L, MP3.L, MP4.L]
+    W_2: [MP5.W, MP6.W]
+    L_2: [MP5.L, MP6.L]
+    W_3: [MP7.W, MP8.W]
+    L_3: [MP7.L, MP8.L]
+    W_4: [MN3.W, MN4.W]
+    L_4: [MN3.L, MN4.L]
+    W_5: [MN9.W, MN10.W, MN7.W, MN8.W]
+    L_5: [MN9.L, MN10.L, MN7.L, MN8.L]
+    W_6: [MP11.W, MP12.W]
+    L_6: [MP11.L, MP12.L]
+    W_7: [MN1.W, MN2.W, MN5.W, MN6.W]
+    L_7: [MN1.L, MN2.L, MN5.L, MN6.L]
+    W_8: [MP13.W, MP9.W*0.5, MP10.W*0.5]
+    L_8: [MP13.L, MP9.L, MP10.L]
+    V_B1: [V1.value]
+    V_B2: [V2.value]
+    V_B3: [V3.value]
+    V_B4: [V4.value]
+    V_CM: [V5.value]
+
+  # Minimum drawn width the PDK allows, enforced on every sized device.
+  min_width_um: 0.42

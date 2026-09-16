@@ -1,0 +1,33 @@
+v {xschem version=3.4.8RC file_version=1.3}
+K {type=subcircuit
+format="@name @pinlist @symname"
+spectre_format="@name ( @pinlist ) @symname"
+template="name=x1"
+}
+T {@symname} -50 -6 0 0 0.3 0.3 {}
+T {@name} 135 -72 0 0 0.2 0.2 {}
+P 4 5 130 -60 -130 -60 -130 60 130 60 130 -60 {}
+B 5 -152.5 -47.5 -147.5 -42.5 {name=V_PP dir=in}
+L 4 -150 -45 -130 -45 {}
+T {V_PP} -125 -49 0 0 0.2 0.2 {}
+B 5 -152.5 -17.5 -147.5 -12.5 {name=V_PN dir=in}
+L 4 -150 -15 -130 -15 {}
+T {V_PN} -125 -19 0 0 0.2 0.2 {}
+B 5 -152.5 12.5 -147.5 17.5 {name=V_NP dir=in}
+L 4 -150 15 -130 15 {}
+T {V_NP} -125 11 0 0 0.2 0.2 {}
+B 5 -152.5 42.5 -147.5 47.5 {name=V_NN dir=in}
+L 4 -150 45 -130 45 {}
+T {V_NN} -125 41 0 0 0.2 0.2 {}
+B 5 147.5 -47.5 152.5 -42.5 {name=V_OP dir=out}
+L 4 130 -45 150 -45 {}
+T {V_OP} 125 -49 0 1 0.2 0.2 {}
+B 5 147.5 -17.5 152.5 -12.5 {name=V_ON dir=out}
+L 4 130 -15 150 -15 {}
+T {V_ON} 125 -19 0 1 0.2 0.2 {}
+B 5 147.5 12.5 152.5 17.5 {name=VDD dir=inout}
+L 7 130 15 150 15 {}
+T {VDD} 125 11 0 1 0.2 0.2 {}
+B 5 147.5 42.5 152.5 47.5 {name=VSS dir=inout}
+L 7 130 45 150 45 {}
+T {VSS} 125 41 0 1 0.2 0.2 {}
