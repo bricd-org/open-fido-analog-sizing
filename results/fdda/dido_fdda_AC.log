@@ -1,0 +1,26 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * fdda on dido_fdda_ac
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 181
+gain_db             =  7.45139e+01
+gbw_hz              =  2.14870e+06
+ph_dc               =  3.66181e+00
+ph_ugb              =  -1.06365e+02
+MEAS gain_db 74.5139
+MEAS gbw_mhz 2.1487
+MEAS pm_deg 69.9731
+binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/fdda/dido_fdda_AC.raw"
+ngspice-47 done

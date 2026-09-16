@@ -1,0 +1,105 @@
+{
+  "design": "fdda",
+  "conditions": {
+    "VDD_V": 1.8,
+    "VCM_V": 0.9,
+    "CL_F": "2p",
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "dido_fdda_AC": {
+      "gain_db": 74.5139,
+      "gbw_mhz": 2.1487,
+      "pm_deg": 69.9731
+    },
+    "dido_fdda_OP": {
+      "isup_ua": 20.9967,
+      "power_uw": 37.794,
+      "vout_cm_v": 0.949692,
+      "vout_diff_v": 4.24716e-12
+    },
+    "dido_fdda_SLEW": {
+      "sr_v_per_us": 1.09417,
+      "vswing_v": 3.26948
+    },
+    "dido_fdda_CMRR": {
+      "cmrr_db": 205.754,
+      "cmrr_cm_db": 67.5542
+    },
+    "dido_fdda_PSRR": {
+      "psrr_db": 212.07,
+      "psrr_cm_db": 52.6761
+    },
+    "dido_fdda_NOISE": {
+      "vnoise_nv_rthz": 776.952,
+      "vnoise_rms_uv_rms": 3720.15
+    }
+  },
+  "specs": {
+    "gain_db": {
+      "min": 72
+    },
+    "gbw_mhz": {
+      "min": 1
+    },
+    "pm_deg": {
+      "min": 60
+    },
+    "sr_v_per_us": {
+      "min": 1
+    },
+    "cmrr_db": {
+      "min": 120
+    },
+    "psrr_db": {
+      "min": 60
+    },
+    "power_uw": {
+      "max": 40
+    },
+    "vnoise_nv_rthz": {
+      "max": 250
+    },
+    "vout_cm_v": {
+      "min": 0.75,
+      "max": 1.05
+    },
+    "vout_diff_v": {
+      "min": -0.1,
+      "max": 0.1
+    },
+    "area_um2": {
+      "max": 5000
+    }
+  },
+  "specs_met": {
+    "gain_db": true,
+    "gbw_mhz": true,
+    "pm_deg": true,
+    "sr_v_per_us": true,
+    "cmrr_db": true,
+    "psrr_db": true,
+    "power_uw": true,
+    "vnoise_nv_rthz": false,
+    "vout_cm_v": true,
+    "vout_diff_v": true
+  },
+  "units": {
+    "gain_db": "dB",
+    "gbw_mhz": "MHz",
+    "pm_deg": "deg",
+    "isup_ua": "uA",
+    "power_uw": "uW",
+    "vout_cm_v": "V",
+    "vout_diff_v": "V",
+    "sr_v_per_us": "V/us",
+    "vswing_v": "V",
+    "cmrr_db": "dB",
+    "cmrr_cm_db": "dB",
+    "psrr_db": "dB",
+    "psrr_cm_db": "dB",
+    "vnoise_nv_rthz": "nV/sqrt(Hz)",
+    "vnoise_rms_uv_rms": "uVrms"
+  }
+}

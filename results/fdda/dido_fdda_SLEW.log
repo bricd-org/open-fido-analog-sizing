@@ -1,0 +1,61 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * fdda on dido_fdda_slew
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+x1.xdut.tail_p                        0.931651
+x1.xdut.v_b1                            0.6978
+vdd                                        1.8
+x1.xdut.fold_n                        0.301609
+inp                                          0
+x1.xdut.fold_p                       0.0427742
+outp                                 0.0722371
+inn                                        1.8
+x1.xdut.tail_n                             1.8
+outn                                   1.70799
+x1.xdut.casc_n                         1.72814
+x1.xdut.v_cmfb                        0.689001
+x1.xdut.casc_p                         1.44292
+x1.xdut.v_b4                             0.339
+x1.xdut.v_b3                            1.0602
+x1.xdut.v_b2                            0.7133
+x1.xdut.cm_d1                          1.34172
+x1.xdut.cm_tl1                        0.275459
+x1.xdut.v_cm                               0.9
+x1.xdut.cm_d2                         0.635148
+x1.xdut.cm_tl2                        0.631908
+vinn#branch                                  0
+vinp#branch                                  0
+vsup#branch                       -1.81571e-05
+v.x1.xdut.v5#branch                          0
+v.x1.xdut.v4#branch                          0
+v.x1.xdut.v3#branch                          0
+v.x1.xdut.v2#branch                          0
+v.x1.xdut.v1#branch                          0
+
+
+No. of Data Rows : 2035
+vlo                 =  -1.63575e+00
+vhi                 =  1.63373e+00
+t10                 =  1.01169e-05
+t90                 =  1.25074e-05
+MEAS sr_v_per_us 1.09417
+MEAS vswing_v 3.26948
+binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/fdda/dido_fdda_SLEW.raw"
+ngspice-47 done

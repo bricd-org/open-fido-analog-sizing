@@ -63,6 +63,33 @@ def _annotate(ax, text: str, xy, xytext, **kwargs):
     )
 
 
+def _first(plot, *names: str) -> np.ndarray:
+    """The first of *names* the plot actually carries.
+
+    Testbenches differ in how they spell the thing being measured -- a
+    single-ended socket writes ``v(out)``, a differential one builds
+    ``vout_dm`` with a ``let`` -- and every ``let`` vector is saved in the raw
+    file alongside the node voltages. Looking them up in order keeps one
+    plotter serving both rather than one plotter per socket.
+    """
+    for name in names:
+        try:
+            return plot[name]
+        except KeyError:
+            continue
+    raise KeyError(f"none of {names} is in this plot")
+
+
+def _output_signal(plot) -> np.ndarray:
+    """The signal a testbench measured its gain on."""
+    try:
+        return _first(plot, "vout_dm", "v(out)", "vout_d")
+    except KeyError:
+        pass
+    # last resort: build the difference from the two output nodes
+    return plot["v(outp)"] - plot["v(outn)"]
+
+
 # ----------------------------------------------------------------------
 # plotters
 # ----------------------------------------------------------------------
@@ -72,7 +99,7 @@ def plot_ac(run, measured: Mapping[str, float], title: str):
 
     ac = run.result.by_name("AC")
     freq = np.abs(np.real(ac["frequency"]))
-    vout = ac["v(out)"]
+    vout = _output_signal(ac)
     mag_db = 20 * np.log10(np.abs(vout))
     phase_deg = np.degrees(np.angle(vout))
 
@@ -157,10 +184,89 @@ def plot_noise(run, measured: Mapping[str, float], title: str):
     return fig
 
 
+def plot_slew(run, measured: Mapping[str, float], title: str):
+    """Large-signal step response, with the slewing edge marked."""
+    import matplotlib.pyplot as plt
+
+    tran = run.result.by_name("Transient")
+    time_us = np.real(tran["time"]) * 1e6
+    vout = np.real(_first(tran, "vout_d", "v(out)"))
+    try:
+        vin = np.real(_first(tran, "vin_d"))
+    except KeyError:
+        vin = np.real(tran["v(inp)"] - tran["v(inn)"])
+
+    sr = measured.get("sr_v_per_us")
+
+    fig, ax = plt.subplots(figsize=(6.2, 3.8))
+    ax.plot(time_us, vin, linewidth=1.1, color="0.6", label="input")
+    ax.plot(time_us, vout, linewidth=1.4, color="C3", label="output")
+    ax.set_xlabel("time (us)")
+    ax.set_ylabel("differential voltage (V)")
+    ax.set_title(title, fontsize=9)
+    ax.set_xlim(time_us[0], time_us[-1])
+    ax.legend(fontsize=7, loc="lower right")
+
+    # the 10% and 90% cursors the testbench measured between
+    lo, hi = float(np.min(vout)), float(np.max(vout))
+    for level in (lo + 0.1 * (hi - lo), lo + 0.9 * (hi - lo)):
+        ax.axhline(level, **_CURSOR)
+
+    if sr is not None and np.isfinite(sr):
+        mid = 0.5 * (lo + hi)
+        t_mid = float(np.interp(mid, vout, time_us))
+        _annotate(ax, f"slew rate = {format_value('sr_v_per_us', sr)}",
+                  xy=(t_mid, mid), xytext=(30, -34))
+    return fig
+
+
+def _plot_rejection(run, measured, title, key, cm_key, curve, cm_curve, label):
+    """Shared body of the CMRR and PSRR plots."""
+    import matplotlib.pyplot as plt
+
+    ac = run.result.by_name("AC")
+    freq = np.abs(np.real(ac["frequency"]))
+
+    fig, ax = plt.subplots(figsize=(6.2, 3.8))
+    ax.semilogx(freq, np.real(ac[cm_curve]), linewidth=1.4, color="C0",
+                label=f"{label} (common-mode referred)")
+    # The classical curve is the solver's noise floor in a matched netlist --
+    # drawn faintly so the plot cannot be mistaken for a device-limited result.
+    ax.semilogx(freq, np.real(ac[curve]), linewidth=1.0, color="0.7",
+                linestyle=":", label=f"{label} (differential referred)")
+    ax.set_xlabel("frequency (Hz)")
+    ax.set_ylabel(f"{label} (dB)")
+    ax.set_title(title, fontsize=9)
+    ax.set_xlim(freq[0], freq[-1])
+    ax.legend(fontsize=7, loc="best")
+
+    spot = measured.get(cm_key)
+    if spot is not None and np.isfinite(spot):
+        spot_hz = 1e3
+        ax.axvline(spot_hz, **_CURSOR)
+        ax.plot([spot_hz], [spot], "o", markersize=4, color="C0", zorder=3)
+        _annotate(ax, f"{format_value(cm_key, spot)}\nat {spot_hz:g} Hz",
+                  xy=(spot_hz, spot), xytext=(30, 26))
+    return fig
+
+
+def plot_cmrr(run, measured: Mapping[str, float], title: str):
+    return _plot_rejection(run, measured, title, "cmrr_db", "cmrr_cm_db",
+                           "cmrr_v", "cmrr_cm_v", "CMRR")
+
+
+def plot_psrr(run, measured: Mapping[str, float], title: str):
+    return _plot_rejection(run, measured, title, "psrr_db", "psrr_cm_db",
+                           "psrr_v", "psrr_cm_v", "PSRR")
+
+
 #: analysis suffix -> plotter. The extension point for new testbenches.
 PLOTTERS: dict[str, Callable] = {
     "AC": plot_ac,
     "NOISE": plot_noise,
+    "SLEW": plot_slew,
+    "CMRR": plot_cmrr,
+    "PSRR": plot_psrr,
 }
 
 

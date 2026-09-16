@@ -76,6 +76,8 @@ SUFFIX_UNITS: dict[str, Unit] = {
     "mv": Unit("mV", 1e-3, "V", "voltage"),
     "f": Unit("F", 1.0, "F", "capacitance"),
     "pf": Unit("pF", 1e-12, "F", "capacitance"),
+    "um2": Unit("um^2", 1e-12, "m^2", "area"),
+    "um": Unit("um", 1e-6, "m", "length"),
 }
 
 #: Units for specific measurement keys, where the name alone is not enough or a
@@ -84,12 +86,21 @@ UNITS: dict[str, Unit] = {
     "gain_db": Unit("dB", 1.0, "", "open-loop gain"),
     "cmrr_db": Unit("dB", 1.0, "", "CMRR"),
     "psrr_db": Unit("dB", 1.0, "", "PSRR"),
+    # For a fully differential stage the classical figures divide by a
+    # conversion that is zero by symmetry in a matched netlist. These divide by
+    # the common-mode response instead, which does depend on the devices.
+    "cmrr_cm_db": Unit("dB", 1.0, "", "CMRR (common-mode referred)"),
+    "psrr_cm_db": Unit("dB", 1.0, "", "PSRR (common-mode referred)"),
     "gbw_mhz": Unit("MHz", 1e6, "Hz", "gain-bandwidth product"),
     "bw_mhz": Unit("MHz", 1e6, "Hz", "bandwidth"),
     "pm_deg": Unit("deg", 1.0, "deg", "phase margin"),
     "power_uw": Unit("uW", 1e-6, "W", "supply power"),
     "isup_ua": Unit("uA", 1e-6, "A", "supply current"),
     "vout_v": Unit("V", 1.0, "V", "output operating point"),
+    "vout_cm_v": Unit("V", 1.0, "V", "output common-mode level"),
+    "vout_diff_v": Unit("V", 1.0, "V", "output differential offset"),
+    "vswing_v": Unit("V", 1.0, "V", "output differential swing"),
+    "area_um2": Unit("um^2", 1e-12, "m^2", "active area"),
     "vnoise_nv_rthz": Unit("nV/sqrt(Hz)", 1e-9, "V/sqrt(Hz)",
                            "input-referred voltage noise density"),
     "inoise_pa_rthz": Unit("pA/sqrt(Hz)", 1e-12, "A/sqrt(Hz)",
