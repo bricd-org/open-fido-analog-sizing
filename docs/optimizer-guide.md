@@ -271,9 +271,9 @@ interface:                  # picks which testbenches apply
   kind: fdda                # <in><out>_<kind>_<analysis>.sch
   dut_symbol: dut_fdda      # the socket those testbenches instantiate
   ports:                    # standard port -> this circuit's port, or NC
-    INPP: V_PP
-    OUTP: V_OP
-    VDD: VDD
+    INPP: V_PP              # ... one row per port the socket offers; every
+    OUTP: V_OP              #     port your symbol has must appear, and a
+    VDD: VDD                #     socket port your circuit lacks maps to NC
     VSS: VSS
 
 analyses: [AC, OP, SLEW, CMRR, PSRR, NOISE]
