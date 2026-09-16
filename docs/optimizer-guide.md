@@ -51,17 +51,46 @@ This installs the package editable into the `gmid` environment and runs
 `asz doctor`. Re-run it whenever `pyproject.toml` dependencies change; editing
 anything under `src/` needs no reinstall.
 
-### Check all three at once
+### The Claude Code CLI — only for unattended runs
+
+`python src/run.py all` runs start to finish without stopping **only** if a
+headless `claude` is on PATH. Without it the flow still works, but each brief
+stops the stage and waits for you to answer it (see
+[§6](#6-where-the-llm-fits)).
+
+```bash
+python -c "import shutil; print(shutil.which('claude'))"
+```
+
+A path means you are set. `None` means the flow will use the file protocol,
+whatever `agent.backend` says.
+
+Two things catch people out:
+
+* **A terminal opened before the install still has the old PATH.** Open a new
+  one. This is the usual reason a freshly installed CLI "isn't there".
+* **Check it with the command above, not with `where claude`.** What matters is
+  whether *Python* can find it, and the conda environment's `PATH` is what the
+  flow actually searches.
+
+`python src/run.py status` reports this for you and says outright whether `all`
+can run unattended.
+
+### Check everything at once
 
 ```bash
 conda activate gmid
-asz doctor
+asz doctor                  # docker, container, mount, PDK, ngspice, xschem
+python src/run.py status    # the circuit, the sizing map, and the agent
 ```
 
-It must print **`all checks passed`**. It verifies docker, the container, the
-bind mount, `$PDK_ROOT`, that the repo is visible inside the container, and that
-ngspice and Xschem answer. If a line fails, fix that line before going further —
-every later error will be a worse-disguised version of the same problem.
+`asz doctor` must print **`all checks passed`**. If a line fails, fix that line
+before going further — every later error will be a worse-disguised version of
+the same problem.
+
+`run.py status` then answers the question `doctor` cannot: whether *this run* is
+set up. It names the circuit it will size, the design variables it will drive,
+and whether `all` can run unattended or will stop at each brief.
 
 > **Windows note.** `conda run` mangles multi-line `-c` scripts and buffers
 > redirected output. Call the environment's interpreter directly
@@ -410,6 +439,9 @@ which is why it goes in `best_sizes.json`.
 | the sizing loop never accepts | `flow/gmid_attempt_NN.md` — a constant error is a missing term, an error that varies with the design point is a term that should depend on something and does not |
 | `no feasible design point` | `flow/optimization_log.txt` names which spec rejected each draw. A spec rejecting nearly every sized draw is either out of reach for the topology or being mispredicted |
 | `pso.bounds names ... which the script does not declare` | bounds left over from another circuit; delete them |
+| `all` stops at a brief instead of running through | no `claude` on PATH. Check with the command in [§1](#the-claude-code-cli--only-for-unattended-runs); a terminal opened before the install has the old PATH |
+| `stage 'sizing' could not reach the agent` | `agent.backend: cli` but the CLI is not resolvable. The message names the three ways out |
+| `all` stops after `sizing` with everything else unrun | the script has not converged, so the later stages are deliberately skipped. The message lists the options; `optimize` on its own goes ahead anyway |
 | `could not find a valid modelname` | a device wider than `max_width_um`; the circuit's `sizing:` block should bound it |
 | sign-off misses a spec the search met | expected, and useful — it is the next sizing attempt's input. Re-run `sizing` |
 

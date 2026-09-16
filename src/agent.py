@@ -131,9 +131,24 @@ class AgentBridge:
     # ------------------------------------------------------------------
     # backend resolution
     # ------------------------------------------------------------------
+    def resolved_command(self) -> list[str] | None:
+        """The command with its executable resolved to a full path.
+
+        Windows will not launch ``claude`` by bare name: the CLI installs as a
+        ``claude.cmd`` shim, ``shutil.which`` finds it through PATHEXT, but
+        ``CreateProcess`` -- which is what ``subprocess`` uses without a shell --
+        does not apply PATHEXT and fails with "The system cannot find the file
+        specified". Resolving to the full path first launches the shim happily
+        and needs no shell.
+        """
+        if not self.command:
+            return None
+        executable = shutil.which(self.command[0])
+        return None if executable is None else [executable, *self.command[1:]]
+
     @property
     def cli_available(self) -> bool:
-        return bool(self.command) and shutil.which(self.command[0]) is not None
+        return self.resolved_command() is not None
 
     def resolved_backend(self) -> str:
         if self.backend != "auto":
@@ -152,7 +167,11 @@ class AgentBridge:
     def describe(self) -> str:
         resolved = self.resolved_backend()
         if resolved == "cli":
-            return f"cli ({' '.join(self.command)})"
+            command = self.resolved_command()
+            if command is None:
+                return (f"cli -- but {self.command[0]!r} is not on PATH, so this "
+                        f"will fail")
+            return f"cli ({' '.join(command)})"
         if resolved == "manual":
             return f"manual (briefs under {self.workdir})"
         return resolved
@@ -197,25 +216,50 @@ class AgentBridge:
 
     # ------------------------------------------------------------------
     def _ask_cli(self, brief: Brief, request: Path) -> str:
+        command = self.resolved_command()
+        if command is None:
+            raise AgentUnavailable(
+                f"agent.backend asks for the CLI, but {self.command[0]!r} is not "
+                f"on PATH.\n"
+                f"  * check it with:  python -c \"import shutil;"
+                f"print(shutil.which('{self.command[0]}'))\"\n"
+                f"  * a terminal opened before the install has the old PATH -- "
+                f"open a new one\n"
+                f"  * or set agent.backend to 'manual' and answer "
+                f"{request.name} by hand\n"
+                f"The brief was written to {request} either way."
+            )
         if self.verbose:
-            print(f"  agent: running {self.command[0]} for {brief.title!r} ...")
+            print(f"  agent: running {command[0]} for {brief.title!r} ...")
         try:
             done = subprocess.run(
-                list(self.command),
+                command,
                 input=brief.text(),
                 capture_output=True,
                 text=True,
                 timeout=self.timeout,
                 cwd=os.fspath(_repo_root()),
             )
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            raise AgentError(f"{self.command[0]} failed on {request.name}: {exc}") from exc
+        except subprocess.TimeoutExpired as exc:
+            raise AgentError(
+                f"{command[0]} did not answer {request.name} within "
+                f"{self.timeout:.0f}s. Raise AgentBridge.timeout, or answer it "
+                f"by hand with agent.backend: manual."
+            ) from exc
+        except OSError as exc:
+            raise AgentError(f"{command[0]} could not be run: {exc}") from exc
         if done.returncode != 0:
             raise AgentError(
-                f"{self.command[0]} exited {done.returncode} on {request.name}\n"
-                f"{done.stderr.strip()[-2000:]}"
+                f"{command[0]} exited {done.returncode} on {request.name}\n"
+                f"{(done.stderr or done.stdout).strip()[-2000:]}"
             )
-        return _strip_fence(done.stdout)
+        answer = _strip_fence(done.stdout)
+        if not answer.strip():
+            raise AgentError(
+                f"{command[0]} answered {request.name} with nothing. Its stderr "
+                f"was:\n{done.stderr.strip()[-2000:] or '(empty)'}"
+            )
+        return answer
 
     def _ask_manual(self, brief: Brief, request: Path, reply: Path) -> str:
         hint = (
@@ -254,17 +298,30 @@ def _write(path: Path, text: str) -> None:
     write_text(path, text)
 
 
+#: text before a fence that means the fence is a wrapper, not part of a script
+_PROSE_HINT = ("import ", "from ", "def ", "class ", "#!", '"""')
+
+
 def _strip_fence(text: str) -> str:
-    """Drop a surrounding ```lang fence, which a chat answer often carries."""
-    stripped = text.strip()
-    if not stripped.startswith("```"):
+    """Pull the code out of a ```lang fence, which a chat answer often carries.
+
+    The contract asks for the bare file, but a model answering in headless mode
+    frequently writes "Here is the script:" and then fences it -- and a `.py`
+    reply with a sentence on line 1 does not import. Both shapes are handled:
+    the whole answer fenced, and a fenced block with prose around it.
+
+    A fence is only treated as a wrapper when what precedes it does not itself
+    look like code, so a script whose own docstring contains a fence survives.
+    """
+    lines = text.splitlines()
+    fences = [i for i, line in enumerate(lines) if line.lstrip().startswith("```")]
+    if len(fences) < 2:
         return text
-    lines = stripped.splitlines()
-    end = next((i for i in range(len(lines) - 1, 0, -1)
-                if lines[i].strip().startswith("```")), None)
-    if end is None:
+    first, last = fences[0], fences[1]
+    prologue = "\n".join(lines[:first]).strip()
+    if prologue and any(hint in prologue for hint in _PROSE_HINT):
         return text
-    return "\n".join(lines[1:end]) + "\n"
+    return "\n".join(lines[first + 1:last]) + "\n"
 
 
 def _loads_json(raw: str, source: Path) -> dict[str, Any]:

@@ -44,7 +44,7 @@ from pathlib import Path
 # the flow lives alongside the analog_sizing package, not inside it
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from agent import AgentReplyPending  # noqa: E402
+from agent import AgentError, AgentReplyPending  # noqa: E402
 from analog_sizing.units import format_value  # noqa: E402
 from settings import DEFAULT_CONFIG, RunSettings, SettingsError  # noqa: E402
 from sizing_script import ScriptError, SizingScript  # noqa: E402
@@ -60,11 +60,29 @@ _RULE = "=" * 72
 def stage_status(settings: RunSettings) -> int:
     """Where this run has got to, and what it would do next."""
     design = settings.design
+    agent = settings.agent()
     print(f"{_RULE}\nrun configuration : {settings.path}")
     print(f"design            : {design.name}  ({design.folder})")
     print(f"testbenches       : {', '.join(design.testbenches)}")
     print(f"run directory     : {settings.rundir}")
-    print(f"agent             : {settings.agent().describe()}")
+    print(f"agent             : {agent.describe()}")
+
+    # Whether an unattended `run.py all` can actually finish is worth knowing
+    # before it spends twenty minutes discovering otherwise.
+    configured = settings.section("agent").get("backend", "auto")
+    if agent.resolved_backend() == "cli":
+        print("                    -> 'all' can run unattended")
+    elif agent.resolved_backend() == "manual":
+        wanted = f"{configured!r} " if configured == "cli" else ""
+        print(f"                    -> 'all' will STOP at each brief: "
+              f"{agent.command[0]!r} is not on PATH{', though ' + wanted + 'was asked for' if configured == 'cli' else ''}.")
+        print("                       Answer the brief it names and re-run, or "
+              "put the CLI on PATH.")
+        print("                       A terminal opened before the install "
+              "still has the old PATH.")
+    else:
+        print(f"                    -> agent.backend is {configured!r}: stage 2 "
+              f"cannot run, stage 3 uses its built-in rules")
 
     print("\nspecifications")
     for key, bound in settings.specs().items():
@@ -283,11 +301,35 @@ def main(argv: list[str] | None = None) -> int:
             print("again -- the stage resumes where it stopped.")
             print(_RULE)
             return 3
+        except AgentError as exc:
+            # a missing CLI or a failed agent call is an operating condition
+            # with a fix, not a crash -- the message already says what to do
+            print(f"\n{_RULE}\nstage '{name}' could not reach the agent.\n",
+                  file=sys.stderr)
+            print(f"{exc}\n{_RULE}", file=sys.stderr)
+            return 3
         except (SettingsError, ScriptError) as exc:
             print(f"error in stage '{name}': {exc}", file=sys.stderr)
             return 2
         if code != 0 and args.stage == "all":
-            print(f"\nstopping: stage '{name}' did not complete.")
+            print(f"\n{_RULE}")
+            print(f"stopping: stage '{name}' did not complete.")
+            if name == "sizing":
+                print(
+                    "\nThe gm/ID script still disagrees with SPICE by more than\n"
+                    "gmid.tolerance allows, so the later stages are not run: a\n"
+                    "search over a script that mispredicts is a search for the\n"
+                    "wrong thing, and it would look like a result.\n"
+                    "\nFrom here, either:\n"
+                    "  * run 'sizing' again -- each attempt gets the last\n"
+                    "    comparison and corrects the model;\n"
+                    "  * loosen gmid.tolerance or raise gmid.max_attempts;\n"
+                    "  * or go ahead anyway with 'optimize' and let 'signoff'\n"
+                    "    measure what the circuit really does. The reports in\n"
+                    f"    {settings.flow_dir}\n"
+                    "    say which specs are still wrong, and by how much."
+                )
+            print(_RULE)
             return code
     return 0
 

@@ -184,6 +184,20 @@ stage **stops and asks to be resumed**, which is the normal case from inside
 Claude Code: write the reply file, re-run the stage, it picks up from
 `flow/gmid_state.json`.
 
+**Resolve the executable before launching it.** Windows will not start
+`claude` by bare name: the CLI installs as a `claude.cmd` shim, `shutil.which`
+finds it through PATHEXT, but `CreateProcess` -- what `subprocess` uses without
+a shell -- does not apply PATHEXT and fails with *The system cannot find the
+file specified*. `AgentBridge.resolved_command()` substitutes the full path, and
+`cli_available` is defined in terms of it so the check and the launch can never
+disagree. Do not "simplify" it back to `shutil.which(...) is not None`.
+
+`_strip_fence` pulls the code out of a fenced block anywhere in a reply, not
+just one wrapping the whole answer: a headless reply that opens with "Here is
+the script:" would otherwise be written verbatim to a `.py` file that cannot
+import. It leaves a reply alone when the text before the fence already looks
+like code, so a script whose own docstring contains a fence survives.
+
 A brief is only rewritten when its content changes. Do not "fix" that by always
 writing it: the manual backend decides a reply is current by comparing
 modification times, and a rewritten brief is permanently newer than the answer
