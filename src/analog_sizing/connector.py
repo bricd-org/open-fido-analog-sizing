@@ -151,6 +151,11 @@ class TopologyConfig:
     analyses: tuple[str, ...] = ()
     conditions: Mapping[str, object] = field(default_factory=dict)
     specs: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
+    #: How a design variable reaches the schematic: ``apply`` maps a variable
+    #: name to the ``INSTANCE.PARAM`` targets it drives, optionally scaled
+    #: (``MP9.W*0.5``). Which variables exist is the sizing method's business,
+    #: not the framework's, so this is left as plain data.
+    sizing: Mapping[str, object] = field(default_factory=dict)
     path: Path | None = None
 
     @classmethod
@@ -175,6 +180,7 @@ class TopologyConfig:
             analyses=tuple(data.get("analyses") or ()),
             conditions=dict(data.get("conditions") or {}),
             specs=dict(data.get("specs") or {}),
+            sizing=dict(data.get("sizing") or {}),
             path=path,
         )
 

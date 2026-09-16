@@ -1,0 +1,138 @@
+# Run configuration for src/run.py.
+#
+# This file says WHICH circuit a run is for and HOW hard to search. It carries
+# nothing about the circuit itself -- the ports, the conditions, the specs and
+# the map from a design variable to the instances it drives all live beside the
+# circuit, in topologies/<design>/config.yaml.
+
+# The topology to size. Its folder supplies the .sch that the gm/ID script is
+# written against, and the specs both stages are judged by.
+design: fdda
+
+
+# ----------------------------------------------------------------------
+# gm/ID lookup tables (PyGMID .mat files), relative to the repository root.
+# lookup_tables/ is read-only: the flow only ever reads these.
+# ----------------------------------------------------------------------
+lookup_tables:
+  nch: lookup_tables/sky130_lookup/nfet_01v8.mat
+  pch: lookup_tables/sky130_lookup/pfet_01v8.mat
+
+
+# ----------------------------------------------------------------------
+# Stage 1-2: write the gm/ID sizing script, then refine it against SPICE.
+#
+# The script is NOT written by hand and not translated from anywhere. Claude
+# Code reads the circuit's netlist and its specs and derives the sizing flow,
+# then the loop simulates what the script predicts and hands back the
+# difference so the next attempt can correct it.
+# ----------------------------------------------------------------------
+gmid:
+  # Where the generated script lands, and the brief the agent works from.
+  script: src/gmid_scripts/fdda_sizing.py
+  instructions: src/gmid_scripts/INSTRUCTIONS.md
+
+  # How many generate -> simulate -> compare -> refine rounds to allow.
+  max_attempts: 8
+
+  # How many design points to check the script against per attempt. More
+  # points cost more simulation but catch a flow that is only right in one
+  # corner of the space.
+  probes: 3
+
+  # A script is accepted when every spec it predicts agrees with SPICE this
+  # closely, at every probe point. Analytical gm/ID estimates are not meant to
+  # be exact -- they are meant to rank designs -- so these are deliberately
+  # loose. Keys ending in _db are judged in dB, _deg in degrees, the rest as a
+  # relative error.
+  tolerance:
+    relative: 0.30
+    db: 4.0
+    deg: 12.0
+
+  # Specs the script is not asked to predict. Everything else in the circuit's
+  # specs: block that the testbenches measure has to come out of the script.
+  #
+  # The two rejection figures are excluded because in a matched netlist the
+  # quantity they divide by is zero by symmetry, so SPICE returns its own
+  # noise floor and there is no analytical value that could agree with it.
+  skip_specs:
+    - cmrr_db
+    - psrr_db
+
+
+# ----------------------------------------------------------------------
+# Stage 3: mixed discrete/continuous PSO over the generated script.
+#
+# No SPICE runs here. Every candidate is evaluated by calling the script, so a
+# generation is thousands of times cheaper than a simulated one -- which is the
+# whole point of having spent stage 2 making the script trustworthy.
+# ----------------------------------------------------------------------
+pso:
+  particles: 20
+  iterations: 60
+  # Attempts to pull a particle back into the feasible region before it is
+  # given up on and replaced.
+  max_velocity_updates: 5
+
+  # Starting coefficients. strategy.advise() moves them between iterations.
+  inertia: 0.7
+  cognitive: 1.7
+  social: 1.7
+
+  # What to minimise. Must be a key the sizing script returns.
+  objective: area_um2
+
+  # Reproducibility. null draws a fresh seed each run.
+  seed: 1
+
+  # Bounds for the design variables the script declares. Anything omitted uses
+  # the script's own declared range. These are the reference design's windows.
+  bounds:
+    gm_ID_1: [15.0, 22.0]
+    gm_ID_2: [10.0, 18.0]
+    gm_ID_3: [9.0, 17.0]
+    gm_ID_4: [9.0, 17.0]
+    gm_ID_5: [8.0, 16.0]
+    gm_ID_6: [8.0, 16.0]
+
+  # How the agent is allowed to steer the search.
+  strategy:
+    # Ask for advice every N iterations. 0 disables the agent entirely and
+    # leaves the built-in heuristic in charge.
+    every: 5
+    # Refuse an agent suggestion that would move a coefficient further than
+    # this in one step, or shrink a bound below this fraction of its original
+    # width. A bad suggestion should cost an iteration, not the run.
+    max_coefficient_step: 0.6
+    min_bound_fraction: 0.15
+    # Bounds may be re-widened, but never past the ranges in pso.bounds.
+    allow_widening: true
+
+
+# ----------------------------------------------------------------------
+# Stage 4: sign-off. The optimised sizes go back through every testbench.
+# ----------------------------------------------------------------------
+signoff:
+  plots: true
+  # Fail the run if the simulated design misses a spec the script predicted it
+  # would meet. false records the miss and carries on.
+  strict: false
+
+
+# ----------------------------------------------------------------------
+# How to reach Claude Code.
+# ----------------------------------------------------------------------
+agent:
+  # auto   -- headless CLI if it resolves, otherwise the file protocol
+  # cli    -- always the CLI
+  # manual -- always the file protocol: the brief is written and the stage
+  #           stops until the reply file exists, which is how this works from
+  #           inside Claude Code itself
+  # off    -- never ask; stages with a heuristic fallback use it
+  backend: auto
+  command: ["claude", "-p", "--output-format", "text"]
+
+  # Seconds to poll for a manual reply before giving up. 0 stops the stage
+  # immediately and asks you to resume it, which is usually what you want.
+  wait_seconds: 0
