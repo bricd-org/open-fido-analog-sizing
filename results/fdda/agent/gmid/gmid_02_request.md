@@ -429,59 +429,6 @@ Every predicted spec must agree with SPICE within 30 % (relative), 4.0 dB (anyth
 Design point:
 
 ```
-gm_ID_1    = 19.458
-gm_ID_2    = 14.2447
-gm_ID_3    = 12.2407
-gm_ID_4    = 10.0232
-gm_ID_5    = 11.8765
-gm_ID_6    = 14.4425
-L_1        = 0.2
-L_2        = 3
-L_3        = 0.6
-L_4        = 3
-L_5        = 0.3
-L_6        = 0.15
-L_7        = 0.17
-I_T        = 4.42082e-06
-```
-
-Simulation failed here: *ConnectorError: fdda on dido_fdda_AC: no measurements came back (exit 1).
---- ngspice log ---
-Note: Compatibility modes selected: hs a
-
-
-Circuit: * fdda on dido_fdda_ac
-
-option SCALE: Scale is set to 1e-06 for instance and model parameters
-option SCALE: Scale is set to 1e-06 for instance and model parameters
-option SCALE: Scale is set to 1e-06 for instance and model parameters
-option SCALE: Scale is set to 1e-06 for instance and model parameters
-Error on line 1204 or its substitute:
-  m.x1.xdut.xmp11.msky130_fd_pr__pfet_01v8 x1.xdut.tail_p x1.xdut.v_b1 vdd vdd pshort_model l=    1.500000000000000e-01     w=    1.017550000000000e+03     ad=    2.950895000000000e+02     as=    2.950895000000000e+02     pd=    2.035680000000000e+03     ps=    2.035680000000000e+03     nrd=    2.849982801827920e-04     nrs=    2.849982801827920e-04     sa=    0.000000000000000e+00     sb=    0.000000000000000e+00     sd=    0.000000000000000e+00     nf=    1.000000000000000e+00     delvto=    0.000000000000000e+00   
-could not find a valid modelname
-    Simulation interrupted due to error!
-
-******
-** ngspice-47 : Circuit level simulation program
-** Compiled with KLU Direct Linear Solver
-** The U. C. Berkeley CAD Group
-** Copyright 1985-1994, Regents of the University of California.
-** Copyright 2001-2026, The ngspice team.
-** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
-** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
-** Creation Date: Tue Aug 25 10:03:38 UTC 2026
-******
-
-Batch mode
-
-Simulation output goes to rawfile: /foss/designs/PROJECTS/llm-analog-sizing/results/fdda/dido_fdda_AC.raw
-Comments and warnings go to log-file: /foss/designs/PROJECTS/llm-analog-sizing/results/fdda/dido_fdda_AC.log*
-
-### Probe 2
-
-Design point:
-
-```
 gm_ID_1    = 20.2282
 gm_ID_2    = 13.1969
 gm_ID_3    = 13.1758
@@ -533,10 +480,10 @@ V_CM       = 0.9
 | power_uw | 37.36 uW | 35.16 uW | +2.203 (+6.3 %) | ok |
 | vnoise_nv_rthz | 883.3 nV/sqrt(Hz) | 2270 nV/sqrt(Hz) | -1387 (-61.1 %) | OFF |
 | vout_cm_v | 0.9 V | 0.9996 V | -0.09955 (-10.0 %) | ok |
-| vout_diff_v | 0 V | -1.669e-08 V | +1.669e-08 (+100.0 %) | OFF |
+| vout_diff_v | 0 V | -1.669e-08 V | +1.669e-08 (+0.0 %) | ok |
 | area_um2 | 711.4 um^2 | not measured | - | - |
 
-### Probe 3
+### Probe 2
 
 Design point:
 
@@ -592,19 +539,78 @@ V_CM       = 0.9
 | power_uw | 38.74 uW | 33.69 uW | +5.053 (+15.0 %) | ok |
 | vnoise_nv_rthz | 2868 nV/sqrt(Hz) | 5326 nV/sqrt(Hz) | -2458 (-46.2 %) | OFF |
 | vout_cm_v | 0.9 V | 0.9253 V | -0.02532 (-2.7 %) | ok |
-| vout_diff_v | 0 V | 4.214e-12 V | -4.214e-12 (-100.0 %) | OFF |
+| vout_diff_v | 0 V | 4.214e-12 V | -4.214e-12 (-0.0 %) | ok |
 | area_um2 | 563.9 um^2 | not measured | - | - |
+
+### Probe 3
+
+Design point:
+
+```
+gm_ID_1    = 17.951
+gm_ID_2    = 13.378
+gm_ID_3    = 14.9221
+gm_ID_4    = 14.1251
+gm_ID_5    = 10.6401
+gm_ID_6    = 14.3484
+L_1        = 0.3
+L_2        = 0.15
+L_3        = 0.2
+L_4        = 2
+L_5        = 0.5
+L_6        = 0.3
+L_7        = 0.16
+I_T        = 4.21987e-06
+```
+
+Sizes it produced:
+
+```
+W_1        = 135.567
+W_2        = 0.629198
+W_3        = 0.962097
+W_4        = 0.930179
+W_5        = 0.745863
+W_6        = 5.28086
+W_7        = 21.7579
+W_8        = 2.9447
+L_1        = 0.3
+L_2        = 0.15
+L_3        = 0.2
+L_4        = 2
+L_5        = 0.5
+L_6        = 0.3
+L_7        = 0.16
+L_8        = 0.15
+V_B1       = 0.818315
+V_B2       = 0.786242
+V_B3       = 1.04935
+V_B4       = 0.551165
+V_CM       = 0.9
+```
+
+| spec | predicted | simulated | error | |
+| --- | --- | --- | --- | --- |
+| gain_db | 53.06 dB | 59.55 dB | -6.491 | OFF |
+| gbw_mhz | 2.978 MHz | 1.702 MHz | +1.276 (+75.0 %) | OFF |
+| pm_deg | 82.76 deg | 81.29 deg | +1.463 | ok |
+| sr_v_per_us | 1.042 V/us | 1.079 V/us | -0.03702 (-3.4 %) | ok |
+| power_uw | 37.98 uW | 31.54 uW | +6.442 (+20.4 %) | ok |
+| vnoise_nv_rthz | 1664 nV/sqrt(Hz) | 3478 nV/sqrt(Hz) | -1814 (-52.2 %) | OFF |
+| vout_cm_v | 0.9 V | 0.9729 V | -0.07289 (-7.5 %) | ok |
+| vout_diff_v | 0 V | -5.078e-12 V | +5.078e-12 (+0.0 %) | ok |
+| area_um2 | 186.4 um^2 | not measured | - | - |
 
 Worst disagreement per spec, in units of its tolerance (1.0 is exactly at the limit):
 
-* `vout_diff_v` OFF 3.33x
 * `gbw_mhz` OFF 3.07x
 * `vnoise_nv_rthz` OFF 2.04x
+* `gain_db` OFF 1.62x
 * `sr_v_per_us` OFF 1.31x
-* `power_uw` ok  0.50x
+* `power_uw` ok  0.68x
 * `vout_cm_v` ok  0.33x
 * `pm_deg` ok  0.25x
-* `gain_db` ok  0.19x
+* `vout_diff_v` ok  0.00x
 
 
 Rewrite the script so these disagreements go away. Change the *model* -- a missing term, a lookup at the wrong operating point, a per-device versus per-pair factor. Do not add a correction factor to make one number line up.

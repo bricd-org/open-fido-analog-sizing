@@ -1,6 +1,6 @@
 # fdda: sizing search
 
-Minimised `area_um2`, reaching **1349 um^2** in 377.0 s (11820 evaluations (2290 of 14110 served from cache)).
+Minimised `area_um2`, reaching **1349 um^2** in 438.0 s (11820 evaluations (2290 of 14110 served from cache)).
 
 ## The design point
 

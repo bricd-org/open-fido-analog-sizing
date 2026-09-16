@@ -9,31 +9,31 @@
   },
   "measurements": {
     "dido_fdda_AC": {
-      "gain_db": 65.2303,
-      "gbw_mhz": 1.17564,
-      "pm_deg": 80.4967
+      "gain_db": 59.5513,
+      "gbw_mhz": 1.70195,
+      "pm_deg": 81.2939
     },
     "dido_fdda_OP": {
-      "isup_ua": 23.298,
-      "power_uw": 41.9364,
-      "vout_cm_v": 0.796332,
-      "vout_diff_v": -3.34195e-10
+      "isup_ua": 17.5206,
+      "power_uw": 31.5371,
+      "vout_cm_v": 0.972895,
+      "vout_diff_v": -5.07816e-12
     },
     "dido_fdda_SLEW": {
-      "sr_v_per_us": 2.04164,
-      "vswing_v": 2.02095
+      "sr_v_per_us": 1.07923,
+      "vswing_v": 3.39
     },
     "dido_fdda_CMRR": {
-      "cmrr_db": 170.158,
-      "cmrr_cm_db": 85.5894
+      "cmrr_db": 202.28,
+      "cmrr_cm_db": 57.1871
     },
     "dido_fdda_PSRR": {
-      "psrr_db": 173.307,
-      "psrr_cm_db": 35.4555
+      "psrr_db": 216.531,
+      "psrr_cm_db": 39.6654
     },
     "dido_fdda_NOISE": {
-      "vnoise_nv_rthz": 1330.97,
-      "vnoise_rms_uv_rms": 2374.35
+      "vnoise_nv_rthz": 3477.69,
+      "vnoise_rms_uv_rms": 1563.39
     }
   },
   "specs": {
@@ -80,7 +80,7 @@
     "sr_v_per_us": true,
     "cmrr_db": true,
     "psrr_db": true,
-    "power_uw": false,
+    "power_uw": true,
     "vnoise_nv_rthz": false,
     "vout_cm_v": true,
     "vout_diff_v": true

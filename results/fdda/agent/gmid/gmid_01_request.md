@@ -395,7 +395,7 @@ V_B4     -> V4.value
 V_CM     -> V5.value
 ```
 
-Minimum drawn width: **0.42 um**. A point that needs a narrower device is infeasible.
+Drawn width must stay between **0.42 um** and **1010.0 um** -- that is the window the PDK model cards are binned over. A point that needs a device outside it is infeasible, not a device to clamp: above the maximum ngspice stops with "could not find a valid modelname" and there is no circuit to measure.
 
 Active area, which stage 3 minimises, follows from that map:
 

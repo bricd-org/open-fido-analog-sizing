@@ -86,11 +86,11 @@ Across every point evaluated so far:
    107  missed sr_v_per_us
      1  missed area_um2
    244  input pair needs VSB = 0.41 V, past the table's 0.4 V
+   187  drawn width outside the PDK window
    131  input pair needs VSB = 0.42 V, past the table's 0.4 V
     74  input pair needs VSB = 0.40 V, past the table's 0.4 V
     73  device group 6 has only 0.115 V across it
     62  device group 6 has only 0.117 V across it
-    60  device group 6 has only 0.107 V across it
 ```
 
 The specification rejected most often is the binding one; a window that relieves it is usually worth more than one that tightens around the incumbent.
@@ -113,7 +113,7 @@ Answer with one JSON object and nothing else:
   "cognitive": 1.7,
   "social": 1.7,
   "perturb": 0.0,
-  "narrow": {"gm_ID_1": [17.5, 19.5]},
+  "narrow": {"<a continuous variable, named exactly as listed above>": [17.5, 19.5]},
   "reason": "one or two sentences: what in the evidence led here"
 }
 ```

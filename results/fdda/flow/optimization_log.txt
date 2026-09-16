@@ -1,6 +1,6 @@
-22:13:21  searching fdda, minimising area_um2
-22:13:21  script: fdda_sizing.py
-22:13:21  space:
+00:54:41  searching fdda, minimising area_um2
+00:54:41  script: fdda_sizing.py
+00:54:41  space:
   gm_ID_1    continuous 15 .. 22 S/A  (input pairs MP1..MP4)   [narrowed from 14 .. 24]
   gm_ID_2    continuous 10 .. 18 S/A  (CMFB-controlled sources MP5/MP6, and MP13)   [narrowed from 8 .. 20]
   gm_ID_3    continuous 9 .. 17 S/A  (PMOS cascodes MP7/MP8)   [narrowed from 7 .. 20]
@@ -15,10 +15,10 @@
   L_6        discrete   16 values 0.15..3 um  (tail source length)
   L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
   I_T        continuous 4e-06 .. 4.44444e-06 A  (input stage tail current)   [narrowed from 1e-06 .. 1.2e-05]
-22:13:21  
+00:54:41  
 drawing 20 feasible particles ...
-22:18:00    20 particles from 10000 draws, 0 of them feasible (0.00%); best is violates 4 spec(s) by 16.3%, worst vnoise_nv_rthz at 13.2%
-22:18:00  519 draws sized successfully and then missed a specification:
+01:00:05    20 particles from 10000 draws, 0 of them feasible (0.00%); best is violates 4 spec(s) by 16.3%, worst vnoise_nv_rthz at 13.2%
+01:00:05  519 draws sized successfully and then missed a specification:
         202  vnoise_nv_rthz
         190  gain_db
          80  sr_v_per_us
@@ -27,59 +27,59 @@ drawing 20 feasible particles ...
 9798 draws were rejected before that:
         233  input pair needs VSB = 0.41 V, past the table's 0.4 V
         106  input pair needs VSB = 0.42 V, past the table's 0.4 V
+        100  drawn width outside the PDK window
          72  input pair needs VSB = 0.40 V, past the table's 0.4 V
          62  device group 6 has only 0.115 V across it
          57  device group 6 has only 0.090 V across it
-         57  device group 6 has only 0.079 V across it
-22:18:00    new best: violates 4 spec(s) by 16.3%, worst vnoise_nv_rthz at 13.2%
-22:18:00  strategy: every 5 iterations, agent manual (briefs under C:\Users\acham\Documents\Open_Source_IC\PROJECTS\llm-analog-sizing\results\fdda\agent\strategy)
-22:18:00  
+01:00:05    new best: violates 4 spec(s) by 16.3%, worst vnoise_nv_rthz at 13.2%
+01:00:05  strategy: every 5 iterations, agent manual (briefs under C:\Users\acham\Documents\Open_Source_IC\PROJECTS\llm-analog-sizing\results\fdda\agent\strategy)
+01:00:05  
 starting best: violates 4 spec(s) by 16.3%, worst vnoise_nv_rthz at 13.2%
-22:18:08    new best at iteration 2: violates 2 spec(s) by 12.7%, worst vnoise_nv_rthz at 10.7%
-22:18:12    new best at iteration 3: fitness 1403
-22:18:18  iteration   5  fitness 1403                                              feasible 1/20  diversity 0.73  stagnation 1
-22:18:18    [strategy] heuristic: explore | w=0.80 c1=1.70 c2=1.50
+01:00:17    new best at iteration 2: violates 2 spec(s) by 12.7%, worst vnoise_nv_rthz at 10.7%
+01:00:22    new best at iteration 3: fitness 1403
+01:00:29  iteration   5  fitness 1403                                              feasible 1/20  diversity 0.73  stagnation 1
+01:00:30    [strategy] heuristic: explore | w=0.80 c1=1.70 c2=1.50
       only 5% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:18:31  iteration  10  fitness 1403                                              feasible 3/20  diversity 0.31  stagnation 6
-22:18:31    [strategy] heuristic: explore | w=0.90 c1=1.70 c2=1.30
+01:00:46  iteration  10  fitness 1403                                              feasible 3/20  diversity 0.31  stagnation 6
+01:00:46    [strategy] heuristic: explore | w=0.90 c1=1.70 c2=1.30
       only 15% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:18:41    new best at iteration 14: fitness 1374
-22:18:42  iteration  15  fitness 1374                                              feasible 9/20  diversity 0.48  stagnation 0
-22:18:42    [strategy] heuristic: hold | w=0.90 c1=1.70 c2=1.30
+01:00:57    new best at iteration 14: fitness 1374
+01:00:59  iteration  15  fitness 1374                                              feasible 9/20  diversity 0.48  stagnation 0
+01:00:59    [strategy] heuristic: hold | w=0.90 c1=1.70 c2=1.30
       the search is still improving; nothing to change.
-22:18:48    new best at iteration 17: fitness 1364
-22:18:50    new best at iteration 18: fitness 1357
-22:18:52    new best at iteration 19: fitness 1351
-22:18:53  iteration  20  fitness 1351                                              feasible 4/20  diversity 0.78  stagnation 0
-22:18:53    [strategy] heuristic: explore | w=1.00 c1=1.70 c2=1.10
+01:01:06    new best at iteration 17: fitness 1364
+01:01:08    new best at iteration 18: fitness 1357
+01:01:11    new best at iteration 19: fitness 1351
+01:01:12  iteration  20  fitness 1351                                              feasible 4/20  diversity 0.78  stagnation 0
+01:01:12    [strategy] heuristic: explore | w=1.00 c1=1.70 c2=1.10
       only 20% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:18:57    new best at iteration 22: fitness 1349
-22:19:01  iteration  25  fitness 1349                                              feasible 5/20  diversity 0.79  stagnation 2
-22:19:01    [strategy] heuristic: explore | w=1.10 c1=1.70 c2=0.90
+01:01:16    new best at iteration 22: fitness 1349
+01:01:22  iteration  25  fitness 1349                                              feasible 5/20  diversity 0.79  stagnation 2
+01:01:22    [strategy] heuristic: explore | w=1.10 c1=1.70 c2=0.90
       only 25% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:19:08  iteration  30  fitness 1349                                              feasible 4/20  diversity 0.67  stagnation 7
-22:19:08    [strategy] heuristic: explore | w=1.20 c1=1.70 c2=0.70
+01:01:30  iteration  30  fitness 1349                                              feasible 4/20  diversity 0.67  stagnation 7
+01:01:30    [strategy] heuristic: explore | w=1.20 c1=1.70 c2=0.70
       only 20% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:19:16  iteration  35  fitness 1349                                              feasible 3/20  diversity 0.84  stagnation 12
-22:19:16    [strategy] heuristic: explore | w=1.20 c1=1.70 c2=0.50
+01:01:36  iteration  35  fitness 1349                                              feasible 3/20  diversity 0.84  stagnation 12
+01:01:36    [strategy] heuristic: explore | w=1.20 c1=1.70 c2=0.50
       only 15% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:19:19    new best at iteration 37: fitness 1349
-22:19:22  iteration  40  fitness 1349                                              feasible 3/20  diversity 0.97  stagnation 2
-22:19:22    [strategy] heuristic: explore | w=1.20 c1=1.70 c2=0.50
+01:01:39    new best at iteration 37: fitness 1349
+01:01:42  iteration  40  fitness 1349                                              feasible 3/20  diversity 0.97  stagnation 2
+01:01:42    [strategy] heuristic: explore | w=1.20 c1=1.70 c2=0.50
       only 15% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:19:27  iteration  45  fitness 1349                                              feasible 1/20  diversity 0.98  stagnation 7
-22:19:27    [strategy] heuristic: explore | w=1.20 c1=1.70 c2=0.50
+01:01:48  iteration  45  fitness 1349                                              feasible 1/20  diversity 0.98  stagnation 7
+01:01:48    [strategy] heuristic: explore | w=1.20 c1=1.70 c2=0.50
       only 5% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:19:30  iteration  50  fitness 1349                                              feasible 0/20  diversity 1.00  stagnation 12
-22:19:31    [strategy] heuristic: exploit | w=1.10 c1=1.70 c2=1.10
-      nothing is feasible yet, but the incumbent is only 0.0% outside its specifications; that is a gradient to follow, so the swarm is pulled towards it rather than scattered.
-22:19:34  iteration  55  fitness 1349                                              feasible 0/20  diversity 1.00  stagnation 17
-22:19:34    [strategy] heuristic: exploit | w=1.00 c1=1.70 c2=1.40
-      nothing is feasible yet, but the incumbent is only 0.0% outside its specifications; that is a gradient to follow, so the swarm is pulled towards it rather than scattered.
-22:19:38  iteration  60  fitness 1349                                              feasible 1/20  diversity 1.00  stagnation 22
-22:19:38    [strategy] heuristic: explore | w=1.10 c1=1.70 c2=1.20
+01:01:51  iteration  50  fitness 1349                                              feasible 0/20  diversity 1.00  stagnation 12
+01:01:51    [strategy] heuristic: exploit | w=1.10 c1=1.70 c2=1.10
+      no particle is feasible at the moment, but the incumbent already meets every specification; the swarm has wandered off it rather than failed, so it is pulled back towards it rather than scattered.
+01:01:55  iteration  55  fitness 1349                                              feasible 0/20  diversity 1.00  stagnation 17
+01:01:55    [strategy] heuristic: exploit | w=1.00 c1=1.70 c2=1.40
+      no particle is feasible at the moment, but the incumbent already meets every specification; the swarm has wandered off it rather than failed, so it is pulled back towards it rather than scattered.
+01:01:59  iteration  60  fitness 1349                                              feasible 1/20  diversity 1.00  stagnation 22
+01:01:59    [strategy] heuristic: explore | w=1.10 c1=1.70 c2=1.20
       only 5% of the swarm is feasible, so the space is thin here; loosening the pull towards the incumbent to find more of it.
-22:19:38  
-finished in 377.0 s, 11820 evaluations (2290 of 14110 served from cache)
-22:19:38  best area_um2: 1349 um^2
-22:19:38  written to C:\Users\acham\Documents\Open_Source_IC\PROJECTS\llm-analog-sizing\results\fdda\best_sizes.json
+01:01:59  
+finished in 438.0 s, 11820 evaluations (2290 of 14110 served from cache)
+01:01:59  best area_um2: 1349 um^2
+01:01:59  written to C:\Users\acham\Documents\Open_Source_IC\PROJECTS\llm-analog-sizing\results\fdda\best_sizes.json

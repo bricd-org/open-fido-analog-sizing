@@ -11,11 +11,13 @@ option SCALE: Scale is set to 1e-06 for instance and model parameters
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 181
-cmrr_db             =  1.70158e+02
-cmrr_cm_db          =  8.55894e+01
-MEAS cmrr_db 170.158
-MEAS cmrr_cm_db 85.5894
+cmrr_db             =  2.02280e+02
+cmrr_cm_db          =  5.71871e+01
+MEAS cmrr_db 202.28
+MEAS cmrr_cm_db 57.1871
 binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/fdda/dido_fdda_CMRR.raw"
 ngspice-47 done
