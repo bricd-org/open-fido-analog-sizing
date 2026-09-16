@@ -59,7 +59,7 @@ Answer with one JSON object and nothing else:
   "cognitive": 1.7,
   "social": 1.7,
   "perturb": 0.0,
-  "narrow": {"gm_ID_1": [17.5, 19.5]},
+  "narrow": {"<a continuous variable, named exactly as listed above>": [17.5, 19.5]},
   "reason": "one or two sentences: what in the evidence led here"
 }
 ```

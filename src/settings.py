@@ -219,6 +219,24 @@ class RunSettings:
         """Where stage state and reports live."""
         return self.rundir / "flow"
 
+    @property
+    def script_path(self) -> Path:
+        """Where the generated sizing script lives.
+
+        Derived from the design name unless ``gmid.script`` overrides it, so
+        pointing ``design:`` at another circuit is genuinely a one-line change
+        and never silently reuses the previous circuit's script.
+        """
+        return self.resolve(
+            self.section("gmid").get("script")
+            or f"src/gmid_scripts/{self.design_name}_sizing.py"
+        )
+
+    @property
+    def reasoning_dir(self) -> Path:
+        """Where the design journal lives -- the argument, not the numbers."""
+        return self.rundir / "reasoning"
+
     # -- lookup tables -------------------------------------------------
     def lookup_tables(self) -> dict[str, Path]:
         tables = self.section("lookup_tables")
@@ -237,6 +255,12 @@ class RunSettings:
         return out
 
     # -- the agent -----------------------------------------------------
+    def journal(self, *, enabled: bool = True):
+        """The design journal for this run."""
+        from reasoning import Journal
+
+        return Journal(self, enabled=enabled)
+
     def agent(self, stage_dir: str = ""):
         from agent import AgentBridge
 

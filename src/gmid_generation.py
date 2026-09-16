@@ -272,13 +272,12 @@ class GmidGeneration:
         self.settings = settings
         self.verbose = verbose
         self.cfg = settings.section("gmid")
-        self.script_path = settings.resolve(
-            self.cfg.get("script") or f"src/gmid_scripts/{settings.design_name}_sizing.py"
-        )
+        self.script_path = settings.script_path
         self.instructions_path = settings.resolve(
             self.cfg.get("instructions") or "src/gmid_scripts/INSTRUCTIONS.md"
         )
         self.agent: AgentBridge = settings.agent("gmid")
+        self.journal = settings.journal()
         self.state_path = settings.flow_dir / "gmid_state.json"
 
     # ------------------------------------------------------------------
@@ -317,6 +316,7 @@ class GmidGeneration:
             write_text(self.script_path, answer)
             self._say(f"  script written to {self.script_path}")
 
+            script = None
             try:
                 script = SizingScript.load(self.script_path)
             except ScriptError as exc:
@@ -326,6 +326,11 @@ class GmidGeneration:
                 last = self._evaluate(attempt, script)
 
             self._write_report(attempt, last)
+            self.journal.sizing_attempt(
+                attempt,
+                source=self.agent.resolved_backend_label(),
+                script=script, comparison=last, accepted=last.accepted,
+            )
             state["history"] = list(state.get("history") or []) + [{
                 "attempt": attempt,
                 "accepted": last.accepted,

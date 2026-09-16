@@ -4,15 +4,24 @@
 # nothing about the circuit itself -- the ports, the conditions, the specs and
 # the map from a design variable to the instances it drives all live beside the
 # circuit, in topologies/<design>/config.yaml.
+#
+# Pointing the flow at a different circuit is the one line below. Everything
+# else here has a sensible default or is derived from it; see
+# docs/optimizer-guide.md for what to revisit when you switch.
 
-# The topology to size. Its folder supplies the .sch that the gm/ID script is
-# written against, and the specs both stages are judged by.
+# The topology to size. Must be a folder under topologies/ that carries a
+# <name>.sch, a <name>.sym and a config.yaml with a sizing.apply block.
+# `python src/run.py status` checks all of that without simulating anything.
 design: fdda
 
 
 # ----------------------------------------------------------------------
 # gm/ID lookup tables (PyGMID .mat files), relative to the repository root.
 # lookup_tables/ is read-only: the flow only ever reads these.
+#
+# The keys are free-form -- they are passed to the sizing script's brief as the
+# names to load the tables under. Add a row per device flavour the circuit uses
+# (a low-Vt variant, say) and the generated script will use it.
 # ----------------------------------------------------------------------
 lookup_tables:
   nch: lookup_tables/sky130_lookup/nfet_01v8.mat
@@ -20,7 +29,7 @@ lookup_tables:
 
 
 # ----------------------------------------------------------------------
-# Stage 1-2: write the gm/ID sizing script, then refine it against SPICE.
+# Stage 2: write the gm/ID sizing script, then refine it against SPICE.
 #
 # The script is NOT written by hand and not translated from anywhere. Claude
 # Code reads the circuit's netlist and its specs and derives the sizing flow,
@@ -28,8 +37,14 @@ lookup_tables:
 # difference so the next attempt can correct it.
 # ----------------------------------------------------------------------
 gmid:
-  # Where the generated script lands, and the brief the agent works from.
-  script: src/gmid_scripts/fdda_sizing.py
+  # Where the generated script lands. Leave it out and it derives from the
+  # design name -- src/gmid_scripts/<design>_sizing.py -- which is what keeps
+  # switching circuits to a one-line change. Set it only to keep two scripts
+  # for the same circuit side by side.
+  # script: src/gmid_scripts/fdda_sizing.py
+
+  # The standing brief. Circuit-independent: it describes the contract, the
+  # PyGMID API and how to read a disagreement, never a particular topology.
   instructions: src/gmid_scripts/INSTRUCTIONS.md
 
   # How many generate -> simulate -> compare -> refine rounds to allow.
@@ -37,7 +52,7 @@ gmid:
 
   # How many design points to check the script against per attempt. More
   # points cost more simulation but catch a flow that is only right in one
-  # corner of the space.
+  # corner of the space. Each probe runs every testbench the circuit selects.
   probes: 3
 
   # A script is accepted when every spec it predicts agrees with SPICE this
@@ -53,9 +68,11 @@ gmid:
   # Specs the script is not asked to predict. Everything else in the circuit's
   # specs: block that the testbenches measure has to come out of the script.
   #
-  # The two rejection figures are excluded because in a matched netlist the
-  # quantity they divide by is zero by symmetry, so SPICE returns its own
-  # noise floor and there is no analytical value that could agree with it.
+  # THIS LIST IS CIRCUIT-SPECIFIC. Revisit it when you change `design:`.
+  # The two below are excluded because for a *matched fully differential*
+  # stage the quantity they divide by is zero by symmetry, so SPICE returns
+  # its own noise floor and no analytical value could ever agree with it. A
+  # single-ended circuit has no such problem and should list nothing here.
   skip_specs:
     - cmrr_db
     - psrr_db
@@ -80,14 +97,23 @@ pso:
   cognitive: 1.7
   social: 1.7
 
-  # What to minimise. Must be a key the sizing script returns.
+  # What to minimise. Must be a key the sizing script returns under `specs`.
+  # `area_um2` is always available: the framework derives it from the circuit's
+  # sizing.apply map when the script does not predict it itself.
   objective: area_um2
 
   # Reproducibility. null draws a fresh seed each run.
   seed: 1
 
-  # Bounds for the design variables the script declares. Anything omitted uses
-  # the script's own declared range. These are the reference design's windows.
+  # Optional windows on the design variables, NARROWER than what the script
+  # declares -- the script's own range is always the outer limit.
+  #
+  # THESE KEYS ARE THE SIZING SCRIPT'S OWN VARIABLE NAMES, and the script is
+  # rewritten whenever `design:` changes. Delete the whole block when you
+  # switch circuits and let the script's declared ranges stand; the search
+  # warns about any name here that no variable answers to.
+  #
+  # `python src/run.py status` lists the variables the current script declares.
   bounds:
     gm_ID_1: [15.0, 22.0]
     gm_ID_2: [10.0, 18.0]
@@ -96,7 +122,7 @@ pso:
     gm_ID_5: [8.0, 16.0]
     gm_ID_6: [8.0, 16.0]
 
-  # How the agent is allowed to steer the search.
+  # How the agent is allowed to steer the search. Circuit-independent.
   strategy:
     # Ask for advice every N iterations. 0 disables the agent entirely and
     # leaves the built-in heuristic in charge.
@@ -106,7 +132,7 @@ pso:
     # width. A bad suggestion should cost an iteration, not the run.
     max_coefficient_step: 0.6
     min_bound_fraction: 0.15
-    # Bounds may be re-widened, but never past the ranges in pso.bounds.
+    # Bounds may be re-widened, but never past the script's declared range.
     allow_widening: true
 
 

@@ -80,7 +80,7 @@ def stage_status(settings: RunSettings) -> int:
         print(f"  {variable:<8} -> {shown}")
 
     print("\nstage 2: the sizing script")
-    script_path = settings.resolve(settings.section("gmid").get("script"))
+    script_path = settings.script_path
     state = settings.flow_dir / "gmid_state.json"
     if not script_path.is_file():
         print(f"  not written yet; 'sizing' will create {script_path}")
@@ -97,6 +97,10 @@ def stage_status(settings: RunSettings) -> int:
         data = json.loads(state.read_text(encoding="utf-8"))
         verdict = "accepted" if data.get("accepted") else "still refining"
         print(f"  attempt {data.get('attempt')}, {verdict}")
+
+    journal = settings.reasoning_dir / "journal.md"
+    if journal.is_file():
+        print(f"\n  reasoning journal: {journal}")
 
     print("\nstage 3: the search")
     best = settings.rundir / "best_sizes.json"
@@ -142,12 +146,15 @@ def stage_optimize(settings: RunSettings) -> int:
     from optimizer import optimize
 
     result = optimize(settings)
-    if not result.found:
-        print("\n  no feasible design point was found -- see "
+    if not result.usable:
+        print("\n  the search produced nothing sizable -- see "
               f"{settings.flow_dir / 'optimization_log.txt'}")
         return 1
-    print(f"\n  best {result.best.fitness:.4g} "
-          f"-> {result.best_sizes_path}")
+    print(f"\n  {result.best.summary()} -> {result.best_sizes_path}")
+    if not result.found:
+        print("  It does not meet every specification the script predicts.\n"
+              "  Sign-off will measure what the circuit really does there.")
+        return 1
     return 0
 
 
@@ -183,6 +190,9 @@ def stage_signoff(settings: RunSettings) -> int:
         print(f"  {key:<18}{sim:>18}{pre:>18}   {mark}")
 
     missed = [k for k, ok in verdict.items() if not ok]
+    settings.journal().signoff(
+        measured=measured, predicted=predicted, verdict=verdict, missed=missed,
+    )
     sized = design.save()
     print(f"\n  sized circuit: {sized}")
 

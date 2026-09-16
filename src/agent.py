@@ -140,6 +140,15 @@ class AgentBridge:
             return self.backend
         return "cli" if self.cli_available else "manual"
 
+    def resolved_backend_label(self) -> str:
+        """Who actually answers a brief -- for the journal to record honestly.
+
+        ``manual`` still means the agent answered: a person or another Claude
+        Code session wrote the reply file. Only ``off`` means nobody did.
+        """
+        backend = self.resolved_backend()
+        return "agent" if backend in ("cli", "manual") else backend
+
     def describe(self) -> str:
         resolved = self.resolved_backend()
         if resolved == "cli":

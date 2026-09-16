@@ -88,6 +88,17 @@ class DesignSpace:
     def limit_of(self, name: str) -> Variable | None:
         return next((v for v in self.limits if v.name == name), None)
 
+    def unmatched(self, overrides: Mapping[str, Sequence[float]] | None) -> list[str]:
+        """Override names that no declared variable answers to.
+
+        ``pso.bounds`` is keyed by the *script's* variable names, and the script
+        is rewritten whenever the circuit changes. Pointing ``design:`` at
+        another topology therefore leaves the old circuit's bounds behind, where
+        they would otherwise be ignored in silence.
+        """
+        known = set(self.names)
+        return sorted(str(k) for k in (overrides or {}) if str(k) not in known)
+
     def __getitem__(self, name: str) -> Variable:
         found = next((v for v in self.variables if v.name == name), None)
         if found is None:

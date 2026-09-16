@@ -65,10 +65,7 @@ class SearchResult:
 def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
     """Run the swarm over the generated sizing script."""
     cfg = settings.section("pso")
-    script = SizingScript.load(settings.resolve(
-        settings.section("gmid").get("script")
-        or f"src/gmid_scripts/{settings.design_name}_sizing.py"
-    ))
+    script = SizingScript.load(settings.script_path)
     objective = str(cfg.get("objective") or "area_um2")
 
     space = DesignSpace.build(
@@ -84,7 +81,19 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
     log = SearchLog(settings.flow_dir / "optimization_log.txt", echo=verbose)
     log.write(f"searching {settings.design_name}, minimising {objective}")
     log.write(f"script: {script.path.name}")
+    stale = space.unmatched(cfg.get("bounds"))
+    if stale:
+        log.write(
+            f"  ! pso.bounds names {', '.join(stale)}, which {script.path.name}\n"
+            f"    does not declare. Those entries do nothing. They are usually\n"
+            f"    left over from a different circuit -- bounds are keyed by the\n"
+            f"    sizing script's own variable names, and the script is rewritten\n"
+            f"    whenever 'design:' changes."
+        )
     log.write("space:\n" + space.describe())
+    space_before = space.describe()
+    journal = settings.journal()
+    decisions: list[tuple[int, Any]] = []
 
     n_particles = int(cfg.get("particles") or 20)
     iterations = int(cfg.get("iterations") or 60)
@@ -106,9 +115,16 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
             "this topology or being mispredicted by the sizing script, and\n"
             "stage 2's reports say which."
         )
+        seconds = time.perf_counter() - start
+        # a search that found nothing is exactly when the reasoning is worth
+        # keeping -- the breakdown of what rejected each draw is the finding
+        journal.search(
+            objective=objective, space_before=space_before,
+            population=population, decisions=[], best=None,
+            seconds=seconds, evaluations=evaluator.stats,
+        )
         log.close()
-        return SearchResult(best=None, space=space,
-                            seconds=time.perf_counter() - start,
+        return SearchResult(best=None, space=space, seconds=seconds,
                             evaluations=evaluator.stats)
     if population.size < n_particles:
         log.write(f"  ! only {population.size} of {n_particles} could be drawn; "
@@ -166,6 +182,7 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
             from .strategy import heuristic
             advice = heuristic(swarm, limits=strategy.limits)
         log.advice(iteration, advice)
+        decisions.append((iteration, advice))
         _apply(swarm, advice, log)
 
     seconds = time.perf_counter() - start
@@ -205,6 +222,11 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
         settings.flow_dir / "convergence.png",
         result.history, result.mean_history,
         objective=objective, interventions=result.interventions,
+    )
+    journal.search(
+        objective=objective, space_before=space_before, population=population,
+        decisions=decisions, best=result.best, seconds=seconds,
+        evaluations=result.evaluations,
     )
     log.close()
     return result
