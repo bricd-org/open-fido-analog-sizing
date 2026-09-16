@@ -106,6 +106,7 @@ fact: what was asked, what came back, and which attempt it belonged to.
 ```
 results/<design>/
     best_sizes.json             the search result -- no asz run overwrites this
+    reasoning/journal.md        WHY, in the order it was decided  <- read this
     agent/gmid/*_request.md     every brief, and the reply to it
     agent/strategy/*.json
     flow/gmid_attempt_NN.md     predicted against simulated, per attempt
@@ -114,7 +115,7 @@ results/<design>/
     flow/signoff_results.md     simulated beside predicted
     flow/convergence.png
     <design>_sized.sch          the sized circuit -- open this in Xschem
-    dido_fdda_*.spice/.log/.raw the decks actually simulated
+    <testbench>.spice/.log/.raw  the decks actually simulated
     plots/*.png
 ```
 
@@ -122,4 +123,10 @@ results/<design>/
 `asz run` or `asz plot` overwrites them. A search result has to survive that,
 which is why it goes in `best_sizes.json`.
 
-Docs: [../docs/framework.md](../docs/framework.md)
+Every file above records *what happened*. `reasoning/journal.md` records
+*why*, in prose, in the order it was decided -- which is what turns a result
+into something you can judge rather than just read. `src/reasoning.py` is the
+only thing that writes there, and nothing in the flow reads it back.
+
+Docs: [../docs/optimizer-guide.md](../docs/optimizer-guide.md) to run it,
+[../docs/framework.md](../docs/framework.md) for the framework underneath.

@@ -221,8 +221,12 @@ class Journal:
         ]
         why = getattr(population, "why_not", lambda: "")()
         if why:
-            lines += ["", "```", why, "```"]
-        lines += ["", "```", space_before.rstrip(), "```", ""]
+            lines += ["", "Why the other draws were rejected:", "",
+                      "```", why, "```"]
+        lines += ["", "**The space it was given to search.** A window shown as "
+                  "narrowed was already reduced before the search began, by the "
+                  "specifications or by `pso.bounds`:", "",
+                  "```", space_before.rstrip(), "```", ""]
 
         if decisions:
             lines += ["**The decisions it took.**", ""]

@@ -176,7 +176,8 @@ class RunSettings:
             raise SettingsError(
                 f"topologies/{design.name}/config.yaml has no 'sizing.apply' "
                 f"block, so nothing says which instances a design variable "
-                f"drives. See topologies/fdda/config.yaml for the shape."
+                f"drives. topologies/README.md has the shape, and every "
+                f"shipped circuit's config.yaml is an example of it."
             )
         return cls(
             path=target, data=data, framework=framework,

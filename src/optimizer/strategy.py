@@ -172,19 +172,27 @@ def heuristic(swarm: Swarm, *, limits: Mapping[str, Any]) -> Advice:
     current = swarm.coefficients
     feasible = state.feasible_count / max(swarm.n, 1)
 
-    # Nothing feasible yet is not the same as nothing working: if the incumbent
-    # is a near miss, the swarm has a violation to walk down and wants to be
-    # pulled towards it, not scattered away from it. The reference flow could
-    # not tell these apart because an infeasible particle scored infinity.
-    if feasible == 0.0 and state.best_violation < 1.0:
+    # No feasible particle *right now* is not the same as nothing working. Two
+    # quite different situations look alike from the feasible count alone, and
+    # both want the swarm pulled in rather than scattered:
+    #   - the incumbent is a near miss, so there is a violation to walk down;
+    #   - the incumbent is feasible and the swarm has simply wandered off it.
+    # The reference flow could tell neither apart, because an infeasible
+    # particle scored infinity whether it was close or hopeless.
+    if feasible == 0.0 and (state.best_feasible or state.best_violation < 1.0):
         raw = {
             "mode": "exploit",
             "inertia": current.inertia - 0.1,
             "social": max(current.social, 1.2) + 0.2,
-            "reason": (f"nothing is feasible yet, but the incumbent is only "
-                       f"{state.best_violation:.1%} outside its specifications; "
-                       f"that is a gradient to follow, so the swarm is pulled "
-                       f"towards it rather than scattered."),
+            "reason": (
+                f"no particle is feasible at the moment, but the incumbent "
+                + (f"already meets every specification"
+                   if state.best_feasible else
+                   f"is only {state.best_violation:.1%} outside its "
+                   f"specifications")
+                + f"; the swarm has wandered off it rather than failed, so it "
+                  f"is pulled back towards it rather than scattered."
+            ),
         }
     elif state.stagnation >= 8 and state.diversity < 0.12:
         raw = {

@@ -158,6 +158,13 @@ circuit-specific is written into it:
 | `topologies/<design>/config.yaml` | what the circuit **is**, including `sizing.apply` |
 | the generated sizing script | what the **method** is: which design variables exist |
 
+**Pointing the flow at another circuit must stay a one-line change.** Anything
+in `src/config.yaml` that would silently carry over is a bug: `gmid.script` is
+derived from `design:` by `RunSettings.script_path` and should not be set, and
+`pso.bounds` — keyed by the *sizing script's* variable names, which are rewritten
+with the script — is reported when it names something the script does not
+declare. Never reintroduce a hardcoded path or an example keyed to one circuit.
+
 A variable reaches the schematic only through the circuit's `sizing.apply` map,
 whose entries are `INSTANCE.PARAM` optionally scaled by `*factor`. One variable
 drives a matched set; a bias source is reached exactly like a dimension. **Active
@@ -205,6 +212,22 @@ sized-but-missing-a-spec by normalised violation, unsizable last. Collapsing the
 last two — which the reference flow did by scoring both infinity — means the
 swarm chases points that tell it nothing and cannot start until a feasible
 population exists by luck. Keep the tiers ordered.
+
+### The journal is the argument, not the numbers
+
+`results/<design>/reasoning/journal.md` records *why* a run went the way it did,
+in prose, in the order it was decided: what the model was asked, the reasoning it
+recorded, the evidence that came back, what it concluded. Everything else records
+*what happened*.
+
+Three rules. **Nothing in the flow reads it back** — it exists to be read by a
+person, so it may be deleted at any time without affecting a run. **Every entry
+names who decided**, agent or built-in rules, because a reader cannot otherwise
+tell a model's judgement from a fallback. **A stage that fails still journals**;
+a search that found nothing is exactly when the reasoning is worth keeping.
+
+Add an entry wherever a new decision point appears. `src/reasoning.py` is the
+only place that writes there.
 
 ### Nothing about one machine may be hardcoded
 
@@ -301,6 +324,11 @@ Xschem passes it through verbatim.
   `ng_nomodcheck`, which sky130 requires.
 
 ## Reference
+
+`docs/optimizer-guide.md` is the user-facing guide to running the flow: what has
+to be running first, every key of `src/config.yaml` and which are
+circuit-specific, how to switch circuits, how to answer a brief by hand, and a
+symptom-to-file troubleshooting table. Keep it in step with `src/config.yaml`.
 
 `docs/framework.md` is the full documentation: workflow, how to draw a topology
 and a testbench, sizing configs, units, plots, portability and per-machine

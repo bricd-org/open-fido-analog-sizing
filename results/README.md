@@ -52,3 +52,14 @@ python src/run.py signoff      # apply the winner and simulate it for real
 Every measured value is in the project's default unit for that quantity, which
 the key name states outright (`gbw_mhz`, `power_uw`, `vnoise_nv_rthz`) — see
 [../docs/framework.md](../docs/framework.md#units).
+
+## The reasoning folder
+
+`results/<design>/reasoning/journal.md` is the one artifact here written for a
+person rather than for the flow. Every other file records *what happened*; the
+journal records *why*, in prose, in the order it was decided — what the model
+was asked, the reasoning it gave, the evidence that came back, and what it
+concluded. Each entry names who decided, the agent or the built-in rules.
+
+Nothing reads it back, so it can be deleted freely; it will be rewritten by the
+next run. Start there when you want to judge a result rather than just read it.
