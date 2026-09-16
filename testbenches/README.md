@@ -11,6 +11,53 @@ and carries the measurement commands.
 | `diso_amp_AC.sch` | differential-input single-ended-output amplifier, AC analysis | `gain_db`, `gbw_mhz`, `pm_deg` |
 | `diso_amp_OP.sch` | the same amplifier, operating point | `isup_ua`, `power_uw`, `vout_v` |
 | `diso_amp_NOISE.sch` | the same amplifier, noise (one input driven, so the referral gain is the differential gain) | `vnoise_nv_rthz` at 1 kHz, `vnoise_rms_uv_rms` |
+| `dut_fdda.sym` | fully differential difference amplifier socket — four input pins, two outputs, two rails | — |
+| `dido_fdda_AC.sch` | open-loop differential response | `gain_db`, `gbw_mhz`, `pm_deg` |
+| `dido_fdda_OP.sch` | operating point | `isup_ua`, `power_uw`, `vout_cm_v`, `vout_diff_v` |
+| `dido_fdda_SLEW.sch` | large-signal step in unity-gain feedback | `sr_v_per_us`, `vswing_v` |
+| `dido_fdda_CMRR.sch` | common-mode rejection at 1 kHz | `cmrr_db`, `cmrr_cm_db` |
+| `dido_fdda_PSRR.sch` | supply rejection at 1 kHz | `psrr_db`, `psrr_cm_db` |
+| `dido_fdda_NOISE.sch` | input-referred noise of the differential path | `vnoise_nv_rthz` at 1 kHz, `vnoise_rms_uv_rms` |
+
+## Two sockets, because a socket carries the widest interface of its kind
+
+`dut_amp` has two input pins. An FDDA has four — two differential input pairs —
+so it plugs into `dut_fdda` and its kind is `fdda`, which is what keeps the rule
+*one socket per kind* intact. The prefix is still `dido`: differential in,
+differential out.
+
+## Measuring against the circuit's own DC feedback
+
+The `dido_fdda_*` benches close a DC-only loop from each output back onto the
+second input pair — a 4 GH inductor, which is a short at DC and an open at every
+swept frequency, with a 4 GF capacitor holding that input at AC ground. The
+operating point is therefore set by the circuit's own loop while the measurement
+still sees the open-loop response. Without it the differential offset is
+amplified by the full gain and the output simply rails.
+
+## Two DUTs in one deck
+
+CMRR and PSRR each need a differential gain to divide by, and one AC analysis
+can only carry one excitation. Rather than altering sources between runs, these
+benches **instantiate the socket twice**: one copy takes the differential
+excitation, the other the common-mode or supply excitation. Both share the one
+`.subckt dut_fdda` the connector fills, so a single sweep yields both gains at
+the same operating point.
+
+## A rejection figure that means something
+
+Both report two numbers, and the difference matters. The classical figure
+divides by the common-mode-to-**differential** conversion gain — but in a matched
+netlist the two halves are identical, that conversion is zero by symmetry, and
+what comes back is the solver's noise floor: around 200 dB whatever the sizes
+are. `cmrr_db` and `psrr_db` are reported because specifications are
+conventionally written against them, **not** because a large value means the
+circuit is good.
+
+`cmrr_cm_db` and `psrr_cm_db` divide by the common-mode response instead, which
+is what the CMFB loop actually suppresses and does depend on the devices. Size
+against those. The plots draw the honest curve solidly and the classical one
+faintly, so the picture cannot be misread either.
 
 ## Phase margin
 
@@ -36,8 +83,7 @@ reason. `cph` is the unwrapped phase, so a sweep crossing ±180 deg does not jum
 testbenches apply — `differential` in, `single_ended` out, kind `amp`, analysis
 `AC` selects `diso_amp_AC.sch`.
 
-So far only the three the example needs exist. Others follow the same pattern:
-`siso_amp_SLEW`, `diso_amp_CMRR`, `siso_amp_PSRR`, and whatever non-amplifier
+Others follow the same pattern: `siso_amp_SLEW`, `diso_amp_CMRR` and whatever
 kinds come later.
 
 ## Writing one

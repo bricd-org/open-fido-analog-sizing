@@ -29,8 +29,11 @@ asz plot <design>          # simulate and write plots to results/<design>/plots/
 asz open <design>          # the ONLY command that opens a GUI window
 asz exec -- <cmd>          # run anything inside the container
 
-python src/example_sizing_loop.py [config.yaml]   # search; default is the OTA
-python src/example_plot_best.py   [config.yaml]   # re-simulate the winner, plot
+python src/run.py status   # which circuit this run is for, and its progress
+python src/run.py sizing   # write the gm/ID script, refine it against SPICE
+python src/run.py optimize # search it with a particle swarm -- no simulation
+python src/run.py signoff  # apply the winner and simulate it for real
+python src/run.py all      # sizing, optimize and signoff in order
 ```
 
 Editing `src/` needs no reinstall (editable install); changing `pyproject.toml`
@@ -47,10 +50,20 @@ There is **no test suite**. Verify with:
    something broke.
 3. `asz run cs_amp` and `asz plot <design>` for the second circuit and the
    plotting path.
+4. `asz run fdda` — the drawn defaults are the reference design's signed-off
+   point: **74.51 dB gain, 2.149 MHz GBW, 69.97° PM, 1.094 V/µs slew,
+   37.79 µW, Vout_cm 0.9497 V**. Noise reads 777 nV/√Hz against a 250 spec:
+   that is expected, the reference design never met it either.
+5. `python src/run.py status` — loads the run config, the circuit and the
+   sizing map without simulating anything.
 
-A full sizing search is slow (tens of candidates × 3 testbenches, ~10 min) and
-its output buffers badly through `conda run` when redirected — run it with
-`python -u` in a terminal, not as a captured subprocess.
+`conda run` mangles a multi-line `-c` script and buffers redirected output —
+call the env's interpreter directly
+(`C:/Users/<you>/.conda/envs/gmid/python.exe`) and pass `-u`.
+
+Stage timings on this machine: one `sizing` attempt is 3 probes × 6
+testbenches, about 2 minutes; `optimize` is roughly 6 minutes for 60
+iterations of 20 particles; `signoff` is one pass of 6 testbenches.
 
 ## Architecture
 
@@ -133,12 +146,65 @@ A spec that can pass for the wrong reason is worse than one that fails — an
 operating point outside the rails passed everything until `vout_v` bounds were
 added to `cs_amp`. Bound the operating point when a circuit can run away.
 
-### Sizing configs are data-driven
+### The flow keeps three kinds of knowledge apart
 
-`src/*_sizing.yaml` carries `sweep` plus an `apply` map naming `INSTANCE.PARAM`
-targets, so one variable can drive a matched pair and a bias source is reached
-like a dimension. Nothing circuit-specific belongs in the loop script; both
-scripts take the config path as `argv[1]`.
+`src/run.py` runs four stages: read, size (`gmid_generation.py`), search
+(`optimizer/`), sign off. It works on any circuit because nothing
+circuit-specific is written into it:
+
+| file | owns |
+| --- | --- |
+| `src/config.yaml` | which circuit, and how hard to search |
+| `topologies/<design>/config.yaml` | what the circuit **is**, including `sizing.apply` |
+| the generated sizing script | what the **method** is: which design variables exist |
+
+A variable reaches the schematic only through the circuit's `sizing.apply` map,
+whose entries are `INSTANCE.PARAM` optionally scaled by `*factor`. One variable
+drives a matched set; a bias source is reached exactly like a dimension. **Active
+area is derived from that map** — the scale factors on each width sum to the
+device count — so never restate an area formula anywhere else.
+
+`min_width_um` / `max_width_um` are the window the PDK bins its models over.
+Above the maximum ngspice stops with *could not find a valid modelname*, so a
+size outside it is infeasibility, never something to clamp.
+
+### The agent is in the loop, through files
+
+Stages 2 and 3 ask Claude Code for something. `src/agent.py` writes a
+self-contained brief to `results/<design>/agent/` and reads back one artifact —
+a `.py` script or a `.json` decision. With no headless `claude -p` on PATH the
+stage **stops and asks to be resumed**, which is the normal case from inside
+Claude Code: write the reply file, re-run the stage, it picks up from
+`flow/gmid_state.json`.
+
+A brief is only rewritten when its content changes. Do not "fix" that by always
+writing it: the manual backend decides a reply is current by comparing
+modification times, and a rewritten brief is permanently newer than the answer
+written for it.
+
+Never let an agent suggestion reach the search unchecked. `strategy.sanitise()`
+clamps every coefficient step and every bound change, and `heuristic()` makes
+the same decision on the same evidence when no agent answers, so the flow never
+*requires* one.
+
+### A generated script is an interface, not code we own
+
+`src/sizing_script.py` loads it, checks that it declares `VARIABLES` and
+`size()`, and wraps every call: an exception becomes one infeasible candidate,
+and stdout is swallowed because PyGMID prints a line each time an interpolation
+leaves the table. `size()` must return specs already in the project's default
+units — nothing rescales them.
+
+Only `src/gmid_scripts/INSTRUCTIONS.md` is authored by hand. The scripts beside
+it are the loop's output and are expected to be rewritten wholesale.
+
+### Infeasible is not one thing
+
+The search ranks by `Candidate.score` in three tiers: feasible by objective,
+sized-but-missing-a-spec by normalised violation, unsizable last. Collapsing the
+last two — which the reference flow did by scoring both infinity — means the
+swarm chases points that tell it nothing and cannot start until a feasible
+population exists by luck. Keep the tiers ordered.
 
 ### Nothing about one machine may be hardcoded
 
@@ -174,14 +240,26 @@ Xschem passes it through verbatim.
 - **`results/` is committed** — sized circuits, decks, logs, JSON, plots; only
   `*.raw` is ignored. `sizes.json` / `measurements.json` describe *the last run*
   and any `asz run`/`asz plot` overwrites them; a search result that must
-  survive goes in its own file (`best_sizes.json`, written only by the loop).
+  survive goes in its own file (`best_sizes.json`, written only by the search).
+  The flow's own reports live under `results/<design>/flow/` and its briefs
+  under `results/<design>/agent/`.
 - **Two PDK copies**: `pdks/sky130A/` in the repo is a vendored host-side copy.
   Simulations never use it — they use the container's `$PDK_ROOT`.
 
 ## Conventions
 
-- `example_*` files are the shipped demonstration (`topologies/example_ota_5t/`,
-  `src/example_sizing_loop.py`, `src/example_plot_best.py`). Keep it to one.
+- `example_*` files are the shipped demonstration of the *framework*
+  (`topologies/example_ota_5t/`). Keep it to one. `topologies/fdda/` is the
+  worked example of the *flow*.
+- **A socket carries the widest interface of its kind.** `dut_amp` has two
+  input pins; an FDDA needs four, so its kind is `fdda` and it plugs into
+  `dut_fdda`. Widening an existing socket would break every design using it.
+- For a matched fully differential stage, the classical CMRR and PSRR divide
+  by a conversion that is **zero by symmetry**: SPICE returns its own noise
+  floor, ~200 dB, whatever the sizes are. `cmrr_db`/`psrr_db` are reported
+  because the specs were written against them; `cmrr_cm_db`/`psrr_cm_db`
+  divide by the common-mode response and are the ones that depend on the
+  devices. Size against those.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
 - Do not edit files under `topologies/` or `testbenches/` without being asked:

@@ -66,16 +66,42 @@ if d.meets_specs():
     pngs = d.plot()             # results/example_ota_5t/plots/*.png
 ```
 
-Two scripts are the whole flow end to end. Both take a sizing config, so the
-same code sizes any topology:
+## The flow
+
+`src/run.py` sizes a circuit from its drawing, in four stages. `src/config.yaml`
+says which circuit and how hard to search; everything about the circuit itself
+stays beside the circuit.
 
 ```powershell
-python src/example_sizing_loop.py                         # example_ota_5t
-python src/example_plot_best.py
-
-python src/example_sizing_loop.py src/cs_amp_sizing.yaml  # cs_amp
-python src/example_plot_best.py src/cs_amp_sizing.yaml
+python src/run.py status      # 1. what this run is for, and where it has got to
+python src/run.py sizing      # 2. write the gm/ID script, refine it against SPICE
+python src/run.py optimize    # 3. search it with a particle swarm -- no simulation
+python src/run.py signoff     # 4. simulate the winner for real
+python src/run.py all         # 2, 3 and 4 in order
 ```
+
+**2. Size.** Claude Code reads the circuit's netlist and its specifications and
+derives a gm/ID sizing script for it. The framework runs the sizes that script
+produces through the real testbenches and hands back the signed difference
+between predicted and measured, so the next attempt can correct the model. It
+repeats until they agree. Nothing here is translated from an existing script —
+`src/gmid_scripts/` holds the brief, and the scripts beside it are the loop's
+output.
+
+**3. Search.** A mixed discrete/continuous particle swarm minimises active area
+over that script. No simulation: a lookup-table verdict costs a millisecond
+instead of a minute, which is exactly what stage 2 bought. Claude Code steers
+it — explore or exploit, scatter the swarm, narrow the space — on the swarm's
+own telemetry, and every decision lands in the log with its reason.
+
+**4. Sign off.** The optimised sizes go back into the schematic and through
+every testbench. Prediction and measurement sit side by side; the simulated
+column is the one that counts.
+
+Stages 2 and 3 need an agent. When a headless `claude -p` is not reachable —
+which is the normal case when you are *inside* Claude Code already — each writes
+its brief to `results/<design>/agent/` and stops, naming the file to answer.
+Answer it and re-run the stage: it resumes from persisted state.
 
 ## Units
 
@@ -90,6 +116,8 @@ number already in that unit — so the ngspice log, `measurements.json`, a
 | power | microwatt | `power_uw` |
 | voltage noise density | nV/sqrt(Hz) | `vnoise_nv_rthz` |
 | current noise density | pA/sqrt(Hz) | `inoise_pa_rthz` |
+| slew rate | V/us | `sr_v_per_us` |
+| active area | square microns | `area_um2` |
 
 ## Layout
 
@@ -97,10 +125,11 @@ number already in that unit — so the ngspice log, `measurements.json`, a
 | --- | --- |
 | `topologies/<name>/` | **user content** — one circuit: `.sch`, `.sym`, `config.yaml` |
 | `testbenches/` | **user content** — standard measurement setups and DUT placeholder symbols |
-| `results/<name>/` | generated: sized circuit, decks, logs, measurements, `plots/` |
+| `results/<name>/` | generated: sized circuit, decks, logs, measurements, `plots/`, and the flow's own reports |
 | `src/analog_sizing/` | the framework |
-| `src/example_sizing_loop.py` | the sizing loop; `*_sizing.yaml` / `example_sizing_loop.yaml` hold what to sweep |
-| `src/example_plot_best.py` | re-simulates the chosen design and plots the measurements |
+| `src/run.py` | the four-stage flow; `src/config.yaml` says which circuit and how hard to search |
+| `src/gmid_scripts/` | the generation brief, and whatever stage 2 last produced |
+| `src/optimizer/` | the swarm, the evaluator and the search strategy |
 | `scripts/` | convenience wrappers around the CLI |
 | `lookup_tables/` | **read-only** curated sweep data; the framework never writes here |
 | `docs/` | documentation |

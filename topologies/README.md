@@ -63,5 +63,39 @@ asz run example_ota_5t         # connect to its testbenches and simulate
 5-transistor OTA. Files and folders named `example_*` are demonstrations; copy
 one as the starting point for a real design.
 
+| folder | what it is |
+| --- | --- |
+| `example_ota_5t/` | 5-transistor OTA — the worked example |
+| `cs_amp/` | common-source stage, single-ended in and out |
+| `fdda/` | fully differential difference amplifier with its CMFB loop |
+
+### The `sizing:` block
+
+A circuit that an automated flow sizes carries one more section, which the
+framework passes through without interpreting:
+
+```yaml
+sizing:
+  apply:
+    W_1: [MP1.W, MP2.W, MP3.W, MP4.W]     # a matched set moves together
+    W_8: [MP13.W, MP9.W*0.5, MP10.W*0.5]  # half the current, half the width
+    V_B1: [V1.value]                      # a bias source is reached the same way
+  min_width_um: 0.42
+  max_width_um: 1010
+```
+
+This is the **only** place that knows `MP1..MP4` are one device group, and it is
+what lets `src/run.py` size a circuit it has never seen. Active area follows from
+the same map — the scale factors on each width sum to the device count — so the
+area formula is derived rather than restated, and a group that gains a device
+gets counted without anyone editing a formula.
+
+The width limits are the window the PDK model cards are binned over. Below the
+minimum the device is not manufacturable; above the maximum there is no model
+bin at all and ngspice stops with *could not find a valid modelname*, so a
+sizing method that asks for one has produced no circuit to measure.
+
+`fdda/config.yaml` is the worked example of all of this.
+
 Sized copies are written to `results/<name>/`, never here.
 Details: [../docs/framework.md](../docs/framework.md).

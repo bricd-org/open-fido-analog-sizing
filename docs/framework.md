@@ -214,8 +214,9 @@ the drawing; `original_sizes()` and `sizes()` report before and after.
 `measurements` and the raw `SimResult`; `d.build_deck(tb)` stops after writing
 the combined deck, which is the thing to look at when a run misbehaves.
 
-`src/example_sizing_loop.py` is this whole flow end to end; see
-[Sizing configs](#sizing-configs). The design targets stay with the circuit.
+`src/run.py` is this whole flow end to end, with a gm/ID sizing script and a
+particle swarm in front of it; see [The flow](#the-flow). The design targets
+stay with the circuit.
 
 ### From the command line
 
@@ -277,10 +278,10 @@ After a search settles on a design, the measured curves can be turned into
 annotated figures:
 
 ```powershell
-asz plot example_ota_5t          # the sizes the topology currently carries
+asz plot example_ota_5t       # the sizes the topology currently carries
 ```
 ```bash
-python src/example_plot_best.py  # the sizes the sizing loop settled on
+python src/run.py signoff     # the sizes the search settled on
 ```
 
 PNGs land in `results/<design>/plots/`, one per analysis that has a plotter.
@@ -291,6 +292,8 @@ against, so a plot and `measurements.json` cannot disagree:
 | --- | --- | --- |
 | `AC` | magnitude and phase vs frequency | unity-gain, DC-gain and zero-margin lines, a cursor at GBW; DC gain, GBW and phase margin labelled |
 | `NOISE` | input-referred density, log-log | cursor at the quoted spot frequency, the density there labelled, integrated rms in a corner box |
+| `SLEW` | differential input and output vs time | the 10 % and 90 % levels the slew was measured between, the rate labelled |
+| `CMRR` / `PSRR` | rejection vs frequency | the common-mode-referred curve solid, the differential-referred one faint and dotted, cursor at the spot frequency |
 
 `src/analog_sizing/plotting.py` holds one plotter per analysis in the `PLOTTERS`
 registry, keyed by the analysis suffix of the testbench name (`diso_amp_AC` ->
@@ -338,49 +341,150 @@ Styling is [scienceplots](https://github.com/garrettj403/SciencePlots) with
 * Name it `<in><out>_<kind>_<analysis>.sch`, e.g. `diso_amp_AC.sch`; a
   topology's `interface` and `analyses` select it.
 
-## Sizing configs
+## The flow
 
-A sizing run is described by a YAML file handed to the loop script:
+`src/run.py` sizes a circuit from its drawing, in four stages.
 
 ```powershell
-python src/example_sizing_loop.py                         # example_ota_5t
-python src/example_sizing_loop.py src/cs_amp_sizing.yaml  # cs_amp
-python src/example_plot_best.py src/cs_amp_sizing.yaml    # then plot it
+python src/run.py status      # 1. what this run is for, and where it has got to
+python src/run.py sizing      # 2. write the gm/ID script, refine it against SPICE
+python src/run.py optimize    # 3. search it with a particle swarm -- no simulation
+python src/run.py signoff     # 4. simulate the winner for real
+python src/run.py all         # 2, 3 and 4 in order
 ```
+
+### Where knowledge lives
+
+The flow works on any circuit because nothing circuit-specific is written into
+it. Three files each own one kind of knowledge, and none duplicates another:
+
+| | says | example |
+| --- | --- | --- |
+| `src/config.yaml` | which circuit, how hard to search | 20 particles, 60 iterations |
+| `topologies/<design>/config.yaml` | what the circuit **is** | `W_1` drives `MP1.W, MP2.W, MP3.W, MP4.W` |
+| the generated sizing script | what the **method** is | `gm_ID_1` is a variable over 14 .. 24 S/A |
+
+Adding a second circuit therefore means drawing it and writing its
+`config.yaml`. `src/config.yaml` changes by one line, and nothing under
+`src/optimizer/` changes at all.
+
+### The `sizing:` block
+
+A circuit an automated flow sizes carries one more section in its `config.yaml`,
+which the framework passes through without interpreting:
 
 ```yaml
-design: cs_amp
-objective:
-  maximize: gbw_mhz
-sweep:
-  device_w: [1, 2, 4, 8]
-  device_l: [0.15, 0.5]
-  bias_i:   [10u, 20u, 30u, 50u]
-apply:
-  device_w: [M1.W]
-  device_l: [M1.L]
-  bias_i:   [I0.value]
+sizing:
+  apply:
+    W_1: [MP1.W, MP2.W, MP3.W, MP4.W]     # a matched set moves together
+    L_1: [MP1.L, MP2.L, MP3.L, MP4.L]
+    W_8: [MP13.W, MP9.W*0.5, MP10.W*0.5]  # half the current, half the width
+    V_B1: [V1.value]                      # a bias source is reached the same way
+  min_width_um: 0.42
+  max_width_um: 1010
 ```
 
-`sweep` is the search space; `apply` says which instance parameters each variable
-drives, as `INSTANCE.PARAM`. Nothing about the circuit is hard-coded in Python,
-so the same script sizes any topology.
-
-Two things follow from naming targets this way:
+Targets are `INSTANCE.PARAM`, optionally scaled by `*factor`. Two things follow
+from naming them this way:
 
 * One variable can drive several instances, which is how a matched pair stays
-  matched — `input_pair_w: [M1.W, M2.W]`.
+  matched.
 * **A bias source is reached exactly like a device dimension**, because it is
-  just another instance with a parameter. `bias_i: [I0.value]` searches the
-  operating current; `tail_bias_v: [V1.value]` searches a gate reference. The
-  value in the `.sch` is only a starting point.
+  just another instance with a parameter. The value in the `.sch` is only a
+  starting point.
 
-A sweep variable with no `apply` entry, or an `apply` target that is not
-`INSTANCE.PARAM`, is an error rather than a silently ignored line.
+This is the only place that knows `MP1..MP4` are one device group. Active area
+follows from the same map -- the scale factors on each width sum to the device
+count -- so the area formula is derived rather than restated.
+
+The width limits are the window the PDK model cards are binned over. Below the
+minimum the device is not manufacturable; above the maximum there is no model
+bin at all and ngspice stops with *could not find a valid modelname*.
+
+### 2. Size
+
+Claude Code reads the circuit's netlist and its specifications and derives a
+gm/ID sizing script for it. The framework applies the sizes that script produces
+to the real schematic, runs every testbench, and hands back the signed
+difference between predicted and measured so the next attempt can correct the
+*model*. It repeats until they agree inside the tolerance in `src/config.yaml`.
+
+```
+generate ->  size a few design points  ->  simulate them  ->  compare
+    ^                                                            |
+    +------------------ what the difference was -----------------+
+```
+
+Nothing is translated from an existing script. `src/gmid_scripts/` holds
+`INSTRUCTIONS.md` -- the standing brief, the contract, the PyGMID reference and
+the rules for reading a disagreement -- and the scripts beside it are the loop's
+output.
+
+The generated module must define `VARIABLES` and `size(params)`, and may define
+`feasible_region(specs, conditions)`. `size()` returns sizes in microns and
+volts and a prediction for every specification, already in the unit its key
+names, and **never raises**: a bad design point is `feasible=False` with a
+reason, not an exception. `src/sizing_script.py` checks all of that.
+
+Each attempt leaves `results/<design>/flow/gmid_attempt_NN.md`: every probe
+point, the sizes it produced, and predicted against simulated per specification,
+with the worst disagreement in units of its tolerance.
+
+### 3. Search
+
+A mixed discrete/continuous particle swarm minimises the objective over that
+script. **No simulation runs here** -- a lookup-table verdict costs a
+millisecond instead of a minute, which is what stage 2 bought.
+
+A particle is a float vector, one slot per design variable; a discrete slot
+holds an index into that variable's allowed values. Continuous slots get the
+classical velocity update; discrete ones are drawn from a distribution learned
+from the better half of the swarm, because the distance from L = 0.19 to
+L = 0.20 is not the distance from L = 2 to L = 3.
+
+Candidates carry a **violation**: how far outside its bound each missed
+specification sits, as a fraction of that bound. Ranking is three tiers --
+feasible by objective, sized-but-missing by violation, unsizable last -- so the
+swarm can start anywhere and walk towards the feasible region rather than
+needing a feasible population to exist before it begins.
+
+Claude Code steers it: explore or exploit, scatter part of the swarm, narrow or
+re-widen the space, with a reason that lands in the log. Every suggestion is
+clamped against `pso.strategy` before it is applied, so a bad one costs an
+iteration rather than the run, and a built-in heuristic decides on the same
+evidence when no agent is reachable.
+
+The result is `results/<design>/best_sizes.json`. It is deliberately separate
+from `sizes.json`, which describes whatever ran last and which any `asz run`
+overwrites.
+
+### 4. Sign off
+
+The optimised sizes go back into the schematic and through every testbench.
+Prediction and measurement sit side by side in
+`results/<design>/flow/signoff_results.md`; the simulated column is the one that
+counts. A specification the circuit misses once simulated is reported as the
+next refinement's input, not swallowed.
+
+### Talking to Claude Code
+
+Stages 2 and 3 need an agent. Both go through `src/agent.py`, which writes a
+self-contained brief and reads back one artifact:
+
+| `agent.backend` | what it does |
+| --- | --- |
+| `cli` | runs `claude -p` as a subprocess; fully automatic |
+| `manual` | writes the brief to `results/<design>/agent/` and stops, naming the file to answer |
+| `auto` | `cli` if the command resolves, `manual` otherwise (the default) |
+| `off` | never ask; stage 3 falls back to its rules, stage 2 cannot run |
+
+`manual` is the mode that works when you are *inside* Claude Code already: read
+the brief, write the reply, re-run the stage and it resumes from persisted state
+in `results/<design>/flow/gmid_state.json`. Every brief and reply stays on disk,
+so a run is reconstructable afterwards.
 
 The *design targets* stay with the circuit in `topologies/<design>/config.yaml`;
-the loop asks the framework whether each candidate meets them, and keeps the
-best of those that do.
+every stage asks the framework whether a candidate meets them.
 
 ## Setup
 
@@ -617,10 +721,14 @@ src/analog_sizing/
     rawfile.py                    ngspice .raw reader
     xschem.py                     headless netlisting + GUI launch
     cli.py                        the `asz` command
-src/example_sizing_loop.py        the sizing loop (takes a config path)
-src/example_sizing_loop.yaml      sizing config for example_ota_5t
-src/cs_amp_sizing.yaml            sizing config for cs_amp
-src/example_plot_best.py          re-simulate the chosen design and plot it
+src/run.py                        the four-stage flow
+src/config.yaml                   which circuit, and how hard to search
+src/settings.py                   loads that, plus the circuit it names
+src/agent.py                      the bridge to Claude Code
+src/sizing_script.py              loads a generated script, checks its contract
+src/gmid_generation.py            stage 2: generate, simulate, compare, refine
+src/gmid_scripts/INSTRUCTIONS.md  the standing brief for writing one
+src/optimizer/                    stage 3: swarm, evaluator, search strategy
 topologies/<name>/                user content: one circuit (.sch, .sym, config.yaml)
 testbenches/                      user content: standard measurement setups
 results/<design>/                 generated outputs incl. the sized circuit
@@ -659,5 +767,9 @@ prefix so it is obvious what is a demonstration and what is real work:
   (a 5-transistor OTA);
 * `testbenches/diso_amp_AC.sch`, `diso_amp_OP.sch` and `diso_amp_NOISE.sch` —
   the measurement setups its `config.yaml` selects;
-* `src/example_sizing_loop.py` + `.yaml` — the script that sizes it;
-* `src/example_plot_best.py` — the script that plots what it settled on.
+* `src/run.py` — the flow that sizes it, driven by `src/config.yaml`.
+
+`topologies/fdda/` is the worked example of the automated flow: a fully
+differential difference amplifier with its common-mode feedback loop, six
+`dido_fdda_*` testbenches, and the `sizing:` block that binds a design
+variable to the instances it drives.
