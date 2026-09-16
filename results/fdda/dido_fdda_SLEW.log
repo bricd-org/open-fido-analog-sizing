@@ -19,30 +19,30 @@ Initial Transient Solution
 
 Node                                   Voltage
 ----                                   -------
-x1.xdut.tail_p                        0.931651
-x1.xdut.v_b1                            0.6978
+x1.xdut.tail_p                         0.94249
+x1.xdut.v_b1                          0.809702
 vdd                                        1.8
-x1.xdut.fold_n                        0.301609
+x1.xdut.fold_n                        0.292319
 inp                                          0
-x1.xdut.fold_p                       0.0427742
-outp                                 0.0722371
+x1.xdut.fold_p                       0.0299556
+outp                                 0.0429687
 inn                                        1.8
-x1.xdut.tail_n                             1.8
-outn                                   1.70799
-x1.xdut.casc_n                         1.72814
-x1.xdut.v_cmfb                        0.689001
-x1.xdut.casc_p                         1.44292
-x1.xdut.v_b4                             0.339
-x1.xdut.v_b3                            1.0602
-x1.xdut.v_b2                            0.7133
-x1.xdut.cm_d1                          1.34172
-x1.xdut.cm_tl1                        0.275459
+x1.xdut.tail_n                         1.77382
+outn                                   1.05343
+x1.xdut.casc_n                         1.51124
+x1.xdut.v_cmfb                         1.01435
+x1.xdut.casc_p                         1.50788
+x1.xdut.v_b4                          0.436661
+x1.xdut.v_b3                           1.01094
+x1.xdut.v_b2                          0.644134
+x1.xdut.cm_d1                          1.55413
+x1.xdut.cm_tl1                         0.27287
 x1.xdut.v_cm                               0.9
-x1.xdut.cm_d2                         0.635148
-x1.xdut.cm_tl2                        0.631908
+x1.xdut.cm_d2                         0.977392
+x1.xdut.cm_tl2                        0.399045
 vinn#branch                                  0
 vinp#branch                                  0
-vsup#branch                       -1.81571e-05
+vsup#branch                       -2.00002e-05
 v.x1.xdut.v5#branch                          0
 v.x1.xdut.v4#branch                          0
 v.x1.xdut.v3#branch                          0
@@ -50,12 +50,12 @@ v.x1.xdut.v2#branch                          0
 v.x1.xdut.v1#branch                          0
 
 
-No. of Data Rows : 2035
-vlo                 =  -1.63575e+00
-vhi                 =  1.63373e+00
-t10                 =  1.01169e-05
-t90                 =  1.25074e-05
-MEAS sr_v_per_us 1.09417
-MEAS vswing_v 3.26948
+No. of Data Rows : 2036
+vlo                 =  -1.01046e+00
+vhi                 =  1.01049e+00
+t10                 =  1.00422e-05
+t90                 =  1.08341e-05
+MEAS sr_v_per_us 2.04164
+MEAS vswing_v 2.02095
 binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/fdda/dido_fdda_SLEW.raw"
 ngspice-47 done

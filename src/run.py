@@ -175,10 +175,11 @@ def stage_signoff(settings: RunSettings) -> int:
 
     print(f"\n  {'spec':<18}{'simulated':>18}{'predicted':>18}   verdict")
     for key in sorted(set(measured) | set(predicted)):
-        bound = settings.specs().get(key)
         sim = format_value(key, measured[key]) if key in measured else "-"
         pre = format_value(key, predicted[key]) if key in predicted else "-"
-        mark = "" if bound is None else ("PASS" if verdict.get(key) else "FAIL")
+        # a spec no testbench measures -- active area, say -- has no verdict to
+        # give here; the search is what checked it
+        mark = "" if key not in verdict else ("PASS" if verdict[key] else "FAIL")
         print(f"  {key:<18}{sim:>18}{pre:>18}   {mark}")
 
     missed = [k for k, ok in verdict.items() if not ok]

@@ -17,7 +17,9 @@ The contract is in ``src/gmid_scripts/INSTRUCTIONS.md``:
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import math
 import sys
 from dataclasses import dataclass, field
@@ -190,9 +192,15 @@ class SizingScript:
         The contract says the script never raises, but a generated script is
         exactly the kind of code that eventually does. One bad candidate must
         not end a search, so a raised exception becomes an infeasible point.
+
+        Stdout is swallowed for the same reason. PyGMID prints a line every
+        time an interpolation falls off the end of a table -- which is a normal
+        outcome of probing the edge of the feasible region, and at tens of
+        thousands of candidates would bury everything else.
         """
         try:
-            raw = self.module.size(dict(params))
+            with contextlib.redirect_stdout(io.StringIO()):
+                raw = self.module.size(dict(params))
         except Exception as exc:  # noqa: BLE001 - a bad point, not a bad run
             return Sized.rejected(f"size() raised {type(exc).__name__}: {exc}")
         if not isinstance(raw, Mapping):

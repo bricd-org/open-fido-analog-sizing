@@ -61,6 +61,8 @@ class SpecDelta:
     measured: float | None
     tolerance: float
     mode: str  # "db", "deg" or "relative"
+    #: smallest magnitude a relative comparison may divide by -- see _floor()
+    floor: float = 0.0
 
     @property
     def error(self) -> float | None:
@@ -69,13 +71,16 @@ class SpecDelta:
         return self.predicted - self.measured
 
     @property
+    def scale(self) -> float:
+        return max(abs(self.measured or 0.0), self.floor, 1e-12)
+
+    @property
     def score(self) -> float | None:
         """How far off, in units of the tolerance. 1.0 is exactly at the edge."""
         if self.error is None:
             return None
         if self.mode == "relative":
-            scale = max(abs(self.measured), 1e-12)
-            return abs(self.error) / scale / self.tolerance
+            return abs(self.error) / self.scale / self.tolerance
         return abs(self.error) / self.tolerance
 
     @property
@@ -91,7 +96,7 @@ class SpecDelta:
             return f"| {self.key} | {_fmt(self.key, self.predicted)} | " \
                    f"not measured | - | - |"
         if self.mode == "relative":
-            rel = self.error / max(abs(self.measured), 1e-12) * 100.0
+            rel = self.error / self.scale * 100.0
             err = f"{self.error:+.4g} ({rel:+.1f} %)"
         else:
             err = f"{self.error:+.4g}"
@@ -204,6 +209,7 @@ def compare(
     measured: Mapping[str, float],
     keys: Sequence[str],
     tolerance: Mapping[str, float],
+    specs: Mapping[str, Mapping[str, float]] | None = None,
 ) -> list[SpecDelta]:
     """One :class:`SpecDelta` per spec the script was asked to predict."""
     out: list[SpecDelta] = []
@@ -220,8 +226,25 @@ def compare(
             measured=_get(measured, key),
             tolerance=tol,
             mode=mode,
+            floor=_floor(key, (specs or {}).get(key)),
         ))
     return out
+
+
+def _floor(key: str, bound: Mapping[str, float] | None) -> float:
+    """Smallest magnitude a relative comparison is allowed to divide by.
+
+    A spec whose target value is *zero* -- an output offset, a residual error --
+    has no meaningful relative error: predicting 0 against a simulated 4e-12 is
+    a perfect agreement, but dividing one by the other reads as 100 % off. The
+    spec's own window is the natural scale, so a fraction of it becomes the
+    floor. For every other spec the measured value is far larger than the floor
+    and nothing changes.
+    """
+    if not bound:
+        return 0.0
+    limits = [abs(float(v)) for v in bound.values()]
+    return 0.02 * max(limits) if limits else 0.0
 
 
 def _get(values: Mapping[str, float], key: str) -> float | None:
@@ -354,7 +377,8 @@ class GmidGeneration:
                 probe.error = f"{type(exc).__name__}: {exc}"
                 self._say(f"    ! {probe.error}")
             else:
-                probe.deltas = compare(probe.predicted, probe.measured, keys, tolerance)
+                probe.deltas = compare(probe.predicted, probe.measured, keys,
+                                       tolerance, self.settings.specs())
                 worst = probe.worst
                 self._say(
                     f"    {'agrees' if probe.ok else 'differs'}"
@@ -372,10 +396,16 @@ class GmidGeneration:
         for _ in range(200):
             params = {v.name: _draw(rng, v) for v in variables}
             sized = script.size(params)
-            if sized.feasible:
-                found.append((params, sized))
-                if len(found) >= wanted:
-                    break
+            if not sized.feasible:
+                continue
+            # a width the PDK will not bin would only make ngspice stop with
+            # "could not find a valid modelname"; that is a rejected point, not
+            # a simulation to spend a minute on
+            if self.settings.sizing.width_violations(sized.sizes):
+                continue
+            found.append((params, sized))
+            if len(found) >= wanted:
+                break
         return found
 
     def _bounded(self, script: SizingScript) -> list[Variable]:
@@ -469,9 +499,15 @@ class GmidGeneration:
             )
             lines.append(f"{variable:<8} -> {shown}")
         lines += ["```", ""]
-        if settings.sizing.min_width_um:
-            lines += [f"Minimum drawn width: **{settings.sizing.min_width_um} um**. "
-                      f"A point that needs a narrower device is infeasible.", ""]
+        if settings.sizing.min_width_um or settings.sizing.max_width_um:
+            lines += [
+                f"Drawn width must stay between "
+                f"**{settings.sizing.min_width_um} um** and "
+                f"**{settings.sizing.max_width_um} um** -- that is the window "
+                f"the PDK model cards are binned over. A point that needs a "
+                f"device outside it is infeasible, not a device to clamp: "
+                f"above the maximum ngspice stops with \"could not find a "
+                f"valid modelname\" and there is no circuit to measure.", ""]
 
         terms = settings.sizing.area_terms()
         if terms:

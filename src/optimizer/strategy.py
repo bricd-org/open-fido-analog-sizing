@@ -172,7 +172,21 @@ def heuristic(swarm: Swarm, *, limits: Mapping[str, Any]) -> Advice:
     current = swarm.coefficients
     feasible = state.feasible_count / max(swarm.n, 1)
 
-    if state.stagnation >= 8 and state.diversity < 0.12:
+    # Nothing feasible yet is not the same as nothing working: if the incumbent
+    # is a near miss, the swarm has a violation to walk down and wants to be
+    # pulled towards it, not scattered away from it. The reference flow could
+    # not tell these apart because an infeasible particle scored infinity.
+    if feasible == 0.0 and state.best_violation < 1.0:
+        raw = {
+            "mode": "exploit",
+            "inertia": current.inertia - 0.1,
+            "social": max(current.social, 1.2) + 0.2,
+            "reason": (f"nothing is feasible yet, but the incumbent is only "
+                       f"{state.best_violation:.1%} outside its specifications; "
+                       f"that is a gradient to follow, so the swarm is pulled "
+                       f"towards it rather than scattered."),
+        }
+    elif state.stagnation >= 8 and state.diversity < 0.12:
         raw = {
             "mode": "explore", "perturb": 0.3,
             "inertia": current.inertia + 0.15,
@@ -187,7 +201,9 @@ def heuristic(swarm: Swarm, *, limits: Mapping[str, Any]) -> Advice:
         raw = {
             "mode": "explore",
             "inertia": current.inertia + 0.1,
-            "social": current.social - 0.2,
+            # never below 0.5: with no social pull at all the swarm stops being
+            # a swarm and becomes an expensive random search
+            "social": max(0.5, current.social - 0.2),
             "reason": (f"only {feasible:.0%} of the swarm is feasible, so the "
                        f"space is thin here; loosening the pull towards the "
                        f"incumbent to find more of it."),

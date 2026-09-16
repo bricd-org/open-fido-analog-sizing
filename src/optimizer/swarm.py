@@ -19,7 +19,12 @@ Two kinds of variable, two kinds of update:
 
 The swarm proposes; it does not judge. Every particle it produces is handed to
 :class:`~optimizer.evaluator.Evaluator`, which is the only thing that decides
-whether a design point is worth anything.
+whether a design point is worth anything, and it ranks by
+:attr:`~optimizer.evaluator.Candidate.score` -- feasible candidates by their
+objective, infeasible ones behind them but ordered by how far outside the
+specifications they fell. That ordering is what lets a swarm which starts with
+nothing feasible still move somewhere useful, where the reference flow could
+not begin at all until rejection sampling had found a full feasible population.
 """
 
 from __future__ import annotations
@@ -66,6 +71,10 @@ class SwarmState:
 
     iteration: int = 0
     best_fitness: float = float("inf")
+    #: whether the incumbent actually meets every predicted specification
+    best_feasible: bool = False
+    #: its total normalised violation when it does not
+    best_violation: float = float("inf")
     best_params: dict[str, float] = field(default_factory=dict)
     best_specs: dict[str, float] = field(default_factory=dict)
     feasible_count: int = 0
@@ -101,13 +110,15 @@ class Swarm:
 
         self.positions = np.zeros((self.n, space.size))
         self.velocities = np.zeros((self.n, space.size))
-        self.fitness = np.full(self.n, np.inf)
+        #: what the swarm ranks by -- see Candidate.score
+        self.scores = np.full(self.n, np.inf)
+        self.candidates: list[Candidate | None] = [None] * self.n
 
         self.pbest = np.zeros((self.n, space.size))
-        self.pbest_fitness = np.full(self.n, np.inf)
+        self.pbest_scores = np.full(self.n, np.inf)
 
         self.gbest: np.ndarray | None = None
-        self.gbest_fitness = np.inf
+        self.gbest_score = np.inf
         self.gbest_candidate: Candidate | None = None
 
         # one probability row per discrete variable, over its allowed values
@@ -116,6 +127,17 @@ class Swarm:
             for i in space.discrete_indices
         }
         self.state = SwarmState()
+
+    # ------------------------------------------------------------------
+    @property
+    def gbest_fitness(self) -> float:
+        """The incumbent's objective, which is not the same as its score."""
+        return (self.gbest_candidate.fitness if self.gbest_candidate is not None
+                else float("inf"))
+
+    @property
+    def gbest_feasible(self) -> bool:
+        return bool(self.gbest_candidate is not None and self.gbest_candidate.feasible)
 
     # ------------------------------------------------------------------
     # seeding
@@ -129,24 +151,25 @@ class Swarm:
     ) -> None:
         """Start from an already-evaluated population."""
         self.positions = np.array(positions, dtype=float, copy=True)
-        self.fitness = np.array([c.fitness for c in candidates], dtype=float)
+        self.scores = np.array([c.score for c in candidates], dtype=float)
+        self.candidates = list(candidates)
         self.pbest = self.positions.copy()
-        self.pbest_fitness = self.fitness.copy()
+        self.pbest_scores = self.scores.copy()
 
-        for i, variable_index in enumerate(self.space.continuous_indices):
+        for variable_index in self.space.continuous_indices:
             low, high = self.space.bounds(variable_index)
             width = high - low
             self.velocities[:, variable_index] = self.rng.uniform(
                 -0.1 * width, 0.1 * width, self.n
             )
-        best = int(np.argmin(self.fitness))
-        if np.isfinite(self.fitness[best]):
+        best = int(np.argmin(self.scores))
+        if np.isfinite(self.scores[best]):
             self._adopt(self.positions[best], candidates[best], on_best)
         self._refresh_state()
 
     def _adopt(self, position, candidate, on_best=None) -> None:
         self.gbest = np.array(position, dtype=float, copy=True)
-        self.gbest_fitness = float(candidate.fitness)
+        self.gbest_score = float(candidate.score)
         self.gbest_candidate = candidate
         if on_best is not None:
             on_best(candidate)
@@ -156,10 +179,10 @@ class Swarm:
     # ------------------------------------------------------------------
     def _learn_discrete(self) -> None:
         """Re-weight each discrete variable from the better half of the swarm."""
-        finite = np.isfinite(self.pbest_fitness)
+        finite = np.isfinite(self.pbest_scores)
         if finite.sum() < 2:
             return
-        order = np.argsort(np.where(finite, self.pbest_fitness, np.inf))
+        order = np.argsort(np.where(finite, self.pbest_scores, np.inf))
         superior = order[: max(2, int(finite.sum()) // 2)]
 
         for index, probs in self._discrete_probs.items():
@@ -212,25 +235,27 @@ class Swarm:
             proposal = self.offspring(particle)
             candidate = self.evaluator.evaluate(self.space.to_params(proposal))
 
-            # a rejected particle gets a few more tries before being replaced:
-            # the space is thin, and one bad draw is not evidence of anything
+            # A point the script could not size at all carries no information --
+            # not even a violation to walk down -- so it is worth a few more
+            # draws before the particle is scattered. A point that merely misses
+            # a specification is kept: that miss is the gradient.
             attempts = 0
-            while not candidate.feasible and attempts < self.max_velocity_updates:
+            while not candidate.sizes and attempts < self.max_velocity_updates:
                 proposal = self.offspring(particle)
                 candidate = self.evaluator.evaluate(self.space.to_params(proposal))
                 attempts += 1
-
-            if not candidate.feasible:
+            if not candidate.sizes:
                 proposal = self.space.sample(self.rng)
                 candidate = self.evaluator.evaluate(self.space.to_params(proposal))
 
             self.positions[particle] = proposal
-            self.fitness[particle] = candidate.fitness
+            self.scores[particle] = candidate.score
+            self.candidates[particle] = candidate
 
-            if candidate.fitness < self.pbest_fitness[particle]:
-                self.pbest_fitness[particle] = candidate.fitness
+            if candidate.score < self.pbest_scores[particle]:
+                self.pbest_scores[particle] = candidate.score
                 self.pbest[particle] = proposal.copy()
-            if candidate.fitness < self.gbest_fitness:
+            if candidate.score < self.gbest_score:
                 self._adopt(proposal, candidate, on_best)
                 improved = True
 
@@ -246,13 +271,15 @@ class Swarm:
         onto one point and stopped improving. The incumbent is never thrown
         away, so an escape attempt can cost progress but not the result.
         """
-        count = int(np.clip(round(fraction * self.n), 0, self.n - 1 if keep_best else self.n))
+        span = self.n - 1 if keep_best else self.n
+        count = int(np.clip(round(fraction * self.n), 0, span))
         if count <= 0:
             return 0
-        order = np.argsort(np.where(np.isfinite(self.fitness), self.fitness, np.inf))
+        order = np.argsort(np.where(np.isfinite(self.scores), self.scores, np.inf))
         for particle in order[::-1][:count]:      # the worst ones go first
             self.positions[particle] = self.space.sample(self.rng)
-            self.fitness[particle] = np.inf
+            self.scores[particle] = np.inf
+            self.candidates[particle] = None
             self.velocities[particle] *= 0.0
         self._refresh_state()
         return count
@@ -273,12 +300,19 @@ class Swarm:
 
     # ------------------------------------------------------------------
     def _refresh_state(self) -> None:
-        finite = self.fitness[np.isfinite(self.fitness)]
+        objectives = np.array(
+            [c.fitness for c in self.candidates if c is not None and c.feasible],
+            dtype=float,
+        )
+        best = self.gbest_candidate
         self.state.best_fitness = self.gbest_fitness
-        self.state.feasible_count = int(finite.size)
-        self.state.mean_fitness = float(finite.mean()) if finite.size else float("inf")
+        self.state.best_feasible = self.gbest_feasible
+        self.state.best_violation = best.violation if best is not None else float("inf")
+        self.state.feasible_count = int(objectives.size)
+        self.state.mean_fitness = (float(objectives.mean()) if objectives.size
+                                   else float("inf"))
         self.state.diversity = self.space.spread(self.positions)
-        if self.gbest_candidate is not None:
-            self.state.best_params = dict(self.gbest_candidate.params)
-            self.state.best_specs = dict(self.gbest_candidate.specs)
+        if best is not None:
+            self.state.best_params = dict(best.params)
+            self.state.best_specs = dict(best.specs)
         self.state.history.append(self.gbest_fitness)

@@ -162,7 +162,13 @@ class AgentBridge:
         backend = self.resolved_backend()
         request = self.request_path(brief)
         reply = self.reply_path(brief)
-        _write(request, brief.text())
+        # Only rewrite an unchanged brief when it has actually changed. The
+        # manual backend decides a reply is current by comparing modification
+        # times, and rewriting identical text on every resume would make the
+        # brief permanently newer than the answer written for it.
+        text = brief.text()
+        if not request.is_file() or request.read_text(encoding="utf-8") != text:
+            _write(request, text)
 
         if backend == "off":
             raise AgentUnavailable(

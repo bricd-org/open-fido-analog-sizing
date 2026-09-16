@@ -117,5 +117,9 @@ sizing:
     V_B4: [V4.value]
     V_CM: [V5.value]
 
-  # Minimum drawn width the PDK allows, enforced on every sized device.
+  # The drawn width window the PDK models are binned over, enforced on every
+  # sized device. Above wmax the model cards simply do not bin and ngspice
+  # stops with "could not find a valid modelname", so a sizing method that
+  # asks for a wider device has produced no circuit at all.
   min_width_um: 0.42
+  max_width_um: 1010

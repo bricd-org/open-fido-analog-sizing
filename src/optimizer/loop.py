@@ -53,7 +53,13 @@ class SearchResult:
 
     @property
     def found(self) -> bool:
+        """Whether a design point meeting every predicted spec was reached."""
         return self.best is not None and self.best.feasible
+
+    @property
+    def usable(self) -> bool:
+        """Whether anything at all came back to hand to sign-off."""
+        return self.best is not None and bool(self.best.sizes)
 
 
 def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
@@ -90,11 +96,15 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
         space, evaluator, n_particles=n_particles, rng=rng, verbose=verbose
     )
     log.write(f"  {population.describe()}")
+    if population.why_not():
+        log.write(population.why_not())
     if not population.candidates:
         log.write(
             "\nNo feasible design point exists anywhere in these bounds.\n"
-            "Either pso.bounds in src/config.yaml is in the wrong place, or the\n"
-            "specifications cannot be met by this topology as the script models it."
+            "The breakdown above says which constraint to argue with: a spec\n"
+            "that rejects nearly every sized draw is either out of reach for\n"
+            "this topology or being mispredicted by the sizing script, and\n"
+            "stage 2's reports say which."
         )
         log.close()
         return SearchResult(best=None, space=space,
@@ -117,8 +127,7 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
         rng=rng,
     )
     swarm.seed(population.positions, population.candidates,
-               on_best=lambda c: log.write(
-                   f"  new best: {format_value(objective, c.fitness)}"))
+               on_best=lambda c: log.write(f"  new best: {c.summary()}"))
 
     strategy = Strategy(settings, verbose=verbose)
     log.write(f"strategy: every {strategy.every} iterations, "
@@ -126,18 +135,19 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
               else "strategy: disabled, coefficients stay where they started")
 
     mean_history = [swarm.state.mean_fitness]
-    log.write(f"\nstarting best: {format_value(objective, swarm.gbest_fitness)}")
+    log.write("\nstarting best: " + (swarm.gbest_candidate.summary()
+                                     if swarm.gbest_candidate else "none"))
 
     for iteration in range(1, iterations + 1):
         swarm.step(on_best=lambda c: log.write(
-            f"  new best at iteration {swarm.state.iteration}: "
-            f"{format_value(objective, c.fitness)}"))
+            f"  new best at iteration {swarm.state.iteration}: {c.summary()}"))
         mean_history.append(swarm.state.mean_fitness)
 
         if verbose and iteration % 5 == 0:
+            incumbent = (swarm.gbest_candidate.summary()
+                         if swarm.gbest_candidate else "none")
             log.write(
-                f"iteration {iteration:>3}  "
-                f"best {format_value(objective, swarm.gbest_fitness):>16}  "
+                f"iteration {iteration:>3}  {incumbent:<58}"
                 f"feasible {swarm.state.feasible_count}/{swarm.n}  "
                 f"diversity {swarm.state.diversity:.2f}  "
                 f"stagnation {swarm.state.stagnation}",
@@ -169,10 +179,20 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
     if result.found:
         log.write(f"best {objective}: "
                   f"{format_value(objective, result.best.fitness)}")
+    elif result.usable:
+        log.write(
+            f"Nothing met every specification. The closest approach "
+            f"{result.best.summary()}.\n"
+            f"It is written out anyway, because a specification the sizing "
+            f"script cannot reach is worth\nconfirming against SPICE before it "
+            f"is believed -- the script's own predictions are what stage 2 is\n"
+            f"still refining."
+        )
+    if result.usable:
         result.best_sizes_path = _write_best(settings, result, objective)
         log.write(f"written to {result.best_sizes_path}")
     else:
-        log.write("no feasible design point survived the search")
+        log.write("the search produced no sizable design point at all")
 
     write_results(
         settings.flow_dir / "optimization_results.md",
@@ -212,6 +232,8 @@ def _write_best(settings: RunSettings, result: SearchResult, objective: str) -> 
     payload: dict[str, Any] = {
         "design": settings.design_name,
         "objective": objective,
+        "feasible": best.feasible,
+        "violations": best.violations,
         "fitness": best.fitness,
         "params": best.params,
         "sizes": best.sizes,

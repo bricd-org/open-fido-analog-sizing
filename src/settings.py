@@ -48,6 +48,7 @@ class SizingMap:
 
     targets: Mapping[str, tuple[tuple[str, str, float], ...]]
     min_width_um: float = 0.0
+    max_width_um: float = 0.0
 
     @classmethod
     def load(cls, topology_sizing: Mapping[str, Any]) -> "SizingMap":
@@ -73,6 +74,7 @@ class SizingMap:
         return cls(
             targets=targets,
             min_width_um=float(topology_sizing.get("min_width_um") or 0.0),
+            max_width_um=float(topology_sizing.get("max_width_um") or 0.0),
         )
 
     @property
@@ -127,6 +129,16 @@ class SizingMap:
             for instance, param, scale in self.targets.get(variable, ()):
                 if param.upper() == "W":
                     out[instance] = float(value) * scale
+        return out
+
+    def width_violations(self, values: Mapping[str, float]) -> list[str]:
+        """Instances whose drawn width falls outside what the PDK will bin."""
+        out = []
+        for instance, width in self.widths(values).items():
+            if self.min_width_um and width < self.min_width_um:
+                out.append(f"{instance}={width:.3g} < {self.min_width_um}")
+            elif self.max_width_um and width > self.max_width_um:
+                out.append(f"{instance}={width:.4g} > {self.max_width_um}")
         return out
 
 
