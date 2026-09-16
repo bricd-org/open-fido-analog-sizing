@@ -1,0 +1,26 @@
+# Tunables for sizing the common-source stage.
+#
+#   python src/example_sizing_loop.py src/cs_amp_sizing.yaml
+#   python src/example_plot_best.py   src/cs_amp_sizing.yaml
+#
+# The design targets live with the circuit, in topologies/cs_amp/config.yaml.
+
+design: cs_amp
+
+objective:
+  maximize: gbw_mhz
+
+# The load current and the device are searched together, because with an ideal
+# current-source load they are not independent: the output settles wherever the
+# device happens to sink the bias, so Vout rises with I0 and falls with W. The
+# usable designs lie on a diagonal of this grid, which is exactly why the bias
+# has to be a search variable rather than a fixed value in the .sch.
+sweep:
+  device_w: [1, 2]
+  device_l: [0.15, 0.5]
+  bias_i: [10u, 20u, 35u, 70u]
+
+apply:
+  device_w: [M1.W]
+  device_l: [M1.L]
+  bias_i: [I0.value]

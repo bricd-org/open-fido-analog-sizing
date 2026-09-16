@@ -1,0 +1,22 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * cs_amp on siso_amp_noise
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 181
+
+No. of Data Rows : 1
+MEAS vnoise_nv_rthz 2381.98
+binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/cs_amp/siso_amp_NOISE.raw"
+MEAS vnoise_rms_uv_rms 627.809
+binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/cs_amp/siso_amp_NOISE.raw"
+ngspice-47 done

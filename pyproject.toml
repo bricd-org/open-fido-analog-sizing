@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "analog-sizing"
+version = "0.1.0"
+description = "LLM-assisted analog circuit sizing on top of IIC-OSIC-TOOLS (ngspice + Xschem)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "matplotlib", "pyyaml", "scienceplots"]
+
+[project.scripts]
+asz = "analog_sizing.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
