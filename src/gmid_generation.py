@@ -278,7 +278,7 @@ class GmidGeneration:
             self.cfg.get("instructions") or "src/gmid_scripts/INSTRUCTIONS.md"
         )
         self.agent: AgentBridge = settings.agent("gmid")
-        self.journal = settings.journal()
+        self.log = settings.run_log()
         self.state_path = settings.flow_dir / "gmid_state.json"
 
     # ------------------------------------------------------------------
@@ -327,7 +327,7 @@ class GmidGeneration:
                 last = self._evaluate(attempt, script)
 
             self._write_report(attempt, last)
-            self.journal.sizing_attempt(
+            self.log.sizing_attempt(
                 attempt,
                 source=self.agent.resolved_backend_label(),
                 script=script, comparison=last, accepted=last.accepted,

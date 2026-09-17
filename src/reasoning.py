@@ -1,4 +1,4 @@
-"""The design journal: what the model decided, and why.
+"""The run log: what the model decided, why, and what it cost.
 
 Every other artifact a run leaves behind records *what happened* -- the decks
 that were simulated, the numbers that came back, the sizes that won.
@@ -7,11 +7,18 @@ prose a person can read straight through.
 
 That is worth keeping separate for one reason: an automated sizing run is only
 trustworthy if you can reconstruct the argument behind it. A search that reports
-"1349 um^2" tells you nothing about whether it was lucky. A journal saying the
+"1349 um^2" tells you nothing about whether it was lucky. A log saying the
 input pair's window was narrowed because the tables stop at VSB = 0.4 V, that
 the swarm was pulled in rather than scattered because its incumbent was a 2 %
 near miss, and that the noise prediction stayed 2x optimistic through three
 attempts, tells you exactly how much to believe.
+
+Each entry also carries what the agent spent reaching it -- tokens, cost and
+wall time for the calls made since the previous entry, and the running total
+for the run. That is the one number here that is not an argument, and it earns
+its place: eight refinement attempts that each cost real budget is a fact about
+whether this flow is worth running again, and a run stopped by the session
+usage limit has to say so or it reads as a modelling failure.
 
 Three kinds of entry, one per act:
 
@@ -25,6 +32,10 @@ Three kinds of entry, one per act:
 ``signoff``
     one per sign-off. Predicted against measured, and what the gap means for
     the next attempt.
+``usage_limit``
+    the run stopped because the session ran out of budget, with what it had
+    spent by then. Not a failure of the method, and the log should not let it
+    look like one.
 
 Nothing here is read back by the flow. It exists to be read by a person.
 """
@@ -35,17 +46,18 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from agent import SESSION, UsageLedger, describe_usage
 from analog_sizing.fsutil import write_text
 from analog_sizing.units import format_value
 
-__all__ = ["Journal"]
+__all__ = ["RunLog"]
 
 _README = """\
 # Reasoning
 
-What the model decided while sizing **{design}**, and why.
+What the model decided while sizing **{design}**, why, and what it cost.
 
-Read [journal.md](journal.md) top to bottom. It is written as a narrative, in
+Read [log.md](log.md) top to bottom. It is written as a narrative, in
 the order things were decided, so it can be followed without knowing the
 framework.
 
@@ -56,29 +68,40 @@ Each entry names who decided:
 | **agent** | Claude Code answered a brief; the reasoning quoted is its own |
 | **heuristic** | no agent was reachable, so the built-in rules decided on the same evidence |
 
+Each entry also ends with what the agent spent reaching it, and the running
+total for the run. Those numbers only exist when `agent.command` uses
+`--output-format json`; under `text` the calls are counted but their cost is
+recorded as unknown rather than guessed.
+
 The briefs themselves, with the exact replies, are in `../agent/`. The numbers
 behind each entry are in `../flow/`. This folder is the argument that connects
 them, and nothing in the flow reads it back -- it exists to be read by a person.
 """
 
 _HEADER = """\
-# Design journal — {design}
+# Run log — {design}
 
-Why this circuit ended up sized the way it did, in the order it was decided.
+Why this circuit ended up sized the way it did, in the order it was decided,
+and what reaching each decision cost.
 
 Written by `src/reasoning.py` as the flow runs. Newest entries are at the
 bottom. See [README.md](README.md) for how to read it.
 """
 
 
-class Journal:
-    """Appends to ``results/<design>/reasoning/journal.md``."""
+class RunLog:
+    """Appends to ``results/<design>/reasoning/log.md``."""
 
-    def __init__(self, settings, *, enabled: bool = True) -> None:
+    def __init__(self, settings, *, enabled: bool = True,
+                 ledger: UsageLedger | None = None) -> None:
         self.settings = settings
         self.enabled = enabled
         self.dir = settings.reasoning_dir
-        self.path = self.dir / "journal.md"
+        self.path = self.dir / "log.md"
+        self.ledger = ledger if ledger is not None else SESSION
+        #: where the ledger stood when the last entry was written, so each one
+        #: reports the calls that produced *it* rather than the whole run
+        self._mark = self.ledger.mark()
 
     # ------------------------------------------------------------------
     def _append(self, body: str) -> None:
@@ -92,7 +115,25 @@ class Journal:
             self.path.read_text(encoding="utf-8") if self.path.is_file()
             else _HEADER.format(design=self.settings.design_name)
         )
-        write_text(self.path, existing.rstrip() + "\n\n" + body.rstrip() + "\n")
+        entry = body.rstrip() + self._cost_footer()
+        write_text(self.path, existing.rstrip() + "\n\n" + entry.rstrip() + "\n")
+
+    def _cost_footer(self) -> str:
+        """What the agent spent on this entry, and on the run so far."""
+        here = self.ledger.since(self._mark)
+        self._mark = self.ledger.mark()
+        if not here:
+            return ""
+        total = self.ledger.total
+        if not here.measured:
+            line = (f"{here.calls} agent call{'s' if here.calls != 1 else ''}, "
+                    f"cost not reported — `agent.command` is not using "
+                    f"`--output-format json`")
+        else:
+            line = describe_usage(here)
+            if total.calls != here.calls:
+                line += f". Run so far: {describe_usage(total)}"
+        return f"\n\n**Cost.** {line}.\n"
 
     @staticmethod
     def _stamp() -> str:
@@ -314,10 +355,37 @@ class Journal:
                       "signed off.", ""]
         self._append("\n".join(lines))
 
+    # ------------------------------------------------------------------
+    def usage_limit(self, stage: str, said: str) -> None:
+        """The run stopped because the session ran out of budget.
+
+        Worth its own entry rather than a silent exit: a reader coming back to
+        a half-finished log otherwise cannot tell a run that ran out of money
+        from one that ran out of ideas, and the two say opposite things about
+        whether to try again.
+        """
+        lines = [self._heading(stage, "stopped by the session usage limit",
+                               "framework"), ""]
+        lines += [
+            "**Not a failure of the method.** The agent had budget when the "
+            "run started and did not when it reached this point, so the stage "
+            "stopped with its brief already written. Re-running it when the "
+            "limit resets carries on from here — nothing is lost and nothing "
+            "needs redoing.", ""]
+        if said:
+            lines += ["What the CLI said:", "", _quote(said, limit=12), ""]
+        spent = self.ledger.total
+        if spent.measured:
+            lines += [f"**Spent before stopping:** {describe_usage(spent)}.", ""]
+        elif spent:
+            lines += [f"**{spent.calls} agent call(s) before stopping**; their "
+                      f"cost was not reported.", ""]
+        self._append("\n".join(lines))
+
 
 # ----------------------------------------------------------------------
 def _quote(text: str, limit: int = 120) -> str:
-    """Markdown block quote, trimmed so one entry cannot swamp the journal."""
+    """Markdown block quote, trimmed so one entry cannot swamp the log."""
     lines = text.strip().splitlines()
     if len(lines) > limit:
         lines = lines[:limit] + ["", f"[... {len(text.splitlines()) - limit} "

@@ -105,7 +105,7 @@ flowchart TD
         GUARD["<b>pso.strategy guard rails</b><br/>clamp every coefficient step<br/>and every bound change"]
         A2["results/&lt;name&gt;/agent/gmid/"]
         A3["results/&lt;name&gt;/agent/strategy/"]
-        J["<b>reasoning/journal.md</b><br/>what was decided, on what<br/>evidence, and why"]
+        J["<b>reasoning/log.md</b><br/>what was decided, on what evidence,<br/>why, and what it cost"]
 
         S2 -- "brief: the netlist, the specs, and<br/>how the last script disagreed" --> LLM
         LLM -- "reply: a sizing script, with its<br/>reasoning in its docstring" --> S2

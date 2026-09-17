@@ -92,7 +92,7 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
         )
     log.write("space:\n" + space.describe())
     space_before = space.describe()
-    journal = settings.journal()
+    run_log = settings.run_log()
     decisions: list[tuple[int, Any]] = []
 
     n_particles = int(cfg.get("particles") or 20)
@@ -118,7 +118,7 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
         seconds = time.perf_counter() - start
         # a search that found nothing is exactly when the reasoning is worth
         # keeping -- the breakdown of what rejected each draw is the finding
-        journal.search(
+        run_log.search(
             objective=objective, space_before=space_before,
             population=population, decisions=[], best=None,
             seconds=seconds, evaluations=evaluator.stats,
@@ -223,7 +223,7 @@ def optimize(settings: RunSettings, *, verbose: bool = True) -> SearchResult:
         result.history, result.mean_history,
         objective=objective, interventions=result.interventions,
     )
-    journal.search(
+    run_log.search(
         objective=objective, space_before=space_before, population=population,
         decisions=decisions, best=result.best, seconds=seconds,
         evaluations=result.evaluations,

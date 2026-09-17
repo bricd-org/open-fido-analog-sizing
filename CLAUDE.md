@@ -243,9 +243,9 @@ last two — which the reference flow did by scoring both infinity — means the
 swarm chases points that tell it nothing and cannot start until a feasible
 population exists by luck. Keep the tiers ordered.
 
-### The journal is the argument, not the numbers
+### The run log is the argument, not the numbers
 
-`results/<design>/reasoning/journal.md` records *why* a run went the way it did,
+`results/<design>/reasoning/log.md` records *why* a run went the way it did,
 in prose, in the order it was decided: what the model was asked, the reasoning it
 recorded, the evidence that came back, what it concluded. Everything else records
 *what happened*.
@@ -253,11 +253,31 @@ recorded, the evidence that came back, what it concluded. Everything else record
 Three rules. **Nothing in the flow reads it back** — it exists to be read by a
 person, so it may be deleted at any time without affecting a run. **Every entry
 names who decided**, agent or built-in rules, because a reader cannot otherwise
-tell a model's judgement from a fallback. **A stage that fails still journals**;
+tell a model's judgement from a fallback. **A stage that fails still logs**;
 a search that found nothing is exactly when the reasoning is worth keeping.
 
 Add an entry wherever a new decision point appears. `src/reasoning.py` is the
 only place that writes there.
+
+**The one exception to "not the numbers" is what the agent cost.** Every entry
+ends with the tokens, dollars and wall time of the calls made since the previous
+entry, plus the running total, because whether a flow is worth running again is
+partly a question about its bill. Those come from `agent.UsageLedger`, a single
+per-process ledger every `AgentBridge` records into, and the log slices it with
+`since(mark)` — so a new stage gets cost reporting for free and must never start
+threading usage through its own signatures.
+
+Only `--output-format json` reports usage; the envelope is unwrapped by
+`_unwrap_envelope` on the way in, so nothing downstream sees the difference. Under
+`text` the calls are still counted and the entry says the cost is unknown. **Never
+estimate it** — a log that guesses its own numbers is worse than one that admits
+it cannot see them.
+
+**A usage limit gets its own entry.** Running out of budget says nothing about the
+circuit, and a half-finished log that does not distinguish it from a run that
+stopped because the method was failing invites exactly the wrong conclusion.
+`run.py` writes that entry from `SESSION.limits` when a stage dies of an
+`AgentError`, and swallows any failure to do so — the original error is the story.
 
 ### Nothing about one machine may be hardcoded
 

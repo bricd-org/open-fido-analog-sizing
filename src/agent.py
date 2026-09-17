@@ -60,6 +60,10 @@ __all__ = [
     "AgentUnavailable",
     "AgentReplyPending",
     "Brief",
+    "Usage",
+    "UsageLedger",
+    "SESSION",
+    "describe_usage",
 ]
 
 
@@ -87,6 +91,100 @@ class AgentReplyPending(AgentError):
             f"  answer : {reply}\n"
             + (f"  {hint}\n" if hint else "")
         )
+
+
+# ----------------------------------------------------------------------
+# what the agent cost
+# ----------------------------------------------------------------------
+@dataclass(frozen=True)
+class Usage:
+    """What one agent call cost, or the sum of several.
+
+    Only the ``json`` output format carries this; under ``text`` the CLI
+    prints the answer alone. A call whose cost could not be read still counts
+    towards ``calls``, so a total can always say how much of itself is real --
+    a log that quietly under-reports is worse than one that says it does not
+    know.
+    """
+
+    calls: int = 0
+    #: of those calls, how many reported their usage
+    measured: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_creation_tokens: int = 0
+    cache_read_tokens: int = 0
+    cost_usd: float = 0.0
+    seconds: float = 0.0
+    models: tuple[str, ...] = ()
+
+    @property
+    def total_tokens(self) -> int:
+        return (self.input_tokens + self.output_tokens
+                + self.cache_creation_tokens + self.cache_read_tokens)
+
+    @property
+    def complete(self) -> bool:
+        """Did every call in this total report what it cost?"""
+        return self.calls > 0 and self.measured == self.calls
+
+    def __bool__(self) -> bool:
+        return self.calls > 0
+
+    def __add__(self, other: "Usage") -> "Usage":
+        if not isinstance(other, Usage):
+            return NotImplemented
+        models = list(self.models) + [m for m in other.models
+                                      if m not in self.models]
+        return Usage(
+            calls=self.calls + other.calls,
+            measured=self.measured + other.measured,
+            input_tokens=self.input_tokens + other.input_tokens,
+            output_tokens=self.output_tokens + other.output_tokens,
+            cache_creation_tokens=(self.cache_creation_tokens
+                                   + other.cache_creation_tokens),
+            cache_read_tokens=self.cache_read_tokens + other.cache_read_tokens,
+            cost_usd=self.cost_usd + other.cost_usd,
+            seconds=self.seconds + other.seconds,
+            models=tuple(models),
+        )
+
+
+class UsageLedger:
+    """Every agent call one run has made, and every limit it ran into.
+
+    One ledger per process, shared by every :class:`AgentBridge`, because what
+    a reader wants to know is what the *run* cost -- not what each stage did
+    separately. :meth:`since` is what lets the log attribute a slice of that
+    total to the entry being written, without every stage having to thread
+    usage through its own call signatures.
+    """
+
+    def __init__(self) -> None:
+        self._calls: list[Usage] = []
+        #: (when, what the CLI said) for each usage limit hit
+        self.limits: list[tuple[str, str]] = []
+
+    def record(self, usage: Usage) -> None:
+        self._calls.append(usage)
+
+    def note_limit(self, said: str) -> None:
+        self.limits.append((time.strftime("%Y-%m-%d %H:%M"), said.strip()))
+
+    def mark(self) -> int:
+        """A cursor into the ledger, to measure a later slice against."""
+        return len(self._calls)
+
+    def since(self, mark: int) -> Usage:
+        return sum(self._calls[mark:], Usage())
+
+    @property
+    def total(self) -> Usage:
+        return self.since(0)
+
+
+#: The ledger for this process. Every bridge records into it by default.
+SESSION = UsageLedger()
 
 
 #: Tacked onto every brief. An agent with file-write permission will sometimes
@@ -153,10 +251,14 @@ class AgentBridge:
     #: how often the cli backend says it is still waiting
     heartbeat_seconds: float = 30.0
     verbose: bool = True
+    #: where this bridge's calls are counted; the process-wide one by default
+    ledger: UsageLedger | None = None
 
     def __post_init__(self) -> None:
         self.workdir = Path(self.workdir)
         self.workdir.mkdir(parents=True, exist_ok=True)
+        if self.ledger is None:
+            self.ledger = SESSION
 
     # ------------------------------------------------------------------
     # backend resolution
@@ -186,7 +288,7 @@ class AgentBridge:
         return "cli" if self.cli_available else "manual"
 
     def resolved_backend_label(self) -> str:
-        """Who actually answers a brief -- for the journal to record honestly.
+        """Who actually answers a brief -- for the run log to record honestly.
 
         ``manual`` still means the agent answered: a person or another Claude
         Code session wrote the reply file. Only ``off`` means nobody did.
@@ -286,6 +388,7 @@ class AgentBridge:
             # responses from whoever is reading.
             said = (stderr.strip() or stdout.strip())[-2000:]
             if _is_usage_limit(said):
+                self.ledger.note_limit(said)
                 raise AgentError(
                     f"{Path(command[0]).name} has no budget left:\n\n    {said}\n\n"
                     f"Nothing is wrong with the setup -- this is a clock. The "
@@ -297,7 +400,14 @@ class AgentBridge:
             raise AgentError(
                 f"{command[0]} exited {returncode} on {request.name}\n{said}"
             )
-        answer = _strip_fence(stdout)
+        # Under `--output-format json` the answer arrives inside an envelope
+        # that also says what the call cost; under `text` it is the whole of
+        # stdout and the cost is simply not reported.
+        printed, usage = _unwrap_envelope(stdout)
+        self.ledger.record(usage)
+        if usage.measured and self.verbose:
+            print(f"         {describe_usage(usage)}")
+        answer = _strip_fence(printed)
         if _is_artifact(answer, brief.suffix):
             return answer
         # The agent may write files, so it sometimes answers by writing the
@@ -436,6 +546,69 @@ def _write(path: Path, text: str) -> None:
     from analog_sizing.fsutil import write_text
 
     write_text(path, text)
+
+
+def _unwrap_envelope(stdout: str) -> tuple[str, Usage]:
+    """Split ``--output-format json`` into the answer and what it cost.
+
+    Anything that is not one of those envelopes -- a ``text`` run, or the JSON
+    object a strategy brief asks for, which is itself a valid JSON document --
+    comes back untouched with its cost unrecorded. The discriminator is the
+    envelope's own ``"type": "result"``, which no answer of ours carries.
+    """
+    text = stdout.strip()
+    if not text.startswith("{"):
+        return stdout, Usage(calls=1)
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return stdout, Usage(calls=1)
+    if not isinstance(data, Mapping) or data.get("type") != "result":
+        return stdout, Usage(calls=1)
+
+    used = data.get("usage") or {}
+    models = data.get("modelUsage") or {}
+    usage = Usage(
+        calls=1,
+        measured=1,
+        input_tokens=int(used.get("input_tokens") or 0),
+        output_tokens=int(used.get("output_tokens") or 0),
+        cache_creation_tokens=int(used.get("cache_creation_input_tokens") or 0),
+        cache_read_tokens=int(used.get("cache_read_input_tokens") or 0),
+        cost_usd=float(data.get("total_cost_usd") or 0.0),
+        seconds=float(data.get("duration_ms") or 0.0) / 1000.0,
+        models=tuple(str(m) for m in models) if isinstance(models, Mapping) else (),
+    )
+    result = data.get("result")
+    return (result if isinstance(result, str) else stdout), usage
+
+
+def _tokens(count: int) -> str:
+    if count >= 1_000_000:
+        return f"{count / 1_000_000:.1f}M"
+    if count >= 1_000:
+        return f"{count / 1_000:.1f}k"
+    return str(count)
+
+
+def describe_usage(usage: Usage) -> str:
+    """One line: what these calls cost. Empty when nothing was measured."""
+    if not usage.measured:
+        return ""
+    parts = [f"{_tokens(usage.input_tokens)} in",
+             f"{_tokens(usage.output_tokens)} out"]
+    cached = usage.cache_read_tokens + usage.cache_creation_tokens
+    if cached:
+        parts.append(f"{_tokens(cached)} cached")
+    line = (f"{usage.calls} agent call{'s' if usage.calls != 1 else ''}: "
+            + ", ".join(parts) + f" = {_tokens(usage.total_tokens)} tokens")
+    if usage.cost_usd:
+        line += f", ${usage.cost_usd:.2f}"
+    if usage.seconds:
+        line += f", {usage.seconds:.0f} s"
+    if usage.measured != usage.calls:
+        line += f" ({usage.calls - usage.measured} call(s) not measured)"
+    return line
 
 
 def _display_path(path: Path) -> str:

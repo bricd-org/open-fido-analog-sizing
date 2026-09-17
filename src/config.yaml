@@ -166,7 +166,13 @@ agent:
   # acceptEdits pre-approves the file tools and nothing else; it does not
   # grant Bash. The agent still does not *have* to write anything, since
   # printing the answer is the primary route.
-  command: ["claude", "-p", "--output-format", "text",
+  #
+  # `--output-format json` wraps the answer in an envelope that also carries
+  # the token counts and the cost, which is the only place those numbers come
+  # from -- under `text` the run log records the calls but has to say their
+  # cost is unknown. Both formats work; the envelope is unwrapped on the way
+  # in, so nothing downstream sees the difference.
+  command: ["claude", "-p", "--output-format", "json",
             "--permission-mode", "acceptEdits"]
 
   # Seconds to poll for a manual reply before giving up. 0 stops the stage

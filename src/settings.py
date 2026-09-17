@@ -249,7 +249,7 @@ class RunSettings:
 
     @property
     def reasoning_dir(self) -> Path:
-        """Where the design journal lives -- the argument, not the numbers."""
+        """Where the run log lives -- the argument, the cost, not the raw numbers."""
         return self.rundir / "reasoning"
 
     # -- lookup tables -------------------------------------------------
@@ -270,11 +270,11 @@ class RunSettings:
         return out
 
     # -- the agent -----------------------------------------------------
-    def journal(self, *, enabled: bool = True):
-        """The design journal for this run."""
-        from reasoning import Journal
+    def run_log(self, *, enabled: bool = True):
+        """The run log for this run."""
+        from reasoning import RunLog
 
-        return Journal(self, enabled=enabled)
+        return RunLog(self, enabled=enabled)
 
     def agent(self, stage_dir: str = ""):
         from agent import AgentBridge

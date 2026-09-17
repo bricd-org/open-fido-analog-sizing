@@ -257,7 +257,7 @@ is the more useful default — that gap is the next sizing attempt's input.
 ```yaml
 agent:
   backend: auto
-  command: ["claude", "-p", "--output-format", "text",
+  command: ["claude", "-p", "--output-format", "json",
             "--permission-mode", "acceptEdits"]
   wait_seconds: 0
 ```
@@ -294,6 +294,15 @@ Bash. The agent is not obliged to write anything: printing the answer is still
 the primary route, and the brief names the reply file only as an alternative.
 When both arrive, the one that is actually the artifact wins, so a covering
 note printed alongside a written file is discarded rather than overwriting it.
+
+##### Why the CLI is asked for `json`
+
+`--output-format json` wraps the answer in an envelope that also carries the
+token counts, the cost and the wall time. That envelope is the only source of
+those numbers, and it is what lets `reasoning/log.md` end each entry with what
+the decision cost. The envelope is unwrapped before anything downstream sees
+it, so the two formats are interchangeable — switch back to `text` and the run
+log simply records the calls as unmeasured rather than guessing at them.
 
 ---
 
@@ -443,7 +452,8 @@ results/<design>/
     sizes.json                  sizes the LAST run used
     measurements.json           what the LAST run measured
 
-    reasoning/journal.md        WHY, in the order it was decided  <- read this
+    reasoning/log.md            WHY, in the order it was decided,
+                                and what the agent spent   <- read this
     agent/gmid/*_request.md     every brief, and the reply to it
     agent/strategy/*.json
     flow/gmid_attempt_NN.md     predicted against simulated, per attempt
@@ -453,9 +463,12 @@ results/<design>/
     flow/convergence.png
 ```
 
-**Start with `reasoning/journal.md`.** Every other artifact records what
-happened; the journal records why, in prose, in the order it was decided. It is
-what turns "the search found 1349 µm²" into something you can judge.
+**Start with `reasoning/log.md`.** Every other artifact records what
+happened; the run log records why, in prose, in the order it was decided. It is
+what turns "the search found 1349 µm²" into something you can judge. Each
+entry also ends with what the agent spent reaching it -- tokens, dollars and
+wall time -- and a run stopped by the session usage limit says so in its own
+entry, so a short log never reads as a method that gave up.
 
 `sizes.json` and `measurements.json` describe **the last run**, and any
 `asz run` or `asz plot` overwrites them. A search result has to survive that,

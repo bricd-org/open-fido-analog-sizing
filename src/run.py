@@ -44,7 +44,7 @@ from pathlib import Path
 # the flow lives alongside the analog_sizing package, not inside it
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from agent import AgentError, AgentReplyPending  # noqa: E402
+from agent import SESSION, AgentError, AgentReplyPending  # noqa: E402
 from analog_sizing.units import format_value  # noqa: E402
 from settings import DEFAULT_CONFIG, RunSettings, SettingsError  # noqa: E402
 from sizing_script import ScriptError, SizingScript  # noqa: E402
@@ -116,9 +116,9 @@ def stage_status(settings: RunSettings) -> int:
         verdict = "accepted" if data.get("accepted") else "still refining"
         print(f"  attempt {data.get('attempt')}, {verdict}")
 
-    journal = settings.reasoning_dir / "journal.md"
-    if journal.is_file():
-        print(f"\n  reasoning journal: {journal}")
+    run_log = settings.reasoning_dir / "log.md"
+    if run_log.is_file():
+        print(f"\n  run log: {run_log}")
 
     print("\nstage 3: the search")
     best = settings.rundir / "best_sizes.json"
@@ -208,7 +208,7 @@ def stage_signoff(settings: RunSettings) -> int:
         print(f"  {key:<18}{sim:>18}{pre:>18}   {mark}")
 
     missed = [k for k, ok in verdict.items() if not ok]
-    settings.journal().signoff(
+    settings.run_log().signoff(
         measured=measured, predicted=predicted, verdict=verdict, missed=missed,
     )
     sized = design.save()
@@ -261,6 +261,18 @@ STAGES = {
 }
 
 
+def _log_usage_limit(settings: RunSettings, stage: str) -> None:
+    """Record a budget stop in the run log, without ever masking the real one.
+
+    Whatever goes wrong here matters less than the error already on its way to
+    the user, so a failure to write the entry must not replace it.
+    """
+    try:
+        settings.run_log().usage_limit(stage, SESSION.limits[-1][1])
+    except Exception:  # noqa: BLE001 - the original AgentError is the story
+        pass
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="run.py", description=__doc__,
@@ -304,6 +316,11 @@ def main(argv: list[str] | None = None) -> int:
         except AgentError as exc:
             # a missing CLI or a failed agent call is an operating condition
             # with a fix, not a crash -- the message already says what to do
+            if SESSION.limits:
+                # running out of budget is the one failure that says nothing
+                # about the circuit, so the log has to distinguish it from a
+                # run that stopped because the method was not working
+                _log_usage_limit(settings, name)
             print(f"\n{_RULE}\nstage '{name}' could not reach the agent.\n",
                   file=sys.stderr)
             print(f"{exc}\n{_RULE}", file=sys.stderr)
