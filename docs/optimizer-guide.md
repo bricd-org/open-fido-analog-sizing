@@ -489,6 +489,7 @@ which is why it goes in `best_sizes.json`.
 | `all` stops at a brief instead of running through | no `claude` on PATH. Check with the command in [§1](#the-claude-code-cli--only-for-unattended-runs); a terminal opened before the install has the old PATH |
 | `stage 'sizing' could not reach the agent` | `agent.backend: cli` but the CLI is not resolvable. The message names the three ways out |
 | `all` stops after `sizing` with everything else unrun | the script has not converged, so the later stages are deliberately skipped. The message lists the options; `optimize` on its own goes ahead anyway |
+| `sizing` prints `nothing to do: all N attempts were used` | the attempt budget is spent. **Running `sizing` again does not help** — it is the counter, not the tolerance, that stopped the loop. Raise `gmid.max_attempts` to carry on with the history intact, or `--restart` to begin again from attempt 1 and re-spend the whole budget |
 | `sizing` sits for many minutes saying nothing new | normal -- the model is deriving the flow. It prints elapsed time every 30 s. Raise `agent.timeout_seconds` if it gives up too early |
 | `... is not valid YAML` naming a backslash | a Windows path in `agent.command` inside double quotes. Use forward slashes, or single quotes |
 | `<cli> has no budget left` | the CLI hit its session/usage limit. Transient: the brief is already written, so re-run the stage when the limit resets, or answer it by hand with `agent.backend: manual` |

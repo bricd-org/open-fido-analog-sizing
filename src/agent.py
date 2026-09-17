@@ -583,6 +583,16 @@ def _unwrap_envelope(stdout: str) -> tuple[str, Usage]:
     return (result if isinstance(result, str) else stdout), usage
 
 
+def _duration(seconds: float) -> str:
+    """Wall time at a readable scale -- a long run reports hours, not 5120 s."""
+    if seconds >= 3600:
+        hours, rest = divmod(int(seconds), 3600)
+        return f"{hours} h {rest // 60} min"
+    if seconds >= 120:
+        return f"{seconds / 60:.0f} min"
+    return f"{seconds:.0f} s"
+
+
 def _tokens(count: int) -> str:
     if count >= 1_000_000:
         return f"{count / 1_000_000:.1f}M"
@@ -605,7 +615,7 @@ def describe_usage(usage: Usage) -> str:
     if usage.cost_usd:
         line += f", ${usage.cost_usd:.2f}"
     if usage.seconds:
-        line += f", {usage.seconds:.0f} s"
+        line += f", {_duration(usage.seconds)}"
     if usage.measured != usage.calls:
         line += f" ({usage.calls - usage.measured} call(s) not measured)"
     return line

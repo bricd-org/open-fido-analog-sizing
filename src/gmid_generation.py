@@ -349,8 +349,24 @@ class GmidGeneration:
             self._save_state(state)
             self._say(f"  not accepted yet; refining.")
 
+        if last is None:
+            # The loop never ran: an earlier run already spent every attempt.
+            # Saying "gave up after N attempts" here would describe something
+            # that did not just happen, and sends the reader looking for a
+            # report that is already hours old.
+            self._say(
+                f"\n  nothing to do: all {limit} attempts were used by an "
+                f"earlier run, and none was accepted.\n"
+                f"  Raise gmid.max_attempts to carry on refining with that "
+                f"history, or use --restart\n"
+                f"  to begin again from attempt 1. The reports are in "
+                f"{self.settings.flow_dir}."
+            )
+            return None
+
         self._say(f"\n  gave up after {limit} attempts. The last report is in "
                   f"{self.settings.flow_dir}.")
+        self.log.exhausted(limit, last)
         return last
 
     # ------------------------------------------------------------------

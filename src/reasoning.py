@@ -20,12 +20,16 @@ its place: eight refinement attempts that each cost real budget is a fact about
 whether this flow is worth running again, and a run stopped by the session
 usage limit has to say so or it reads as a modelling failure.
 
-Three kinds of entry, one per act:
+Five kinds of entry, one per act:
 
 ``sizing``
     one per attempt at the gm/ID script. What the model was asked, the
     reasoning it recorded in the script's own docstring, the design variables
     it chose, and what the simulator then said about it.
+``exhausted``
+    every attempt was spent and none was accepted. The per-attempt entries
+    already say what went wrong each time; this one states the outcome, so a
+    reader does not have to count entries to find out there was not one.
 ``search``
     one per search. Every steering decision with the evidence that prompted it,
     and -- honestly labelled -- whether the model or the built-in rules made it.
@@ -353,6 +357,58 @@ class RunLog:
         else:
             lines += ["**Every specification met in simulation.** The design is "
                       "signed off.", ""]
+        self._append("\n".join(lines))
+
+    # ------------------------------------------------------------------
+    def exhausted(self, attempts: int, comparison: Any) -> None:
+        """Every attempt was spent and none was accepted.
+
+        The per-attempt entries already say what went wrong each time, but a
+        log that simply stops after the last one never states the outcome —
+        a reader has to count entries and infer it. This closes the argument:
+        how far the model got, on what it is still wrong, and what the whole
+        thing cost.
+        """
+        lines = [self._heading("sizing", f"gave up after {attempts} attempts",
+                               "framework"), ""]
+        lines += [
+            f"**No script was accepted.** {attempts} attempts were allowed and "
+            f"all {attempts} were spent, so the loop stopped on its budget "
+            f"rather than on a verdict — the model was still correcting itself "
+            f"when it ran out of turns.", ""]
+
+        worst = (comparison.worst_by_spec()
+                 if hasattr(comparison, "worst_by_spec") else {})
+        off = {k: s for k, s in worst.items() if s > 1.0}
+        if off:
+            lines += ["Still outside tolerance at the last attempt:", "",
+                      "| spec | worst |", "| --- | --- |"]
+            lines += [f"| `{k}` | {s:.2f}x |" for k, s in off.items()]
+            lines += [""]
+            near = [k for k, s in off.items() if s < 2.0]
+            if near:
+                lines += [
+                    f"{', '.join(f'`{k}`' for k in near)} came within twice the "
+                    f"tolerance, which usually means more attempts would have "
+                    f"closed it. A spec still several times out is a sign the "
+                    f"model has the wrong mechanism, not the wrong coefficient.",
+                    ""]
+        elif getattr(comparison, "note", ""):
+            lines += ["The last attempt did not get far enough to compare:", "",
+                      _quote(comparison.note, limit=12), ""]
+
+        lines += [
+            "**What this does not say.** That the circuit cannot meet its "
+            "specifications — only that the *script* does not yet predict it "
+            "well enough to be searched. Sign-off measures the circuit itself, "
+            "and can be run on the last script for a real answer.", ""]
+
+        spent = self.ledger.total
+        if spent.measured:
+            lines += [f"**Spent getting here:** {describe_usage(spent)}.", ""]
+        elif spent:
+            lines += [f"**{spent.calls} agent call(s) getting here**; their "
+                      f"cost was not reported.", ""]
         self._append("\n".join(lines))
 
     # ------------------------------------------------------------------
