@@ -450,6 +450,16 @@ class AgentBridge:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            # The CLI speaks UTF-8; `text=True` alone decodes with the locale
+            # codec, which on a Windows box is cp1252. One byte outside it --
+            # the `·` in "session limit · resets 8:10pm" is enough -- kills the
+            # reader thread, and communicate() then hands back None for that
+            # stream instead of a string. Twenty minutes of agent work dies as
+            # an AttributeError several frames away from the cause. `replace`
+            # rather than strict for the same reason: a stray byte should cost
+            # one character, never the whole call.
+            encoding="utf-8",
+            errors="replace",
             cwd=os.fspath(_repo_root()),
         )
         payload: str | None = text
@@ -469,7 +479,10 @@ class AgentBridge:
                 stdout, stderr = process.communicate(
                     input=payload, timeout=min(self.heartbeat_seconds, remaining)
                 )
-                return stdout, stderr, process.returncode
+                # a dead reader thread yields None, not "" -- normalise here
+                # so a decoding failure surfaces as an ordinary non-zero exit
+                # rather than an AttributeError deep in the envelope parser
+                return stdout or "", stderr or "", process.returncode
             except subprocess.TimeoutExpired:
                 payload = None
                 if self.verbose:
