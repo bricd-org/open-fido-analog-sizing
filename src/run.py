@@ -44,6 +44,19 @@ from pathlib import Path
 # the flow lives alongside the analog_sizing package, not inside it
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+# Everything this flow prints is, sooner or later, text an agent wrote: a
+# script quoted back inside a SyntaxError, a spec name, a note explaining
+# itself. That text is arbitrary Unicode, and on Windows the console codec is
+# cp1252 -- so a single non-breaking hyphen in an agent's reply ends the run
+# with UnicodeEncodeError while it is in the middle of *reporting* a different
+# problem, which is the worst possible moment to lose the message. Print it as
+# UTF-8 and let anything unmappable degrade to a replacement character.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, OSError):  # already wrapped, or not a real stream
+        pass
+
 from agent import SESSION, AgentError, AgentReplyPending  # noqa: E402
 from analog_sizing.units import format_value  # noqa: E402
 from settings import DEFAULT_CONFIG, RunSettings, SettingsError  # noqa: E402
