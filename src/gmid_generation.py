@@ -86,6 +86,20 @@ class SpecDelta:
 
     @property
     def ok(self) -> bool:
+        """Whether this spec counts as agreeing.
+
+        A spec the script was asked for and did not answer is a failure: the
+        contract is that ``size()`` returns every key in ``predicted_specs()``.
+        A spec *nothing measured* is not. ``area_um2`` is derived from the
+        circuit's sizing.apply map and no testbench echoes it, so there is no
+        second opinion to disagree with -- treating that silence as a
+        disagreement made acceptance unreachable for every circuit carrying
+        such a spec, however right the script was about the rest.
+        """
+        if self.predicted is None:
+            return False
+        if self.measured is None:
+            return True
         score = self.score
         return score is not None and score <= 1.0
 
