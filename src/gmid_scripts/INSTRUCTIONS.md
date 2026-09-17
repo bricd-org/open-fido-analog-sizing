@@ -125,6 +125,37 @@ Predict every spec you *can* from the tables. If a spec genuinely has no
 analytical form for this topology, leave it out of `specs` and say so in a
 module docstring -- do not guess a constant.
 
+##### An operating point held by feedback is solved, never asserted
+
+A node whose voltage a feedback loop is *supposed* to hold -- an output common
+mode under CMFB, a replica-biased rail -- is the one place where returning the
+design target is most tempting and most wrong. The target is what the loop
+aims at, not what it achieves, and the difference is exactly what the spec was
+written to catch.
+
+Returning the target is worse than omitting the spec. It reads as a perfect
+prediction at every probe point where the loop happens to work, so the
+comparison accepts the script; and because the value never varies, the search
+sees no gradient and is free to walk into the region where the loop does not
+work. That region is where the objective is best, so it will.
+
+Solve it instead. The loop corrects a current error by moving its actuator's
+gate, and the actuator, the sense element and the impedance between them are
+all quantities you already compute:
+
+    offset = error the loop must absorb / (loop transconductance)
+
+so the held node lands at `target + offset`. Both factors are available -- the
+error from the drain-sensitivity probes you already run on each current source
+and from how the topology amplifies it, the transconductances from `gm`. When
+the error's magnitude genuinely cannot be known, use the largest the tables'
+own binning study supports and say in the docstring that the prediction is an
+upper bound on the offset, not an estimate of it.
+
+A design whose loop cannot hold its node is infeasible, not merely poor. Say
+so with `_no(...)` when the solved offset leaves the devices short of
+saturation, rather than returning a number that implies a working amplifier.
+
 ---
 
 ## The lookup tables
@@ -253,4 +284,6 @@ the winner anyway.
 - [ ] `specs` keys carry the right unit suffix, and the values are in it.
 - [ ] Minimum width is enforced as infeasibility, not clamped.
 - [ ] The docstring records the node voltages, current ratios and assumptions.
+- [ ] Every feedback-held node is solved from the loop, not returned as its
+      target -- and a loop that cannot hold it makes the point infeasible.
 - [ ] No prints, no file writes, no randomness.
