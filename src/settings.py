@@ -164,7 +164,21 @@ class RunSettings:
             target = framework.repo_root / target
         if not target.is_file():
             raise SettingsError(f"no run configuration at {target}")
-        data = yaml.safe_load(target.read_text(encoding="utf-8")) or {}
+        try:
+            data = yaml.safe_load(target.read_text(encoding="utf-8")) or {}
+        except yaml.YAMLError as exc:
+            # The usual cause is a Windows path pasted into agent.command: a
+            # backslash inside a double-quoted YAML scalar is an escape, so
+            # "C:\Users\..." fails on \U. Single quotes or forward slashes both
+            # work, and the traceback alone does not say that.
+            raise SettingsError(
+                f"{target} is not valid YAML.\n\n{exc}\n\n"
+                f"If the offending line holds a Windows path, that is why: a "
+                f"backslash\ninside \"double quotes\" is an escape character. "
+                f"Use forward slashes\n  command: [\"C:/path/to/claude.exe\", "
+                f"\"-p\"]\nor single quotes\n  command: ['C:\\path\\to\\claude.exe', "
+                f"'-p']"
+            ) from exc
 
         name = data.get("design")
         if not name:
@@ -272,6 +286,8 @@ class RunSettings:
             backend=str(cfg.get("backend", "auto")),
             command=list(cfg.get("command") or ["claude", "-p", "--output-format", "text"]),
             wait_seconds=float(cfg.get("wait_seconds") or 0.0),
+            timeout=float(cfg.get("timeout_seconds") or 3600.0),
+            heartbeat_seconds=float(cfg.get("heartbeat_seconds") or 30.0),
         )
 
     # -- specs ---------------------------------------------------------

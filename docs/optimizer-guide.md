@@ -109,12 +109,22 @@ python src/run.py signoff     # 4. simulate the winner for real
 python src/run.py all         # 2, 3 and 4 in order
 ```
 
-| stage | simulates? | typical time | produces |
-| --- | --- | --- | --- |
-| `status` | no | instant | nothing; it only reports |
-| `sizing` | yes | ~2 min per attempt | `src/gmid_scripts/<design>_sizing.py` |
-| `optimize` | **no** | ~6 min | `results/<design>/best_sizes.json` |
-| `signoff` | yes | ~1 min | the sized `.sch`, plots, the final report |
+| stage | simulates? | asks the model? | typical time | produces |
+| --- | --- | --- | --- | --- |
+| `status` | no | no | instant | nothing; it only reports |
+| `sizing` | yes | once per attempt | **10-30 min per attempt** | `src/gmid_scripts/<design>_sizing.py` |
+| `optimize` | **no** | every few iterations | ~6 min | `results/<design>/best_sizes.json` |
+| `signoff` | yes | no | ~1 min | the sized `.sch`, plots, the final report |
+
+**`sizing` is slow, and most of it is the model thinking.** Deriving a sizing
+flow for a real circuit from its netlist is a hard task with a long brief; ten
+to thirty minutes for one attempt is normal, and only about two of those minutes
+are simulation. With `max_attempts: 8` an unattended `all` is a **multi-hour
+job**, not a command you wait on.
+
+The stage prints elapsed time every thirty seconds while the model works, so a
+long wait is visibly a wait rather than a hang. If you would rather cap it, lower
+`gmid.max_attempts`, or run the stages separately.
 
 Run `status` first, always. It loads the run configuration, the circuit and the
 sizing map, and tells you what is missing — without touching the simulator.
@@ -250,6 +260,14 @@ agent:
   command: ["claude", "-p", "--output-format", "text"]
   wait_seconds: 0
 ```
+
+| key | what it controls |
+| --- | --- |
+| `backend` | how to reach the model, below |
+| `command` | the CLI and its flags. **A Windows path here needs forward slashes or single quotes** -- a backslash inside a double-quoted YAML string is an escape character |
+| `timeout_seconds` | how long one call may take. 3600 by default, because deriving a sizing flow genuinely takes tens of minutes |
+| `heartbeat_seconds` | how often the stage prints that it is still waiting |
+| `wait_seconds` | for `manual`: poll for the reply this long instead of stopping |
 
 | backend | behaviour |
 | --- | --- |
@@ -442,6 +460,9 @@ which is why it goes in `best_sizes.json`.
 | `all` stops at a brief instead of running through | no `claude` on PATH. Check with the command in [§1](#the-claude-code-cli--only-for-unattended-runs); a terminal opened before the install has the old PATH |
 | `stage 'sizing' could not reach the agent` | `agent.backend: cli` but the CLI is not resolvable. The message names the three ways out |
 | `all` stops after `sizing` with everything else unrun | the script has not converged, so the later stages are deliberately skipped. The message lists the options; `optimize` on its own goes ahead anyway |
+| `sizing` sits for many minutes saying nothing new | normal -- the model is deriving the flow. It prints elapsed time every 30 s. Raise `agent.timeout_seconds` if it gives up too early |
+| `... is not valid YAML` naming a backslash | a Windows path in `agent.command` inside double quotes. Use forward slashes, or single quotes |
+| `<cli> has no budget left` | the CLI hit its session/usage limit. Transient: the brief is already written, so re-run the stage when the limit resets, or answer it by hand with `agent.backend: manual` |
 | `could not find a valid modelname` | a device wider than `max_width_um`; the circuit's `sizing:` block should bound it |
 | sign-off misses a spec the search met | expected, and useful — it is the next sizing attempt's input. Re-run `sizing` |
 

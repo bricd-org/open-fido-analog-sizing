@@ -121,7 +121,11 @@ class AgentBridge:
     #: seconds to poll for a manual reply; 0 stops the stage instead
     wait_seconds: float = 0.0
     poll_seconds: float = 3.0
-    timeout: float = 1800.0
+    #: deriving a sizing flow for a real circuit is a long job --
+    #: tens of minutes is normal, not a symptom
+    timeout: float = 3600.0
+    #: how often the cli backend says it is still waiting
+    heartbeat_seconds: float = 30.0
     verbose: bool = True
 
     def __post_init__(self) -> None:
@@ -229,37 +233,93 @@ class AgentBridge:
                 f"{request.name} by hand\n"
                 f"The brief was written to {request} either way."
             )
+        brief_text = brief.text()
         if self.verbose:
-            print(f"  agent: running {command[0]} for {brief.title!r} ...")
+            print(f"  agent: {Path(command[0]).name} is answering "
+                  f"{request.name} ({len(brief_text) // 1024} kB brief).")
+            print(f"         Deriving a sizing flow takes minutes, not seconds "
+                  f"-- giving up after {self.timeout / 60:.0f} min.")
         try:
-            done = subprocess.run(
-                command,
-                input=brief.text(),
-                capture_output=True,
-                text=True,
-                timeout=self.timeout,
-                cwd=os.fspath(_repo_root()),
+            stdout, stderr, returncode = self._run_with_heartbeat(
+                command, brief_text
             )
         except subprocess.TimeoutExpired as exc:
             raise AgentError(
                 f"{command[0]} did not answer {request.name} within "
-                f"{self.timeout:.0f}s. Raise AgentBridge.timeout, or answer it "
-                f"by hand with agent.backend: manual."
+                f"{self.timeout:.0f}s. Raise the timeout, or set "
+                f"agent.backend to 'manual' and answer it by hand."
             ) from exc
         except OSError as exc:
             raise AgentError(f"{command[0]} could not be run: {exc}") from exc
-        if done.returncode != 0:
+        if returncode != 0:
+            # The CLI reports a usage limit on stdout with a zero-length
+            # stderr, so look at both -- and say plainly that this one is a
+            # clock, not a misconfiguration, because the two want opposite
+            # responses from whoever is reading.
+            said = (stderr.strip() or stdout.strip())[-2000:]
+            if _is_usage_limit(said):
+                raise AgentError(
+                    f"{Path(command[0]).name} has no budget left:\n\n    {said}\n\n"
+                    f"Nothing is wrong with the setup -- this is a clock. The "
+                    f"brief is already written to\n  {request}\n"
+                    f"so when the limit resets, re-run the stage and it carries "
+                    f"on from here. To keep\ngoing now, answer that brief by "
+                    f"hand with agent.backend: manual."
+                )
             raise AgentError(
-                f"{command[0]} exited {done.returncode} on {request.name}\n"
-                f"{(done.stderr or done.stdout).strip()[-2000:]}"
+                f"{command[0]} exited {returncode} on {request.name}\n{said}"
             )
-        answer = _strip_fence(done.stdout)
+        answer = _strip_fence(stdout)
         if not answer.strip():
             raise AgentError(
                 f"{command[0]} answered {request.name} with nothing. Its stderr "
-                f"was:\n{done.stderr.strip()[-2000:] or '(empty)'}"
+                f"was:\n{stderr.strip()[-2000:] or '(empty)'}"
             )
         return answer
+
+    def _run_with_heartbeat(
+        self, command: Sequence[str], text: str
+    ) -> tuple[str, str, int]:
+        """Run the agent, printing elapsed time while it thinks.
+
+        A headless run on a real brief takes many minutes, and a terminal that
+        prints nothing for that long looks like a hang -- which is how an
+        otherwise healthy run gets killed. There is nothing useful to stream
+        (the answer arrives whole), so the heartbeat is just elapsed time,
+        which is enough to tell waiting apart from stuck.
+        """
+        started = time.monotonic()
+        process = subprocess.Popen(
+            list(command),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            cwd=os.fspath(_repo_root()),
+        )
+        payload: str | None = text
+        while True:
+            remaining = self.timeout - (time.monotonic() - started)
+            if remaining <= 0:
+                _kill_tree(process)
+                try:
+                    # bounded: an orphaned grandchild can still hold the pipes
+                    # open, and waiting forever is what the timeout was for
+                    process.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    pass
+                raise subprocess.TimeoutExpired(list(command), self.timeout)
+            try:
+                # only the first call may carry input; later ones drain
+                stdout, stderr = process.communicate(
+                    input=payload, timeout=min(self.heartbeat_seconds, remaining)
+                )
+                return stdout, stderr, process.returncode
+            except subprocess.TimeoutExpired:
+                payload = None
+                if self.verbose:
+                    print(f"         ... still thinking "
+                          f"({time.monotonic() - started:.0f}s)", flush=True)
 
     def _ask_manual(self, brief: Brief, request: Path, reply: Path) -> str:
         hint = (
@@ -286,6 +346,41 @@ class AgentBridge:
 
 
 # ----------------------------------------------------------------------
+#: how the CLI says it has run out of budget rather than gone wrong
+_LIMIT_PHRASES = (
+    "session limit", "usage limit", "rate limit", "quota",
+    "too many requests", "limit reached", "limit exceeded",
+)
+
+
+def _is_usage_limit(text: str) -> bool:
+    lowered = text.lower()
+    return any(phrase in lowered for phrase in _LIMIT_PHRASES)
+
+
+def _kill_tree(process: subprocess.Popen) -> None:
+    """End the agent and anything it started.
+
+    ``Popen.kill()`` ends only the process it launched. On Windows the CLI is
+    often a ``.cmd`` shim, so killing it leaves the real executable running --
+    still holding the pipes, so the next read blocks for as long as the
+    grandchild feels like living. ``taskkill /T`` takes the tree.
+    """
+    if os.name == "nt":
+        try:
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(process.pid)],
+                capture_output=True, timeout=15,
+            )
+            return
+        except (OSError, subprocess.TimeoutExpired):
+            pass  # fall through to the plain kill
+    try:
+        process.kill()
+    except OSError:
+        pass
+
+
 def _repo_root() -> Path:
     from analog_sizing.paths import find_repo_root
 
