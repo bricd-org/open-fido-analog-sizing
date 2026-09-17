@@ -157,7 +157,17 @@ agent:
   #           inside Claude Code itself
   # off    -- never ask; stages with a heuristic fallback use it
   backend: auto
-  command: ["claude", "-p", "--output-format", "text"]
+
+  # The headless call. `--permission-mode acceptEdits` is what lets it run
+  # unattended: a `-p` run has no terminal, so anything that would raise a
+  # permission prompt is denied instead, and an agent denied a file write
+  # answers with a sentence about the prompt rather than with the artifact --
+  # eight attempts in a row, each one looking like a modelling disagreement.
+  # acceptEdits pre-approves the file tools and nothing else; it does not
+  # grant Bash. The agent still does not *have* to write anything, since
+  # printing the answer is the primary route.
+  command: ["claude", "-p", "--output-format", "text",
+            "--permission-mode", "acceptEdits"]
 
   # Seconds to poll for a manual reply before giving up. 0 stops the stage
   # immediately and asks you to resume it, which is usually what you want.

@@ -257,14 +257,15 @@ is the more useful default — that gap is the next sizing attempt's input.
 ```yaml
 agent:
   backend: auto
-  command: ["claude", "-p", "--output-format", "text"]
+  command: ["claude", "-p", "--output-format", "text",
+            "--permission-mode", "acceptEdits"]
   wait_seconds: 0
 ```
 
 | key | what it controls |
 | --- | --- |
 | `backend` | how to reach the model, below |
-| `command` | the CLI and its flags. **A Windows path here needs forward slashes or single quotes** -- a backslash inside a double-quoted YAML string is an escape character |
+| `command` | the CLI and its flags. **A Windows path here needs forward slashes or single quotes** -- a backslash inside a double-quoted YAML string is an escape character. **Keep `--permission-mode acceptEdits`**: see below |
 | `timeout_seconds` | how long one call may take. 3600 by default, because deriving a sizing flow genuinely takes tens of minutes |
 | `heartbeat_seconds` | how often the stage prints that it is still waiting |
 | `wait_seconds` | for `manual`: poll for the reply this long instead of stopping |
@@ -278,6 +279,21 @@ agent:
 
 `wait_seconds: 0` makes a `manual` stage stop immediately and ask to be resumed.
 Set it to poll for the reply instead.
+
+##### Why the CLI needs `--permission-mode acceptEdits`
+
+A `-p` run has no terminal, so there is nobody to answer a permission prompt
+and anything that would raise one is denied. An agent denied a file write does
+not fail loudly — it answers with a *sentence about the prompt*, which is then
+written to the script path and fails to import. The stage reads that as a bad
+script and refines, so the same wall is hit on every attempt until
+`max_attempts` runs out, with nothing to show but import errors in the log.
+
+`acceptEdits` pre-approves the file tools and nothing else — it does not grant
+Bash. The agent is not obliged to write anything: printing the answer is still
+the primary route, and the brief names the reply file only as an alternative.
+When both arrive, the one that is actually the artifact wins, so a covering
+note printed alongside a written file is discarded rather than overwriting it.
 
 ---
 
@@ -463,6 +479,7 @@ which is why it goes in `best_sizes.json`.
 | `sizing` sits for many minutes saying nothing new | normal -- the model is deriving the flow. It prints elapsed time every 30 s. Raise `agent.timeout_seconds` if it gives up too early |
 | `... is not valid YAML` naming a backslash | a Windows path in `agent.command` inside double quotes. Use forward slashes, or single quotes |
 | `<cli> has no budget left` | the CLI hit its session/usage limit. Transient: the brief is already written, so re-run the stage when the limit resets, or answer it by hand with `agent.backend: manual` |
+| every attempt fails to import, and the reply file reads like a chat message about a permission prompt | `--permission-mode acceptEdits` is missing from `agent.command`. The headless agent is being denied the file write and is describing the denial instead of answering |
 | `could not find a valid modelname` | a device wider than `max_width_um`; the circuit's `sizing:` block should bound it |
 | sign-off misses a spec the search met | expected, and useful — it is the next sizing attempt's input. Re-run `sizing` |
 

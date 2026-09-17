@@ -41,7 +41,8 @@ __all__ = ["GmidGeneration", "Comparison", "compare"]
 
 _CONTRACT = """\
 Write the complete Python module and nothing else -- no prose around it, no
-explanation before or after. The whole answer is the file.
+explanation before or after. The answer is the module itself, never a
+description of it.
 
 It must define `VARIABLES`, `size(params)` and, if the specifications imply any
 bounds, `feasible_region(specs, conditions)`, exactly as INSTRUCTIONS.md sets

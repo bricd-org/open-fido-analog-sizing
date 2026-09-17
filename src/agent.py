@@ -20,6 +20,13 @@ Backends
     Run a headless Claude Code (``claude -p``) as a subprocess, feeding the
     brief on stdin and taking the answer from stdout. Fully automatic.
 
+    An answer may also arrive as the reply *file*, written by the agent: a
+    ``-p`` run has no terminal to answer a permission prompt, so the command
+    in ``config.yaml`` pre-approves the file tools, and an agent that can
+    write files will sometimes use them -- reasonably, in a repo whose
+    CLAUDE.md documents a file protocol. Whichever of the two is the artifact
+    wins; see :func:`_is_artifact`.
+
 ``manual``
     Write the brief and stop, telling the operator which file to answer in.
     This is the mode that works when you are *already* inside Claude Code: the
@@ -37,6 +44,7 @@ Backends
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import shutil
@@ -81,6 +89,22 @@ class AgentReplyPending(AgentError):
         )
 
 
+#: Tacked onto every brief. An agent with file-write permission will sometimes
+#: decide to *write* the artifact rather than print it -- a reasonable reading
+#: of a repo whose CLAUDE.md describes the manual file protocol -- so say which
+#: file, rather than leave it to guess and then answer with prose about it.
+_ROUTES = """\
+Print that as your entire reply.
+
+If writing a file suits your tools better, write it instead to exactly
+
+    {path}
+
+with the same content and no prose. Do one or the other. A printed reply that
+describes the artifact rather than being it is discarded in favour of that file.
+"""
+
+
 @dataclass
 class Brief:
     """One task for the agent.
@@ -98,10 +122,12 @@ class Brief:
     #: appended verbatim to the brief; the exact shape the answer must take
     contract: str = ""
 
-    def text(self) -> str:
+    def text(self, reply_path: str = "") -> str:
         parts = [f"# {self.title}", "", self.body.rstrip()]
         if self.contract:
             parts += ["", "## What to write back", "", self.contract.rstrip()]
+        if reply_path:
+            parts += ["", _ROUTES.format(path=reply_path).rstrip()]
         return "\n".join(parts) + "\n"
 
     @property
@@ -198,7 +224,7 @@ class AgentBridge:
         # manual backend decides a reply is current by comparing modification
         # times, and rewriting identical text on every resume would make the
         # brief permanently newer than the answer written for it.
-        text = brief.text()
+        text = brief.text(_display_path(reply))
         if not request.is_file() or request.read_text(encoding="utf-8") != text:
             _write(request, text)
 
@@ -208,7 +234,7 @@ class AgentBridge:
                 f"The brief was still written to {request}."
             )
         if backend == "cli":
-            answer = self._ask_cli(brief, request)
+            answer = self._ask_cli(brief, request, reply, text)
             _write(reply, answer)
             return answer
         return self._ask_manual(brief, request, reply)
@@ -219,7 +245,9 @@ class AgentBridge:
         return _loads_json(raw, self.reply_path(brief))
 
     # ------------------------------------------------------------------
-    def _ask_cli(self, brief: Brief, request: Path) -> str:
+    def _ask_cli(
+        self, brief: Brief, request: Path, reply: Path, brief_text: str
+    ) -> str:
         command = self.resolved_command()
         if command is None:
             raise AgentUnavailable(
@@ -233,12 +261,12 @@ class AgentBridge:
                 f"{request.name} by hand\n"
                 f"The brief was written to {request} either way."
             )
-        brief_text = brief.text()
         if self.verbose:
             print(f"  agent: {Path(command[0]).name} is answering "
                   f"{request.name} ({len(brief_text) // 1024} kB brief).")
             print(f"         Deriving a sizing flow takes minutes, not seconds "
                   f"-- giving up after {self.timeout / 60:.0f} min.")
+        before = _signature(reply)
         try:
             stdout, stderr, returncode = self._run_with_heartbeat(
                 command, brief_text
@@ -270,6 +298,23 @@ class AgentBridge:
                 f"{command[0]} exited {returncode} on {request.name}\n{said}"
             )
         answer = _strip_fence(stdout)
+        if _is_artifact(answer, brief.suffix):
+            return answer
+        # The agent may write files, so it sometimes answers by writing the
+        # reply itself -- and then what it prints is a covering note ("I've
+        # written the script to ..."), never the artifact. Taking stdout on
+        # faith would overwrite a perfectly good script with the sentence
+        # announcing it, which reads downstream exactly like the agent having
+        # failed. Prefer the file it just wrote.
+        if reply.is_file() and _signature(reply) != before:
+            written = _strip_fence(
+                reply.read_text(encoding="utf-8", errors="replace")
+            )
+            if _is_artifact(written, brief.suffix):
+                if self.verbose:
+                    print(f"  agent: answered by writing {reply.name} rather "
+                          f"than printing it -- using the file.")
+                return written
         if not answer.strip():
             raise AgentError(
                 f"{command[0]} answered {request.name} with nothing. Its stderr "
@@ -391,6 +436,67 @@ def _write(path: Path, text: str) -> None:
     from analog_sizing.fsutil import write_text
 
     write_text(path, text)
+
+
+def _display_path(path: Path) -> str:
+    """The reply path as the agent will see it.
+
+    The CLI is launched with the repo root as its working directory, so a
+    repo-relative path is the one it can act on without translation. Anything
+    outside the repo is named absolutely.
+    """
+    try:
+        return path.resolve().relative_to(_repo_root().resolve()).as_posix()
+    except (ValueError, OSError):
+        return os.fspath(path)
+
+
+def _signature(path: Path) -> tuple[int, int] | None:
+    """Enough of a file's state to tell "the agent wrote this" from "it didn't".
+
+    Content would be surer than (mtime, size), but the reply from a previous
+    attempt is often present and large, and reading it back on every call to
+    compare costs more than the ambiguity is worth: an agent that rewrites a
+    file to byte-identical content has changed nothing we needed to notice.
+    """
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    return stat.st_mtime_ns, stat.st_size
+
+
+def _is_artifact(text: str, suffix: str) -> bool:
+    """Is this the file that was asked for, or prose about it?
+
+    Only ever used to choose between two candidate answers -- what the agent
+    printed and what it wrote -- so it errs towards "no". Whichever wins is
+    still checked properly downstream: ``sizing_script`` insists on
+    ``VARIABLES`` and ``size()``, ``_loads_json`` on a JSON object.
+    """
+    stripped = text.strip()
+    if not stripped:
+        return False
+    if suffix == ".json":
+        try:
+            return isinstance(json.loads(stripped), dict)
+        except ValueError:
+            return False
+    if suffix == ".py":
+        try:
+            module = ast.parse(stripped)
+        except (SyntaxError, ValueError):
+            return False
+        # A module binds names. A sentence that happens to parse as Python is
+        # a bare expression and binds nothing -- that is the whole distinction
+        # being drawn here, and it is why parsing alone is not enough.
+        return any(
+            isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign,
+                              ast.FunctionDef, ast.AsyncFunctionDef,
+                              ast.ClassDef, ast.Import, ast.ImportFrom))
+            for node in module.body
+        )
+    return True
 
 
 #: text before a fence that means the fence is a wrapper, not part of a script

@@ -184,6 +184,22 @@ stage **stops and asks to be resumed**, which is the normal case from inside
 Claude Code: write the reply file, re-run the stage, it picks up from
 `flow/gmid_state.json`.
 
+**The headless CLI must be able to write files.** `agent.command` carries
+`--permission-mode acceptEdits` for one reason: a `-p` run has no terminal, so
+anything that would raise a permission prompt is denied, and an agent denied a
+write answers with a sentence *about* the prompt. That sentence lands in the
+script path and fails to import, the stage calls it a bad script and refines,
+and every remaining attempt hits the same wall. Do not drop the flag to
+"tighten" the call; it grants the file tools only, not Bash.
+
+Because the agent can write, it may answer by writing the reply file instead of
+printing it — and then stdout is a covering note, not the artifact. `_ask_cli`
+prefers whichever of the two *is* the artifact (`_is_artifact`: parses, and
+binds a name) so a note can never overwrite a good script. The brief names the
+reply path for exactly this reason. Both routes must keep working: printing is
+what the contract asks for, writing is what an agent in a repo like this one
+tends to do.
+
 **Resolve the executable before launching it.** Windows will not start
 `claude` by bare name: the CLI installs as a `claude.cmd` shim, `shutil.which`
 finds it through PATHEXT, but `CreateProcess` -- what `subprocess` uses without
