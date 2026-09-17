@@ -4,14 +4,50 @@ This project runs Python on the host (a conda environment, `gmid` by default),
 while every EDA tool (ngspice, Xschem, the PDKs) lives inside the
 **IIC-OSIC-TOOLS** container. The `analog_sizing` package is the bridge.
 
-```
-  host (conda env)                              IIC-OSIC-TOOLS container
-  ----------------                              ------------------------
-  analog_sizing.Design   --+                    $PDK_ROOT/sky130A
-  analog_sizing.Ngspice  --+-- docker exec -->  ngspice
-  analog_sizing.Xschem   --+                    xschem
-                           |
-  <wherever the repo is> --+-- bind mount --->  <wherever it is mounted>
+```mermaid
+%%{init: {'theme':'base','themeVariables':{
+  'background':'#ffffff','primaryColor':'#ffffff','primaryTextColor':'#000000',
+  'primaryBorderColor':'#000000','lineColor':'#000000','textColor':'#000000',
+  'clusterBkg':'#ffffff','clusterBorder':'#94a3b8','edgeLabelBackground':'#ffffff',
+  'fontSize':'14px'}}}%%
+flowchart LR
+    subgraph BG[" "]
+    direction LR
+        subgraph HOST["host — conda env <b>gmid</b>"]
+            direction TB
+            D["<b>analog_sizing.Design</b>"]
+            N["<b>analog_sizing.Ngspice</b>"]
+            X["<b>analog_sizing.Xschem</b>"]
+            REPO["<b>the repository</b><br/>wherever it is checked out"]
+        end
+
+        subgraph CONT["IIC-OSIC-TOOLS container"]
+            direction TB
+            PDK["<b>$PDK_ROOT/sky130A</b>"]
+            NG["<b>ngspice</b>"]
+            XS["<b>xschem</b>"]
+            MNT["<b>the same files</b><br/>wherever they are mounted"]
+        end
+
+        D -- "docker exec" --> NG
+        N -- "docker exec" --> NG
+        X -- "docker exec" --> XS
+        NG -.-> PDK
+        XS -.-> PDK
+        REPO -- "bind mount — no copying" --> MNT
+    end
+
+    classDef host fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
+    classDef tool fill:#fee2e2,stroke:#b91c1c,stroke-width:1.5px,color:#000000
+    classDef files fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+
+    class D,N,X host
+    class PDK,NG,XS tool
+    class REPO,MNT files
+
+    style BG fill:#ffffff,stroke:#ffffff,color:#000000
+    style HOST fill:#fafafa,stroke:#94a3b8,stroke-width:1px,color:#000000
+    style CONT fill:#fafafa,stroke:#94a3b8,stroke-width:1px,color:#000000
 ```
 
 Because the repository lives under a directory the container shares, no files

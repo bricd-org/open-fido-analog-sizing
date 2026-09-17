@@ -22,10 +22,33 @@ to be rewritten from scratch on any attempt where the evidence calls for it.
 
 ## The loop
 
-```
-generate ->  size a few design points  ->  simulate them  ->  compare
-    ^                                                            |
-    +------------------ what the difference was -----------------+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{
+  'background':'#ffffff','primaryColor':'#ffffff','primaryTextColor':'#000000',
+  'primaryBorderColor':'#000000','lineColor':'#000000','textColor':'#000000',
+  'clusterBkg':'#ffffff','clusterBorder':'#94a3b8','edgeLabelBackground':'#ffffff',
+  'fontSize':'14px'}}}%%
+flowchart TD
+    subgraph BG[" "]
+    direction TB
+        GEN["<b>generate</b><br/>Claude Code derives a<br/>gm/ID sizing script"]
+        SZ["<b>size a few design points</b><br/>call the script, get<br/>sizes and predictions"]
+        SIM["<b>simulate them</b><br/>every testbench,<br/>on the real schematic"]
+        CMP["<b>compare</b><br/>predicted against measured,<br/>signed error on every spec"]
+
+        GEN --> SZ --> SIM --> CMP
+        CMP -- "what the difference was" --> GEN
+    end
+
+    classDef llm fill:#fce7f3,stroke:#9d174d,stroke-width:2px,color:#000000
+    classDef work fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
+    classDef sim fill:#fee2e2,stroke:#b91c1c,stroke-width:1.5px,color:#000000
+
+    class GEN llm
+    class SZ,CMP work
+    class SIM sim
+
+    style BG fill:#ffffff,stroke:#ffffff,color:#000000
 ```
 
 Claude Code reads the netlist and derives the sizing flow. The framework takes
