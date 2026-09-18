@@ -173,7 +173,8 @@ agent:
   # cost is unknown. Both formats work; the envelope is unwrapped on the way
   # in, so nothing downstream sees the difference.
   command: ["claude", "-p", "--output-format", "json",
-            "--permission-mode", "acceptEdits"]
+            "--permission-mode", "acceptEdits",
+            "--model", "claude-opus-5", "--effort", "high"]
 
   # Seconds to poll for a manual reply before giving up. 0 stops the stage
   # immediately and asks you to resume it, which is usually what you want.
