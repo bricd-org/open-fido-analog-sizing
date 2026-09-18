@@ -2,9 +2,45 @@
 
 LLM-assisted analog circuit sizing optimization.
 
+You draw a circuit in Xschem. The framework sizes it, connects it to standard
+testbenches, simulates it, measures it, checks it against your specifications and
+plots the result — headless, from the command line or from Python.
+
 Python runs on the host in a conda environment (`gmid`); ngspice, Xschem and the
 PDKs run inside the IIC-OSIC-TOOLS docker container. The `analog_sizing` package
-connects the two, and the sizing loop itself runs entirely headless.
+connects the two.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":26,"rankSpacing":36,"padding":10}}}%%
+flowchart LR
+    subgraph PAGE[" "]
+    direction LR
+        subgraph HOST["host — conda env (gmid)"]
+        direction TB
+            PY["<b>analog_sizing</b><br/>Design · Ngspice · Xschem"]
+            REPO["<b>the repository</b><br/>wherever it is checked out"]
+        end
+        subgraph CONT["IIC-OSIC-TOOLS container"]
+        direction TB
+            TOOLS["<b>ngspice · xschem</b><br/>$PDK_ROOT/sky130A"]
+            MNT["<b>the same files</b><br/>wherever they are mounted"]
+        end
+        PY -->|"docker exec"| TOOLS
+        REPO -->|"bind mount"| MNT
+    end
+    style PAGE fill:#ffffff,stroke:#ffffff
+    classDef host fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+    classDef cont fill:#fef3c7,stroke:#b45309,stroke-width:1.5px,color:#000000
+    class PY,REPO host
+    class TOOLS,MNT cont
+```
+
+The repository works from any location on any machine — where it is checked out,
+how the container shares it, and where the PDKs live are all discovered at
+runtime, so a fresh clone needs no configuration. Run `asz status` to see what
+was found.
+
+## The flow
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":22,"rankSpacing":30,"padding":8,"wrappingWidth":340}}}%%
@@ -49,24 +85,20 @@ only a default.
 Your drawings are never modified: sized copies go to their own run directory
 alongside the decks, logs, measurements and a record of what changed.
 
-The repository works from any location on any machine — where it is checked out,
-how the container shares it, and where the PDKs live are all discovered at
-runtime, so a fresh clone needs no configuration. Run `asz status` to see what
-was found.
-
 ## Quick start
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\setup_env.ps1   # Windows
+powershell -ExecutionPolicy Bypass -File src\wrappers\setup_env.ps1   # Windows
 ```
 ```bash
-./scripts/setup_env.sh                                           # Linux/macOS
+./src/wrappers/setup_env.sh                                           # Linux/macOS
 ```
 ```powershell
 conda activate gmid
 asz status                      # repo, mount and PDK as discovered here
+asz doctor                      # nine end-to-end checks
 asz designs                     # topologies waiting in topologies/
-asz devices example_ota_5t      # interface, ports, devices, specs
+asz devices example_ota_5t      # interface, ports, devices, bias, specs
 asz run example_ota_5t          # connect to its testbenches and simulate
 asz plot example_ota_5t         # simulate and write annotated plots
 asz open example_ota_5t         # look at the sized circuit in Xschem
@@ -83,7 +115,7 @@ if d.meets_specs():
     pngs = d.plot()             # results/example_ota_5t/plots/*.png
 ```
 
-Two scripts are the whole flow end to end. Both take a sizing config, so the
+Two scripts are the whole search end to end. Both take a sizing config, so the
 same code sizes any topology:
 
 ```powershell
@@ -94,11 +126,15 @@ python src/example_sizing_loop.py src/cs_amp_sizing.yaml  # cs_amp
 python src/example_plot_best.py src/cs_amp_sizing.yaml
 ```
 
+**New here? Read [docs/workflow.md](docs/workflow.md)** — the same flow, step by
+step, with pointers into the detail for each stage.
+
 ## Units
 
 Every measurement carries its unit in its own name, and testbenches report the
 number already in that unit — so the ngspice log, `measurements.json`, a
-`config.yaml` spec and a plot axis all show the same number.
+`config.yaml` spec and a plot axis all show the same number. Nothing is rescaled
+anywhere.
 
 | quantity | unit | example key |
 | --- | --- | --- |
@@ -115,13 +151,29 @@ number already in that unit — so the ngspice log, `measurements.json`, a
 | `topologies/<name>/` | **user content** — one circuit: `.sch`, `.sym`, `config.yaml` |
 | `testbenches/` | **user content** — standard measurement setups and DUT placeholder symbols |
 | `results/<name>/` | generated: sized circuit, decks, logs, measurements, `plots/` |
-| `src/analog_sizing/` | the framework |
-| `src/example_sizing_loop.py` | the sizing loop; `*_sizing.yaml` / `example_sizing_loop.yaml` hold what to sweep |
+| `src/analog_sizing/` | the framework package |
+| `src/example_sizing_loop.py` | the sizing loop; `*_sizing.yaml` holds what to sweep |
 | `src/example_plot_best.py` | re-simulates the chosen design and plots the measurements |
-| `scripts/` | convenience wrappers around the CLI |
+| `src/wrappers/` | shell wrappers: one-time env setup, and `asz` without activating |
 | `lookup_tables/` | **read-only** curated sweep data; the framework never writes here |
 | `docs/` | documentation |
 
-See [docs/framework.md](docs/framework.md) for the workflow in full, how to draw
-a topology and a testbench the framework can drive, portability and per-machine
-overrides, the CLI reference, the Python API, and the sky130 netlist gotchas.
+Files and folders named `example_*` are the shipped demonstration — a
+5-transistor OTA, its testbenches and the scripts that size it. Copy one as the
+starting point for a real design.
+
+## Documentation
+
+| Document | Covers |
+| --- | --- |
+| [docs/workflow.md](docs/workflow.md) | **start here** — setup, draw, configure, run, review, search |
+| [docs/framework.md](docs/framework.md) | the host ↔ container bridge, the round trip, the Python package, the CLI, units, portability, sky130 netlist rules |
+| [topologies/README.md](topologies/README.md) | drawing a circuit, its symbol, and every `config.yaml` key |
+| [testbenches/README.md](testbenches/README.md) | drawing a measurement setup, the DUT placeholder, the `MEAS` contract |
+| [results/README.md](results/README.md) | what a run produces and what git tracks |
+| [src/README.md](src/README.md) | the package source and writing a sizing config |
+| [src/wrappers/README.md](src/wrappers/README.md) | the environment wrappers |
+
+## License
+
+See [LICENSE](LICENSE).

@@ -14,8 +14,8 @@ inputs and to review the sized output.
 
 ```bash
 # One-time: install editable into the gmid env, then health-check
-powershell -ExecutionPolicy Bypass -File scripts\setup_env.ps1   # Windows
-./scripts/setup_env.sh                                           # Linux/macOS
+powershell -ExecutionPolicy Bypass -File src\wrappers\setup_env.ps1   # Windows
+./src/wrappers/setup_env.sh                                            # Linux/macOS
 
 conda activate gmid   # or prefix everything: conda run -n gmid --no-capture-output
 
@@ -192,8 +192,9 @@ Xschem passes it through verbatim.
   `*.raw` is ignored. `sizes.json` / `measurements.json` describe *the last run*
   and any `asz run`/`asz plot` overwrites them; a search result that must
   survive goes in its own file (`best_sizes.json`, written only by the loop).
-- **Two PDK copies**: `pdks/sky130A/` in the repo is a vendored host-side copy.
-  Simulations never use it — they use the container's `$PDK_ROOT`.
+- **The PDK lives only in the container.** There is no host-side copy in the
+  repo; everything resolves through the container's `$PDK_ROOT`. (`.gitattributes`
+  still carries a `pdks/**` vendored rule for a copy that is not checked in.)
 
 ## Conventions
 
@@ -288,6 +289,21 @@ white backing on a dark page, and that no edge crosses a label.
 
 ## Reference
 
-`docs/framework.md` is the full documentation: workflow, how to draw a topology
-and a testbench, sizing configs, units, plots, portability and per-machine
-overrides, CLI reference, Python API. Each directory also has its own README.
+Documentation is split by the question it answers, and **detail lives beside the
+content it describes**. Put a change where it belongs rather than growing
+`framework.md` again:
+
+| File | Owns |
+| --- | --- |
+| `README.md` | the summary: what this is, both block diagrams, quick start, layout, doc index |
+| `docs/workflow.md` | the flow end to end — setup, draw, configure, run, review, search. Summarises and links; does not duplicate |
+| `docs/framework.md` | the host ↔ container bridge, the round trip, the `analog_sizing` package and API, `asz` CLI, units, plots, portability, config, sky130 netlist rules |
+| `topologies/README.md` | drawing a circuit, its `.sym` port order, every `config.yaml` key |
+| `testbenches/README.md` | drawing a measurement setup, the DUT placeholder `.sym`, the `MEAS` contract, measurement gotchas |
+| `results/README.md` | what a run produces, which files a later run overwrites |
+| `src/README.md` | the package modules and writing a sizing config |
+| `src/wrappers/README.md` | the shell wrappers for env setup and the CLI |
+
+`src/wrappers/` was `scripts/` at the repo root. Both `setup_env` variants
+resolve the repo root **two levels up** from their own location, so moving that
+folder again means fixing those two lines.
