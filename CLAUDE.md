@@ -14,8 +14,8 @@ inputs and to review the sized output.
 
 ```bash
 # One-time: install editable into the gmid env, then health-check
-powershell -ExecutionPolicy Bypass -File scripts\setup_env.ps1   # Windows
-./scripts/setup_env.sh                                           # Linux/macOS
+powershell -ExecutionPolicy Bypass -File src\wrappers\setup_env.ps1   # Windows
+./src/wrappers/setup_env.sh                                            # Linux/macOS
 
 conda activate gmid   # or prefix everything: conda run -n gmid --no-capture-output
 
@@ -54,17 +54,41 @@ its output buffers badly through `conda run` when redirected — run it with
 
 ## Architecture
 
-```
-Design (workflow.py)      topology folder in -> sized circuit + measurements out
-  ├── connector.py    binds a topology to a standard testbench, at netlist level
-  ├── schematic.py    parse/rewrite Xschem .sch parameters
-  ├── xschem.py       headless netlisting, GUI launch
-  ├── ngspice.py      batch runs -> SimResult (rawfile.py parses .raw)
-  ├── units.py        default units; the registry behind every measurement key
-  ├── plotting.py     annotated measurement plots, one plotter per analysis
-  └── fsutil.py       host-side writes that retry
-        └── container.py   docker exec + host<->container path translation
-              └── config.py / paths.py   settings and runtime discovery
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":200}}}%%
+flowchart TB
+    subgraph PAGE[" "]
+    direction TB
+        D["`**Design** — workflow.py
+topology folder in → sized circuit + measurements out`"]
+        subgraph MODS["the modules it drives"]
+        direction TB
+            G1["`**circuit**
+schematic.py — reads/writes .sch
+connector.py — binds a testbench`"]
+            G2["`**simulate**
+xschem.py — netlists headless
+ngspice.py · rawfile.py — runs it`"]
+            G3["`**report**
+units.py — the unit registry
+plotting.py — annotated plots`"]
+        end
+        FS["`**fsutil.py** — host-side writes that retry`"]
+        CT["`**container.py** — docker exec + host ↔ container paths`"]
+        CF["`**config.py / paths.py** — settings and runtime discovery`"]
+        D --> MODS --> FS --> CT --> CF
+    end
+    style PAGE fill:#ffffff,stroke:#ffffff
+    classDef top fill:#dcfce7,stroke:#15803d,stroke-width:1.5px,color:#000000
+    classDef circ fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+    classDef sim fill:#fef3c7,stroke:#b45309,stroke-width:1.5px,color:#000000
+    classDef rep fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
+    classDef base fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#000000
+    class D top
+    class G1 circ
+    class G2 sim
+    class G3 rep
+    class FS,CT,CF base
 ```
 
 ## Contracts that are easy to break
@@ -175,8 +199,8 @@ Xschem passes it through verbatim.
   `*.raw` is ignored. `sizes.json` / `measurements.json` describe *the last run*
   and any `asz run`/`asz plot` overwrites them; a search result that must
   survive goes in its own file (`best_sizes.json`, written only by the loop).
-- **Two PDK copies**: `pdks/sky130A/` in the repo is a vendored host-side copy.
-  Simulations never use it — they use the container's `$PDK_ROOT`.
+- **The PDK lives only in the container.** There is no host-side copy in the
+  repo; everything resolves through the container's `$PDK_ROOT`.
 
 ## Conventions
 
@@ -186,6 +210,79 @@ Xschem passes it through verbatim.
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
 - Do not edit files under `topologies/` or `testbenches/` without being asked:
   they are user-drawn content. Report circuit problems rather than "fixing" them.
+
+### Block diagrams in `.md` files are Mermaid
+
+Every block diagram in a `.md` file is a ```` ```mermaid ```` `flowchart`, never
+ASCII art. An annotated **directory listing** (the run directory, the repo
+layout) is a file tree, not a block diagram — those stay plain fenced text.
+
+Copy the `%%{init: ...}%%` header off an existing diagram rather than writing a
+new one. It fixes what the diagrams must all look like:
+
+- **labels are SVG text, never HTML** — `"htmlLabels": false`, both at the top
+  level and inside `flowchart`. This is not cosmetic; see *labels clip* below.
+  A label is therefore a **markdown string**: backtick-quoted inside the
+  brackets, `**bold**` rather than `<b>`, and a real newline rather than
+  `<br/>`. Continuation lines start at **column 0** — leading whitespace inside
+  a label is rendered. Angle brackets still need `&lt;` / `&gt;`; a raw
+  `<name>` is silently eaten.
+- **opaque white background.** A rendered Mermaid SVG is *transparent*, so in
+  dark mode black text lands on a dark page. The whole graph therefore sits in a
+  `subgraph PAGE[" "]` styled `fill:#ffffff,stroke:#ffffff` — that white box is
+  the background. Nothing may sit outside it.
+- **bordered boxes, black text, black arrows** — `theme: base`, with
+  `primaryColor`/`clusterBkg` white and `lineColor`/`textColor`/
+  `primaryBorderColor` black.
+- **straight arrows, 90-degree bends only** — `"curve":"stepAfter"`. It routes
+  every edge as pure horizontal and vertical runs and drops the arrowhead into
+  the *top* of the target box. `linear`, `basis` and the default all draw
+  diagonals on any fan-in.
+- **aspect ratio: never wider than ~830 px.** Mermaid scales a diagram *down* to
+  the column but never up, so a narrow diagram renders 1:1 and its 14 px labels
+  read one step below body text; a wide one shrinks and the text goes with it.
+  Prefer portrait — stack the stages, keep peers side by side.
+- **colour-code for grouping**: a light fill with a darker border of the same
+  hue, always `color:#000000`. Green `#dcfce7`/`#15803d` user-drawn input, blue
+  `#dbeafe`/`#1d4ed8` host/Python work, amber `#fef3c7`/`#b45309` the container
+  and its tools, purple `#ede9fe`/`#6d28d9` generated output, grey
+  `#f1f5f9`/`#475569` plumbing.
+
+### Why HTML labels clip
+
+With Mermaid's default HTML labels each label lives in a `foreignObject` whose
+width is the text width **as measured when the diagram was laid out**, and the
+box padding sits *outside* that container. Any renderer that resolves the font
+to something wider — a different platform, a substituted family, a forced
+font-size — overflows the `foreignObject` and the text is **cut off mid-word**.
+Padding cannot help, because padding is not inside the clipping box.
+
+SVG text has no clipping container at all: a wider font makes a label spill
+slightly past its box instead of losing characters. That is why the font stack
+is plain `Arial, Helvetica, sans-serif` too — metric-stable and substituted by
+Liberation Sans on Linux — rather than `-apple-system` / `Segoe UI`, which
+resolve to a different face on every platform.
+
+Layout rules worth knowing before fighting the renderer:
+
+- **An arrow entering a titled subgraph crosses its title text.** A subgraph
+  title is only safe on a group nothing points into. Where a stage does receive
+  an arrow, give it a box of its own carrying the stage name instead.
+- An edge drawn to a *subgraph* stops neatly at its border but stacks its
+  members vertically; edges drawn to the members keep the members side by side.
+- Nodes with no edge between them share a rank and sit side by side — that, not
+  `direction`, is what puts peers in a row. Still write `direction TB` on every
+  subgraph explicitly: omitting it flips the layout to horizontal.
+- `wrappingWidth` caps how wide a box may grow before its label wraps, so it
+  sets the diagram's width as much as the text does. The one diagram that puts
+  three boxes in a row wraps at 200; the stacked ones can afford 300.
+
+There is no renderer in this repo. Check a changed diagram by rendering it —
+mermaid from a CDN in a scratch HTML page is enough. Assert, rather than
+eyeball: no `foreignObject` in the output, every source label line present in
+the rendered `textContent` with whitespace squashed **and again with a wider
+font forced over the SVG**, no edge path segment with both dx and dy non-zero,
+and a viewBox width under 830.
 
 ## Xschem file-format facts
 
@@ -224,6 +321,21 @@ Xschem passes it through verbatim.
 
 ## Reference
 
-`docs/framework.md` is the full documentation: workflow, how to draw a topology
-and a testbench, sizing configs, units, plots, portability and per-machine
-overrides, CLI reference, Python API. Each directory also has its own README.
+Documentation is split by the question it answers, and **detail lives beside the
+content it describes**. Put a change where it belongs rather than growing
+`framework.md` again:
+
+| File | Owns |
+| --- | --- |
+| `README.md` | the summary: what this is, both block diagrams, quick start, layout, doc index |
+| `docs/workflow.md` | the flow end to end — setup, draw, configure, run, review, search. Summarises and links; does not duplicate |
+| `docs/framework.md` | the host ↔ container bridge, the round trip, the `analog_sizing` package and API, `asz` CLI, units, plots, portability, config, sky130 netlist rules |
+| `topologies/README.md` | drawing a circuit, its `.sym` port order, every `config.yaml` key |
+| `testbenches/README.md` | drawing a measurement setup, the DUT placeholder `.sym`, the `MEAS` contract, measurement gotchas |
+| `results/README.md` | what a run produces, which files a later run overwrites |
+| `src/README.md` | the package modules and writing a sizing config |
+| `src/wrappers/README.md` | the shell wrappers for env setup and the CLI |
+
+`src/wrappers/` was `scripts/` at the repo root. Both `setup_env` variants
+resolve the repo root **two levels up** from their own location, so moving that
+folder again means fixing those two lines.
