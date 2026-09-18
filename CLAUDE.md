@@ -54,17 +54,34 @@ its output buffers badly through `conda run` when redirected — run it with
 
 ## Architecture
 
-```
-Design (workflow.py)      topology folder in -> sized circuit + measurements out
-  ├── connector.py    binds a topology to a standard testbench, at netlist level
-  ├── schematic.py    parse/rewrite Xschem .sch parameters
-  ├── xschem.py       headless netlisting, GUI launch
-  ├── ngspice.py      batch runs -> SimResult (rawfile.py parses .raw)
-  ├── units.py        default units; the registry behind every measurement key
-  ├── plotting.py     annotated measurement plots, one plotter per analysis
-  └── fsutil.py       host-side writes that retry
-        └── container.py   docker exec + host<->container path translation
-              └── config.py / paths.py   settings and runtime discovery
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":16,"rankSpacing":30,"padding":8,"wrappingWidth":240}}}%%
+flowchart TB
+    subgraph PAGE[" "]
+    direction TB
+        D["<b>Design</b> — workflow.py<br/>topology folder in → sized circuit + measurements out"]
+        subgraph MODS["the modules it drives"]
+        direction TB
+            G1["<b>circuit</b><br/>schematic.py — reads/writes .sch<br/>connector.py — binds a testbench"]
+            G2["<b>simulate</b><br/>xschem.py — netlists headless<br/>ngspice.py · rawfile.py — runs it"]
+            G3["<b>report</b><br/>units.py — the unit registry<br/>plotting.py — annotated plots"]
+        end
+        FS["<b>fsutil.py</b> — host-side writes that retry"]
+        CT["<b>container.py</b> — docker exec + host ↔ container paths"]
+        CF["<b>config.py / paths.py</b> — settings and runtime discovery"]
+        D --> MODS --> FS --> CT --> CF
+    end
+    style PAGE fill:#ffffff,stroke:#ffffff
+    classDef top fill:#dcfce7,stroke:#15803d,stroke-width:1.5px,color:#000000
+    classDef circ fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+    classDef sim fill:#fef3c7,stroke:#b45309,stroke-width:1.5px,color:#000000
+    classDef rep fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
+    classDef base fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#000000
+    class D top
+    class G1 circ
+    class G2 sim
+    class G3 rep
+    class FS,CT,CF base
 ```
 
 ## Contracts that are easy to break
@@ -186,6 +203,53 @@ Xschem passes it through verbatim.
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
 - Do not edit files under `topologies/` or `testbenches/` without being asked:
   they are user-drawn content. Report circuit problems rather than "fixing" them.
+
+### Block diagrams in `.md` files are Mermaid
+
+Every block diagram in a `.md` file is a ```` ```mermaid ```` `flowchart`, never
+ASCII art. An annotated **directory listing** (the run directory, the repo
+layout) is a file tree, not a block diagram — those stay plain fenced text.
+
+Copy the `%%{init: ...}%%` header off an existing diagram rather than writing a
+new one. It fixes what the diagrams must all look like:
+
+- **opaque white background.** A rendered Mermaid SVG is *transparent*, so in
+  dark mode black text lands on a dark page. The whole graph therefore sits in a
+  `subgraph PAGE[" "]` styled `fill:#ffffff,stroke:#ffffff` — that white box is
+  the background. Nothing may sit outside it.
+- **bordered boxes, black text, black arrows** — `theme: base`, with
+  `primaryColor`/`clusterBkg` white and `lineColor`/`textColor`/
+  `primaryBorderColor` black.
+- **straight arrows, 90-degree bends only** — `"curve":"stepAfter"`. It routes
+  every edge as pure horizontal and vertical runs and drops the arrowhead into
+  the *top* of the target box. `linear`, `basis` and the default all draw
+  diagonals on any fan-in.
+- **aspect ratio: never wider than ~830 px.** Mermaid scales a diagram *down* to
+  the column but never up, so a narrow diagram renders 1:1 and its 14 px labels
+  read one step below body text; a wide one shrinks and the text goes with it.
+  Prefer portrait — stack the stages, keep peers side by side.
+- **colour-code for grouping**: a light fill with a darker border of the same
+  hue, always `color:#000000`. Green `#dcfce7`/`#15803d` user-drawn input, blue
+  `#dbeafe`/`#1d4ed8` host/Python work, amber `#fef3c7`/`#b45309` the container
+  and its tools, purple `#ede9fe`/`#6d28d9` generated output, grey
+  `#f1f5f9`/`#475569` plumbing.
+
+Layout rules worth knowing before fighting the renderer:
+
+- **An arrow entering a titled subgraph crosses its title text.** A subgraph
+  title is only safe on a group nothing points into. Where a stage does receive
+  an arrow, give it a box of its own carrying the stage name instead.
+- An edge drawn to a *subgraph* stops neatly at its border but stacks its
+  members vertically; edges drawn to the members keep the members side by side.
+- Nodes with no edge between them share a rank and sit side by side — that, not
+  `direction`, is what puts peers in a row. Still write `direction TB` on every
+  subgraph explicitly: omitting it flips the layout to horizontal.
+- `wrappingWidth` (200 by default) caps how wide a box may grow before its label
+  wraps, so it sets the diagram's width as much as the text does.
+
+There is no renderer in this repo. Check a changed diagram by rendering it —
+mermaid from a CDN in a scratch HTML page is enough — and confirm the width, the
+white backing on a dark page, and that no edge crosses a label.
 
 ## Xschem file-format facts
 

@@ -4,14 +4,29 @@ This project runs Python on the host (a conda environment, `gmid` by default),
 while every EDA tool (ngspice, Xschem, the PDKs) lives inside the
 **IIC-OSIC-TOOLS** container. The `analog_sizing` package is the bridge.
 
-```
-  host (conda env)                              IIC-OSIC-TOOLS container
-  ----------------                              ------------------------
-  analog_sizing.Design   --+                    $PDK_ROOT/sky130A
-  analog_sizing.Ngspice  --+-- docker exec -->  ngspice
-  analog_sizing.Xschem   --+                    xschem
-                           |
-  <wherever the repo is> --+-- bind mount --->  <wherever it is mounted>
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":26,"rankSpacing":36,"padding":10}}}%%
+flowchart LR
+    subgraph PAGE[" "]
+    direction LR
+        subgraph HOST["host — conda env (gmid)"]
+        direction TB
+            PY["<b>analog_sizing</b><br/>Design · Ngspice · Xschem"]
+            REPO["<b>the repository</b><br/>wherever it is checked out"]
+        end
+        subgraph CONT["IIC-OSIC-TOOLS container"]
+        direction TB
+            TOOLS["<b>ngspice · xschem</b><br/>$PDK_ROOT/sky130A"]
+            MNT["<b>the same files</b><br/>wherever they are mounted"]
+        end
+        PY -->|"docker exec"| TOOLS
+        REPO -->|"bind mount"| MNT
+    end
+    style PAGE fill:#ffffff,stroke:#ffffff
+    classDef host fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+    classDef cont fill:#fef3c7,stroke:#b45309,stroke-width:1.5px,color:#000000
+    class PY,REPO host
+    class TOOLS,MNT cont
 ```
 
 Because the repository lives under a directory the container shares, no files
@@ -27,14 +42,32 @@ see [Portability](#portability). A fresh clone on a new machine needs no edits.
 Everything the automation does is headless. The GUI is used only by the human,
 at the two ends of the flow:
 
-```
-  1. draw                     2. automate (no GUI)              3. review
-  ---------------------       -------------------------         -------------
-  topologies/<name>/          asz / Python:                      Xschem GUI
-      <name>.sch               read devices, apply sizes              ^
-      <name>.sym               connect topology <-> testbench         |
-      config.yaml              netlist, simulate, measure             |
-  testbenches/<tb>.sch         check against config.yaml specs   results/<name>/
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":22,"rankSpacing":30,"padding":8,"wrappingWidth":340}}}%%
+flowchart TB
+    subgraph PAGE[" "]
+    direction TB
+        subgraph DRAW["1 · draw — the only GUI step"]
+            TOPO["<b>topologies/&lt;name&gt;/</b><br/>&lt;name&gt;.sch · &lt;name&gt;.sym · config.yaml"]
+            TBS["<b>testbenches/&lt;tb&gt;.sch</b><br/>standard measurement setups"]
+        end
+        A0["<b>2 · automate</b> — asz / Python, headless"]
+        A1["read devices, apply sizes"]
+        A2["connect topology ↔ testbench"]
+        A3["netlist, simulate, measure"]
+        A4["check against config.yaml specs"]
+        R0["<b>3 · review — Xschem GUI</b><br/>results/&lt;name&gt;/ — sized circuit · decks · logs<br/>measurements.json · plots/"]
+        TOPO --> A0
+        TBS --> A0
+        A0 --> A1 --> A2 --> A3 --> A4 --> R0
+    end
+    style PAGE fill:#ffffff,stroke:#ffffff
+    classDef input fill:#dcfce7,stroke:#15803d,stroke-width:1.5px,color:#000000
+    classDef work fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+    classDef out fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
+    class TOPO,TBS input
+    class A0,A1,A2,A3,A4 work
+    class R0 out
 ```
 
 ### Topology and testbench are drawn separately
