@@ -9,19 +9,23 @@ For the design flow it supports — draw a circuit, configure it, run it, size i
 — see [workflow.md](workflow.md).
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":26,"rankSpacing":36,"padding":10}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
 flowchart LR
     subgraph PAGE[" "]
     direction LR
         subgraph HOST["host — conda env (gmid)"]
         direction TB
-            PY["<b>analog_sizing</b><br/>Design · Ngspice · Xschem"]
-            REPO["<b>the repository</b><br/>wherever it is checked out"]
+            PY["`**analog_sizing**
+Design · Ngspice · Xschem`"]
+            REPO["`**the repository**
+wherever it is checked out`"]
         end
         subgraph CONT["IIC-OSIC-TOOLS container"]
         direction TB
-            TOOLS["<b>ngspice · xschem</b><br/>$PDK_ROOT/sky130A"]
-            MNT["<b>the same files</b><br/>wherever they are mounted"]
+            TOOLS["`**ngspice · xschem**
+$PDK_ROOT/sky130A`"]
+            MNT["`**the same files**
+wherever they are mounted`"]
         end
         PY -->|"docker exec"| TOOLS
         REPO -->|"bind mount"| MNT
@@ -94,18 +98,25 @@ One call to `Design.run(tb)` crosses the boundary three times. Blue steps run on
 the host, amber steps inside the container.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":22,"rankSpacing":28,"padding":8,"wrappingWidth":320}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
 flowchart TB
     subgraph PAGE[" "]
     direction TB
-        S1["<b>Design.run(tb)</b><br/>apply sizes to a copy of the drawing"]
-        S2["<b>xschem -n</b> — netlist the topology and the testbench, headless"]
-        S3["<b>connector.build_deck()</b><br/>fill the empty DUT socket, prepend .lib · .param · .temp"]
-        S4["<b>fsutil.write_text()</b><br/>results/&lt;design&gt;/&lt;tb&gt;.spice, on the shared mount"]
-        S5["<b>ngspice -b</b> — same file, the container's path<br/>writes &lt;tb&gt;.raw and &lt;tb&gt;.log beside it"]
-        S6["<b>read_raw()</b><br/>→ SimResult"]
-        S7["<b>parse_measurements()</b><br/>MEAS lines → dict"]
-        S8["<b>check_specs()</b> — verdict against config.yaml"]
+        S1["`**Design.run(tb)**
+apply sizes to a copy of the drawing`"]
+        S2["`**xschem -n** — netlist the topology
+and the testbench, headless`"]
+        S3["`**connector.build_deck()** — fill the empty DUT
+socket, prepend .lib · .param · .temp`"]
+        S4["`**fsutil.write_text()** — the deck into
+results/&lt;design&gt;/, on the shared mount`"]
+        S5["`**ngspice -b** — the same file, the container's path
+writes &lt;tb&gt;.raw and &lt;tb&gt;.log beside it`"]
+        S6["`**read_raw()**
+→ SimResult`"]
+        S7["`**parse_measurements()**
+MEAS lines → dict`"]
+        S8["`**check_specs()** — verdict against config.yaml`"]
         S1 --> S2 --> S3 --> S4 --> S5
         S5 --> S6
         S5 --> S7
@@ -227,20 +238,27 @@ skipped, not failed.**
 ## The Python package
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":16,"rankSpacing":30,"padding":8,"wrappingWidth":240}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":200}}}%%
 flowchart TB
     subgraph PAGE[" "]
     direction TB
-        D["<b>Design</b> — workflow.py<br/>topology folder in → sized circuit + measurements out"]
+        D["`**Design** — workflow.py
+topology folder in → sized circuit + measurements out`"]
         subgraph MODS["the modules it drives"]
         direction TB
-            G1["<b>circuit</b><br/>schematic.py — reads/writes .sch<br/>connector.py — binds a testbench"]
-            G2["<b>simulate</b><br/>xschem.py — netlists headless<br/>ngspice.py · rawfile.py — runs it"]
-            G3["<b>report</b><br/>units.py — the unit registry<br/>plotting.py — annotated plots"]
+            G1["`**circuit**
+schematic.py — reads/writes .sch
+connector.py — binds a testbench`"]
+            G2["`**simulate**
+xschem.py — netlists headless
+ngspice.py · rawfile.py — runs it`"]
+            G3["`**report**
+units.py — the unit registry
+plotting.py — annotated plots`"]
         end
-        FS["<b>fsutil.py</b> — host-side writes that retry"]
-        CT["<b>container.py</b> — docker exec + host ↔ container paths"]
-        CF["<b>config.py / paths.py</b> — settings and runtime discovery"]
+        FS["`**fsutil.py** — host-side writes that retry`"]
+        CT["`**container.py** — docker exec + host ↔ container paths`"]
+        CF["`**config.py / paths.py** — settings and runtime discovery`"]
         D --> MODS --> FS --> CT --> CF
     end
     style PAGE fill:#ffffff,stroke:#ffffff

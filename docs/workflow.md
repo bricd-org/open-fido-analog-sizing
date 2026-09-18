@@ -7,20 +7,24 @@ the human, at the two ends of the flow: to draw the inputs, and to review the
 output.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":22,"rankSpacing":30,"padding":8,"wrappingWidth":340}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
 flowchart TB
     subgraph PAGE[" "]
     direction TB
         subgraph DRAW["1 · draw — the only GUI step"]
-            TOPO["<b>topologies/&lt;name&gt;/</b><br/>&lt;name&gt;.sch · &lt;name&gt;.sym · config.yaml"]
-            TBS["<b>testbenches/&lt;tb&gt;.sch</b><br/>standard measurement setups"]
+            TOPO["`**topologies/&lt;name&gt;/**
+&lt;name&gt;.sch · &lt;name&gt;.sym · config.yaml`"]
+            TBS["`**testbenches/&lt;tb&gt;.sch**
+standard measurement setups`"]
         end
-        A0["<b>2 · automate</b> — asz / Python, headless"]
-        A1["read devices, apply sizes"]
-        A2["connect topology ↔ testbench"]
-        A3["netlist, simulate, measure"]
-        A4["check against config.yaml specs"]
-        R0["<b>3 · review — Xschem GUI</b><br/>results/&lt;name&gt;/ — sized circuit · decks · logs<br/>measurements.json · plots/"]
+        A0["`**2 · automate** — asz / Python, headless`"]
+        A1["`read devices, apply sizes`"]
+        A2["`connect topology ↔ testbench`"]
+        A3["`netlist, simulate, measure`"]
+        A4["`check against config.yaml specs`"]
+        R0["`**3 · review — Xschem GUI**
+results/&lt;name&gt;/ — sized circuit · decks · logs
+measurements.json · plots/`"]
         TOPO --> A0
         TBS --> A0
         A0 --> A1 --> A2 --> A3 --> A4 --> R0

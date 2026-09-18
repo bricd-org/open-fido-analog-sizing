@@ -11,19 +11,23 @@ PDKs run inside the IIC-OSIC-TOOLS docker container. The `analog_sizing` package
 connects the two.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":26,"rankSpacing":36,"padding":10}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
 flowchart LR
     subgraph PAGE[" "]
     direction LR
         subgraph HOST["host — conda env (gmid)"]
         direction TB
-            PY["<b>analog_sizing</b><br/>Design · Ngspice · Xschem"]
-            REPO["<b>the repository</b><br/>wherever it is checked out"]
+            PY["`**analog_sizing**
+Design · Ngspice · Xschem`"]
+            REPO["`**the repository**
+wherever it is checked out`"]
         end
         subgraph CONT["IIC-OSIC-TOOLS container"]
         direction TB
-            TOOLS["<b>ngspice · xschem</b><br/>$PDK_ROOT/sky130A"]
-            MNT["<b>the same files</b><br/>wherever they are mounted"]
+            TOOLS["`**ngspice · xschem**
+$PDK_ROOT/sky130A`"]
+            MNT["`**the same files**
+wherever they are mounted`"]
         end
         PY -->|"docker exec"| TOOLS
         REPO -->|"bind mount"| MNT
@@ -43,19 +47,23 @@ was found.
 ## The flow
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":22,"rankSpacing":30,"padding":8,"wrappingWidth":340}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
 flowchart TB
     subgraph PAGE[" "]
     direction TB
         subgraph DRAW["1 · draw in the Xschem GUI"]
-            TOPO["<b>topologies/&lt;name&gt;/</b><br/>&lt;name&gt;.sch · &lt;name&gt;.sym · config.yaml"]
-            TBS["<b>testbenches/&lt;tb&gt;.sch</b><br/>standard, circuit-agnostic"]
+            TOPO["`**topologies/&lt;name&gt;/**
+&lt;name&gt;.sch · &lt;name&gt;.sym · config.yaml`"]
+            TBS["`**testbenches/&lt;tb&gt;.sch**
+standard, circuit-agnostic`"]
         end
-        A0["<b>2 · automate</b> — headless, no GUI"]
-        A1["size · connect · netlist"]
-        A2["simulate · measure"]
-        A3["check against specs · plot"]
-        R0["<b>3 · review in the Xschem GUI</b><br/>results/&lt;name&gt;/ — &lt;name&gt;_sized.sch<br/>measurements.json · plots/*.png"]
+        A0["`**2 · automate** — headless, no GUI`"]
+        A1["`size · connect · netlist`"]
+        A2["`simulate · measure`"]
+        A3["`check against specs · plot`"]
+        R0["`**3 · review in the Xschem GUI**
+results/&lt;name&gt;/ — &lt;name&gt;_sized.sch
+measurements.json · plots/*.png`"]
         TOPO --> A0
         TBS --> A0
         A0 --> A1 --> A2 --> A3 --> R0

@@ -55,20 +55,27 @@ its output buffers badly through `conda run` when redirected — run it with
 ## Architecture
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"-apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"flowchart":{"curve":"stepAfter","nodeSpacing":16,"rankSpacing":30,"padding":8,"wrappingWidth":240}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":200}}}%%
 flowchart TB
     subgraph PAGE[" "]
     direction TB
-        D["<b>Design</b> — workflow.py<br/>topology folder in → sized circuit + measurements out"]
+        D["`**Design** — workflow.py
+topology folder in → sized circuit + measurements out`"]
         subgraph MODS["the modules it drives"]
         direction TB
-            G1["<b>circuit</b><br/>schematic.py — reads/writes .sch<br/>connector.py — binds a testbench"]
-            G2["<b>simulate</b><br/>xschem.py — netlists headless<br/>ngspice.py · rawfile.py — runs it"]
-            G3["<b>report</b><br/>units.py — the unit registry<br/>plotting.py — annotated plots"]
+            G1["`**circuit**
+schematic.py — reads/writes .sch
+connector.py — binds a testbench`"]
+            G2["`**simulate**
+xschem.py — netlists headless
+ngspice.py · rawfile.py — runs it`"]
+            G3["`**report**
+units.py — the unit registry
+plotting.py — annotated plots`"]
         end
-        FS["<b>fsutil.py</b> — host-side writes that retry"]
-        CT["<b>container.py</b> — docker exec + host ↔ container paths"]
-        CF["<b>config.py / paths.py</b> — settings and runtime discovery"]
+        FS["`**fsutil.py** — host-side writes that retry`"]
+        CT["`**container.py** — docker exec + host ↔ container paths`"]
+        CF["`**config.py / paths.py** — settings and runtime discovery`"]
         D --> MODS --> FS --> CT --> CF
     end
     style PAGE fill:#ffffff,stroke:#ffffff
@@ -213,6 +220,13 @@ layout) is a file tree, not a block diagram — those stay plain fenced text.
 Copy the `%%{init: ...}%%` header off an existing diagram rather than writing a
 new one. It fixes what the diagrams must all look like:
 
+- **labels are SVG text, never HTML** — `"htmlLabels": false`, both at the top
+  level and inside `flowchart`. This is not cosmetic; see *labels clip* below.
+  A label is therefore a **markdown string**: backtick-quoted inside the
+  brackets, `**bold**` rather than `<b>`, and a real newline rather than
+  `<br/>`. Continuation lines start at **column 0** — leading whitespace inside
+  a label is rendered. Angle brackets still need `&lt;` / `&gt;`; a raw
+  `<name>` is silently eaten.
 - **opaque white background.** A rendered Mermaid SVG is *transparent*, so in
   dark mode black text lands on a dark page. The whole graph therefore sits in a
   `subgraph PAGE[" "]` styled `fill:#ffffff,stroke:#ffffff` — that white box is
@@ -234,6 +248,21 @@ new one. It fixes what the diagrams must all look like:
   and its tools, purple `#ede9fe`/`#6d28d9` generated output, grey
   `#f1f5f9`/`#475569` plumbing.
 
+### Why HTML labels clip
+
+With Mermaid's default HTML labels each label lives in a `foreignObject` whose
+width is the text width **as measured when the diagram was laid out**, and the
+box padding sits *outside* that container. Any renderer that resolves the font
+to something wider — a different platform, a substituted family, a forced
+font-size — overflows the `foreignObject` and the text is **cut off mid-word**.
+Padding cannot help, because padding is not inside the clipping box.
+
+SVG text has no clipping container at all: a wider font makes a label spill
+slightly past its box instead of losing characters. That is why the font stack
+is plain `Arial, Helvetica, sans-serif` too — metric-stable and substituted by
+Liberation Sans on Linux — rather than `-apple-system` / `Segoe UI`, which
+resolve to a different face on every platform.
+
 Layout rules worth knowing before fighting the renderer:
 
 - **An arrow entering a titled subgraph crosses its title text.** A subgraph
@@ -244,12 +273,16 @@ Layout rules worth knowing before fighting the renderer:
 - Nodes with no edge between them share a rank and sit side by side — that, not
   `direction`, is what puts peers in a row. Still write `direction TB` on every
   subgraph explicitly: omitting it flips the layout to horizontal.
-- `wrappingWidth` (200 by default) caps how wide a box may grow before its label
-  wraps, so it sets the diagram's width as much as the text does.
+- `wrappingWidth` caps how wide a box may grow before its label wraps, so it
+  sets the diagram's width as much as the text does. The one diagram that puts
+  three boxes in a row wraps at 200; the stacked ones can afford 300.
 
 There is no renderer in this repo. Check a changed diagram by rendering it —
-mermaid from a CDN in a scratch HTML page is enough — and confirm the width, the
-white backing on a dark page, and that no edge crosses a label.
+mermaid from a CDN in a scratch HTML page is enough. Assert, rather than
+eyeball: no `foreignObject` in the output, every source label line present in
+the rendered `textContent` with whitespace squashed **and again with a wider
+font forced over the SVG**, no edge path segment with both dx and dy non-zero,
+and a viewBox width under 830.
 
 ## Xschem file-format facts
 
