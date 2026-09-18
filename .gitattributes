@@ -1,5 +1,4 @@
 lookup_tables/** linguist-vendored
-pdks/** linguist-vendored
 
 # Tool inputs consumed inside the Linux container must keep LF endings,
 # whatever the host checking them out.

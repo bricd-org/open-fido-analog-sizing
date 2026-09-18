@@ -193,8 +193,7 @@ Xschem passes it through verbatim.
   and any `asz run`/`asz plot` overwrites them; a search result that must
   survive goes in its own file (`best_sizes.json`, written only by the loop).
 - **The PDK lives only in the container.** There is no host-side copy in the
-  repo; everything resolves through the container's `$PDK_ROOT`. (`.gitattributes`
-  still carries a `pdks/**` vendored rule for a copy that is not checked in.)
+  repo; everything resolves through the container's `$PDK_ROOT`.
 
 ## Conventions
 
