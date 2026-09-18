@@ -1,0 +1,9 @@
+{
+  "mode": "explore",
+  "inertia": 0.78,
+  "cognitive": 1.9,
+  "social": 1.55,
+  "perturb": 0.0,
+  "narrow": {"h_T": [0.2, 0.4], "k_I": [0.15, 0.9], "gm_ID_5": [8, 13], "gm_ID_2": [6, 8.5]},
+  "reason": "After 12959 evaluations nothing is feasible and the violation is dominated by vnoise (-153%) with power (-32%) and gain (-19%) behind it, yet the incumbent sits exactly on the narrowed walls of h_T (low), k_I (high) and gm_ID_5 (high) with I_T already at its declared ceiling -- the search is pressed against limits earlier iterations installed rather than against physics, so those three windows are reopened and the swarm is pushed outward (w 0.70->0.78, c1 up, c2 down so 20 particles stop piling onto an infeasible leader); diversity is still 0.79 and the best improved last iteration, so no scatter is warranted. gm_ID_2 is capped at 8.5 instead because the CMFB source's 50 mV current-loss check kills ~1190 candidates, the most frequent rejection of any kind, and lower gm/ID there buys the Early voltage that relieves it."
+}

@@ -1,0 +1,12 @@
+{
+  "mode": "exploit",
+  "inertia": 0.55,
+  "cognitive": 1.35,
+  "social": 2.25,
+  "narrow": {
+    "k_I": [0.15, 0.51],
+    "h_T": [0.28, 0.4],
+    "I_T": [1.5e-05, 3e-05]
+  },
+  "reason": "Nothing is feasible after 45 iterations with diversity still at 1.000, so the swarm has never converged; with 15 iterations left it needs to be pulled in rather than scattered. The binding trio is gain/noise/power, while gbw (+1378%) and slew (+909%) carry enormous slack, so the windows are moved to spend that slack: k_I is pushed down off the incumbent's 0.537 toward the reference's 0.24, which cuts branch current (power, 333 uW vs 250) and buys output resistance (gain, 57.8 dB vs 72) at once, while h_T is raised and I_T held high to drive the input pair weaker-inverted at maximum tail current, the only lever left against 229 nV/sqrt(Hz)."
+}

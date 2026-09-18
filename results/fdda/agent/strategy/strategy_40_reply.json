@@ -1,0 +1,13 @@
+{
+  "mode": "explore",
+  "inertia": 0.75,
+  "cognitive": 1.70,
+  "social": 1.75,
+  "perturb": 0.0,
+  "narrow": {
+    "gm_ID_2": [6, 18],
+    "gm_ID_5": [8, 24],
+    "I_T": [1.0e-05, 3.0e-05]
+  },
+  "reason": "Nothing is feasible after 40 iterations and the three binding rejections (gain 505, noise 505, power 446) are in direct conflict: gain and noise want more gm while power caps the current, so the only escape is higher transconductance efficiency -- yet the incumbent is pinned at gm_ID_2=12, gm_ID_5=13 and I_T=3e-5, exactly the ceilings that earlier narrowings imposed, having cut gm_ID_2 from 18 and gm_ID_5 from 24. I restore those two windows to their declared ranges and drop the I_T floor so the swarm can trade current for efficiency instead of buying gm with power it cannot afford; diversity is still 0.93 and the best moved this iteration, so no scatter is needed, only more exploratory weighting to reach the reopened region."
+}

@@ -15,9 +15,9 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 181
-cmrr_db             =  2.02280e+02
-cmrr_cm_db          =  5.71871e+01
-MEAS cmrr_db 202.28
-MEAS cmrr_cm_db 57.1871
+cmrr_db             =  2.16093e+02
+cmrr_cm_db          =  8.00555e+01
+MEAS cmrr_db 216.093
+MEAS cmrr_cm_db 80.0555
 binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/fdda/dido_fdda_CMRR.raw"
 ngspice-47 done

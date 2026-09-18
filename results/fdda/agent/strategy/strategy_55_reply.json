@@ -1,0 +1,12 @@
+{
+  "mode": "exploit",
+  "inertia": 0.5,
+  "cognitive": 1.3,
+  "social": 2.1,
+  "narrow": {
+    "h_T": [0.34, 0.4],
+    "gm_ID_2": [6, 9],
+    "gm_ID_5": [8, 11.5]
+  },
+  "reason": "Diversity is still 1.0 with zero feasible points after 16k evaluations, so the swarm is scattering rather than closing on anything -- with five iterations left the fix is to pull it in (lower w, higher c2) onto a smaller, physically better region rather than explore further. The most frequent rejection is not a spec at all but MP5/MP6 losing current over 50 mV, which is a saturation-margin problem, so gm_ID_2 drops to 6..9 for more Vdsat; gain and vnoise are the two binding specs and both improve with a weaker-inversion input pair, so h_T moves to its upper end 0.34..0.4, while capping gm_ID_5 at 11.5 cuts the sink noise that the input pair has to overcome. The incumbent already sits outside the gm_ID_2 and k_I windows and is infeasible on three specs, so leaving it behind costs nothing."
+}

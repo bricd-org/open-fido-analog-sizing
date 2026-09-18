@@ -1,0 +1,15 @@
+{
+  "mode": "explore",
+  "inertia": 0.7,
+  "cognitive": 1.9,
+  "social": 1.5,
+  "perturb": 0.0,
+  "narrow": {
+    "h_T": [0.12, 0.4],
+    "gm_ID_2": [6, 18],
+    "gm_ID_5": [8, 24],
+    "I_T": [5e-06, 3e-05],
+    "k_I": [0.15, 0.6]
+  },
+  "reason": "Nothing is feasible and the incumbent itself now sits outside four of its own windows (h_T 0.303 < 0.34, gm_ID_2 12.1 > 9, gm_ID_5 13.9 > 11.5, k_I 0.537 > 0.51), so the earlier narrowing cut off the very point the swarm is being pulled toward -- that, not a collapse, explains 16 stagnant iterations at diversity 0.969. Gain, noise and power are the binding rejections while GBW and slew carry >900 % slack, and the I_T floor of 15 uA is what keeps power pinned at 333 uW; reopening current and headroom (and easing social pull toward an infeasible best) lets the swarm trade the unused bandwidth for gain and power instead of grinding against clipped bounds."
+}

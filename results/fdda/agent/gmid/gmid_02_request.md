@@ -360,8 +360,8 @@ pm_deg           min 60
 sr_v_per_us      min 1
 cmrr_db          min 120   (not required -- see skip_specs)
 psrr_db          min 60   (not required -- see skip_specs)
-power_uw         max 40
-vnoise_nv_rthz   max 250
+power_uw         max 250
+vnoise_nv_rthz   max 100
 vout_cm_v        min 0.75  max 1.05
 vout_diff_v      min -0.1  max 0.1
 area_um2         max 5000
@@ -429,130 +429,130 @@ Every predicted spec must agree with SPICE within 30 % (relative), 4.0 dB (anyth
 Design point:
 
 ```
-gm_ID_1    = 20.2282
-gm_ID_2    = 13.1969
-gm_ID_3    = 13.1758
-gm_ID_4    = 14.2593
-gm_ID_5    = 11.8265
-gm_ID_6    = 12.644
-L_1        = 0.4
+gm_ID_1    = 17.9951
+gm_ID_2    = 10.6491
+gm_ID_3    = 16.796
+gm_ID_4    = 13.9166
+gm_ID_5    = 17.6681
+gm_ID_6    = 14.2624
+L_1        = 0.3
 L_2        = 0.5
-L_3        = 0.7
-L_4        = 3
+L_3        = 0.2
+L_4        = 0.5
 L_5        = 0.9
-L_6        = 0.18
-L_7        = 0.16
-I_T        = 4.15126e-06
+L_6        = 0.15
+L_7        = 0.2
+I_T        = 1.77665e-05
 ```
 
 Sizes it produced:
 
 ```
-W_1        = 418.376
-W_2        = 1.14842
-W_3        = 1.36262
-W_4        = 1.46038
-W_5        = 1.62272
-W_6        = 2.33675
-W_7        = 28.3746
-W_8        = 5.35418
-L_1        = 0.4
+W_1        = 586.739
+W_2        = 2.51475
+W_3        = 686.045
+W_4        = 1.12425
+W_5        = 25.1854
+W_6        = 733.774
+W_7        = 172.245
+W_8        = 11.5406
+L_1        = 0.3
 L_2        = 0.5
-L_3        = 0.7
-L_4        = 3
+L_3        = 0.2
+L_4        = 0.5
 L_5        = 0.9
-L_6        = 0.18
-L_7        = 0.16
+L_6        = 0.15
+L_7        = 0.2
 L_8        = 0.5
-V_B1       = 0.890062
-V_B2       = 0.737919
-V_B3       = 1.03587
-V_B4       = 0.336578
+V_B1       = 1.25277
+V_B2       = 0.649647
+V_B3       = 1.09072
+V_B4       = 0.874853
 V_CM       = 0.9
 ```
 
 | spec | predicted | simulated | error | |
 | --- | --- | --- | --- | --- |
-| gain_db | 73.78 dB | 73.36 dB | +0.4227 | ok |
-| gbw_mhz | 3.288 MHz | 1.711 MHz | +1.577 (+92.2 %) | OFF |
-| pm_deg | 65.16 deg | 64.93 deg | +0.2337 | ok |
-| sr_v_per_us | 1.021 V/us | 1.271 V/us | -0.2501 (-19.7 %) | ok |
-| power_uw | 37.36 uW | 35.16 uW | +2.203 (+6.3 %) | ok |
-| vnoise_nv_rthz | 883.3 nV/sqrt(Hz) | 2270 nV/sqrt(Hz) | -1387 (-61.1 %) | OFF |
-| vout_cm_v | 0.9 V | 0.9996 V | -0.09955 (-10.0 %) | ok |
-| vout_diff_v | 0 V | -1.669e-08 V | +1.669e-08 (+0.0 %) | ok |
-| area_um2 | 711.4 um^2 | not measured | - | - |
+| gain_db | 61.69 dB | 54.62 dB | +7.076 | OFF |
+| gbw_mhz | 10 MHz | 6.867 MHz | +3.132 (+45.6 %) | OFF |
+| pm_deg | 65.55 deg | 75.5 deg | -9.948 | ok |
+| sr_v_per_us | 3.491 V/us | 4.78 V/us | -1.288 (-27.0 %) | ok |
+| power_uw | 159.9 uW | 170.3 uW | -10.4 (-6.1 %) | ok |
+| vnoise_nv_rthz | 386.4 nV/sqrt(Hz) | 877.4 nV/sqrt(Hz) | -491 (-56.0 %) | OFF |
+| vout_cm_v | 0.9 V | 0.8582 V | +0.04179 (+4.9 %) | ok |
+| vout_diff_v | 0 V | 1.35e-12 V | -1.35e-12 (-0.0 %) | ok |
+| area_um2 | 1442 um^2 | not measured | - | - |
 
 ### Probe 2
 
 Design point:
 
 ```
-gm_ID_1    = 17.3482
-gm_ID_2    = 15.1555
-gm_ID_3    = 15.5218
-gm_ID_4    = 13.8923
-gm_ID_5    = 15.4269
-gm_ID_6    = 12.0511
-L_1        = 0.2
-L_2        = 0.3
-L_3        = 0.7
-L_4        = 3
-L_5        = 0.2
-L_6        = 3
-L_7        = 0.8
-I_T        = 4.30478e-06
+gm_ID_1    = 14.4968
+gm_ID_2    = 14.2165
+gm_ID_3    = 15.5167
+gm_ID_4    = 18.8712
+gm_ID_5    = 15.2849
+gm_ID_6    = 11.1993
+L_1        = 0.4
+L_2        = 0.18
+L_3        = 0.2
+L_4        = 0.8
+L_5        = 0.17
+L_6        = 0.5
+L_7        = 0.19
+I_T        = 7.63945e-06
 ```
 
 Sizes it produced:
 
 ```
-W_1        = 418.452
-W_2        = 1.66729
-W_3        = 3.0072
-W_4        = 1.41079
-W_5        = 0.788061
-W_6        = 19.7601
-W_7        = 28.5295
-W_8        = 8.23616
-L_1        = 0.2
-L_2        = 0.3
-L_3        = 0.7
-L_4        = 3
-L_5        = 0.2
-L_6        = 3
-L_7        = 0.8
-L_8        = 0.3
-V_B1       = 0.652036
-V_B2       = 0.76957
-V_B3       = 1.04103
-V_B4       = 0.390571
+W_1        = 4.36272
+W_2        = 1.55369
+W_3        = 2.43648
+W_4        = 2.3962
+W_5        = 1.19741
+W_6        = 4.89631
+W_7        = 58.3668
+W_8        = 7.29918
+L_1        = 0.4
+L_2        = 0.18
+L_3        = 0.2
+L_4        = 0.8
+L_5        = 0.17
+L_6        = 0.5
+L_7        = 0.19
+L_8        = 0.18
+V_B1       = 0.693399
+V_B2       = 0.783083
+V_B3       = 1.0008
+V_B4       = 0.573721
 V_CM       = 0.9
 ```
 
 | spec | predicted | simulated | error | |
 | --- | --- | --- | --- | --- |
-| gain_db | 63.99 dB | 63.25 dB | +0.7401 | ok |
-| gbw_mhz | 2.812 MHz | 1.85 MHz | +0.9629 (+52.1 %) | OFF |
-| pm_deg | 73.71 deg | 76.73 deg | -3.019 | ok |
-| sr_v_per_us | 1.019 V/us | 1.68 V/us | -0.6611 (-39.4 %) | OFF |
-| power_uw | 38.74 uW | 33.69 uW | +5.053 (+15.0 %) | ok |
-| vnoise_nv_rthz | 2868 nV/sqrt(Hz) | 5326 nV/sqrt(Hz) | -2458 (-46.2 %) | OFF |
-| vout_cm_v | 0.9 V | 0.9253 V | -0.02532 (-2.7 %) | ok |
-| vout_diff_v | 0 V | 4.214e-12 V | -4.214e-12 (-0.0 %) | ok |
-| area_um2 | 563.9 um^2 | not measured | - | - |
+| gain_db | 54.27 dB | 29.89 dB | +24.38 | OFF |
+| gbw_mhz | 4.251 MHz | 0.3179 MHz | +3.933 (+1237.3 %) | OFF |
+| pm_deg | 89.57 deg | 91.67 deg | -2.095 | ok |
+| sr_v_per_us | 1.842 V/us | 3.561 V/us | -1.719 (-48.3 %) | OFF |
+| power_uw | 68.76 uW | 54.17 uW | +14.59 (+26.9 %) | ok |
+| vnoise_nv_rthz | 2897 nV/sqrt(Hz) | 5.11e+04 nV/sqrt(Hz) | -4.821e+04 (-94.3 %) | OFF |
+| vout_cm_v | 0.9 V | 0.7089 V | +0.1911 (+27.0 %) | ok |
+| vout_diff_v | 0 V | -8.649e-14 V | +8.649e-14 (+0.0 %) | ok |
+| area_um2 | 65.05 um^2 | not measured | - | - |
 
 ### Probe 3
 
 Design point:
 
 ```
-gm_ID_1    = 17.951
-gm_ID_2    = 13.378
-gm_ID_3    = 14.9221
-gm_ID_4    = 14.1251
-gm_ID_5    = 10.6401
-gm_ID_6    = 14.3484
+gm_ID_1    = 18.2158
+gm_ID_2    = 13.067
+gm_ID_3    = 16.6234
+gm_ID_4    = 15.3283
+gm_ID_5    = 9.96017
+gm_ID_6    = 15.5226
 L_1        = 0.3
 L_2        = 0.15
 L_3        = 0.2
@@ -560,20 +560,20 @@ L_4        = 2
 L_5        = 0.5
 L_6        = 0.3
 L_7        = 0.16
-I_T        = 4.21987e-06
+I_T        = 1.57628e-05
 ```
 
 Sizes it produced:
 
 ```
-W_1        = 135.567
-W_2        = 0.629198
-W_3        = 0.962097
-W_4        = 0.930179
-W_5        = 0.745863
-W_6        = 5.28086
-W_7        = 21.7579
-W_8        = 2.9447
+W_1        = 595.81
+W_2        = 2.1566
+W_3        = 550.767
+W_4        = 4.38723
+W_5        = 2.4159
+W_6        = 32.1014
+W_7        = 81.7909
+W_8        = 9.8589
 L_1        = 0.3
 L_2        = 0.15
 L_3        = 0.2
@@ -582,34 +582,34 @@ L_5        = 0.5
 L_6        = 0.3
 L_7        = 0.16
 L_8        = 0.15
-V_B1       = 0.818315
-V_B2       = 0.786242
-V_B3       = 1.04935
-V_B4       = 0.551165
+V_B1       = 0.851375
+V_B2       = 0.800274
+V_B3       = 1.03301
+V_B4       = 0.868781
 V_CM       = 0.9
 ```
 
 | spec | predicted | simulated | error | |
 | --- | --- | --- | --- | --- |
-| gain_db | 53.06 dB | 59.55 dB | -6.491 | OFF |
-| gbw_mhz | 2.978 MHz | 1.702 MHz | +1.276 (+75.0 %) | OFF |
-| pm_deg | 82.76 deg | 81.29 deg | +1.463 | ok |
-| sr_v_per_us | 1.042 V/us | 1.079 V/us | -0.03702 (-3.4 %) | ok |
-| power_uw | 37.98 uW | 31.54 uW | +6.442 (+20.4 %) | ok |
-| vnoise_nv_rthz | 1664 nV/sqrt(Hz) | 3478 nV/sqrt(Hz) | -1814 (-52.2 %) | OFF |
-| vout_cm_v | 0.9 V | 0.9729 V | -0.07289 (-7.5 %) | ok |
-| vout_diff_v | 0 V | -5.078e-12 V | +5.078e-12 (+0.0 %) | ok |
-| area_um2 | 186.4 um^2 | not measured | - | - |
+| gain_db | 52.69 dB | 52.4 dB | +0.2893 | ok |
+| gbw_mhz | 9.706 MHz | 5.558 MHz | +4.148 (+74.6 %) | OFF |
+| pm_deg | 65.58 deg | 73.23 deg | -7.651 | ok |
+| sr_v_per_us | 3.348 V/us | 3.274 V/us | +0.07351 (+2.2 %) | ok |
+| power_uw | 141.9 uW | 127.5 uW | +14.38 (+11.3 %) | ok |
+| vnoise_nv_rthz | 853.6 nV/sqrt(Hz) | 2043 nV/sqrt(Hz) | -1189 (-58.2 %) | OFF |
+| vout_cm_v | 0.9 V | 0.8343 V | +0.06572 (+7.9 %) | ok |
+| vout_diff_v | 0 V | -5.218e-12 V | +5.218e-12 (+0.0 %) | ok |
+| area_um2 | 1033 um^2 | not measured | - | - |
 
 Worst disagreement per spec, in units of its tolerance (1.0 is exactly at the limit):
 
-* `gbw_mhz` OFF 3.07x
-* `vnoise_nv_rthz` OFF 2.04x
-* `gain_db` OFF 1.62x
-* `sr_v_per_us` OFF 1.31x
-* `power_uw` ok  0.68x
-* `vout_cm_v` ok  0.33x
-* `pm_deg` ok  0.25x
+* `gbw_mhz` OFF 41.24x
+* `gain_db` OFF 6.09x
+* `vnoise_nv_rthz` OFF 3.14x
+* `sr_v_per_us` OFF 1.61x
+* `vout_cm_v` ok  0.90x
+* `power_uw` ok  0.90x
+* `pm_deg` ok  0.83x
 * `vout_diff_v` ok  0.00x
 
 
@@ -618,8 +618,18 @@ Rewrite the script so these disagreements go away. Change the *model* -- a missi
 ## What to write back
 
 Write the complete Python module and nothing else -- no prose around it, no
-explanation before or after. The whole answer is the file.
+explanation before or after. The answer is the module itself, never a
+description of it.
 
 It must define `VARIABLES`, `size(params)` and, if the specifications imply any
 bounds, `feasible_region(specs, conditions)`, exactly as INSTRUCTIONS.md sets
 out. Load the lookup tables at import, from the absolute paths given above.
+
+Print that as your entire reply.
+
+If writing a file suits your tools better, write it instead to exactly
+
+    results/fdda/agent/gmid/gmid_02_reply.py
+
+with the same content and no prose. Do one or the other. A printed reply that
+describes the artifact rather than being it is discarded in favour of that file.

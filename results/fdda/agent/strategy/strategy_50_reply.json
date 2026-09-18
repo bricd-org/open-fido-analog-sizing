@@ -1,0 +1,11 @@
+{
+  "mode": "explore",
+  "inertia": 0.72,
+  "cognitive": 1.85,
+  "social": 1.65,
+  "narrow": {
+    "gm_ID_2": [6, 11],
+    "gm_ID_5": [8, 15]
+  },
+  "reason": "With 0 of 20 feasible and gain_db/vnoise tied as the most-rejected specs, the gbest is an infeasible attractor, so I cut social pull and raise inertia and cognitive to keep the already-full diversity (1.000) working rather than collapsing onto it; no perturbation is warranted while the swarm is still spread. The largest single rejection group is the CMFB source losing current at its drain (~1100 points), which is a low-Vdsat/weak-r_o symptom of high gm/ID on the load devices, and the same lever also raises gain and lowers the load contribution to input-referred noise -- so I push gm_ID_2 and gm_ID_5 into their lower halves instead of tightening around an incumbent that misses three specs."
+}

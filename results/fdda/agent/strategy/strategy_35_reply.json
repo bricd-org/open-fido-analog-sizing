@@ -1,0 +1,12 @@
+{
+  "mode": "exploit",
+  "inertia": 0.45,
+  "cognitive": 1.1,
+  "social": 2.3,
+  "perturb": 0.0,
+  "narrow": {
+    "k_I": [0.15, 0.32],
+    "I_T": [1.8e-05, 3e-05]
+  },
+  "reason": "Nothing is feasible after 35 iterations and diversity is still 1.000, so the swarm is spread across a region that has no feasible point rather than collapsed -- scattering would waste the remaining 25 iterations. The incumbent misses gain by 19 %, noise by 2.4x and power by 33 %, and it sits at I_T's ceiling with k_I at 0.53: since noise needs the tail current that power cannot spare, the only direction that relieves all three at once is cutting the output branch fraction back toward the reference design's 0.24, which frees power budget and buys the output resistance the gain is short of, so I pull k_I to 0.15..0.32, hold I_T in its top third where the input pair's gm lives, and tighten the coefficients to consolidate around the least-violating point."
+}

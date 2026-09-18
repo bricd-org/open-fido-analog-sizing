@@ -11,38 +11,36 @@ option SCALE: Scale is set to 1e-06 for instance and model parameters
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
 
 Initial Transient Solution
 --------------------------
 
 Node                                   Voltage
 ----                                   -------
-x1.xdut.tail_p                        0.965734
-x1.xdut.v_b1                          0.818315
+x1.xdut.tail_p                        0.784698
+x1.xdut.v_b1                           0.49791
 vdd                                        1.8
-x1.xdut.fold_n                        0.367438
+x1.xdut.fold_n                        0.163713
 inp                                          0
-x1.xdut.fold_p                       0.0538209
-outp                                 0.0755477
+x1.xdut.fold_p                       0.0455779
+outp                                  0.048356
 inn                                        1.8
-x1.xdut.tail_n                             1.8
-outn                                   1.77035
-x1.xdut.casc_n                         1.77299
-x1.xdut.v_cmfb                         1.06442
-x1.xdut.casc_p                         1.42801
-x1.xdut.v_b4                          0.551165
-x1.xdut.v_b3                           1.04935
-x1.xdut.v_b2                          0.786242
-x1.xdut.cm_d1                          1.77981
-x1.xdut.cm_tl1                        0.299315
+x1.xdut.tail_n                         1.72685
+outn                                   1.18594
+x1.xdut.casc_n                          1.4133
+x1.xdut.v_cmfb                        0.641856
+x1.xdut.casc_p                         1.40458
+x1.xdut.v_b4                          0.172945
+x1.xdut.v_b3                          0.712322
+x1.xdut.v_b2                          0.668552
+x1.xdut.cm_d1                           1.3873
+x1.xdut.cm_tl1                        0.121719
 x1.xdut.v_cm                               0.9
-x1.xdut.cm_d2                          1.02184
-x1.xdut.cm_tl2                         1.00088
+x1.xdut.cm_d2                         0.567899
+x1.xdut.cm_tl2                        0.347908
 vinn#branch                                  0
 vinp#branch                                  0
-vsup#branch                       -1.56222e-05
+vsup#branch                       -0.000172363
 v.x1.xdut.v5#branch                          0
 v.x1.xdut.v4#branch                          0
 v.x1.xdut.v3#branch                          0
@@ -50,12 +48,12 @@ v.x1.xdut.v2#branch                          0
 v.x1.xdut.v1#branch                          0
 
 
-No. of Data Rows : 2032
-vlo                 =  -1.69481e+00
-vhi                 =  1.69520e+00
-t10                 =  1.00941e-05
-t90                 =  1.26070e-05
-MEAS sr_v_per_us 1.07923
-MEAS vswing_v 3.39
+No. of Data Rows : 2038
+vlo                 =  -1.13758e+00
+vhi                 =  1.13756e+00
+t10                 =  1.00106e-05
+t90                 =  1.01193e-05
+MEAS sr_v_per_us 16.7428
+MEAS vswing_v 2.27514
 binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/fdda/dido_fdda_SLEW.raw"
 ngspice-47 done

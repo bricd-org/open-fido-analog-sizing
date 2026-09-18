@@ -1,0 +1,9 @@
+{
+  "mode": "explore",
+  "inertia": 0.75,
+  "cognitive": 1.90,
+  "social": 1.60,
+  "perturb": 0.0,
+  "narrow": {"h_T": [0.24, 0.4], "k_I": [0.15, 0.52]},
+  "reason": "Nothing is feasible yet and gain_db and vnoise_nv_rthz are rejected equally often (307 each) with power close behind, while the objective area has 46 % to spare -- so the search is failing on region, not on exploitation, and the incumbent sits pinned at the k_I ceiling of 0.7, which is precisely what costs it output resistance and burns the power budget. Raising the h_T floor pushes the input pair to weaker inversion (more gm per amp, helping gain and noise together) and cutting k_I back toward the reference design's 0.24 buys output resistance and frees supply current for I_T; diversity is still 1.0 and the best improved last iteration, so no scatter is warranted and the coefficients only shift slightly toward personal search while the windows do the steering."
+}

@@ -1,0 +1,13 @@
+{
+  "mode": "explore",
+  "inertia": 0.70,
+  "cognitive": 1.70,
+  "social": 1.85,
+  "perturb": 0.0,
+  "narrow": {
+    "h_T": [0.30, 0.40],
+    "gm_ID_2": [6, 9],
+    "gm_ID_5": [8, 10.5]
+  },
+  "reason": "Nothing is feasible after 12592 evaluations and diversity is still 1.000, so this is not a collapse to scatter or a basin to exploit -- the windows are wrong: the incumbent is pinned at h_T=0.24, gm_ID_2=12 and gm_ID_5=13, all bounds that the binding rejections (gain 336, noise 336, and the ~1200 CMFB-source output-resistance complaints, the single largest cause) need moved the other way. Raising h_T puts the input pair in moderate inversion for gm at fixed current (noise and gain), while cutting gm_ID_2 and gm_ID_5 gives the CMFB source and the sinks the saturation voltage their output resistance and noise contribution need; I_T and k_I are left alone because power is already over budget with both near their ceilings and the swarm must be free to trade there."
+}

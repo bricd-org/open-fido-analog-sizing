@@ -1,0 +1,9 @@
+{
+  "mode": "explore",
+  "inertia": 0.8,
+  "cognitive": 2.0,
+  "social": 1.4,
+  "perturb": 0.0,
+  "narrow": {"k_I": [0.15, 1.2], "gm_ID_5": [8.0, 18.0]},
+  "reason": "At iteration 5 nothing is feasible and diversity is still 0.95, so the swarm has not collapsed and scattering would buy nothing; the binding rejections are gain, noise and power together, which is the current-budget conflict — noise and gain want input-pair gm, power forbids it. Capping k_I at 1.2 (the reference runs 0.24) stops the output branches from spending the supply current that the tail needs, and cutting the gm_ID_5 ceiling to 18 pushes the NMOS sinks, which carry the whole supply current and sit directly at the output, out of the high-gm regime that dominates vnoise; coefficients lean toward individual exploration and away from an infeasible incumbent this early."
+}

@@ -481,3 +481,1262 @@ The reply could not be loaded as a sizing script.
 The reply could not be loaded as a sizing script.
 
 > The script could not be loaded: fdda_sizing.py failed to import: SyntaxError("unmatched ')'", ('C:\\Users\\acham\\Documents\\Open_Source_IC\\PROJECTS\\llm-analog-sizing\\src\\gmid_scripts\\fdda_sizing.py', 1, 165, "I've drafted the full sizing script (a fixed-point diode-connected bias solve, folded-cascode gain/GBW/PM/SR/noise derived directly from the netlist's current paths) and tried to write it to `results/fdda/agent/gmid/gmid_06_reply.py`. That write needs your approval â€” a permission prompt should be showing. Once you approve it, the next step is to re-run the sizing stage (e.g. `python src/run.py sizing`), which will pick this reply up automatically.", 1, 165))
+
+## 2026-09-17 15:54 · sizing · attempt 1 · **agent**
+
+**Asked to** derive a gm/ID sizing script for `fdda` from its netlist and its specifications — no recipe, no existing script to translate.
+
+**Its reasoning**, as recorded in the script's own docstring:
+
+> gm/ID sizing for the fdda topology (FDDA + CMFB, folded cascode).
+>
+> How the circuit reads off the netlist
+> -------------------------------------
+> Two PMOS input pairs share one folded-cascode output stage:
+>
+> * MP11/MP12 are the tail sources, drain -> TAIL_P / TAIL_N, gate V_B1.
+> * MP1..MP4 are the two input pairs. MP1/MP2 hang off TAIL_P, MP3/MP4 off
+>   TAIL_N; MP1 and MP4 both drain into FOLD_N, MP2 and MP3 into FOLD_P.
+> * MN9/MN10 sink the folding nodes to VSS, gate V_B2.
+> * MN3/MN4 are the NMOS cascodes from the folding nodes up to V_ON / V_OP.
+> * MP5/MP6 are the CMFB-controlled sources, drain -> CASC_N / CASC_P; MP7/MP8
+>   cascode them down to V_ON / V_OP, gate V_B4.
+> * MN1/MN2 and MN6/MN5 are the two CMFB sense pairs, tails MN7/MN8. MN1 and MN6
+>   see V_OP and V_ON, MN2 and MN5 both see the internal V_CM reference, so their
+>   summed drain current lands on V_CMFB, diode-loaded by MP13. MP9/MP10 are the
+>   matching diodes on the other side, each carrying half of MP13's current --
+>   which is why the framework draws them at half MP13's width.
+>
+> MP13 is diode-connected at V_CMFB and MP5/MP6 take their gate from the same
+> node with their sources on VDD, so MP5/MP6 **mirror MP13**. They therefore
+> share a gate-source voltage, which is what ties group 2 to group 8 below.
+>
+> Node voltages
+> -------------
+> Two are free design choices, kept as constants here so that the search moves in
+> gm/ID and L rather than in node voltages:
+>
+>     V_A = 1.5 V   the cascode load node CASC_N / CASC_P
+>     V_B = 0.3 V   the folding node FOLD_N / FOLD_P
+>
+> A third, the tail node V_C, is *solved*: the input device's gate sits at VCM and
+> its drain at V_B, both known with respect to the bulk on VDD, so a
+> bulk-referenced lookup gives its source-gate voltage directly and
+> V_C = VCM + Vsg_1.
+>
+> A fourth follows from the mirror: V_CMFB = VDD - Vsg(MP13), and MP13 is sized at
+> the same gm/ID and L as MP5/MP6 because they mirror it.
+>
+> The CMFB tail node is placed at V_B as well, so the sense devices run at
+> Vgs = VCM - V_B. Their gm/ID is then *read out* of the table rather than chosen
+> -- it is not a free variable.
+>
+> Currents
+> --------
+> I_T is the input stage tail current and I_X = I_T / M the cascode branch
+> current. Walking the nodes:
+>
+>     ID_1 = I_T/2        each input device
+>     ID_6 = I_T          each tail source
+>     ID_2 = ID_3 = I_X   the CMFB source and the PMOS cascode
+>     ID_4 = I_X          the NMOS cascode
+>     ID_5 = I_T + I_X    each NMOS sink: a folding node collects I_T from the
+>                         two input devices that drain into it, plus I_X pulled
+>                         down through the cascode
+>     ID_7 = (I_T+I_X)/2  each CMFB sense device
+>     ID_8 = I_T + I_X    MP13, carrying both sense halves
+>
+> Supply current is 2*I_T (tails) + 2*I_X (MP5/6) + (I_T+I_X) (MP13)
+> + (I_T+I_X) (MP9+MP10) = 4*(I_T + I_X).
+>
+> Slew rate
+> ---------
+> Worth spelling out, because the obvious answer is wrong. Slewing is *not*
+> limited by the tail current. When the input pair steers hard, the output that
+> has to rise can only be charged by MP6's I_X -- MP6 is a current source and the
+> CMFB does not move it on a differential edge. The falling output has more
+> current available, but the CMFB loop holds the two sides symmetric, so the
+> smaller of the two is what the differential edge actually does:
+>
+>     SR = 2 * I_X / C_load          not 2 * I_T / C_load
+>
+> Approximations
+> --------------
+> * gm/ID of MP13 is taken equal to that of MP5/MP6, and L_8 = L_2. They mirror,
+>   so they share Vsg; their drain-source voltages differ, which this ignores.
+> * The output resistance of each branch is the textbook cascode expression; the
+>   folding node is loaded by the sink conductance and by both input devices that
+>   drain into it.
+> * Noise counts the four input devices, the two NMOS sinks and the two CMFB
+>   sources. The cascodes are omitted: they are degenerated by the devices below
+>   them and contribute little at the input.
+> * vout_cm_v is predicted as the CMFB reference itself and vout_diff_v as zero,
+>   which is what the loop is designed to hold. Any offset is a loop-gain effect
+>   this does not model.
+>
+> The VSB axis of the tables only reaches 0.4 V, so any point that needs a source
+> further than that from its bulk is being extrapolated and is rejected here
+> rather than believed.
+>
+> What this script has NOT been checked against
+> ---------------------------------------------
+> This is the first attempt of this run: no probe point has been simulated yet,
+> so every number below is table arithmetic and nothing here has been corrected
+> against SPICE. The comparison report from attempt 2 onwards is the first real
+> evidence, and the docstring should record what it says.
+>
+> One known weakness to look at first if the report disagrees. The script assumes
+> both input pairs run **balanced** -- each input device carrying exactly half its
+> tail current. The AC, CMRR and PSRR testbenches bias the amplifier through a DC
+> feedback path that ties the second input of each pair to the corresponding
+> output, so if the CMFB loop settles with the outputs away from its own V_CM
+> reference, the pairs run unbalanced. The effective differential transconductance
+> of an unbalanced pair is the series combination gm_a*gm_b/(gm_a+gm_b), which
+> collapses to gm/2 only at balance. Because gain is the product Gm*Rout, an error
+> in Gm can be masked in the gain while showing up undisguised in GBW, which
+> depends on Gm alone -- so a report with gain in tolerance and GBW badly out is
+> the signature to check for, along with the cascode branch current, which is the
+> small difference between the NMOS sink current and what the input pair delivers
+> and is therefore the most sensitive quantity in the whole bias plan.
+
+**The design variables it chose to search:**
+
+```
+  gm_ID_1    continuous 14 .. 24 S/A  (input pairs MP1..MP4)
+  gm_ID_2    continuous 8 .. 20 S/A  (CMFB-controlled sources MP5/MP6, and MP13)
+  gm_ID_3    continuous 7 .. 20 S/A  (PMOS cascodes MP7/MP8)
+  gm_ID_4    continuous 7 .. 20 S/A  (NMOS cascodes MN3/MN4)
+  gm_ID_5    continuous 6 .. 18 S/A  (NMOS sinks MN7..MN10)
+  gm_ID_6    continuous 6 .. 18 S/A  (tail sources MP11/MP12)
+  L_1        discrete   16 values 0.15..3 um  (input pair length)
+  L_2        discrete   16 values 0.15..3 um  (CMFB source length; MP13 takes the same)
+  L_3        discrete   16 values 0.15..3 um  (PMOS cascode length)
+  L_4        discrete   16 values 0.15..3 um  (NMOS cascode length)
+  L_5        discrete   16 values 0.15..3 um  (NMOS sink length)
+  L_6        discrete   16 values 0.15..3 um  (tail source length)
+  L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
+  I_T        continuous 1e-06 .. 3e-05 A  (input stage tail current)
+```
+
+**What the simulator said.** 3 of 3 probe points were sized and run through every testbench.
+
+Worst disagreement per specification, in units of its tolerance — `1.00x` is exactly at the limit:
+
+| spec | worst | |
+| --- | --- | --- |
+| `gbw_mhz` | 41.24x | **off** |
+| `gain_db` | 6.09x | **off** |
+| `vnoise_nv_rthz` | 3.14x | **off** |
+| `sr_v_per_us` | 1.61x | **off** |
+| `vout_cm_v` | 0.90x | ok |
+| `power_uw` | 0.90x | ok |
+| `pm_deg` | 0.83x | ok |
+| `vout_diff_v` | 0.00x | ok |
+
+The model is trustworthy on `vout_cm_v`, `power_uw`, `pm_deg`, `vout_diff_v` and not yet on `gbw_mhz`, `gain_db`, `vnoise_nv_rthz`, `sr_v_per_us`.
+
+**Verdict:** not accepted; the disagreements above go back to the model.
+
+**Cost.** 1 agent call: 26 in, 17.9k out, 988.3k cached = 1.0M tokens, $1.57, 3 min.
+
+## 2026-09-17 16:17 · sizing · attempt 2 · **agent**
+
+**Asked to** correct the script from attempt 1, given the signed difference between what it predicted and what the testbenches measured.
+
+**Its reasoning**, as recorded in the script's own docstring:
+
+> gm/ID sizing for the fdda topology (FDDA + CMFB, folded cascode).
+>
+> Attempt 2. Attempt 1's comparison report is the first real evidence about this
+> model, and almost all of it turned out to be one fault with several faces.
+>
+>
+> What attempt 1 got wrong, and why
+> ---------------------------------
+> The report reads:
+>
+>     gbw_mhz         +45 %, +1237 %, +75 %   always high
+>     gain_db         +7.1 dB, +24.4 dB, +0.3 dB
+>     vnoise_nv_rthz  -56 %, -94 %, -58 %     always low
+>     vout_cm_v       0.858, 0.709, 0.834     never the 0.900 that was predicted
+>
+> The last line is the cause of the first three, and it is not a small effect.
+>
+> The AC, OP and NOISE testbenches close a DC path from each output back to the
+> second gate of its input pair (V_PN <- V_OP, V_NN <- V_ON; only AC-broken, by
+> a 4 GH inductor). The signal gates sit at VCM = 0.9 V. So whenever the CMFB
+> loop settles the outputs away from 0.9 V, each input pair is driven with a
+> standing differential offset of exactly (vout_cm - VCM), and steers. A pair
+> whose two devices carry fractions x and 1-x of the tail has a differential
+> transconductance gm_ID*I_T*x*(1-x) instead of gm_ID*I_T/4, so
+>
+>     Gm/Gm_balanced = 4*x*(1-x) = sech^2(dV/(2*n*Vt))
+>
+> With 1/(n*Vt) about 25 /V for these devices, the measured offsets of 42, 191
+> and 66 mV give 0.77, 0.03 and 0.54 -- which is, to within the crudeness of an
+> exponential steering model, the whole of the GBW error at all three probe
+> points. No capacitance term has to be invented to explain it. The gain error
+> follows too (Gm is a factor of it), and so does the noise: the output noise is
+> referred to the input through that same shrinking Gm, and the branch current
+> that sets the dominant noise source is wrong by the same mechanism.
+>
+> So why did vout_cm move? Two reasons, and both are model faults, not noise.
+>
+> **1. The cascode branch current was a small difference of two large currents.**
+> The output branch carries I_X = I_MN9 - I_T: whatever the NMOS sink pulls out
+> of the folding node, less what the two input devices push into it. Attempt 1
+> fixed I_X = I_T/4, so I_MN9 = 1.25*I_T and I_X was 20 % of the sink current.
+> Let a and b be the fractional errors between what the tables say a device
+> carries at a given bias voltage and what BSIM actually delivers -- a for the
+> NMOS sink, b for the PMOS tail. Walking that through the CMFB loop (below)
+> gives the output offset, and hence
+>
+>     Gm/Gm_balanced = sech^2((a - b)/k),        k = I_X/I_T
+>
+> At k = 0.25 an ordinary 15 % nfet-vs-pfet disagreement costs 30 % of Gm; at
+> k = 1 it costs 2 %. The fix is to stop designing at a small k: k is now a
+> design variable with a floor of 0.8, and the whole family of points the
+> optimiser can reach is robust in a way attempt 1's was not. This is a change
+> of design, not a correction bolted onto a prediction.
+>
+> **2. The CMFB mirror ratio was set from the wrong lookup.** MP13 is diode
+> connected at V_CMFB and MP5/MP6 take their gates from that node with their
+> sources on VDD, so MP13 and MP5 *share a Vsg*. Attempt 1 sized MP13 by asking
+> the table for its current density at the same gm/ID as MP5 but at MP13's own
+> (diode) VDS -- which is a different Vsg, so the ratio W_8/W_2 was not the
+> ratio of currents it was meant to be. MP13 is now sized at the Vsg MP5
+> actually has. That ratio is what decides where the loop parks the output
+> common mode, so getting it right matters more than it looks.
+>
+>
+> What else changed
+> -----------------
+> * **Slew rate.** Attempt 1 used 2*I_X/C, which has no derivation behind it.
+>   During a differential step both input pairs steer the same way, so one
+>   folding node receives 2*I_T and the other nothing. KCL then gives the falling
+>   output (I_MN9 - I') / C and the rising one I'/C, whatever the CMFB does with
+>   I' -- the sum is independent of it:
+>
+>       SR_diff = (I_T + I_X) / C = I_MN9 / C
+>
+> * **The slew testbench loads each output with an input-pair gate.** dido_fdda_SLEW
+>   wires V_PN straight to OUTP and V_NN to OUTN, with no inductor in the way, so
+>   MP2's and MP4's gate capacitance hangs on the outputs. The input devices are
+>   hundreds of microns wide here, so that is of the same order as the 2 pF load.
+>   The AC and NOISE benches AC-ground those gates through a 4 GF capacitor and
+>   do not see it. Two different load capacitances, for two different benches.
+>   Probe 2, whose devices are all a few microns wide and whose gate load is
+>   therefore nil, already agreed with I_MN9/C to 2 %: that is what says the
+>   formula is right and the load was what was missing.
+>
+> * **Body effect in the cascodes.** MN3 sits on the folding node with its bulk
+>   at VSS and MP7 on the cascode node with its bulk at VDD, so both have
+>   |VSB| = 0.32 V. gmb adds about 20 % to the cascoding they do. Taken from the
+>   tables' GMB when they carry it, and dropped if they do not.
+>
+> * **Thermal noise from STH_GM** rather than rebuilt out of 4kT*gamma*gm.
+>   STH_GM is what the model actually reported in the sweep.
+>
+> * **Saturation is checked against 2/(gm/ID) + 50 mV**, not a flat 150 mV. A
+>   device biased at gm/ID = 6 needs 0.38 V and one at 18 needs 0.16 V, and
+>   pretending otherwise either lets a starved current source through or throws
+>   away a perfectly good weak-inversion point.
+>
+>
+> Still unexplained, deliberately left visible
+> --------------------------------------------
+> After the Gm correction above, attempt 1's noise is still low by about a
+> factor of 2 in amplitude at every probe point. Part of that is the branch
+> current being wrong (MP5/MP6 are small devices carrying I_X and their flicker
+> noise dominates, so an error in I_X shows up squared in the noise power), and
+> that part should go away now. If a residual factor survives into attempt 3's
+> report, the next thing to look at is whether the tables' CDD and CSS carry the
+> drain-bulk junction capacitance at all: the sweep deck saves capbd and capbs
+> separately from cdd, the .mat keeps neither, and the CDD the tables return for
+> a 550 um wide pfet works out at about 0.44 fF/um, which is too small for a
+> junction of that area and perimeter and too large for overlap alone. That is a
+> real question about the tables, but it is a question, and the coefficients to
+> answer it are not in this repo, so no junction term is being guessed here.
+>
+> CMRR and PSRR are not predicted. For a matched fully differential stage the
+> classical expressions divide by a differential-to-common-mode conversion that
+> is zero by symmetry, so they have no analytical value here; the testbenches
+> report the simulator's own floor for the same reason, and the topology's
+> config marks both as skipped.
+>
+>
+>
+> [... 68 more lines in the script itself]
+
+**The design variables it chose to search:**
+
+```
+  gm_ID_1    continuous 12 .. 20 S/A  (input pairs MP1..MP4)
+  gm_ID_2    continuous 6.5 .. 12 S/A  (CMFB-controlled sources MP5/MP6 (and MP13, which mirrors them))
+  gm_ID_3    continuous 7 .. 18 S/A  (PMOS cascodes MP7/MP8)
+  gm_ID_4    continuous 7 .. 18 S/A  (NMOS cascodes MN3/MN4)
+  gm_ID_5    continuous 7.5 .. 12 S/A  (NMOS sinks MN7..MN10)
+  gm_ID_6    continuous 7 .. 12 S/A  (tail sources MP11/MP12)
+  L_1        discrete   16 values 0.15..3 um  (input pair length)
+  L_2        discrete   16 values 0.15..3 um  (CMFB source length; MP13 takes the same, so the mirror is made of devices with the same channel length)
+  L_3        discrete   16 values 0.15..3 um  (PMOS cascode length)
+  L_4        discrete   16 values 0.15..3 um  (NMOS cascode length)
+  L_5        discrete   16 values 0.15..3 um  (NMOS sink length)
+  L_6        discrete   16 values 0.15..3 um  (tail source length)
+  L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
+  I_T        continuous 1e-06 .. 3e-05 A  (tail current of one input pair)
+  k_I        continuous 0.8 .. 3 1  (I_X / I_T -- the output branch current as a fraction of the tail current. The NMOS sink then carries (1+k)*I_T, and the branch current is the difference, so small k makes the whole bias plan sensitive to model error.)
+```
+
+**What the simulator said.** 3 of 3 probe points were sized and run through every testbench.
+
+Worst disagreement per specification, in units of its tolerance — `1.00x` is exactly at the limit:
+
+| spec | worst | |
+| --- | --- | --- |
+| `vnoise_nv_rthz` | 1.50x | **off** |
+| `sr_v_per_us` | 1.01x | **off** |
+| `gbw_mhz` | 0.83x | ok |
+| `gain_db` | 0.63x | ok |
+| `power_uw` | 0.61x | ok |
+| `pm_deg` | 0.17x | ok |
+| `vout_cm_v` | 0.06x | ok |
+| `vout_diff_v` | 0.00x | ok |
+
+The model is trustworthy on `gbw_mhz`, `gain_db`, `power_uw`, `pm_deg`, `vout_cm_v`, `vout_diff_v` and not yet on `vnoise_nv_rthz`, `sr_v_per_us`.
+
+**Verdict:** not accepted; the disagreements above go back to the model.
+
+**Cost.** 1 agent call: 54 in, 91.8k out, 3.3M cached = 3.4M tokens, $5.42, 20 min. Run so far: 2 agent calls: 80 in, 109.7k out, 4.3M cached = 4.4M tokens, $6.98, 24 min.
+
+## 2026-09-17 16:42 · sizing · attempt 3 · **agent**
+
+**Asked to** correct the script from attempt 2, given the signed difference between what it predicted and what the testbenches measured.
+
+**Its reasoning**, as recorded in the script's own docstring:
+
+> gm/ID sizing for the fdda topology (FDDA + CMFB, folded cascode).
+>
+> Attempt 3. Attempt 2 brought six of the eight predicted specs inside tolerance
+> and left two outside:
+>
+>     vnoise_nv_rthz  -45.0 %, -27.9 %, -22.0 %   always LOW      1.50x tolerance
+>     sr_v_per_us     +23.0 %,  +1.9 %, +30.2 %   always HIGH     1.01x tolerance
+>
+> and one more that is inside but leans the same way as the slew:
+>
+>     power_uw        +14.6 %,  +0.8 %, +18.2 %   always HIGH
+>
+>
+> The slew error is the power error
+> ---------------------------------
+> Those last two are the same fault seen twice. Probe by probe, the ratio
+> predicted/simulated is
+>
+>     power   1.146   1.008   1.182
+>     slew    1.230   1.019   1.302
+>
+> Slew is I/C and power is 4*I*VDD, and the two errors track each other to within
+> a few per cent at all three points. So the slew *formula* is not what is wrong:
+> the **current** is. SR = I_SINK/C stands, and the residual 2..8 % once the
+> current error is taken out is the load capacitance, which is small enough to
+> leave alone.
+>
+> Where does the current error come from? Supply current is 4*I_SINK exactly
+> (below), and I_SINK is set by one absolute gate voltage, V_B2, on MN7..MN10.
+> The three probe points differ in how hard that is to predict:
+>
+>     probe   L_5    gm_ID_5   Vdsat = 2/gm_ID   VDS = V_B   margin   power err
+>       1     0.3      8.29        0.241           0.32      0.079     +14.6 %
+>       2     0.8      9.03        0.221           0.32      0.099      +0.8 %
+>       3     0.4      8.19        0.244           0.32      0.076     +18.2 %
+>
+> Attempt 2 nailed the folding node at V_B = 0.32 V as a module constant. That
+> leaves the device whose current *is* the supply current sitting 76..99 mV above
+> its own saturation voltage, on a short channel, where ID/W still moves fast
+> with VDS -- and the one probe with a long channel and the most margin is the
+> one that agreed to 0.8 %. The tables are not wrong about that device; they are
+> being read at the point where reading them accurately matters most and the real
+> node voltage is least certain, because the folding node is not held by an ideal
+> source. It is held by MN3 against MN9, and every millivolt of disagreement
+> between what the tables say those two carry moves it.
+>
+> Two changes follow, and they are changes of design and of feasibility, not
+> corrections bolted onto a prediction:
+>
+> * **V_B is now a design variable** over 0.28 .. 0.40 V (0.40 is where the
+>   tables stop sweeping VSB, and V_B *is* the VSB of MN3/MN4 and of the CMFB
+>   sense pair). The optimiser can buy the sinks headroom. It is not free: the
+>   sense pair's Vgs is VCM - V_B, so a higher folding node pushes group 7 deeper
+>   into weak inversion and makes it wider, which the area objective pays for.
+>
+> * **Saturation is now decided by the tables, not by 2/(gm/ID).** For each of
+>   the three current-source groups the script reads the device's Vgs at its
+>   design point, then asks the table for ID/W at that same Vgs with the drain
+>   50 mV lower. If the current density falls by more than SAT_DROP_MAX, the
+>   point is thrown out. That is exactly the sensitivity that turned into the
+>   power error, it is measured rather than assumed, and a device with an
+>   intrinsic gain of 30 at gm/ID = 10 loses under 2 % over the same 50 mV, so
+>   the gate only bites on points that were never predictable.
+>
+> * **V_A is 1.40 V, not 1.42.** MP7's bulk is on VDD so VDD - V_A is its VSB and
+>   1.40 is the lowest the 0.4 V sweep allows; MP5's headroom is the same
+>   VDD - V_A, so 1.40 is simply the best this topology can give the upper current
+>   source. MP7 still has V_A - 0.9 = 0.50 V across it, which is ample. There is
+>   nothing to trade here, so V_A stays a constant rather than becoming a
+>   variable.
+>
+>
+> The noise: what was checked, what changed, what is left
+> -------------------------------------------------------
+> Thermal noise is 2 % of the predicted total at these design points -- the
+> number is 100 % a flicker number -- so nothing about gamma or STH can be the
+> explanation. The rest was checked term by term against the benches.
+>
+> **The referral gain is right.** dido_fdda_NOISE drives Vnsrc between INP and
+> INN with Vincm holding INN, so only the P pair sees a differential input:
+> MP1 delivers +gm/2 to FOLD_N and MP2 -gm/2 to FOLD_P, gm*v_n differentially.
+> dido_fdda_AC instead drives INP with ac 0.5 and INN with ac -0.5, so both pairs
+> are driven at half the amplitude and deliver gm/4 each, gm*v_id differentially
+> again. The two benches agree on Av = gm_1*Rout, and the AC bench measured it to
+> within 2.5 dB at every probe, so the divisor in the noise expression is sound.
+>
+> **Nothing differential is missing.** In a matched fully differential stage the
+> tail sources, the CMFB sense pairs, MP13 and the two dummy diodes are all
+> common mode at v(OUTP,OUTN):
+>
+> * MP11's noise splits equally between MP1 (-> FOLD_N) and MP2 (-> FOLD_P);
+>   MP12's between MP3 (-> FOLD_P) and MP4 (-> FOLD_N). Equal currents into both
+>   folding nodes is common mode.
+> * MN1's drain goes to the MP9 diode and dies there; what it does reach is
+>   V_CMFB, through the current its own tail no longer gives MN2. MN2, MN5, MN6,
+>   MN7, MN8, MP13, MP9 and MP10 all likewise land on V_CMFB, and V_CMFB drives
+>   MP5 and MP6 identically. Common mode again.
+>
+> So the whole of the differential noise comes from the four input devices, the
+> two sinks, the two CMFB-controlled sources and the two cascodes -- which is
+> what this attempt now models, with the transfer factors derived rather than
+> assumed (see `_noise`). Adding the cascodes is a real term: at probe 3, MN3 was
+> sized 0.49 um x 0.18 um, a minimum-area device whose gate-referred flicker is
+> two orders above the input pair's, and only its degeneration by the folding
+> node keeps it small.
+>
+> **What is left, and what would settle it.** Adding the cascodes does not close
+> a factor of 1.6..3.3 in noise *power*, and the residual cannot be a per-device
+> scaling error either: working back from the measurements, the correction the
+> three probes ask for is not constant for the nfets nor for the pfets, and the
+> probe that needs the most (probe 1, 3.3x) is the one whose predicted total is
+> most completely dominated by a single group. A factor that is not constant per
+> device type is an operating-point error, which is the same diagnosis the power
+> error gives, and which the two design changes above attack directly.
+>
+> The other open question is the tables themselves, and it is worth writing down
+> precisely so the next attempt does not re-derive it. techsweep_nfet_01v8.spice
+> line 13 is
+>
+>     .noise v(n) vg lin 1 1 1 1
+>
+> [... 101 more lines in the script itself]
+
+**The design variables it chose to search:**
+
+```
+  gm_ID_1    continuous 12 .. 20 S/A  (input pairs MP1..MP4)
+  gm_ID_2    continuous 7 .. 12 S/A  (CMFB-controlled sources MP5/MP6 (and MP13, which mirrors them))
+  gm_ID_3    continuous 7 .. 18 S/A  (PMOS cascodes MP7/MP8)
+  gm_ID_4    continuous 7 .. 18 S/A  (NMOS cascodes MN3/MN4)
+  gm_ID_5    continuous 8 .. 16 S/A  (NMOS sinks MN7..MN10. Their current is the whole supply current, so the upper end is there to let a design buy saturation margin with inversion level instead of with node voltage.)
+  gm_ID_6    continuous 7 .. 12 S/A  (tail sources MP11/MP12)
+  L_1        discrete   16 values 0.15..3 um  (input pair length)
+  L_2        discrete   16 values 0.15..3 um  (CMFB source length; MP13 takes the same, so the mirror is made of devices with the same channel length)
+  L_3        discrete   16 values 0.15..3 um  (PMOS cascode length)
+  L_4        discrete   16 values 0.15..3 um  (NMOS cascode length)
+  L_5        discrete   16 values 0.15..3 um  (NMOS sink length)
+  L_6        discrete   16 values 0.15..3 um  (tail source length)
+  L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
+  I_T        continuous 1e-06 .. 3e-05 A  (tail current of one input pair)
+  k_I        continuous 0.8 .. 3 1  (I_X / I_T -- the output branch current as a fraction of the tail current. The NMOS sink then carries (1+k)*I_T, and the branch current is the difference, so small k makes the whole bias plan sensitive to model error.)
+  V_B        continuous 0.28 .. 0.4 V  (the folding node FOLD_N/FOLD_P. It is the drain headroom of MN7..MN10, whose current is the entire supply current; it is also MN3's and the CMFB sense pair's VSB, which caps it at the 0.4 V the tables were swept over, and it fixes the sense pair's Vgs at VCM - V_B, so raising it widens group 7 and costs area.)
+```
+
+**What the simulator said.** No design point could be sized at all, so there was nothing to simulate.
+
+> No feasible design point could be found anywhere in the declared bounds -- 200 random draws were all rejected by size(). Either the bounds are wrong or the feasibility checks are too strict.
+
+**Verdict:** not accepted; the disagreements above go back to the model.
+
+**Cost.** 1 agent call: 44 in, 87.0k out, 2.4M cached = 2.5M tokens, $4.80, 19 min.
+
+## 2026-09-17 16:50 · sizing · stopped by the session usage limit · **framework**
+
+**Not a failure of the method.** The agent had budget when the run started and did not when it reached this point, so the stage stopped with its brief already written. Re-running it when the limit resets carries on from here — nothing is lost and nothing needs redoing.
+
+What the CLI said:
+
+> ":"& \"C:/Users/acham/.conda/envs/gmid/python.exe\" -u \"C:/Users/acham/AppData/Local/Temp/claude/C--Users-acham-Documents-Open-Source-IC-PROJECTS-llm-analog-sizing/80427c76-7e43-4cdf-99e7-25121aafda41/scratchpad/diag3.py\" \"results/fdda/agent/gmid/gmid_03_reply.py\" 2000","timeout":600000,"description":"Run rejection-reason tally for attempt 3"}},{"tool_name":"PowerShell","tool_use_id":"toolu_013e5qgVDmv2rZDauif2tRK1","tool_input":{"command":"(Get-Command python -ErrorAction SilentlyContinue).Source; (Get-Command conda -ErrorAction SilentlyContinue).Source","description":"Check python and conda on PATH"}},{"tool_name":"Bash","tool_use_id":"toolu_01E1BkDbAo4EKCr3LvDZDneL","tool_input":{"command":"which python; which conda; ls C:/Users/acham/.conda/envs/gmid/python.exe","description":"Locate python interpreters"}},{"tool_name":"Bash","tool_use_id":"toolu_01FiKAk3dAiTdEPAG85mpqP9","tool_input":{"command":"PYTHONDONTWRITEBYTECODE=1 C:/Users/acham/.conda/envs/gmid/python.exe -u \"C:/Users/acham/AppData/Local/Temp/claude/C--Users-acham-Documents-Open-Source-IC-PROJECTS-llm-analog-sizing/80427c76-7e43-4cdf-99e7-25121aafda41/scratchpad/diag3.py\" results/fdda/agent/gmid/gmid_03_reply.py 2000","timeout":600000,"description":"Tally which feasibility gate rejects every draw in attempt 3","dangerouslyDisableSandbox":true}}],"terminal_reason":"api_error","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"unset":0},"started_in_background":0,"max_depth":0,"spawned_by_subagents":0,"completed":0,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{}},"is_error":true,"num_turns":31,"subtype":"success","api_error_status":429,"result":"You've hit your session limit Â· resets 8:10pm (Asia/Colombo)","type":"result","duration_ms":480208,"uuid":"74c7b0af-2874-44db-8f1e-28de2b3d0f34","queued_turn_count":0,"result_index":0}
+
+**Spent before stopping:** 1 agent call: 44 in, 87.0k out, 2.4M cached = 2.5M tokens, $4.80, 19 min.
+
+## 2026-09-17 21:59 · sizing · attempt 4 · **agent**
+
+**Asked to** correct the script from attempt 3, given the signed difference between what it predicted and what the testbenches measured.
+
+**Its reasoning**, as recorded in the script's own docstring:
+
+> gm/ID sizing for the fdda topology (FDDA + CMFB, folded cascode).
+>
+> Attempt 4. Attempt 3 produced no feasible point anywhere in its declared
+> bounds: 200 draws were all rejected. This attempt is a rewrite of the bias
+> plan, and of two model terms whose evidence turned up while chasing that.
+>
+>
+> Why attempt 3 had no feasible region
+> ------------------------------------
+> Three of its choices each cut most of the space away, and together they cut
+> all of it.
+>
+> **It solved the tail node with a lookup that does not work.** The tail node
+> came from ``PCH.lookupVGS(GM_ID=..., VDB=..., VGB=..., L=...)``.  Swept over
+> the declared box, that bulk-referenced inversion returns garbage for the pfet
+> over most of the (gm/ID, L) plane -- -2230 V at L = 0.5, gm/ID = 8; +96 V at
+> L = 0.15, gm/ID = 22; a sign change between two adjacent lengths.  Anything
+> downstream of it is arbitrary.
+>
+> **Its input-pair range was in the wrong place, and gm/ID is the wrong knob
+> for that pair anyway.**  MP1's gate sits at VCM and its bulk at VDD, so the
+> supply alone fixes its Vsg once the tail node is chosen: Vsg = VDD - VCM - h_T
+> and VSB = h_T, where h_T is what the tail source MP11 keeps for itself out of
+> VDD - VCM = 0.9 V.  Choosing gm/ID instead leaves Vsg to the table, and the
+> pfet's Vsg does not fall below 0.7 V until gm/ID is past about 16:
+>
+>     L      gm/ID 10   12    14    16    18    20     (Vsg, V, solved)
+>     0.20     0.98   0.92  0.87  0.75  0.57  0.53
+>     0.30     1.08   1.02  0.97  0.89  0.75  0.71
+>     1.00     1.17   1.13  1.08  1.03  0.87  0.82
+>
+> Below gm/ID = 16, most of the box attempt 3 declared, the tail source is
+> handed a negative headroom and the point is dead.  **h_T is the variable
+> here**, its inversion level is the consequence, and every draw leaves MP11
+> somewhere to stand.  It also removes the fixed point: both the input pair's
+> operating point and the tail source's are known the moment h_T is picked.
+> The reference design runs h_T = 0.18 V, which puts its input pair at
+> gm/ID = 19.3 -- weak inversion, as this topology requires -- and that is
+> exactly where SPICE puts TAIL_P.
+>
+> **Its saturation rule was stricter than the circuit it describes.**
+> ``VDS >= 2/(gm/ID) + 50 mV`` is a square-law rule, wrong in weak inversion,
+> and it excludes the reference design's own tail source (0.18 V of headroom at
+> gm/ID = 11).  Saturation is now decided the way attempt 3's own diagnosis
+> suggested -- by asking the table how much current the device loses if its
+> drain lands 50 mV low -- but with a threshold (20 %) that admits the reference
+> design rather than one that excludes it.  Every device is *sized* at its true
+> VDS anyway, so a device near the edge is still sized correctly; the test is
+> about how predictable it is, not about whether it conducts.
+>
+> Two more changes of the same kind:
+>
+> * **k = I_X / I_T had a floor of 0.8.**  The reference design runs k = 0.24
+>   (I_T = 4.5 uA, I_X = 1.0 uA).  A high k is the expensive way to build this
+>   circuit: it spends supply current on the output branch, where a small
+>   current is what buys the output resistance the 72 dB spec needs.  The floor
+>   is now 0.15.
+> * **The CMFB tail node was pinned to the folding node.**  It is not a free
+>   node: MN2's gate is the internal V_CM reference, so CM_TL sits at
+>   V_CM - Vgs(sense pair), and pinning it at V_B forced Vgs = 0.58, deep
+>   subthreshold, which is what made attempt 2's sense pairs 150 .. 470 um wide
+>   and would push them past the 1010 um bin limit for any V_B above ~0.35.  The
+>   node is now placed directly (`m_C`) and the pair's inversion level follows
+>   from it.
+>
+>
+> The circuit, as read off the netlist
+> ------------------------------------
+> * MP11/MP12 are the two tail sources, drains TAIL_P / TAIL_N, gate V_B1.
+> * MP1..MP4 are the two input pairs: MP1/MP2 on TAIL_P, MP3/MP4 on TAIL_N.
+>   MP1 and MP4 drain into FOLD_N, MP2 and MP3 into FOLD_P, so each folding node
+>   collects I_T from the two pairs together.
+> * MN9/MN10 sink the folding nodes to VSS, gate V_B2.
+> * MN3/MN4 cascode the folding nodes up to V_ON / V_OP, gate V_B3.
+> * MP5/MP6 are the CMFB-controlled sources into CASC_N / CASC_P; MP7/MP8
+>   cascode them down to the outputs, gate V_B4.
+> * MN1/MN2 and MN6/MN5 are the two CMFB sense pairs, on tails MN7/MN8 -- the
+>   same device as MN9/MN10, same gate.  MN1 and MN6 watch V_OP and V_ON, MN2
+>   and MN5 watch V_CM, and the MN2+MN5 drains land on V_CMFB against MP13's
+>   diode.  MP9/MP10 are the matching diodes on the other side, each carrying
+>   half of MP13's current, which is why the map draws them at half its width.
+>   That half width is what makes the loop settle with the sense pairs split
+>   50/50, i.e. with the output common mode at V_CM.
+>
+> Node voltages, and where they come from
+> ---------------------------------------
+>     V_A  = 1.40 V   cascode node CASC_N / CASC_P.  VDD - V_A is both MP7's VSB
+>                     (the tables stop sweeping VSB at 0.4 V) and MP5's drain
+>                     headroom, so 1.40 is at once the lowest the sweep allows
+>                     and the most headroom the upper source can be given.
+>                     SPICE puts CASC at 1.414 V at attempt 2's probe 3, so
+>                     there is nothing here to trade and it stays a constant.
+>     V_B             folding node = Vdsat(sink) + m_B.  Placed as a margin over
+>                     the sink's own saturation so that every draw satisfies the
+>                     sink's headroom by construction; m_B is the variable.  V_B
+>                     is also MN3's VSB, which is why the margin is capped so
+>                     that V_B stays inside the 0.4 V VSB sweep.
+>     V_CMTL          CMFB tail node = Vdsat(sink) + m_C, placed the same way.
+>                     The sense pair's Vgs is then V_CM - V_CMTL, and its
+>                     inversion level is a consequence, not a choice.
+>     V_C  = VDD-h_T  tail node.  h_T is the variable; the input pair's Vsg and
+>                     VSB both follow from it, and so does its gm/ID.
+>     V_CMFB          = VDD - Vsg(MP5).  MP13 shares MP5's gate and source and so
+>                     its Vsg, which makes W_8/W_2 a ratio of currents.
+>     output CM       = V_CM = VCM, which is what balances the input pairs.
+>
+> Currents
+> --------
+>     I_T              tail current, one per input pair
+>     I_X = k*I_T      output branch current: MP5, MP7, MN3
+>     I_SINK = I_T+I_X each folding-node sink MN9/MN10
+>     I_C              what MN7/MN8 deliver at *their* drain voltage V_CMTL.
+>                      Same device, same gate as MN9, but a different drain, so
+>                      it is read off the table at V_CMTL rather than assumed
+>                      equal to I_SINK.  MP13 carries I_C, MP9/MP10 carry I_C/2.
+>
+>     supply current = 2*I_T + 2*I_X + 2*I_C
+>
+>     ID_1 = I_T/2   ID_2 = ID_3 = ID_4 = I_X   ID_5 = I_SINK
+>     ID_6 = I_T     ID_7 = I_C/2               ID_8 = I_C
+>
+> [... 85 more lines in the script itself]
+
+**The design variables it chose to search:**
+
+```
+  h_T        continuous 0.12 .. 0.4 V  (the headroom left to the tail source MP11, and with it the input pair's operating point. The pair's gate is at VCM and its source is the tail node, so Vsg = VDD - VCM - h_T and VSB = h_T: one number fixes both, and the pair's gm/ID follows from it and L_1 rather than being chosen. The ceiling is the 0.4 V the tables sweep VSB over; the reference design runs 0.18.)
+  gm_ID_2    continuous 6 .. 16 S/A  (CMFB-controlled sources MP5/MP6, and MP13, which shares their gate and source)
+  gm_ID_3    continuous 6 .. 20 S/A  (PMOS cascodes MP7/MP8)
+  gm_ID_4    continuous 6 .. 20 S/A  (NMOS cascodes MN3/MN4)
+  gm_ID_5    continuous 8 .. 20 S/A  (NMOS sinks MN7..MN10. Their current is the whole supply current, and their saturation voltage places both internal low nodes.)
+  gm_ID_6    continuous 6 .. 18 S/A  (tail sources MP11/MP12)
+  L_1        discrete   16 values 0.15..3 um  (input pair length)
+  L_2        discrete   16 values 0.15..3 um  (CMFB source length; MP13 takes the same, so the mirror is made of devices with one channel length)
+  L_3        discrete   16 values 0.15..3 um  (PMOS cascode length)
+  L_4        discrete   16 values 0.15..3 um  (NMOS cascode length)
+  L_5        discrete   16 values 0.15..3 um  (NMOS sink length)
+  L_6        discrete   16 values 0.15..3 um  (tail source length)
+  L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
+  I_T        continuous 5e-07 .. 3e-05 A  (tail current of one input pair)
+  k_I        continuous 0.15 .. 2.5 1  (I_X / I_T -- the output branch current as a fraction of the tail current. Small k is how this topology buys output resistance; the reference design runs 0.24.)
+  m_B        continuous 0.02 .. 0.2 V  (how far the folding node sits above the sink's own saturation voltage. V_B = Vdsat_5 + m_B, so the sink always has headroom; more of it costs the cascode MN3 its own. The reference design runs 0.17.)
+  m_C        continuous 0.02 .. 0.2 V  (the same margin for the CMFB tail node. It fixes the sense pair's Vgs at V_CM - V_CMTL, hence its inversion level and its width.)
+```
+
+**What the simulator said.** 3 of 3 probe points were sized and run through every testbench.
+
+Worst disagreement per specification, in units of its tolerance — `1.00x` is exactly at the limit:
+
+| spec | worst | |
+| --- | --- | --- |
+| `sr_v_per_us` | 2.60x | **off** |
+| `gain_db` | 1.37x | **off** |
+| `vnoise_nv_rthz` | 0.74x | ok |
+| `gbw_mhz` | 0.67x | ok |
+| `power_uw` | 0.27x | ok |
+| `pm_deg` | 0.10x | ok |
+| `vout_cm_v` | 0.05x | ok |
+| `vout_diff_v` | 0.00x | ok |
+
+The model is trustworthy on `vnoise_nv_rthz`, `gbw_mhz`, `power_uw`, `pm_deg`, `vout_cm_v`, `vout_diff_v` and not yet on `sr_v_per_us`, `gain_db`.
+
+**Verdict:** not accepted; the disagreements above go back to the model.
+
+**Cost.** 1 agent call: 218 in, 193.1k out, 23.4M cached = 23.6M tokens, $19.46, 55 min.
+
+## 2026-09-17 22:21 · sizing · stopped by the session usage limit · **framework**
+
+**Not a failure of the method.** The agent had budget when the run started and did not when it reached this point, so the stage stopped with its brief already written. Re-running it when the limit resets carries on from here — nothing is lost and nothing needs redoing.
+
+What the CLI said:
+
+> acham/AppData/Local/Temp/claude/C--Users-acham-Documents-Open-Source-IC-PROJECTS-llm-analog-sizing/8a16d37d-712f-41ea-8085-8232d2238f53/scratchpad/probe.py","description":"Evaluate the previous model at the three probes"}},{"tool_name":"PowerShell","tool_use_id":"toolu_01SHiaEpLsuxB8GeQmv7VvuN","tool_input":{"command":"C:/Users/acham/.conda/envs/gmid/python.exe -u \"C:\\Users\\acham\\AppData\\Local\\Temp\\claude\\C--Users-acham-Documents-Open-Source-IC-PROJECTS-llm-analog-sizing\\8a16d37d-712f-41ea-8085-8232d2238f53\\scratchpad\\probe.py\"","description":"Evaluate attempt-4 model at the three probes"}},{"tool_name":"Bash","tool_use_id":"toolu_0191H3uFLLUveMB3zZSyPVhk","tool_input":{"command":"C:/Users/acham/.conda/envs/gmid/python.exe -u \"C:/Users/acham/AppData/Local/Temp/claude/C--Users-acham-Documents-Open-Source-IC-PROJECTS-llm-analog-sizing/8a16d37d-712f-41ea-8085-8232d2238f53/scratchpad/probe.py\"","description":"Run the probe evaluation script"}},{"tool_name":"Bash","tool_use_id":"toolu_01LUdoNzHfQbnVcQpQmDuacY","tool_input":{"command":"cd \"C:/Users/acham/AppData/Local/Temp/claude/C--Users-acham-Documents-Open-Source-IC-PROJECTS-llm-analog-sizing/8a16d37d-712f-41ea-8085-8232d2238f53/scratchpad\" && C:/Users/acham/.conda/envs/gmid/python.exe -u probe.py","description":"Run probe evaluation in scratchpad"}}],"terminal_reason":"api_error","fast_mode_state":"off","fast_mode_disabled_reason":"sdk_opt_in_required","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"unset":0},"started_in_background":0,"max_depth":0,"spawned_by_subagents":0,"completed":0,"failed":0,"killed":{"parent":0,"user":0,"system":0},"refused":{"depth_limit":0,"concurrency_limit":0,"budget":0},"by_type":{}},"is_error":true,"num_turns":24,"subtype":"success","api_error_status":429,"result":"You've hit your session limit · resets 1:20am (Asia/Colombo)","type":"result","duration_ms":1327651,"uuid":"e685586f-c44e-40b2-b6ac-d0f2d72725aa","queued_turn_count":0,"result_index":0}
+
+**Spent before stopping:** 1 agent call: 218 in, 193.1k out, 23.4M cached = 23.6M tokens, $19.46, 55 min.
+
+## 2026-09-18 01:25 · sizing · attempt 5 · **agent**
+
+**Asked to** correct the script from attempt 4, given the signed difference between what it predicted and what the testbenches measured.
+
+**Its reasoning**, as recorded in the script's own docstring:
+
+> gm/ID sizing for the fdda topology (FDDA + CMFB, folded cascode).
+>
+> Attempt 5. Attempt 4's bias plan survives intact -- power, phase margin, the
+> output operating point and the noise all landed inside tolerance at all three
+> probe points, and the internal nodes read back within 10 mV of where they were
+> placed. Two things were wrong with it, and only one of them turned out to be
+> findable from the evidence.
+>
+>
+> The slew rate: the fed-side cascode does not cut off
+> ----------------------------------------------------
+> Attempt 4 predicted SR = I_SINK/C and read 78 %, 30 % and 54 % high. The fault
+> is a large-signal one, and it is in the branch that is *charging*.
+>
+> dido_fdda_SLEW wires the circuit as
+>
+>     x1 INP OUTP INN OUTN OUTP OUTN VDD 0 dut_fdda
+>
+> so V_PP = INP, V_PN = V_OP, V_NP = INN, V_NN = V_ON: unity gain through the
+> second pair. INP steps up while INN steps down, so MP1 turns off and MP3 turns
+> hard on, and the feedback gates follow. Both pairs steer the same way. One
+> folding node therefore collects 2*I_T -- the whole tail current of both pairs --
+> and the other collects nothing.
+>
+> **Starved side.** FOLD_N receives nothing while MN9 still sinks I_SINK, so MN3
+> pulls all of I_SINK out of V_ON while MP7 delivers I_X into it:
+>
+>     down rate = (I_SINK - I_X)/C = I_T/C
+>
+> **Fed side.** FOLD_P receives 2*I_T against a sink that takes I_SINK, so the
+> current MN4 must carry down from V_OP is
+>
+>     I_MN4 = I_SINK - 2*I_T = I_X - I_T
+>
+> and the sign of that is the whole story:
+>
+> * I_X > I_T -- MN4 stays in conduction and steals I_X - I_T back out of the
+>   output, so V_OP rises at (I_X - (I_X - I_T))/C = I_T/C, *not* at I_X/C.
+>   Attempt 4 assumed the cascode cut off here and credited the output with the
+>   full branch current. At all three probes k = I_X/I_T was about 2, which is
+>   exactly where that assumption costs the most.
+> * I_X < I_T -- the folding node now has more current than the sink wants, it
+>   rises, MN4 really does cut off, and V_OP rises at I_X/C.
+>
+> Either way the fed side moves at min(I_T, I_X)/C, so
+>
+>     SR = (I_T + min(I_T, I_X)) / C
+>
+> The bench measures the slope of v(OUTP)-v(OUTN) over the middle 80 % of its
+> swing, so it is the *sum* of the two rates that is measured, which is why the
+> two sides can be added even though they are not equal. For k < 1 the expression
+> collapses to I_SINK/C, attempt 4's formula -- which is why attempt 4 was nearly
+> right at the reference design (k = 0.24) and badly wrong at k = 2. The common
+> mode is preserved for k > 1 (both sides move at I_T/C) so the CMFB loop does
+> not intervene; for k < 1 it does, but it can only redistribute the two rates
+> between the outputs, not change their sum.
+>
+> Against the three probe points of attempt 4, with everything else unchanged:
+>
+>     probe        1        2        3
+>     measured    15.75    17.29     4.614   V/us
+>     attempt 4   28.03    22.52     7.126     (+78 %, +30 %, +54 %)
+>     this       ~18.1    ~15.3     ~4.81      (+15 %, -12 %,  +4 %)
+>
+>
+> The DC gain: what it is not, and what is left
+> ---------------------------------------------
+> Attempt 4 read +3.29, +2.97 and +5.48 dB. **No term was found for this and none
+> has been invented.** What the evidence does do is narrow it to one factor, which
+> is worth recording because it is what the next attempt should measure.
+>
+> The gain expression here is character for character attempt 2's, and attempt 2
+> read +0.72, -1.97, -2.54 dB -- inside tolerance and with mixed sign. So the
+> expression is not the problem; the operating points attempt 4 draws are.
+>
+> gain = gm_1 * rout, and all three of the other factors that could hide the error
+> check out independently:
+>
+> * **gm_1 and c_out.** gbw = gm_1/c_out read +20 %, +7.7 % and -1.1 %, and the
+>   phase margins agreed within 1.2 deg at every probe, so gm_1/c_out and the
+>   non-dominant poles are right.
+> * **c_out on its own.** Inverting the corrected slew expression against the
+>   measured slew rates gives the real load: 3.25, 3.21 and 3.49 pF, against 2.83,
+>   3.63 and 3.35 pF predicted. c_out is right to about 13 %, which with the gbw
+>   agreement leaves gm_1 right to about the same.
+> * **I_T.** Power agreed to -4.6 %, -8.0 % and -5.3 %, and the slew rate is
+>   proportional to the tail current alone, so I_T is right to about 13 % too.
+>
+> That leaves rout over-predicted by 1.46x, 1.41x and 1.88x, and it is over at
+> probe 1, whose output resistance is set by the pfet cascode branch, as well as
+> at probe 3, whose output resistance is set by the folding node. A missing
+> conductance in one branch cannot do that; a common one can. Two candidates, in
+> order of how much of it they could account for:
+>
+> * The tables carry GDS as dId/dVds from the operating point of a **5 um, single
+>   finger** device. Every device here is drawn somewhere between 0.8 and 971 um,
+>   and the docstring's own measurement below already shows ID/W departing 18 %
+>   from the table's value once the device is wide. Whatever the same geometry
+>   does to gds/ID is unmeasured, and a uniform 1.25 .. 1.45x on gds reproduces
+>   the whole 3 .. 5.5 dB, because a cascode's output resistance goes as the
+>   product of two of them.
+> * GDS is the channel conductance only. The substrate current from impact
+>   ionisation puts a further dId/dVd at every drain that the techsweep does not
+>   record, and it is largest on the devices with the most VDS across them -- the
+>   input pair sits at 1.2 V.
+>
+> Both are measurable, neither is guessable, and a constant that made probe 3
+> agree would move the reference design -- whose input pair is 285 um wide and
+> whose measured gain is 74.51 dB -- by the same amount in the same direction.
+> `extras` now reports `r_up`, `r_dn` and `branch_share` so that the next
+> comparison can say which branch the error follows; if it follows both, the
+> first candidate is the one to measure.
+>
+>
+> The circuit, as read off the netlist
+> ------------------------------------
+> * MP11/MP12 are the two tail sources, drains TAIL_P / TAIL_N, gate V_B1.
+> * MP1..MP4 are the two input pairs: MP1/MP2 on TAIL_P, MP3/MP4 on TAIL_N.
+>   MP1 and MP4 drain into FOLD_N, MP2 and MP3 into FOLD_P, so each folding node
+>   collects I_T from the two pairs together.
+>
+> [... 98 more lines in the script itself]
+
+**The design variables it chose to search:**
+
+```
+  h_T        continuous 0.12 .. 0.4 V  (the headroom left to the tail source MP11, and with it the input pair's operating point. The pair's gate is at VCM and its source is the tail node, so Vsg = VDD - VCM - h_T and VSB = h_T: one number fixes both, and the pair's gm/ID follows from it and L_1 rather than being chosen. The ceiling is the 0.4 V the tables sweep VSB over; the reference design runs 0.18.)
+  gm_ID_2    continuous 6 .. 16 S/A  (CMFB-controlled sources MP5/MP6, and MP13, which shares their gate and source)
+  gm_ID_3    continuous 6 .. 20 S/A  (PMOS cascodes MP7/MP8)
+  gm_ID_4    continuous 6 .. 20 S/A  (NMOS cascodes MN3/MN4)
+  gm_ID_5    continuous 8 .. 20 S/A  (NMOS sinks MN7..MN10. Their current is the whole supply current, and their saturation voltage places both internal low nodes.)
+  gm_ID_6    continuous 6 .. 18 S/A  (tail sources MP11/MP12)
+  L_1        discrete   16 values 0.15..3 um  (input pair length)
+  L_2        discrete   16 values 0.15..3 um  (CMFB source length; MP13 takes the same, so the mirror is made of devices with one channel length)
+  L_3        discrete   16 values 0.15..3 um  (PMOS cascode length)
+  L_4        discrete   16 values 0.15..3 um  (NMOS cascode length)
+  L_5        discrete   16 values 0.15..3 um  (NMOS sink length)
+  L_6        discrete   16 values 0.15..3 um  (tail source length)
+  L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
+  I_T        continuous 5e-07 .. 3e-05 A  (tail current of one input pair)
+  k_I        continuous 0.15 .. 2.5 1  (I_X / I_T -- the output branch current as a fraction of the tail current. Small k is how this topology buys output resistance; the reference design runs 0.24. Past k = 1 the slew rate stops improving, because the fed-side cascode keeps conducting and returns the excess to the folding node.)
+  m_B        continuous 0.02 .. 0.2 V  (how far the folding node sits above the sink's own saturation voltage. V_B = Vdsat_5 + m_B, so the sink always has headroom; more of it costs the cascode MN3 its own. The reference design runs 0.17.)
+  m_C        continuous 0.02 .. 0.2 V  (the same margin for the CMFB tail node. It fixes the sense pair's Vgs at V_CM - V_CMTL, hence its inversion level and its width.)
+```
+
+**What the simulator said.** 3 of 3 probe points were sized and run through every testbench.
+
+Worst disagreement per specification, in units of its tolerance — `1.00x` is exactly at the limit:
+
+| spec | worst | |
+| --- | --- | --- |
+| `gain_db` | 1.38x | **off** |
+| `vnoise_nv_rthz` | 0.74x | ok |
+| `gbw_mhz` | 0.67x | ok |
+| `sr_v_per_us` | 0.50x | ok |
+| `power_uw` | 0.27x | ok |
+| `pm_deg` | 0.10x | ok |
+| `vout_cm_v` | 0.05x | ok |
+| `vout_diff_v` | 0.00x | ok |
+
+The model is trustworthy on `vnoise_nv_rthz`, `gbw_mhz`, `sr_v_per_us`, `power_uw`, `pm_deg`, `vout_cm_v`, `vout_diff_v` and not yet on `gain_db`.
+
+**Verdict:** not accepted; the disagreements above go back to the model.
+
+## 2026-09-18 02:17 · sizing · attempt 6 · **agent**
+
+**Asked to** correct the script from attempt 5, given the signed difference between what it predicted and what the testbenches measured.
+
+**Its reasoning**, as recorded in the script's own docstring:
+
+> gm/ID sizing for the fdda topology (FDDA + CMFB, folded cascode).
+>
+> Attempt 6. Attempt 5 left one spec outside tolerance -- the DC gain, over-
+> predicted by +3.29, +2.97 and +5.53 dB, the last of them 1.38x the 4 dB limit.
+> Attempt 5's own docstring narrowed it to the output resistance and said it could
+> not find the term. The term is found, and it is not in the output resistance at
+> all: it is a current divider in the *forward* path that attempt 5 omitted while
+> its own noise model already used it.
+>
+>
+> The missing term: the folding node divides the input current
+> ------------------------------------------------------------
+> Attempt 5 wrote `gain = gm_1 * rout`, i.e. it delivered the whole input-pair
+> current to the output. The input devices do not drain into the output. They
+> drain into the folding node, and only the fraction of that current which the
+> cascode MN3 carries upward reaches the output. Solving the two nodes exactly,
+> with i_in injected at FOLD_N, r_up the upper branch and G_4 = gm_4+gmb_4+gds_4:
+>
+>     v_f = (i_in + gds_4 v_o) / (g_fold + G_4)                  [KCL at FOLD_N]
+>     v_o (gds_4 + 1/r_up) = G_4 v_f                             [KCL at V_ON]
+>
+>   =>  v_o = T_F * i_in / ( gds_4 (1 - T_F) + 1/r_up ),   T_F = G_4/(g_fold+G_4)
+>
+> and gds_4 (1 - T_F) is exactly 1/r_dn, attempt 5's cascoded branch resistance:
+>
+>     1/r_dn = gds_4 g_fold / (g_fold + G_4)
+>            = 1 / [ 1/gds_4 + r_fold + (gm_4+gmb_4)/gds_4 * r_fold ]
+>
+> So the branch resistances were right and the forward path was short by T_F:
+>
+>     gain = gm_1 * T_F * (r_up || r_dn)
+>
+> The two limits check: g_fold -> 0 gives T_F -> 1 and r_dn -> infinity, so
+> v_o = i_in r_up, the ideal folded cascode; g_fold -> infinity shunts everything
+> and gives zero. In a textbook folded cascode T_F is 0.99 and nobody writes it
+> down, because the sink is a long device and the input pair's drains are stiff.
+> Here it runs 0.87 .. 0.97, and at the low end it is `2*gds_1` that dominates
+> `g_fold` -- the input pair sits at L = 0.15 .. 0.20 um with 1.2 V across it, and
+> at attempt 5's third probe it contributed 15.1 nS of the folding node's 18.2 nS.
+> `extras` reports `t_fold` and `fold_share_input_pair` so the next comparison can
+> see both.
+>
+> The same factor belongs in three other places, and putting it in all four is
+> what makes the model consistent rather than what makes one number agree:
+>
+> * **the unity-gain frequency.** Above the dominant pole the output impedance is
+>   1/(s c_out) but the divider is still resistive (p2 is 300 .. 400 MHz against a
+>   gbw of 3 .. 16 MHz), so gbw = gm_1 * T_F / c_out.
+> * **the noise referral.** The input-referred noise divides by the forward
+>   transfer, which is now gm_1*T_F, not gm_1. The input devices and the sinks
+>   inject at the folding node and carry T_F themselves, so their terms are
+>   unchanged -- a good check on the algebra. What rises by 1/T_F^2 is exactly
+>   what does not pass through the divider: MN3's own noise and the whole upper
+>   branch.
+> * **the phase margin**, through gbw_rad.
+>
+> ### Verified against SPICE's own small-signal parameters
+>
+> An `op` run on each of attempt 5's three probe decks, reading gm, gds, gmbs per
+> device out of the BSIM4 operating point and putting them through the expression
+> above:
+>
+>     probe                    1        2        3
+>     measured gain        29.45    52.97    45.69   dB
+>     this expression      28.55    52.69    45.71
+>     without T_F          30.63    53.48    47.19
+>
+> With T_F the residual is -0.90, -0.28, +0.02 dB and changes sign; without it,
+> +1.18, +0.51, +1.50 dB and always positive. The topology model is therefore
+> settled, and everything left is the accuracy of the lookup tables themselves.
+>
+>
+> ### This script, simulated
+>
+> The three probe points this script's own declared bounds produce, put through
+> every testbench (predicted / simulated):
+>
+>     spec                probe 1            probe 2            probe 3
+>     gain_db          51.27 / 49.67      48.51 / 48.07      51.91 / 49.51
+>                         +1.60 dB           +0.44 dB           +2.40 dB
+>     gbw_mhz           7.78 / 8.08       16.75 / 13.74      10.42 / 8.64
+>                           -3.7 %            +21.9 %            +20.6 %
+>     pm_deg           88.35 / 89.44      83.98 / 83.15      81.93 / 81.75
+>                         -1.09 deg          +0.83 deg          +0.19 deg
+>     sr_v_per_us      11.29 / 13.46      19.54 / 17.70      10.43 / 11.70
+>                          -16.1 %            +10.4 %            -10.9 %
+>     power_uw        265.7 / 283.1      674.5 / 712.3      419.7 / 442.2
+>                           -6.1 %             -5.3 %             -5.1 %
+>     vnoise_nv_rthz  1066 / 1174         565 / 731         1084 / 1429
+>                           -9.2 %            -22.7 %            -24.1 %
+>     vout_cm_v        0.900 / 0.890      0.900 / 0.886      0.900 / 0.877
+>                           +1.2 %             +1.6 %             +2.7 %
+>
+> Worst disagreement per spec, in units of its tolerance: gbw 0.73x, noise 0.80x,
+> gain 0.60x, slew 0.54x, power 0.20x, phase 0.09x.
+>
+>
+> What is left, and why it is a width bin
+> ---------------------------------------
+> Feeding the expression the *tables'* parameters instead of SPICE's leaves
+> +2.22, +2.25 and +4.31 dB -- probe 3 still marginally out. Looking each device
+> up at the operating point SPICE actually gave it, gm/gds agrees within 12 %
+> everywhere except one device: probe 3's MN3, W = 1.39 um, where the table says
+> 75 and SPICE says 51.
+>
+> That device is narrow, and sky130's model cards are **binned in W**. From
+> `models_fet/sky130_fd_pr__nfet_01v8.spice` the edges are
+>
+>     0.42  0.55  1.0  3.0  5.0  7.0  1010   um
+>
+> and the lookup tables were swept at **W = 5 um**, which selects the
+> `wmin=5e-6 wmax=7e-6` bin. Sweeping W in ngspice at MN3's own probe-3 bias
+> (VGS 0.971, VDS 0.629, VSB 0.271, L = 1 um) and reading gm/gds:
+>
+>     W/um     0.42  0.81  1.14  1.39  2.0   2.5   3.5   5.0   8.0   15    50
+>     gm/gds   42.1  50.7  51.4  50.7  49.7  49.2  55.1  74.6  72.7  72.6  72.5
+>
+> The step is a bin edge, not a trend: everything from 0.81 to 2.5 um reads ~50,
+> the 3-5 um bin reads 55, and 5 um and every wider device read 72 .. 75. The
+> tables can speak for the bin they were swept in and for the one above it, which
+>
+> [... 217 more lines in the script itself]
+
+**The design variables it chose to search:**
+
+```
+  h_T        continuous 0.12 .. 0.4 V  (the headroom left to the tail source MP11, and with it the input pair's operating point. The pair's gate is at VCM and its source is the tail node, so Vsg = VDD - VCM - h_T and VSB = h_T: one number fixes both, and the pair's gm/ID follows from it and L_1 rather than being chosen. The ceiling is the 0.4 V the tables sweep VSB over; the reference design runs 0.18.)
+  gm_ID_2    continuous 6 .. 18 S/A  (CMFB-controlled sources MP5/MP6, and MP13, which shares their gate and source. A pfet, so the ceiling stops short of the weak inversion the PDK's pfet cards model badly.)
+  gm_ID_3    continuous 6 .. 18 S/A  (PMOS cascodes MP7/MP8)
+  gm_ID_4    continuous 6 .. 24 S/A  (NMOS cascodes MN3/MN4. The ceiling is high because the 5 um width floor has to be reachable at a small branch current, and that means a low current density.)
+  gm_ID_5    continuous 8 .. 24 S/A  (NMOS sinks MN7..MN10. Their current is the whole supply current, and their saturation voltage places both internal low nodes.)
+  gm_ID_6    continuous 6 .. 18 S/A  (tail sources MP11/MP12)
+  L_1        discrete   16 values 0.15..3 um  (input pair length)
+  L_2        discrete   16 values 0.15..3 um  (CMFB source length; MP13 takes the same, so the mirror is made of devices with one channel length)
+  L_3        discrete   16 values 0.15..3 um  (PMOS cascode length)
+  L_4        discrete   16 values 0.15..3 um  (NMOS cascode length)
+  L_5        discrete   16 values 0.15..3 um  (NMOS sink length)
+  L_6        discrete   16 values 0.15..3 um  (tail source length)
+  L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
+  I_T        continuous 5e-07 .. 3e-05 A  (tail current of one input pair)
+  k_I        continuous 0.15 .. 2.5 1  (I_X / I_T -- the output branch current as a fraction of the tail current. Small k is how this topology buys output resistance; the reference design runs 0.24. Past k = 1 the slew rate stops improving, because the fed-side cascode keeps conducting and returns the excess to the folding node.)
+  m_B        continuous 0.02 .. 0.2 V  (how far the folding node sits above the sink's own saturation voltage. V_B = Vdsat_5 + m_B, so the sink always has headroom; more of it costs the cascode MN3 its own. The reference design runs 0.17.)
+  m_C        continuous 0.02 .. 0.2 V  (the same margin for the CMFB tail node. It fixes the sense pair's Vgs at V_CM - V_CMTL, hence its inversion level and its width.)
+```
+
+**What the simulator said.** 3 of 3 probe points were sized and run through every testbench.
+
+Worst disagreement per specification, in units of its tolerance — `1.00x` is exactly at the limit:
+
+| spec | worst | |
+| --- | --- | --- |
+| `vnoise_nv_rthz` | 0.80x | ok |
+| `gbw_mhz` | 0.73x | ok |
+| `gain_db` | 0.60x | ok |
+| `sr_v_per_us` | 0.54x | ok |
+| `power_uw` | 0.20x | ok |
+| `pm_deg` | 0.09x | ok |
+| `vout_cm_v` | 0.09x | ok |
+| `vout_diff_v` | 0.00x | ok |
+
+**Verdict:** accepted — every prediction agrees with SPICE inside tolerance.
+
+**Cost.** 1 agent call: 162 in, 176.3k out, 18.0M cached = 18.2M tokens, $16.31, 49 min.
+
+## 2026-09-18 02:36 · search · minimising area_um2 · **agent**
+
+**Asked to** steer a particle swarm over the sizing script — when to explore, when to exploit, when to scatter the swarm, and how to narrow the space — from the swarm's own telemetry. No simulation runs here.
+
+**Where it started.** 20 particles from 10000 draws, 0 of them feasible (0.00%); best is violates 3 spec(s) by 313.0%, worst vnoise_nv_rthz at 276.9%
+
+Why the other draws were rejected:
+
+```
+832 draws sized successfully and then missed a specification:
+        289  gain_db
+        289  vnoise_nv_rthz
+        240  power_uw
+         14  area_um2
+9711 draws were rejected before that:
+        341  the CMFB source loses 6 % of its current for 50 mV at the drain,
+        256  the CMFB source loses 7 % of its current for 50 mV at the drain,
+        186  the CMFB source loses 5 % of its current for 50 mV at the drain,
+        123  the CMFB source loses 8 % of its current for 50 mV at the drain,
+        113  the CMFB source loses 9 % of its current for 50 mV at the drain,
+         81  the CMFB source loses 10 % of its current for 50 mV at the drain
+```
+
+**The space it was given to search.** A window shown as narrowed was already reduced before the search began, by the specifications or by `pso.bounds`:
+
+```
+  h_T        continuous 0.12 .. 0.4 V  (the headroom left to the tail source MP11, and with it the input pair's operating point. The pair's gate is at VCM and its source is the tail node, so Vsg = VDD - VCM - h_T and VSB = h_T: one number fixes both, and the pair's gm/ID follows from it and L_1 rather than being chosen. The ceiling is the 0.4 V the tables sweep VSB over; the reference design runs 0.18.)
+  gm_ID_2    continuous 6 .. 18 S/A  (CMFB-controlled sources MP5/MP6, and MP13, which shares their gate and source. A pfet, so the ceiling stops short of the weak inversion the PDK's pfet cards model badly.)
+  gm_ID_3    continuous 6 .. 18 S/A  (PMOS cascodes MP7/MP8)
+  gm_ID_4    continuous 6 .. 24 S/A  (NMOS cascodes MN3/MN4. The ceiling is high because the 5 um width floor has to be reachable at a small branch current, and that means a low current density.)
+  gm_ID_5    continuous 8 .. 24 S/A  (NMOS sinks MN7..MN10. Their current is the whole supply current, and their saturation voltage places both internal low nodes.)
+  gm_ID_6    continuous 6 .. 18 S/A  (tail sources MP11/MP12)
+  L_1        discrete   16 values 0.15..3 um  (input pair length)
+  L_2        discrete   16 values 0.15..3 um  (CMFB source length; MP13 takes the same, so the mirror is made of devices with one channel length)
+  L_3        discrete   16 values 0.15..3 um  (PMOS cascode length)
+  L_4        discrete   16 values 0.15..3 um  (NMOS cascode length)
+  L_5        discrete   16 values 0.15..3 um  (NMOS sink length)
+  L_6        discrete   16 values 0.15..3 um  (tail source length)
+  L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
+  I_T        continuous 1e-06 .. 3e-05 A  (tail current of one input pair)   [narrowed from 5e-07 .. 3e-05]
+  k_I        continuous 0.15 .. 2.5 1  (I_X / I_T -- the output branch current as a fraction of the tail current. Small k is how this topology buys output resistance; the reference design runs 0.24. Past k = 1 the slew rate stops improving, because the fed-side cascode keeps conducting and returns the excess to the folding node.)
+  m_B        continuous 0.02 .. 0.2 V  (how far the folding node sits above the sink's own saturation voltage. V_B = Vdsat_5 + m_B, so the sink always has headroom; more of it costs the cascode MN3 its own. The reference design runs 0.17.)
+  m_C        continuous 0.02 .. 0.2 V  (the same margin for the CMFB tail node. It fixes the sense pair's Vgs at V_CM - V_CMTL, hence its inversion level and its width.)
+```
+
+**The decisions it took.**
+
+*Iteration 5* — explore (w=0.75 c1=1.95 c2=1.35, narrow gm_ID_2 to [6, 13], gm_ID_5 to [8, 16], k_I to [0.15, 1.2], h_T to [0.16, 0.4]) — *agent*
+
+> Nothing is feasible yet and diversity is still 0.95, so this is not a collapse to scatter or a basin to exploit -- the swarm simply has not found the feasible region, and the incumbent misses noise (-277%), power (-21%) and gain (-15%) while gbw and slew sit 13x and 16x over spec, so there is a large budget to trade. Lowering the load gm/ID windows (gm_ID_2, gm_ID_5, currently 16.3 and 22.4) cuts the load-to-input noise ratio that makes vnoise the worst violation, raising the h_T floor pushes the input pair to a higher gm/ID for the same tail current, and capping k_I at 1.2 (reference runs 0.24) cuts the output branch current that is costing power while raising the output resistance that gain needs -- all paid for out of the slew slack that k_I above 1 was never buying anyway; coefficients tilt toward each particle's own history rather than an infeasible global best.
+
+*Iteration 10* — explore (w=0.75 c1=1.95 c2=1.35, narrow gm_ID_5 to [8, 20]) — *agent*
+
+> Nothing is feasible yet, diversity is still 1.000 and the best improved last iteration (4417 -> 2519, 43% in 11 iterations), so there is no collapse to scatter and no incumbent worth tightening around -- keep the explore-leaning coefficients as they are. gain_db and vnoise_nv_rthz are rejected in lockstep (307 each) and the incumbent misses noise by 268% with I_T already pinned at its declared ceiling, so the only room left is in the earlier narrowing: gm_ID_5 sits exactly on its reduced ceiling of 16, so I give the NMOS sinks back part of the range that was taken away rather than squeezing the space further.
+
+*Iteration 15* — exploit (w=0.55 c1=1.40 c2=1.90, narrow gm_ID_2 to [6, 16], gm_ID_5 to [8, 24], I_T to [8e-06, 3e-05]) — *agent*
+
+> Diversity is still 1.000 with 0 of 20 feasible after 11957 evaluations, so the swarm is scattering rather than converging -- with c1 well above c2 the particles chase their own bests and never consolidate, hence lower inertia and a social-dominant balance. Gain and noise are the binding rejections and the incumbent is pinned at the narrowed ceilings of gm_ID_2 and gm_ID_5 and at maximum I_T while power sits 1.1 % under its cap, so I reopen those two gm/ID ceilings to their declared ranges (the only way left to buy gm and lower noise without more current) and lift the I_T floor to stop spending evaluations on currents that can never reach 72 dB or 100 nV/sqrt(Hz).
+
+*Iteration 20* — exploit (w=0.45 c1=1.20 c2=2.10, narrow h_T to [0.22, 0.4], gm_ID_2 to [6, 11], gm_ID_5 to [8, 18]) — *agent*
+
+> Nothing is feasible after 20 iterations yet diversity is still 1.000, so the swarm is wandering rather than collapsed -- perturbation would waste evaluations; it needs convergence pressure (lower w, higher c2) instead. Gain and noise are rejected on every sized point and the incumbent is already pinned at the gm_ID_3, gm_ID_4, I_T and k_I bounds, so the only untapped levers are the input pair's inversion level (raising the h_T floor forces a higher pair gm/ID, which buys both gain and input-referred noise) and the load/sink gm/ID, whose ceilings I cut because weakly-inverted CMFB sources and NMOS sinks are both the loudest noise contributors and the source of the ~1000 'loses N% of its current for 50 mV' sizing rejections.
+
+*Iteration 25* — explore (w=0.75 c1=1.80 c2=1.50, scatter 15%, narrow h_T to [0.3, 0.4], gm_ID_5 to [8, 15]) — *agent*
+
+> Nothing is feasible after 25 iterations and the incumbent is pinned against nine bounds at once (I_T high, k_I low, gm_ID_2/3/4/5 at their ceilings), so the area gains are coming from a corner that misses gain by 16 % and noise by 87 % while power is already 1.2 % over — the swarm has converged on a region that cannot satisfy the two specs that reject together 445 times each. Noise and gain both want more input-pair gm per microamp with the current capped by power, so I push h_T into the weak-inversion half of its window and pull the sink gm/ID ceiling down to cut the load's noise contribution, and loosen the coefficients with a small scatter so the particles can leave the boundary consensus rather than re-converge on it.
+
+*Iteration 30* — explore (w=0.85 c1=2.00 c2=1.10, scatter 15%, narrow h_T to [0.18, 0.4], gm_ID_5 to [8, 20], gm_ID_2 to [6, 14]) — *agent*
+
+> Nothing is feasible after 30 iterations and the two binding specs, gain_db and vnoise_nv_rthz, are both missed by the incumbent while area still has 31% slack -- so the search is minimising the wrong pressure inside a box that excludes its own best point: h_T = 0.246 and gm_ID_5 = 18 both sit outside their narrowed windows, which is evidence the last two narrowings cut away the region the evidence favours. Reopening those two, lifting the gm_ID_2 ceiling the incumbent is pinned against (it is also the top non-spec rejection, the CMFB source's drain-conductance check), and scattering 15% of the swarm with more inertia and less social pull stops the particles converging on an infeasible attractor.
+
+*Iteration 35* — explore (w=0.70 c1=1.60 c2=1.60, narrow h_T to [0.24, 0.4], gm_ID_2 to [6, 18], gm_ID_5 to [8, 24]) — *agent*
+
+> Nothing is feasible and the incumbent is pinned against eight walls at once (gm_ID_2, gm_ID_3, gm_ID_4, gm_ID_5, I_T, m_B, m_C at their ceilings, k_I at its floor) while the best regressed 38.8% over the last 12 iterations -- the recent narrowing boxed the swarm out of the region it was working in, so I restore gm_ID_2 and gm_ID_5 to their declared ranges rather than tighten further. The co-binding rejections are gain_db and vnoise_nv_rthz (600 each), both relieved by more input-pair gm, but power is already spent at 251.6/250 uW with I_T at its maximum, so the only lever left is the pair's inversion level: raising h_T's floor to 0.24 pushes it weaker-inverted (more gm per amp, helping gain and noise together) and simultaneously gives MP11 the Vsd its 302 output-conductance rejections are asking for. Diversity is 0.869, so no perturbation is needed; coefficients ease back from w=0.85/c1=2.0 toward a balanced setting so the swarm consolidates inside the repositioned box with 25 iterations left.
+
+*Iteration 40* — explore (w=0.78 c1=1.90 c2=1.40, narrow h_T to [0.12, 0.4]) — *agent*
+
+> No particle is feasible and the incumbent is pinned against the h_T floor, the I_T ceiling, the k_I floor and both margin ceilings while sitting exactly on the area and power caps, so the search is pressed against its own boundaries rather than collapsed (diversity 0.976 — perturbation would waste evaluations). The 3446 -> 4973 regression tracks the earlier narrowings, and the most-missed specs (gain and noise, 644 each) both want the higher input-pair gm/ID that a wider h_T window buys, so I restore h_T to its declared range and raise inertia and cognitive while easing social, to stop the swarm converging on an incumbent that is itself infeasible.
+
+*Iteration 45* — exploit (w=0.55 c1=1.45 c2=1.90, narrow h_T to [0.2, 0.4], I_T to [1.5e-05, 3e-05], k_I to [0.15, 0.6]) — *agent*
+
+> Gain and noise are rejected equally often (662 each) and the incumbent misses both, while the only levers for input-pair gm are already exhausted: I_T is pinned at its 30 uA ceiling with power at 248.5 of 250 uW, so more gm can only come from weaker inversion in the pair, i.e. larger h_T (incumbent 0.24, ceiling 0.40) -- hence the floor is lifted to 0.20 and the low-current and high-k_I regions, which can never reach 100 nV/rtHz inside the power cap, are cut away. Diversity is still 1.0 with zero feasible points at iteration 45, so no scatter is needed; with 15 iterations left the swarm should stop wandering and converge on the high-gm/ID corner, so inertia drops and social rises.
+
+*Iteration 50* — exploit (w=0.40 c1=1.00 c2=2.20, narrow h_T to [0.12, 0.32], I_T to [2.4e-05, 3e-05]) — *agent*
+
+> Nothing is feasible after 50 iterations and the top rejections (gain 685, noise 685) both want more input-pair gm, but the incumbent already sits on the power cap (248.5/250) with I_T, k_I, gm_ID_3, gm_ID_4, m_B and m_C all pinned at their window edges -- the swarm is pressed against walls, not searching, and the h_T window was narrowed to 0.2..0.4 which excludes the reference design's own 0.18 operating point, so reopening it down to 0.12 is the one move that can still buy gain and noise at fixed current. Diversity is still 1.000 with 10 iterations left, so no scatter is needed; instead I pull inertia and cognition down and social up to consolidate the swarm on the least-violating region inside the restored h_T window and the current-limited top of I_T.
+
+*Iteration 55* — explore (w=0.55 c1=1.60 c2=1.60, narrow h_T to [0.12, 0.4]) — *agent*
+
+> No feasible particle in 55 iterations and the incumbent misses gain (-14.3%) and noise (-63.5%) while power (248.5/250) and area (5003/5000) are already at their caps, so more current cannot buy the missing gm — I_T is pinned at its declared ceiling and k_I at its floor. The only untapped lever is the input pair's inversion level, whose window was narrowed to 0.32; restoring h_T to the full 0.4 lets the pair run weaker inversion for more gm/ID at the same current, which relieves both binding specs at once, and the raised inertia with balanced c1/c2 gives the swarm the mobility to reach that reopened region in the iterations left (diversity 0.86 is healthy, so no scatter is needed).
+
+*Iteration 60* — exploit (w=0.45 c1=1.40 c2=1.90, narrow h_T to [0.26, 0.4]) — *agent*
+
+> Diversity is still 0.878 with zero feasible particles, so this is not a collapse to scatter out of — the swarm is spread over a region that cannot satisfy gain_db and vnoise_nv_rthz, the two most-rejected specs (807 each), and the incumbent misses them by 14.3 % and 63.9 % while area sits exactly on its 5000 cap and power on 248.6 of 250. With I_T pinned at its maximum and k_I at its declared floor, no extra current is available, so the only lever left on input-pair gm is h_T: raising its floor to 0.26 lowers the pair's Vsg and forces a higher gm/ID, relieving gain and input-referred noise together. Coefficients are pulled toward convergence (lower inertia, higher social) so the remaining evaluations consolidate inside that re-aimed window rather than re-sampling the region already shown to be infeasible.
+
+**Where it ended.** 1141 s, 15464 evaluations (249 of 15713 served from cache).
+
+Nothing met every specification. The closest approach violates 3 spec(s) by 81.8%, worst vnoise_nv_rthz at 63.9%.
+
+That is a statement about the *script*, not necessarily about the circuit — a specification it mispredicts will look unreachable here whether or not it is. Sign-off measures what the circuit really does.
+
+**Cost.** 12 agent calls: 24 in, 36.6k out, 554.7k cached = 591.3k tokens, $3.30, 9 min. Run so far: 13 agent calls: 186 in, 212.9k out, 18.6M cached = 18.8M tokens, $19.61, 58 min.
+
+## 2026-09-18 02:38 · sign-off · the optimised sizes, simulated · **framework**
+
+**Asked of nobody** — this stage has no judgement in it. The sizes the search chose go back into the schematic and through every testbench, and the numbers are whatever they are.
+
+| spec | predicted | simulated | |
+| --- | --- | --- | --- |
+| `gain_db` | 61.69 dB | -145.5 dB | **MISSES** |
+| `power_uw` | 248.6 uW | 259.4 uW | **MISSES** |
+| `sr_v_per_us` | 7.746 V/us | 8.386 V/us | meets |
+| `vnoise_nv_rthz` | 163.9 nV/sqrt(Hz) | 2.932e+09 nV/sqrt(Hz) | **MISSES** |
+| `vout_cm_v` | 0.9 V | 0.1072 V | **MISSES** |
+| `vout_diff_v` | 0 V | 2.096e-12 V | meets |
+
+**5 specification(s) missed once simulated:** `gain_db`, `psrr_db`, `power_uw`, `vnoise_nv_rthz`, `vout_cm_v`.
+
+The sizing script predicted this design would meet them, so the gap belongs to the model rather than to the search. It is the next sizing attempt's input: run `python src/run.py sizing` again and these numbers go into the brief.
+
+## 2026-09-18 10:45 · search · minimising area_um2 · **agent**
+
+**Asked to** steer a particle swarm over the sizing script — when to explore, when to exploit, when to scatter the swarm, and how to narrow the space — from the swarm's own telemetry. No simulation runs here.
+
+**Where it started.** 20 particles from 10000 draws, 0 of them feasible (0.00%); best is violates 3 spec(s) by 313.0%, worst vnoise_nv_rthz at 276.9%
+
+Why the other draws were rejected:
+
+```
+819 draws sized successfully and then missed a specification:
+        284  gain_db
+        284  vnoise_nv_rthz
+        237  power_uw
+         14  area_um2
+9716 draws were rejected before that:
+        341  the CMFB source loses 6 % of its current for 50 mV at the drain,
+        256  the CMFB source loses 7 % of its current for 50 mV at the drain,
+        186  the CMFB source loses 5 % of its current for 50 mV at the drain,
+        123  the CMFB source loses 8 % of its current for 50 mV at the drain,
+        113  the CMFB source loses 9 % of its current for 50 mV at the drain,
+         81  the CMFB source loses 10 % of its current for 50 mV at the drain
+```
+
+**The space it was given to search.** A window shown as narrowed was already reduced before the search began, by the specifications or by `pso.bounds`:
+
+```
+  h_T        continuous 0.12 .. 0.4 V  (the headroom left to the tail source MP11, and with it the input pair's operating point. The pair's gate is at VCM and its source is the tail node, so Vsg = VDD - VCM - h_T and VSB = h_T: one number fixes both, and the pair's gm/ID follows from it and L_1 rather than being chosen. The ceiling is the 0.4 V the tables sweep VSB over; the reference design runs 0.18.)
+  gm_ID_2    continuous 6 .. 18 S/A  (CMFB-controlled sources MP5/MP6, and MP13, which shares their gate and source. A pfet, so the ceiling stops short of the weak inversion the PDK's pfet cards model badly.)
+  gm_ID_3    continuous 6 .. 18 S/A  (PMOS cascodes MP7/MP8)
+  gm_ID_4    continuous 6 .. 24 S/A  (NMOS cascodes MN3/MN4. The ceiling is high because the 5 um width floor has to be reachable at a small branch current, and that means a low current density.)
+  gm_ID_5    continuous 8 .. 24 S/A  (NMOS sinks MN7..MN10. Their current is the whole supply current, and their saturation voltage places both internal low nodes.)
+  gm_ID_6    continuous 6 .. 18 S/A  (tail sources MP11/MP12)
+  L_1        discrete   16 values 0.15..3 um  (input pair length)
+  L_2        discrete   16 values 0.15..3 um  (CMFB source length; MP13 takes the same, so the mirror is made of devices with one channel length)
+  L_3        discrete   16 values 0.15..3 um  (PMOS cascode length)
+  L_4        discrete   16 values 0.15..3 um  (NMOS cascode length)
+  L_5        discrete   16 values 0.15..3 um  (NMOS sink length)
+  L_6        discrete   16 values 0.15..3 um  (tail source length)
+  L_7        discrete   16 values 0.15..3 um  (CMFB sense pair length)
+  I_T        continuous 1e-06 .. 3e-05 A  (tail current of one input pair)   [narrowed from 5e-07 .. 3e-05]
+  k_I        continuous 0.15 .. 2.5 1  (I_X / I_T -- the output branch current as a fraction of the tail current. Small k is how this topology buys output resistance; the reference design runs 0.24. Past k = 1 the slew rate stops improving, because the fed-side cascode keeps conducting and returns the excess to the folding node.)
+  m_B        continuous 0.02 .. 0.2 V  (how far the folding node sits above the sink's own saturation voltage. V_B = Vdsat_5 + m_B, so the sink always has headroom; more of it costs the cascode MN3 its own. The reference design runs 0.17.)
+  m_C        continuous 0.02 .. 0.2 V  (the same margin for the CMFB tail node. It fixes the sense pair's Vgs at V_CM - V_CMTL, hence its inversion level and its width.)
+```
+
+**The decisions it took.**
+
+*Iteration 5* — explore (w=0.80 c1=2.00 c2=1.40, narrow k_I to [0.15, 1.2], gm_ID_5 to [8, 18]) — *agent*
+
+> At iteration 5 nothing is feasible and diversity is still 0.95, so the swarm has not collapsed and scattering would buy nothing; the binding rejections are gain, noise and power together, which is the current-budget conflict — noise and gain want input-pair gm, power forbids it. Capping k_I at 1.2 (the reference runs 0.24) stops the output branches from spending the supply current that the tail needs, and cutting the gm_ID_5 ceiling to 18 pushes the NMOS sinks, which carry the whole supply current and sit directly at the output, out of the high-gm regime that dominates vnoise; coefficients lean toward individual exploration and away from an infeasible incumbent this early.
+
+*Iteration 10* — exploit (w=0.65 c1=1.60 c2=1.90, narrow gm_ID_2 to [6, 12], gm_ID_5 to [8, 13], I_T to [8e-06, 3e-05], k_I to [0.15, 0.7]) — *agent*
+
+> Diversity is still 0.988 with zero feasible points after 11 iterations, so the swarm is not collapsed -- it is spread across a region where noise (376.9 vs 100) and gain (60.9 vs 72) are rejected on almost every point while power caps how much current can pay for them, so scattering further would waste moves and the coefficients are pulled toward the best-violation gradient instead. The windows redirect the current budget to where it buys noise and gain: k_I down so the output branches stop consuming the power that the 26.9 uA tail needs, I_T floored high to keep the input pair's gm up, and the CMFB sources and NMOS sinks pushed to lower gm/ID because they are the loads whose gm adds noise without adding signal.
+
+*Iteration 15* — explore (w=0.75 c1=1.90 c2=1.60, narrow h_T to [0.24, 0.4], k_I to [0.15, 0.52]) — *agent*
+
+> Nothing is feasible yet and gain_db and vnoise_nv_rthz are rejected equally often (307 each) with power close behind, while the objective area has 46 % to spare -- so the search is failing on region, not on exploitation, and the incumbent sits pinned at the k_I ceiling of 0.7, which is precisely what costs it output resistance and burns the power budget. Raising the h_T floor pushes the input pair to weaker inversion (more gm per amp, helping gain and noise together) and cutting k_I back toward the reference design's 0.24 buys output resistance and frees supply current for I_T; diversity is still 1.0 and the best improved last iteration, so no scatter is warranted and the coefficients only shift slightly toward personal search while the windows do the steering.
+
+*Iteration 20* — explore (w=0.70 c1=1.70 c2=1.85, narrow h_T to [0.3, 0.4], gm_ID_2 to [6, 9], gm_ID_5 to [8, 10.5]) — *agent*
+
+> Nothing is feasible after 12592 evaluations and diversity is still 1.000, so this is not a collapse to scatter or a basin to exploit -- the windows are wrong: the incumbent is pinned at h_T=0.24, gm_ID_2=12 and gm_ID_5=13, all bounds that the binding rejections (gain 336, noise 336, and the ~1200 CMFB-source output-resistance complaints, the single largest cause) need moved the other way. Raising h_T puts the input pair in moderate inversion for gm at fixed current (noise and gain), while cutting gm_ID_2 and gm_ID_5 gives the CMFB source and the sinks the saturation voltage their output resistance and noise contribution need; I_T and k_I are left alone because power is already over budget with both near their ceilings and the swarm must be free to trade there.
+
+*Iteration 25* — explore (w=0.78 c1=1.90 c2=1.55, narrow h_T to [0.2, 0.4], k_I to [0.15, 0.9], gm_ID_5 to [8, 13], gm_ID_2 to [6, 8.5]) — *agent*
+
+> After 12959 evaluations nothing is feasible and the violation is dominated by vnoise (-153%) with power (-32%) and gain (-19%) behind it, yet the incumbent sits exactly on the narrowed walls of h_T (low), k_I (high) and gm_ID_5 (high) with I_T already at its declared ceiling -- the search is pressed against limits earlier iterations installed rather than against physics, so those three windows are reopened and the swarm is pushed outward (w 0.70->0.78, c1 up, c2 down so 20 particles stop piling onto an infeasible leader); diversity is still 0.79 and the best improved last iteration, so no scatter is warranted. gm_ID_2 is capped at 8.5 instead because the CMFB source's 50 mV current-loss check kills ~1190 candidates, the most frequent rejection of any kind, and lower gm/ID there buys the Early voltage that relieves it.
+
+*Iteration 30* — exploit (w=0.65 c1=1.50 c2=2.00, narrow k_I to [0.15, 0.55], gm_ID_2 to [6, 12]) — *agent*
+
+> Nothing is feasible after half the budget, diversity is still at maximum and the best has gone backwards 1768 -> 2444 since the last narrowings, so the swarm is wandering rather than collapsed -- pull it together toward the least-violating region instead of scattering it further. The binding misses are gain, noise and power together, and the one window that relieves two of them at once is k_I: at 0.52 the output branches carry half the tail current again (the reference runs 0.24), which is what puts power 32 % over while costing output resistance, so capping it near the reference buys gain and power without touching the input pair's current that the noise depends on; gm_ID_2 is widened back to 12 because the incumbent's own 9 now sits outside its window and the ~1200 CMFB-source r_out rejections need room above the strong-inversion corner.
+
+*Iteration 35* — exploit (w=0.45 c1=1.10 c2=2.30, narrow I_T to [1.8e-05, 3e-05]) — *agent*
+
+> Nothing is feasible after 35 iterations and diversity is still 1.000, so the swarm is spread across a region that has no feasible point rather than collapsed -- scattering would waste the remaining 25 iterations. The incumbent misses gain by 19 %, noise by 2.4x and power by 33 %, and it sits at I_T's ceiling with k_I at 0.53: since noise needs the tail current that power cannot spare, the only direction that relieves all three at once is cutting the output branch fraction back toward the reference design's 0.24, which frees power budget and buys the output resistance the gain is short of, so I pull k_I to 0.15..0.32, hold I_T in its top third where the input pair's gm lives, and tighten the coefficients to consolidate around the least-violating point.
+
+*Iteration 40* — explore (w=0.75 c1=1.70 c2=1.75, narrow gm_ID_2 to [6, 18], gm_ID_5 to [8, 24], I_T to [1e-05, 3e-05]) — *agent*
+
+> Nothing is feasible after 40 iterations and the three binding rejections (gain 505, noise 505, power 446) are in direct conflict: gain and noise want more gm while power caps the current, so the only escape is higher transconductance efficiency -- yet the incumbent is pinned at gm_ID_2=12, gm_ID_5=13 and I_T=3e-5, exactly the ceilings that earlier narrowings imposed, having cut gm_ID_2 from 18 and gm_ID_5 from 24. I restore those two windows to their declared ranges and drop the I_T floor so the swarm can trade current for efficiency instead of buying gm with power it cannot afford; diversity is still 0.93 and the best moved this iteration, so no scatter is needed, only more exploratory weighting to reach the reopened region.
+
+*Iteration 45* — exploit (w=0.55 c1=1.35 c2=2.25, narrow k_I to [0.15, 0.51], h_T to [0.28, 0.4], I_T to [1.5e-05, 3e-05]) — *agent*
+
+> Nothing is feasible after 45 iterations with diversity still at 1.000, so the swarm has never converged; with 15 iterations left it needs to be pulled in rather than scattered. The binding trio is gain/noise/power, while gbw (+1378%) and slew (+909%) carry enormous slack, so the windows are moved to spend that slack: k_I is pushed down off the incumbent's 0.537 toward the reference's 0.24, which cuts branch current (power, 333 uW vs 250) and buys output resistance (gain, 57.8 dB vs 72) at once, while h_T is raised and I_T held high to drive the input pair weaker-inverted at maximum tail current, the only lever left against 229 nV/sqrt(Hz).
+
+*Iteration 50* — explore (w=0.72 c1=1.85 c2=1.65, narrow gm_ID_2 to [6, 11], gm_ID_5 to [8, 15]) — *agent*
+
+> With 0 of 20 feasible and gain_db/vnoise tied as the most-rejected specs, the gbest is an infeasible attractor, so I cut social pull and raise inertia and cognitive to keep the already-full diversity (1.000) working rather than collapsing onto it; no perturbation is warranted while the swarm is still spread. The largest single rejection group is the CMFB source losing current at its drain (~1100 points), which is a low-Vdsat/weak-r_o symptom of high gm/ID on the load devices, and the same lever also raises gain and lowers the load contribution to input-referred noise -- so I push gm_ID_2 and gm_ID_5 into their lower halves instead of tightening around an incumbent that misses three specs.
+
+*Iteration 55* — exploit (w=0.50 c1=1.30 c2=2.10, narrow h_T to [0.34, 0.4], gm_ID_2 to [6, 9], gm_ID_5 to [8, 11.5]) — *agent*
+
+> Diversity is still 1.0 with zero feasible points after 16k evaluations, so the swarm is scattering rather than closing on anything -- with five iterations left the fix is to pull it in (lower w, higher c2) onto a smaller, physically better region rather than explore further. The most frequent rejection is not a spec at all but MP5/MP6 losing current over 50 mV, which is a saturation-margin problem, so gm_ID_2 drops to 6..9 for more Vdsat; gain and vnoise are the two binding specs and both improve with a weaker-inversion input pair, so h_T moves to its upper end 0.34..0.4, while capping gm_ID_5 at 11.5 cuts the sink noise that the input pair has to overcome. The incumbent already sits outside the gm_ID_2 and k_I windows and is infeasible on three specs, so leaving it behind costs nothing.
+
+*Iteration 60* — explore (w=0.70 c1=1.90 c2=1.50, narrow h_T to [0.12, 0.4], gm_ID_2 to [6, 18], gm_ID_5 to [8, 24], I_T to [5e-06, 3e-05], k_I to [0.15, 0.6]) — *agent*
+
+> Nothing is feasible and the incumbent itself now sits outside four of its own windows (h_T 0.303 < 0.34, gm_ID_2 12.1 > 9, gm_ID_5 13.9 > 11.5, k_I 0.537 > 0.51), so the earlier narrowing cut off the very point the swarm is being pulled toward -- that, not a collapse, explains 16 stagnant iterations at diversity 0.969. Gain, noise and power are the binding rejections while GBW and slew carry >900 % slack, and the I_T floor of 15 uA is what keeps power pinned at 333 uW; reopening current and headroom (and easing social pull toward an infeasible best) lets the swarm trade the unused bandwidth for gain and power instead of grinding against clipped bounds.
+
+**Where it ended.** 1329 s, 16623 evaluations (412 of 17035 served from cache).
+
+Nothing met every specification. The closest approach violates 3 spec(s) by 182.1%, worst vnoise_nv_rthz at 129.2%.
+
+That is a statement about the *script*, not necessarily about the circuit — a specification it mispredicts will look unreachable here whether or not it is. Sign-off measures what the circuit really does.
+
+**Cost.** 12 agent calls: 24 in, 45.9k out, 555.0k cached = 600.9k tokens, $3.80, 12 min.
+
+## 2026-09-18 10:46 · sign-off · the optimised sizes, simulated · **framework**
+
+**Asked of nobody** — this stage has no judgement in it. The sizes the search chose go back into the schematic and through every testbench, and the numbers are whatever they are.
+
+| spec | predicted | simulated | |
+| --- | --- | --- | --- |
+| `gain_db` | 57.8 dB | 54.63 dB | **MISSES** |
+| `gbw_mhz` | 14.78 MHz | 13.26 MHz | meets |
+| `pm_deg` | 71.13 deg | 70.73 deg | meets |
+| `power_uw` | 333 uW | 348.8 uW | **MISSES** |
+| `sr_v_per_us` | 10.09 V/us | 16.74 V/us | meets |
+| `vnoise_nv_rthz` | 229.2 nV/sqrt(Hz) | 258.4 nV/sqrt(Hz) | **MISSES** |
+| `vout_cm_v` | 0.8314 V | 0.874 V | meets |
+| `vout_diff_v` | 0 V | -4.041e-14 V | meets |
+
+**3 specification(s) missed once simulated:** `gain_db`, `power_uw`, `vnoise_nv_rthz`.
+
+The sizing script predicted this design would meet them, so the gap belongs to the model rather than to the search. It is the next sizing attempt's input: run `python src/run.py sizing` again and these numbers go into the brief.

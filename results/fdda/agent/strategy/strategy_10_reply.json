@@ -1,0 +1,14 @@
+{
+  "mode": "exploit",
+  "inertia": 0.65,
+  "cognitive": 1.6,
+  "social": 1.9,
+  "perturb": 0.0,
+  "narrow": {
+    "gm_ID_2": [6, 12],
+    "gm_ID_5": [8, 13],
+    "I_T": [8e-06, 3e-05],
+    "k_I": [0.15, 0.7]
+  },
+  "reason": "Diversity is still 0.988 with zero feasible points after 11 iterations, so the swarm is not collapsed -- it is spread across a region where noise (376.9 vs 100) and gain (60.9 vs 72) are rejected on almost every point while power caps how much current can pay for them, so scattering further would waste moves and the coefficients are pulled toward the best-violation gradient instead. The windows redirect the current budget to where it buys noise and gain: k_I down so the output branches stop consuming the power that the 26.9 uA tail needs, I_T floored high to keep the input pair's gm up, and the CMFB sources and NMOS sinks pushed to lower gm/ID because they are the loads whose gm adds noise without adding signal."
+}

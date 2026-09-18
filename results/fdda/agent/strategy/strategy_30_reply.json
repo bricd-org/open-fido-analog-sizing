@@ -1,0 +1,9 @@
+{
+  "mode": "exploit",
+  "inertia": 0.65,
+  "cognitive": 1.5,
+  "social": 2.0,
+  "perturb": 0.0,
+  "narrow": {"k_I": [0.15, 0.55], "gm_ID_2": [6, 12]},
+  "reason": "Nothing is feasible after half the budget, diversity is still at maximum and the best has gone backwards 1768 -> 2444 since the last narrowings, so the swarm is wandering rather than collapsed -- pull it together toward the least-violating region instead of scattering it further. The binding misses are gain, noise and power together, and the one window that relieves two of them at once is k_I: at 0.52 the output branches carry half the tail current again (the reference runs 0.24), which is what puts power 32 % over while costing output resistance, so capping it near the reference buys gain and power without touching the input pair's current that the noise depends on; gm_ID_2 is widened back to 12 because the incumbent's own 9 now sits outside its window and the ~1200 CMFB-source r_out rejections need room above the strong-inversion corner."
+}

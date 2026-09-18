@@ -87,6 +87,27 @@ Approximations
 The VSB axis of the tables only reaches 0.4 V, so any point that needs a source
 further than that from its bulk is being extrapolated and is rejected here
 rather than believed.
+
+What this script has NOT been checked against
+---------------------------------------------
+This is the first attempt of this run: no probe point has been simulated yet,
+so every number below is table arithmetic and nothing here has been corrected
+against SPICE. The comparison report from attempt 2 onwards is the first real
+evidence, and the docstring should record what it says.
+
+One known weakness to look at first if the report disagrees. The script assumes
+both input pairs run **balanced** -- each input device carrying exactly half its
+tail current. The AC, CMRR and PSRR testbenches bias the amplifier through a DC
+feedback path that ties the second input of each pair to the corresponding
+output, so if the CMFB loop settles with the outputs away from its own V_CM
+reference, the pairs run unbalanced. The effective differential transconductance
+of an unbalanced pair is the series combination gm_a*gm_b/(gm_a+gm_b), which
+collapses to gm/2 only at balance. Because gain is the product Gm*Rout, an error
+in Gm can be masked in the gain while showing up undisguised in GBW, which
+depends on Gm alone -- so a report with gain in tolerance and GBW badly out is
+the signature to check for, along with the cascode branch current, which is the
+small difference between the NMOS sink current and what the input pair delivers
+and is therefore the most sensitive quantity in the whole bias plan.
 """
 
 from __future__ import annotations
@@ -112,7 +133,14 @@ V_B = 0.3          # folding node
 M = 4.0            # I_T : I_X
 VDSAT_MIN = 0.15   # drain-source headroom required for saturation
 VSB_MAX = 0.40     # the tables stop here; beyond it we would be extrapolating
-MIN_W = 0.42       # minimum drawn width the PDK allows
+MIN_W = 0.42       # the drawn-width window the PDK model cards are binned
+MAX_W = 1010.0     # over; outside it ngspice finds no model at all
+
+# The physical ceiling on the tail current. P = 4*(I_T + I_X)*VDD, so at M = 4
+# the 250 uW budget alone allows about 27.8 uA; 30 uA is the outer limit and
+# feasible_region() narrows it to whatever the specs actually permit.
+I_T_MIN = 1e-6
+I_T_MAX = 30e-6
 
 #: the lengths the tables actually carry -- do not interpolate between them
 L_GRID = [0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.30, 0.40,
@@ -146,7 +174,7 @@ VARIABLES = [
      "about": "tail source length"},
     {"name": "L_7", "kind": "discrete", "values": L_GRID, "units": "um",
      "about": "CMFB sense pair length"},
-    {"name": "I_T", "kind": "continuous", "low": 1e-6, "high": 12e-6,
+    {"name": "I_T", "kind": "continuous", "low": I_T_MIN, "high": I_T_MAX,
      "units": "A", "about": "input stage tail current"},
 ]
 
@@ -161,7 +189,7 @@ def feasible_region(specs, conditions):
     vdd = float(conditions.get("VDD_V", VDD))
     c_load = _farads(conditions.get("CL_F", CL))
 
-    low, high = 1e-6, 12e-6
+    low, high = I_T_MIN, I_T_MAX
     slew = (specs.get("sr_v_per_us") or {}).get("min")
     if slew:
         # SR = 2*I_X/C_load = 2*I_T/(M*C_load), in V/us
@@ -213,13 +241,13 @@ def _size(params):
     vsb = {1: VDD - V_C, 2: 0.0, 3: VDD - V_A, 4: V_B, 5: 0.0, 6: 0.0,
            7: V_B, 8: 0.0}
 
-    for n, need in ((1, VDSAT_MIN), (2, VDSAT_MIN), (3, VDSAT_MIN),
-                    (4, VDSAT_MIN), (5, VDSAT_MIN), (6, VDSAT_MIN)):
-        if vds[n] < need:
+    for n in range(1, 7):
+        if vds[n] < VDSAT_MIN:
             return _no(f"device group {n} has only {vds[n]:.3f} V across it")
-    if vsb[1] > VSB_MAX:
-        return _no(f"input pair needs VSB = {vsb[1]:.2f} V, past the table's "
-                   f"{VSB_MAX} V")
+    for n, value in vsb.items():
+        if value > VSB_MAX:
+            return _no(f"group {n} needs VSB = {value:.2f} V, past the "
+                       f"table's {VSB_MAX} V")
 
     # -- the mirror sets group 2, group 8 and the CMFB node -------------
     vsg_8 = _f(PCH.lookupVGS(GM_ID=gm_id[2], VDS=vds[2], VSB=0.0, L=L[2]))
@@ -232,11 +260,14 @@ def _size(params):
     vds[8] = vsg_8                       # MP13 is diode connected
     gm_id[8] = gm_id[2]
 
-    # the CMFB tail sits at V_B, so the sense pair's Vgs is fixed by geometry
+    # The CMFB tail sits at V_B and the sense gates at V_CM, so the sense
+    # pair's Vgs is fixed by those two choices and its gm/ID is read out of
+    # the table rather than chosen.
+    vgs_7 = VCM - V_B
     vds[7] = V_CMFB - V_B
     if vds[7] < VDSAT_MIN:
         return _no(f"the CMFB sense pair has only {vds[7]:.3f} V across it")
-    gm_id[7] = _f(NCH.lookup("GM_ID", VGS=vds[4], VDS=vds[7], VSB=vsb[7], L=L[7]))
+    gm_id[7] = _f(NCH.lookup("GM_ID", VGS=vgs_7, VDS=vds[7], VSB=vsb[7], L=L[7]))
     if gm_id[7] is None or gm_id[7] <= 0:
         return _no("the CMFB sense pair has no operating point at Vgs = VCM - V_B")
 
@@ -253,9 +284,9 @@ def _size(params):
         if jd is None or jd <= 0:
             return _no(f"no current density for group {n}")
         W[n] = ID[n] / jd
-        if W[n] < MIN_W:
-            return _no(f"W_{n} would be {W[n]:.3f} um, below the "
-                       f"{MIN_W} um minimum")
+        if not MIN_W <= W[n] <= MAX_W:
+            return _no(f"W_{n} would be {W[n]:.4g} um, outside the "
+                       f"{MIN_W}..{MAX_W} um the models are binned over")
         gm[n] = gm_id[n] * ID[n]
         if n <= 6:
             ratio = _f(table[n].lookup("GM_GDS", GM_ID=gm_id[n], VDS=vds[n],

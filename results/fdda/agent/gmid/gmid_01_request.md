@@ -360,8 +360,8 @@ pm_deg           min 60
 sr_v_per_us      min 1
 cmrr_db          min 120   (not required -- see skip_specs)
 psrr_db          min 60   (not required -- see skip_specs)
-power_uw         max 40
-vnoise_nv_rthz   max 250
+power_uw         max 250
+vnoise_nv_rthz   max 100
 vout_cm_v        min 0.75  max 1.05
 vout_diff_v      min -0.1  max 0.1
 area_um2         max 5000
@@ -419,8 +419,18 @@ Every predicted spec must agree with SPICE within 30 % (relative), 4.0 dB (anyth
 ## What to write back
 
 Write the complete Python module and nothing else -- no prose around it, no
-explanation before or after. The whole answer is the file.
+explanation before or after. The answer is the module itself, never a
+description of it.
 
 It must define `VARIABLES`, `size(params)` and, if the specifications imply any
 bounds, `feasible_region(specs, conditions)`, exactly as INSTRUCTIONS.md sets
 out. Load the lookup tables at import, from the absolute paths given above.
+
+Print that as your entire reply.
+
+If writing a file suits your tools better, write it instead to exactly
+
+    results/fdda/agent/gmid/gmid_01_reply.py
+
+with the same content and no prose. Do one or the other. A printed reply that
+describes the artifact rather than being it is discarded in favour of that file.
