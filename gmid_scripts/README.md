@@ -28,7 +28,7 @@ them into constraints a single transistor has to satisfy on its own:
 | --- | --- | --- |
 | `gain_db` | Av0 ≥ 10^(gain_db/20) | no stage beats the intrinsic gain of the device carrying it |
 | `gbw_mhz` | fT ≥ `FT_OVER_GBW` × gbw_mhz | the device has to be a decade faster than the loop it carries |
-| `power_uw` | fT ≤ (gm/ID) × slope | the current that buys the speed has to fit the budget |
+| `power_uw` | ID ≤ power_uw / VDD | the current that buys the speed has to fit the budget |
 
 A length that cannot reach the circuit's gain or speed on its own cannot be the
 one that delivers it, so failing either floor rules it out. **The converse does
@@ -47,30 +47,55 @@ so clearing them at different gm/ID is no use. That makes it a single test
 rather than three independent ones, and it is why a length can clear each one
 somewhere and still be rejected.
 
-### The power budget is a slope, not a height
+### The power budget bounds a current, not a table column
 
-The other two constraints sit at a fixed height. This one does not: spending
-`VDD × ID` has to stay inside `power_uw`, and two more relations tie that
-current to the speed the stage delivers.
-
-```
-power_uw >= VDD * ID                          the budget
-ID        = gm / (gm/ID)                      what gm/ID means
-gm        = 2*pi * (fT / FT_OVER_GBW) * CL    GBW = fT/FT_OVER_GBW into CL
-```
-
-Eliminating ID and gm leaves one inequality in the two quantities already
-screened on:
+The other two constraints compare a table column against a fixed height. This
+one cannot: `VDD × ID` has to stay inside `power_uw`, and ID is not in the
+table. It is what the point *would* draw to deliver the speed its own fT
+allows, which takes two more relations:
 
 ```
-fT <= (gm/ID) * power_uw * FT_OVER_GBW / (2*pi * VDD * CL)
+ID = gm / (gm/ID)                    what gm/ID means
+gm = 2*pi * GBW * (CL + Cdd)         GBW = fT/FT_OVER_GBW, into the whole load
 ```
 
-So the budget buys *more* fT at higher gm/ID — a weakly inverted device reaches
-a given speed on less current. Because the gbw spec puts a floor under fT, the
-two cross, and that crossing puts a **floor under gm/ID** as well: nothing more
-strongly inverted than `fT_min / slope` can satisfy both. Raising the budget
-tilts the line up and moves that corner left.
+The load is the circuit's `CL` **plus the device's own drain capacitance**,
+which is not negligible — on `cs_amp` it moves the answer by 1–6%, and more as
+the current rises. That looks circular, since `Cdd = gm / GM_CDD` depends on
+the gm being solved for. It is not: Cdd is *proportional* to gm, so the two
+substitute into each other once and close in a single step.
+
+```
+gm = 2*pi * GBW * CL / (1 - GBW/f_dd),    f_dd = GM_CDD / (2*pi)
+```
+
+No fixed point, no iteration — one extra mode-3 lookup per length. `f_dd` is
+the device's drain-side cutoff, the analogue of fT for Cdd rather than Cgg, and
+it sits well above fT because Cdd is the smaller capacitance.
+
+The screen then simply tests `ID <= power_uw / VDD`.
+
+**That denominator is a real feasibility edge.** As GBW approaches `f_dd` the
+current needed runs away, and at `GBW >= f_dd` no current reaches the spec at
+all — the device's own drain capacitance holds it under, whatever it is given.
+Those points are dropped rather than allowed to come back as a negative
+current. On `cs_amp` there is plenty of room (`f_dd` is 17–84× the GBW), but
+raising the gbw spec walks toward that wall.
+
+Because the gbw spec puts a floor under fT and the budget caps the current a
+point may draw, the two cross, and that crossing puts a **floor under gm/ID**:
+below it a device buys its speed with more current than the budget allows.
+Raising the budget moves that corner left.
+
+#### The charts draw the Cdd-free form
+
+Drop Cdd and the same elimination leaves a straight line through the origin,
+`fT ≤ (gm/ID) × power_uw × FT_OVER_GBW / (2π × VDD × CL)`, which is what
+`archive/testing.py` plots. It is the same constraint with `CL + Cdd` replaced
+by `CL`, so it sits 1–6% optimistic at the low-gm/ID end — most at short L,
+where Cdd is largest against CL. The charts keep the straight line because
+they are for the shape of the trade-off, which a line shows better than a
+slight curve; the numbers to size with come from the screener.
 
 It needs `VDD_V` and `CL_F` from `conditions` to turn power into a current, so
 a circuit that caps `power_uw` without them is an error rather than a circuit
@@ -243,14 +268,12 @@ and `vgs_lo/hi`, what it costs to bias. Those are reported, not screened on.
 ### The current span
 
 `current_lo_a` / `current_hi_a` are in **amps**, ready for `I0.value`. Every
-point in a window fixes a current, since running the stage at the GBW its own
-fT allows takes `gm = 2*pi*GBW*CL`, and `ID = gm / (gm/ID)`:
+point in a window already fixes a current — the one the budget was tested
+against, above:
 
-- **The ceiling is the same at every length**, `power_uw / VDD`. Substituting
-  the budget line `fT = slope × (gm/ID)` into that expression cancels both
-  `gm/ID` and `CL`, leaving the budget current itself. It is the exact cap
-  rather than the largest sampled point, and it falls at each window's *lower*
-  gm/ID edge — where the budget is what cut the window.
+- **The ceiling is the same at every length**, `power_uw / VDD`. It is the
+  budget itself rather than the largest sampled point, and it falls at each
+  window's *lower* gm/ID edge, where the budget is what cut the window.
 - **The floor is one real bias**, at the window's *upper* edge. ID falls as
   gm/ID rises and as fT falls, and since fT drops monotonically with gm/ID both
   happen at the same end, so the smallest current is an operating point and not
@@ -263,6 +286,33 @@ fT allows takes `gm = 2*pi*GBW*CL`, and `ID = gm / (gm/ID)`:
 It agrees to within rounding while the curve is monotonic, and stays right if
 one ever turns — at which point the corner would be a bias the device cannot
 actually reach.
+
+#### The two spans are not independently selectable
+
+For one length the feasible set is a **curve**, not a rectangle: each gm/ID
+implies one current. What a row reports is that curve's bounding box, so
+picking a gm/ID and a current independently from their spans can land off it.
+On `cs_amp` at L = 0.5 the row reads `gmid1 [11.74 .. 19.13]` and
+`ib1_uA [34.7 .. 200.0]`, but the pair (11.74, 34.7 µA) gives 64.55 MHz
+against a 100 MHz spec — that floor belongs to the *other* end of the gm/ID
+span, where 34.7 µA is enough.
+
+The coupling is one-sided, which is what makes the box usable at all:
+
+```
+gmid1 ∈ [gmid_lo, gmid_hi]
+ib1   ∈ [implied(gmid1), power_uw / VDD]
+```
+
+Only the floor moves with gm/ID. Above it everything is feasible, because more
+current means more gm, which raises GBW monotonically — it approaches `f_dd`
+from below and never turns over — and GBW is a minimum spec. The ceiling is
+flat at `power_uw / VDD` and holds at every gm/ID in the window.
+
+So the box is an over-estimate of the feasible set, never an under-estimate.
+A search that simulates its candidates rejects the bad corner anyway; one that
+trusts the ranges should take `ib1` from the gm/ID it picked, not from the
+span.
 
 Values are rounded on the way out: a grid length read off a `.mat` comes back as
 `0.16999999999999998`, and a caller setting `M1.L` wants `0.17`. The rounding is
@@ -353,12 +403,16 @@ script has to compare them for that to hold.
 
 Stepping *outside* a window says less than it used to, though, now that the
 budget bounds it too: a point below the window's lower edge is usually outside
-on power, with a perfectly good gain. The power figures are not the same
-either. The forward pass multiplies `VDD` by the current **you gave it**,
-while the screen asks what current the device *would* draw to run at the GBW
-its own fT allows. Ask the forward pass for a small enough `ib1` and it will
-report a power the screen ruled out — at a GBW well under what the fT floor
-was protecting.
+on power, with a perfectly good gain.
+
+They agree on speed as well, because both put `CL + Cdd` in the denominator —
+feed the forward pass a window's `current_lo_a` at its upper gm/ID edge and the
+`gbw_mhz` that comes back is the `ft_lo_ghz / FT_OVER_GBW` the screen sized it
+for, to within the sweep's own resolution. What they do *not* share is the
+question being asked: the forward pass multiplies `VDD` by the current **you
+gave it**, while the screen asks what current the point *would* draw to hit
+that GBW. Ask the forward pass for a smaller `ib1` and it will report a power
+the screen ruled out — at a GBW well under what the fT floor was protecting.
 
 ### Accuracy is dominated by the VDS you pick
 

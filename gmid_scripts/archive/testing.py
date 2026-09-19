@@ -44,6 +44,9 @@ floor under gm/ID as well: nothing more strongly inverted than
 ``fT_min / slope`` can satisfy both. Raising the budget tilts the line up and
 moves that corner left, so the numbers on the chart follow ``config.yaml``.
 
+This line is the Cdd-free form. ``cs_amp_inverse.py`` carries the corrected
+one and cuts tighter; see ../README.md.
+
     python gmid_scripts/archive/testing.py
     python gmid_scripts/archive/testing.py -L 0.15 0.5 2 --vds 1.0
     python gmid_scripts/archive/testing.py --chart viable -o usable.png
