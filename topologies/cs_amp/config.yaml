@@ -34,7 +34,7 @@ conditions:
 # Design targets, checked against the MEAS values the testbenches report.
 specs:
   gain_db:              # open-loop gain, dB
-    min: 10
+    min: 30
   gbw_mhz:              # gain-bandwidth product, MHz
     min: 100
 
