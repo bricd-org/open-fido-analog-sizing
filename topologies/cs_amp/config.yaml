@@ -37,8 +37,11 @@ specs:
     min: 30
   gbw_mhz:              # gain-bandwidth product, MHz
     min: 100
+  power_uw:
+    max: 360            # power consumption, uW
 
 # Optimization varaiables of the topology. These are the knobs the optimizer can turn to meet the specs.
 vars:
   l1: [M1.L]
   gmid1: [M1.gmid]
+  ib1: [I0.value]
