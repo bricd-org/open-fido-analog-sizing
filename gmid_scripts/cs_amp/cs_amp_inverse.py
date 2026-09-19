@@ -1,6 +1,7 @@
-"""gm/ID screening for cs_amp: specs in, feasible gm/ID ranges out.
+"""gm/ID screening for cs_amp: specs in, feasible variable ranges out.
 
-Screens ``topologies/cs_amp/`` and only that. See ../README.md.
+One row per channel length, carrying the gm/ID and drain-current spans that
+length allows. Screens ``topologies/cs_amp/`` and only that. See ../README.md.
 """
 
 from __future__ import annotations
@@ -42,8 +43,28 @@ _PLACED = re.compile(
 )
 
 
+_SI = {"a": 1e-18, "f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6,
+       "m": 1e-3, "k": 1e3, "g": 1e9, "t": 1e12}
+_NUMBER = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([a-z]*)")
+
+
 class SizingError(RuntimeError):
     """The circuit or the tables make the screen impossible."""
+
+
+def si_float(value: object) -> float | None:
+    """``"1p"`` -> ``1e-12``; ``None`` when not a number."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    match = _NUMBER.fullmatch(str(value).strip().lower())
+    if match is None:
+        return None
+    base, suffix = float(match.group(1)), match.group(2)
+    if suffix.startswith("meg"):  # SPICE: 'm' is milli, 'meg' is mega
+        return base * 1e6
+    return base * _SI.get(suffix[:1], 1.0)
 
 
 @dataclass(frozen=True)
@@ -70,6 +91,13 @@ class Specs:
     gbw_mhz: float | None
     vds: float
     vsb: float
+    #: What the power budget allows, as GHz of fT per (S/A) of gm/ID.
+    ft_slope_ghz: float | None = None
+    power_uw: float | None = None
+    #: Conditions the current calculation needs, in SI units.
+    vdd: float | None = None
+    cl_f: float | None = None
+    current_var: str | None = None
 
     def summary(self) -> str:
         floors = []
@@ -78,6 +106,9 @@ class Specs:
         if self.ft_min_ghz is not None:
             floors.append(f"fT >= {self.ft_min_ghz:.4g} GHz "
                           f"({FT_OVER_GBW:g} x {self.gbw_mhz:g} MHz)")
+        if self.ft_slope_ghz is not None:
+            floors.append(f"fT <= {self.ft_slope_ghz:.4g} x gm/ID "
+                          f"(P <= {self.power_uw:g} uW)")
         lines = [f"{DESIGN}: {' and '.join(floors) or 'no floors'}"
                  f"   at VDS = {self.vds:.2f} V"]
         for d in self.devices:
@@ -103,10 +134,21 @@ class VarRange:
     ft_hi_ghz: float
     vgs_lo: float
     vgs_hi: float
+    #: Drain current the window implies, in amps.
+    current_var: str | None = None
+    current_lo_a: float | None = None
+    current_hi_a: float | None = None
 
     @property
     def gmid(self) -> tuple[float, float]:
         return self.gmid_lo, self.gmid_hi
+
+    @property
+    def current(self) -> tuple[float, float] | None:
+        """The drain current span, in amps -- what ``I0.value`` takes."""
+        if self.current_lo_a is None or self.current_hi_a is None:
+            return None
+        return self.current_lo_a, self.current_hi_a
 
     def __str__(self) -> str:
         def span(lo: float, hi: float, digits: int, width: int = 0) -> str:
@@ -114,8 +156,14 @@ class VarRange:
             return f"{f'[{lo:.{digits}f} .. {hi:.{digits}f}]':<{width}}"
 
         length = "{}={:g}".format(self.length_var or "L", self.length_um)
+        current = ""
+        if self.current is not None:
+            # Amps on the way out, microamps on the way to a reader.
+            current = (f"{(self.current_var or 'ID') + '_uA':<7} "
+                       f"{span(self.current_lo_a * 1e6, self.current_hi_a * 1e6, 1, 18)}  ")
         return (f"{self.device:<4} {length:<12} "
                 f"{self.gmid_var or 'gmid':<7} {span(self.gmid_lo, self.gmid_hi, 2, 16)}  "
+                f"{current}"
                 f"Av0 {span(self.av0_lo, self.av0_hi, 1, 16)}  "
                 f"fT_GHz {span(self.ft_lo_ghz, self.ft_hi_ghz, 2, 16)}  "
                 f"VGS_V {span(self.vgs_lo, self.vgs_hi, 3)}")
@@ -205,6 +253,22 @@ def read_specs(vds: float | None = None, vsb: float | None = None) -> Specs:
 
     gain_db = (topology.specs.get("gain_db") or {}).get("min")
     gbw_mhz = (topology.specs.get("gbw_mhz") or {}).get("min")
+
+    vdd = si_float(topology.conditions.get("VDD_V"))
+    cl_f = si_float(topology.conditions.get("CL_F"))
+
+    # The power cap becomes a sloped ceiling on fT. See ../README.md.
+    power_uw = (topology.specs.get("power_uw") or {}).get("max")
+    ft_slope_ghz = None
+    if power_uw is not None:
+        if not vdd or not cl_f:
+            raise SizingError(
+                f"{DESIGN} caps power at {power_uw} uW, but its conditions "
+                f"give no numeric VDD_V and CL_F to turn that into a current"
+            )
+        ft_slope_ghz = (float(power_uw) * 1e-6 * FT_OVER_GBW
+                        / (2 * np.pi * vdd * cl_f) / 1e9)
+
     return Specs(
         devices=devices,
         av0_min=None if gain_db is None else 10 ** (float(gain_db) / 20),
@@ -213,6 +277,11 @@ def read_specs(vds: float | None = None, vsb: float | None = None) -> Specs:
         gbw_mhz=None if gbw_mhz is None else float(gbw_mhz),
         vds=vds,
         vsb=vsb,
+        ft_slope_ghz=ft_slope_ghz,
+        power_uw=None if power_uw is None else float(power_uw),
+        vdd=vdd,
+        cl_f=cl_f,
+        current_var=next(iter(topology.vars_driving("value").values()), None),
     )
 
 
@@ -231,7 +300,7 @@ def check_lengths(lengths) -> list[float]:
 
 def feasible_range(lut: Lookup, device: Device, length: float,
                    gmid: np.ndarray, specs: Specs):
-    """``(gm/ID, Av0, fT, VGS)`` kept where both floors hold, or ``None``."""
+    """``(gm/ID, Av0, fT, VGS)`` kept where every constraint holds, or ``None``."""
     try:
         av0 = np.asarray(lut.lookup("GM_GDS", GM_ID=gmid, VDS=specs.vds,
                                     VSB=device.vsb, L=length), dtype=float)
@@ -251,9 +320,27 @@ def feasible_range(lut: Lookup, device: Device, length: float,
             ok &= av0 >= specs.av0_min
         if specs.ft_min_ghz is not None:
             ok &= ft >= specs.ft_min_ghz
+        if specs.ft_slope_ghz is not None:
+            ok &= ft <= specs.ft_slope_ghz * gmid
     if not ok.any():
         return None
     return gmid[ok], av0[ok], ft[ok], vgs[ok]
+
+
+def current_range(gmid: np.ndarray, ft_ghz: np.ndarray,
+                  specs: Specs) -> tuple[float, float] | None:
+    """The drain current the kept points imply, in amps, or ``None``.
+
+    Each point takes ``gm = 2*pi*GBW*CL`` to run at the GBW its own fT allows,
+    so ``ID = gm / (gm/ID)``. The floor is the smallest of those; the ceiling
+    is the budget line itself, ``power_uw / VDD``. See ../README.md.
+    """
+    if not specs.cl_f:
+        return None
+    current = 2 * np.pi * (ft_ghz * 1e9 / FT_OVER_GBW) * specs.cl_f / gmid
+    hi = (float(current.max()) if specs.power_uw is None or not specs.vdd
+          else specs.power_uw * 1e-6 / specs.vdd)
+    return float(current.min()), hi
 
 
 def main(
@@ -281,6 +368,7 @@ def main(
             if kept is None:
                 continue
             g, av0, ft, vgs = kept
+            current = current_range(g, ft, specs)
             out.append(VarRange(
                 device=device.instance, model=device.model,
                 length_var=device.length_var, gmid_var=device.gmid_var,
@@ -289,6 +377,10 @@ def main(
                 av0_lo=r(av0.min()), av0_hi=r(av0.max()),
                 ft_lo_ghz=r(ft.min()), ft_hi_ghz=r(ft.max()),
                 vgs_lo=r(vgs.min()), vgs_hi=r(vgs.max()),
+                current_var=specs.current_var,
+                # amps: far finer rounding than the 4 places the rest use
+                current_lo_a=None if current is None else r(current[0], 12),
+                current_hi_a=None if current is None else r(current[1], 12),
             ))
     return out
 

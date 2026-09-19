@@ -21,13 +21,14 @@ for r in main():
 
 ## What a screen is, and what it is not
 
-The specs in `config.yaml` belong to the **whole circuit**. This turns two of
-them into floors that a single transistor has to clear on its own:
+The specs in `config.yaml` belong to the **whole circuit**. This turns three of
+them into constraints a single transistor has to satisfy on its own:
 
-| spec | floor | why |
+| spec | constraint | why |
 | --- | --- | --- |
 | `gain_db` | Av0 ≥ 10^(gain_db/20) | no stage beats the intrinsic gain of the device carrying it |
 | `gbw_mhz` | fT ≥ `FT_OVER_GBW` × gbw_mhz | the device has to be a decade faster than the loop it carries |
+| `power_uw` | fT ≤ (gm/ID) × slope | the current that buys the speed has to fit the budget |
 
 A length that cannot reach the circuit's gain or speed on its own cannot be the
 one that delivers it, so failing either floor rules it out. **The converse does
@@ -40,11 +41,47 @@ a sized circuit.
 
 Av0 climbs with gm/ID while fT falls, so the two floors close in from opposite
 sides: the gain floor says how weakly the device may be inverted, the fT floor
-how strongly. What survives is the gm/ID span where **both hold at the same
-bias** — a device sits at one operating point in the finished circuit, so
-clearing the two at different gm/ID is no use. That makes it a single test
-rather than two independent ones, and it is why a length can clear each floor
+how strongly. What survives is the gm/ID span where **every constraint holds at
+the same bias** — a device sits at one operating point in the finished circuit,
+so clearing them at different gm/ID is no use. That makes it a single test
+rather than three independent ones, and it is why a length can clear each one
 somewhere and still be rejected.
+
+### The power budget is a slope, not a height
+
+The other two constraints sit at a fixed height. This one does not: spending
+`VDD × ID` has to stay inside `power_uw`, and two more relations tie that
+current to the speed the stage delivers.
+
+```
+power_uw >= VDD * ID                          the budget
+ID        = gm / (gm/ID)                      what gm/ID means
+gm        = 2*pi * (fT / FT_OVER_GBW) * CL    GBW = fT/FT_OVER_GBW into CL
+```
+
+Eliminating ID and gm leaves one inequality in the two quantities already
+screened on:
+
+```
+fT <= (gm/ID) * power_uw * FT_OVER_GBW / (2*pi * VDD * CL)
+```
+
+So the budget buys *more* fT at higher gm/ID — a weakly inverted device reaches
+a given speed on less current. Because the gbw spec puts a floor under fT, the
+two cross, and that crossing puts a **floor under gm/ID** as well: nothing more
+strongly inverted than `fT_min / slope` can satisfy both. Raising the budget
+tilts the line up and moves that corner left.
+
+It needs `VDD_V` and `CL_F` from `conditions` to turn power into a current, so
+a circuit that caps `power_uw` without them is an error rather than a circuit
+screened on two constraints — a spec that is silently not enforced is worse
+than one that fails.
+
+Conditions are written the way a netlist writes them, so `CL_F: 1p` arrives as
+the string `"1p"` and not as `1e-12`. `si_float` is what turns one into the
+other; it reads SPICE suffixes, including the `m`/`meg` distinction, and
+returns `None` for anything that is not a number so a caller can say what is
+wrong rather than crashing on it.
 
 ## Reading the tables
 
@@ -195,16 +232,43 @@ config itself:
 
 ```python
 for r in main():
-    search(**{r.length_var: r.length_um, r.gmid_var: r.gmid})
+    search(**{r.length_var: r.length_um, r.gmid_var: r.gmid,
+              r.current_var: r.current})
 ```
 
 Alongside the gm/ID span each row carries what the device delivers inside it —
 `av0_lo/hi`, `ft_lo_ghz/hi_ghz` — so points can be ranked without recomputing,
 and `vgs_lo/hi`, what it costs to bias. Those are reported, not screened on.
 
+### The current span
+
+`current_lo_a` / `current_hi_a` are in **amps**, ready for `I0.value`. Every
+point in a window fixes a current, since running the stage at the GBW its own
+fT allows takes `gm = 2*pi*GBW*CL`, and `ID = gm / (gm/ID)`:
+
+- **The ceiling is the same at every length**, `power_uw / VDD`. Substituting
+  the budget line `fT = slope × (gm/ID)` into that expression cancels both
+  `gm/ID` and `CL`, leaving the budget current itself. It is the exact cap
+  rather than the largest sampled point, and it falls at each window's *lower*
+  gm/ID edge — where the budget is what cut the window.
+- **The floor is one real bias**, at the window's *upper* edge. ID falls as
+  gm/ID rises and as fT falls, and since fT drops monotonically with gm/ID both
+  happen at the same end, so the smallest current is an operating point and not
+  a corner of two independent ranges. Which spec sets that edge varies: for
+  most lengths it is the fT floor, so the minimum current is the one that just
+  meets the gbw spec; at short L the gain floor binds first, and the minimum
+  current is higher than speed alone would ask.
+
+`current_range` takes that floor point by point rather than from the two ends.
+It agrees to within rounding while the curve is monotonic, and stays right if
+one ever turns — at which point the corner would be a bias the device cannot
+actually reach.
+
 Values are rounded on the way out: a grid length read off a `.mat` comes back as
 `0.16999999999999998`, and a caller setting `M1.L` wants `0.17`. The rounding is
-far finer than the sweep step, so no bound moves anywhere it matters.
+far finer than the sweep step, so no bound moves anywhere it matters — currents
+get far more places than the rest, since 100 µA is `1e-4` and four decimals
+would erase it.
 
 An empty list means nothing survives — an answer about the circuit, not a
 failure. Only things that make the screen impossible at all, such as a missing
@@ -282,11 +346,19 @@ the circuit's specs: it reports what the choice gives and stops there. Whether
 that is good enough is the caller's question, and `config.yaml` already holds
 the answer.
 
-The two directions do agree, as they must — the inverse keeps lengths where
-`Av0 >= 10^(gain_db/20)`, and the forward reports `20*log10(Av0)`, so a gm/ID
-inside an inverse window always comes back above the gain spec and one just
-outside always comes back below it. Neither script has to compare them for
-that to hold.
+The two directions do agree on gain, as they must — the inverse keeps points
+where `Av0 >= 10^(gain_db/20)` and the forward reports `20*log10(Av0)`, so a
+gm/ID inside an inverse window always comes back above the gain spec. Neither
+script has to compare them for that to hold.
+
+Stepping *outside* a window says less than it used to, though, now that the
+budget bounds it too: a point below the window's lower edge is usually outside
+on power, with a perfectly good gain. The power figures are not the same
+either. The forward pass multiplies `VDD` by the current **you gave it**,
+while the screen asks what current the device *would* draw to run at the GBW
+its own fT allows. Ask the forward pass for a small enough `ib1` and it will
+report a power the screen ruled out — at a GBW well under what the fT floor
+was protecting.
 
 ### Accuracy is dominated by the VDS you pick
 

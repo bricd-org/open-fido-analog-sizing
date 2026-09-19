@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import math
-import re
 import sys
 from dataclasses import dataclass
 
@@ -21,27 +20,8 @@ from analog_sizing.schematic import Schematic
 
 from cs_amp_inverse import (
     DEFAULT_LENGTHS, DEFAULT_VDS, DEFAULT_VSB, DESIGN,
-    SizingError, check_lengths, read_specs,
+    SizingError, check_lengths, read_specs, si_float,
 )
-
-_SI = {"a": 1e-18, "f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6,
-       "m": 1e-3, "k": 1e3, "g": 1e9, "t": 1e12}
-_NUMBER = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([a-z]*)")
-
-
-def si_float(value: object) -> float | None:
-    """``"1p"`` -> ``1e-12``; ``None`` when not a number."""
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, (int, float)):
-        return float(value)
-    match = _NUMBER.fullmatch(str(value).strip().lower())
-    if match is None:
-        return None
-    base, suffix = float(match.group(1)), match.group(2)
-    if suffix.startswith("meg"):  # SPICE: 'm' is milli, 'meg' is mega
-        return base * 1e6
-    return base * _SI.get(suffix[:1], 1.0)
 
 
 def si_arg(text: str) -> float:
@@ -66,7 +46,7 @@ class Operating:
     gm_s: float
     w_um: float
     vgs_v: float
-    #: the circuit's own names for the three inputs, from config.yaml's vars
+    #: the circuit's own names for the three inputs
     gmid_var: str | None = None
     length_var: str | None = None
     current_var: str | None = None
@@ -101,9 +81,7 @@ class Bias:
 def read_bias(folder, topology: TopologyConfig) -> Bias:
     """The circuit's current source, named by the var that drives it.
 
-    A current-source load sets the drain current directly, so ID is a variable
-    of the circuit exactly as L and gm/ID are: ``config.yaml`` names it, and
-    the ``value`` drawn on the source is only its default.
+    The drawn ``value`` is only its default. See ../README.md.
     """
     schematic = Schematic(folder / f"{DESIGN}.sch")
     sources = {i.name: i for i in schematic.instances
@@ -202,8 +180,7 @@ def main(
 
 
 def _cli(argv: list[str] | None = None) -> int:
-    # The flags carry the circuit's own variable names, so the command line
-    # speaks the same vocabulary as config.yaml and the inverse script's rows.
+    # The flags carry the circuit's own variable names. See ../README.md.
     gmid_flag, length_flag, current_flag = "gmid", "length", "id"
     try:
         device = read_specs().devices[0]
