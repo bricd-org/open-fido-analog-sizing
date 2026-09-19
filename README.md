@@ -161,6 +161,7 @@ anywhere.
 | `results/<name>/` | generated: sized circuit, decks, logs, measurements, `plots/` |
 | `src/analog_sizing/` | the framework package |
 | `src/example_sizing_loop.py` | the sizing loop; `*_sizing.yaml` holds what to sweep |
+| `src/run.py` | samples the gm/ID feasible region and checks the estimates against ngspice; `config.yaml` holds its parameters |
 | `src/example_plot_best.py` | re-simulates the chosen design and plots the measurements |
 | `src/wrappers/` | shell wrappers: one-time env setup, and `asz` without activating |
 | `gmid_scripts/` | gm/ID screening: reads the lookup tables, narrows the search space before any simulation |
@@ -180,7 +181,7 @@ starting point for a real design.
 | [topologies/README.md](topologies/README.md) | drawing a circuit, its symbol, and every `config.yaml` key |
 | [testbenches/README.md](testbenches/README.md) | drawing a measurement setup, the DUT placeholder, the `MEAS` contract |
 | [results/README.md](results/README.md) | what a run produces and what git tracks |
-| [src/README.md](src/README.md) | the package source and writing a sizing config |
+| [src/README.md](src/README.md) | the package source, writing a sizing config, and checking the gm/ID estimates |
 | [gmid_scripts/README.md](gmid_scripts/README.md) | gm/ID screening: the spec floors, reading the tables with PyGMID, and the feasible ranges it returns |
 | [src/wrappers/README.md](src/wrappers/README.md) | the environment wrappers |
 

@@ -1,0 +1,45 @@
+# Parameters for src/run.py -- how many designs to draw out of the gm/ID
+# feasible region, and where to put what comes back.
+#
+#   python src/run.py              # this file
+#   python src/run.py other.yaml
+#
+# The design targets are not here: they live with the circuit, in
+# topologies/cs_amp/config.yaml, and the screen reads them from there.
+
+design: cs_amp
+
+# How many designs to sample, and the seed that makes the draw repeatable.
+points: 100
+seed: 20260920
+
+# gm/ID samples per length when mapping the region. Only the ones that clear
+# every constraint are drawn from, so a finer grid means a finer sampling of
+# gm/ID rather than more points.
+grid: 400
+
+# The bias slice the screen and the forward pass are cut at. Both default to
+# the screener's own (mid-rail VDS, zero VSB for a source-tied bulk).
+vds: 0.9
+vsb: 0.0
+
+# Lengths to sample from, in um. Leave empty for the whole PDK grid; the ones
+# the screen rejects are dropped either way.
+lengths: []
+
+# Which testbench measures a candidate. Empty takes the first the topology's
+# own 'analyses' selects -- for cs_amp that is the AC bench.
+testbench: siso_amp_AC
+
+# How a sampled design reaches the drawing: instance -> parameter -> which
+# field of the forward pass's answer supplies it.
+apply:
+  M1:
+    W: w_um
+    L: length_um
+  I0:
+    value: current_a
+
+# Outputs, repo-relative. Neither is a file any 'asz run' overwrites.
+record: results/cs_amp/forward_vs_ac.json
+plot: results/cs_amp/plots/cs_amp_forward_vs_ac.png

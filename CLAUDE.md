@@ -333,7 +333,7 @@ content it describes**. Put a change where it belongs rather than growing
 | `topologies/README.md` | drawing a circuit, its `.sym` port order, every `config.yaml` key |
 | `testbenches/README.md` | drawing a measurement setup, the DUT placeholder `.sym`, the `MEAS` contract, measurement gotchas |
 | `results/README.md` | what a run produces, which files a later run overwrites |
-| `src/README.md` | the package modules and writing a sizing config |
+| `src/README.md` | the package modules, writing a sizing config, and `run.py`'s check of the gm/ID estimates against ngspice |
 | `gmid_scripts/README.md` | gm/ID screening before simulation: the spec floors, reading the PyGMID tables, discrete L and the bias slice, the feasible ranges returned |
 | `src/wrappers/README.md` | the shell wrappers for env setup and the CLI |
 
