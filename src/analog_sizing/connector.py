@@ -53,6 +53,7 @@ __all__ = [
     "NC",
     "ConnectorError",
     "Interface",
+    "Target",
     "TopologyConfig",
     "symbol_pins",
     "build_deck",
@@ -142,6 +143,48 @@ class Interface:
 
 
 @dataclass(frozen=True)
+class Target:
+    """One ``INSTANCE.PARAM`` an optimization variable drives.
+
+    The same form the sizing configs' ``apply`` maps use, so a variable reaches
+    a device dimension (``M1.W``) and a bias source (``I0.value``) alike.
+    """
+
+    instance: str
+    parameter: str
+
+    @classmethod
+    def parse(cls, text: object) -> "Target":
+        instance, dot, parameter = str(text).strip().partition(".")
+        if not (dot and instance and parameter):
+            raise ConnectorError(
+                f"target {str(text)!r} must be INSTANCE.PARAM, e.g. M1.W, "
+                "M1.gmid or I0.value"
+            )
+        return cls(instance, parameter)
+
+    def __str__(self) -> str:  # pragma: no cover - cosmetic
+        return f"{self.instance}.{self.parameter}"
+
+
+def _parse_vars(data: object, path: Path) -> dict[str, tuple[Target, ...]]:
+    """``{l1: [M1.L]}`` -> ``{"l1": (Target("M1", "L"),)}``."""
+    variables: dict[str, tuple[Target, ...]] = {}
+    for name, targets in dict(data or {}).items():
+        listed = targets if isinstance(targets, (list, tuple)) else [targets]
+        if not listed:
+            raise ConnectorError(
+                f"{path}: var {str(name)!r} names no target; it must list the "
+                "instance parameters it drives, e.g. [M1.L]"
+            )
+        try:
+            variables[str(name)] = tuple(Target.parse(t) for t in listed)
+        except ConnectorError as exc:
+            raise ConnectorError(f"{path}: var {str(name)!r}: {exc}") from None
+    return variables
+
+
+@dataclass(frozen=True)
 class TopologyConfig:
     """Contents of a topology's ``config.yaml``."""
 
@@ -151,6 +194,11 @@ class TopologyConfig:
     analyses: tuple[str, ...] = ()
     conditions: Mapping[str, object] = field(default_factory=dict)
     specs: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
+    #: Optimization variables: the knobs a search may turn, each naming the
+    #: ``INSTANCE.PARAM`` targets it drives. One variable can drive several, so
+    #: a matched pair moves together. What the ``.sch`` carries is only the
+    #: starting point.
+    vars: Mapping[str, tuple[Target, ...]] = field(default_factory=dict)
     path: Path | None = None
 
     @classmethod
@@ -175,11 +223,31 @@ class TopologyConfig:
             analyses=tuple(data.get("analyses") or ()),
             conditions=dict(data.get("conditions") or {}),
             specs=dict(data.get("specs") or {}),
+            vars=_parse_vars(data.get("vars"), path),
             path=path,
         )
 
     def testbench_names(self) -> list[str]:
         return [self.interface.testbench_name(a) for a in self.analyses]
+
+    def targets(self) -> list[Target]:
+        """Every ``INSTANCE.PARAM`` the variables reach, in declaration order."""
+        return [target for targets in self.vars.values() for target in targets]
+
+    def vars_driving(self, parameter: str) -> dict[str, str]:
+        """``{instance: variable}`` for every var that turns *parameter*.
+
+        ``vars_driving("gmid")`` picks out the devices a gm/ID search sweeps;
+        ``vars_driving("L")`` the ones whose length moves. The parameter is
+        matched case-insensitively, as Xschem's own instance attributes are.
+        """
+        wanted = parameter.strip().lower()
+        return {
+            target.instance: name
+            for name, targets in self.vars.items()
+            for target in targets
+            if target.parameter.lower() == wanted
+        }
 
     def check_specs(self, measured: Mapping[str, float]) -> dict[str, bool]:
         """``{spec: met?}`` for every spec that has a corresponding measurement."""

@@ -25,6 +25,7 @@ from .schematic import Instance, Schematic, SchematicError
 from .connector import (
     ConnectorError,
     Interface,
+    Target,
     TopologyConfig,
     parse_measurements,
     symbol_pins,
@@ -56,6 +57,7 @@ __all__ = [
     "list_designs",
     "ConnectorError",
     "Interface",
+    "Target",
     "TopologyConfig",
     "parse_measurements",
     "symbol_pins",

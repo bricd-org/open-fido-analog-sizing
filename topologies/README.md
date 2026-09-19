@@ -236,6 +236,31 @@ design intent rather than as SI arithmetic. See the unit table in
 >     max: 1.4             # noise number then looks fine
 > ```
 
+### `vars` — the knobs a search may turn *(optional)*
+
+```yaml
+vars:
+  l1:     [M1.L]        # one variable may drive several targets,
+  gmid1:  [M1.gmid]     # so a matched pair moves together
+```
+
+Each entry names a variable and the `INSTANCE.PARAM` targets it drives — the
+same form the sizing configs' `apply` maps use, so a variable reaches a device
+dimension (`M1.W`), a bias source (`I0.value`) and a gm/ID knob (`M1.gmid`)
+alike. What the `.sch` carries is only the starting point.
+
+`TopologyConfig.vars` parses these into `Target(instance, parameter)` pairs and
+validates them at load: a target that is not `INSTANCE.PARAM`, or a variable
+with an empty target list, is an error naming the file and the variable.
+`vars_driving("gmid")` returns `{instance: variable}` for every var that turns a
+given parameter, matched case-insensitively — that is how
+[../gmid_scripts/README.md](../gmid_scripts/README.md) works out which
+transistors a gm/ID screen applies to, and what to call the ranges it hands
+back.
+
+`gmid` is not a real Xschem instance attribute; it is a knob a sizing flow
+resolves into `W` before anything is netlisted.
+
 ---
 
 ## Working with them
