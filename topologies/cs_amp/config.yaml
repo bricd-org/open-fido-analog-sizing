@@ -12,10 +12,10 @@ interface:
   # Standard testbench port -> the port name on this topology's own symbol.
   # Mark as 'NC' for unconnected ports. The testbench will not drive or measure those ports.
   ports:
-    INP: INP
+    INP: IN
     INN: NC
-    OUTP: OUTP
-    OUTN: NC
+    OUTP: NC
+    OUTN: OUT
     VDD: VDD
     VSS: VSS
 
