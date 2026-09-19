@@ -109,12 +109,16 @@ class VarRange:
         return self.gmid_lo, self.gmid_hi
 
     def __str__(self) -> str:
+        def span(lo: float, hi: float, digits: int, width: int = 0) -> str:
+            """``[lo .. hi]``, padded on the outside so columns still line up."""
+            return f"{f'[{lo:.{digits}f} .. {hi:.{digits}f}]':<{width}}"
+
         length = "{}={:g}".format(self.length_var or "L", self.length_um)
         return (f"{self.device:<4} {length:<12} "
-                f"{self.gmid_var or 'gmid'} {self.gmid_lo:6.2f} .. {self.gmid_hi:<6.2f}  "
-                f"Av0 {self.av0_lo:6.1f}..{self.av0_hi:<6.1f} "
-                f"fT {self.ft_lo_ghz:5.2f}..{self.ft_hi_ghz:<6.2f} GHz  "
-                f"VGS {self.vgs_lo:.3f}..{self.vgs_hi:.3f} V")
+                f"{self.gmid_var or 'gmid':<7} {span(self.gmid_lo, self.gmid_hi, 2, 16)}  "
+                f"Av0 {span(self.av0_lo, self.av0_hi, 1, 16)}  "
+                f"fT_GHz {span(self.ft_lo_ghz, self.ft_hi_ghz, 2, 16)}  "
+                f"VGS_V {span(self.vgs_lo, self.vgs_hi, 3)}")
 
 
 def source_bulk_tied(path: Path) -> dict[str, bool]:
