@@ -168,6 +168,24 @@ error: L = 0.47 um is not a swept length; sky130A holds 0.15, 0.16, 0.17, ...
 The default length list is that grid. If the PDK's tables are regenerated with
 a different sweep, the list has to change with them.
 
+## Which transistors get screened
+
+Nothing is hardcoded. A variable in `config.yaml`'s `vars` whose target
+parameter is `gmid` marks that instance as one the gm/ID flow sizes, and one
+targeting `L` names its length knob:
+
+```yaml
+vars:
+  l1:    [M1.L]
+  gmid1: [M1.gmid]
+```
+
+`TopologyConfig.vars_driving("gmid")` returns `{M1: gmid1}`, so the scripts know
+both which device to look up and what the caller will want its range called. A
+circuit that declares no gm/ID var falls back to every sizable device in the
+drawing. The model on that instance picks the `.mat` file — `nfet_01v8` →
+`nfet_01v8.mat` — so a device with no table is an error rather than a guess.
+
 ## The output
 
 `main()` returns a list of `VarRange`, one per feasible length. Each row is
@@ -191,6 +209,66 @@ far finer than the sweep step, so no bound moves anywhere it matters.
 An empty list means nothing survives — an answer about the circuit, not a
 failure. Only things that make the screen impossible at all, such as a missing
 topology or a model with no lookup table, raise `SizingError`.
+
+## The forward direction
+
+`<topology>_forward.py` runs the other way: give it a gm/ID and a length and it
+returns what they buy. No search, one lookup per quantity and some arithmetic.
+
+```python
+from cs_amp_forward import main
+r = main(gmid=10.0, length=0.5)
+print(r.gain_db, r.gbw_mhz)
+```
+
+For a stage with an ideal current-source load the drain current is set by that
+source, which is what makes the arithmetic short:
+
+| output | from |
+| --- | --- |
+| `gain_db` | `20*log10(Av0)`, `Av0 = lookup('GM_GDS', GM_ID=..., L=...)` |
+| `gbw_mhz` | `gm / (2*pi*CL)`, with `gm = (gm/ID) * ID` and `CL` from `conditions` |
+| `w_um` | `ID / lookup('ID_W', ...)` — the width to draw |
+| `vgs_v` | `lookupVGS(GM_ID=...)` — the gate bias it needs |
+
+ID is the drain current. A current-source load sets it directly, so it is read
+off the `value` of the circuit's own source — only an unambiguous single source
+is taken, and anything else has to be given with `--id`. `gm/ID` is in S/A, so
+`gm = (gm/ID) * ID` comes out in siemens with no scaling.
+
+It shares `check_lengths` and the bias handling with the inverse script, so L
+is still discrete and VSB still comes from the drawing. It does **not** read
+the circuit's specs: it reports what the choice gives and stops there. Whether
+that is good enough is the caller's question, and `config.yaml` already holds
+the answer.
+
+The two directions do agree, as they must — the inverse keeps lengths where
+`Av0 >= 10^(gain_db/20)`, and the forward reports `20*log10(Av0)`, so a gm/ID
+inside an inverse window always comes back above the gain spec and one just
+outside always comes back below it. Neither script has to compare them for
+that to hold.
+
+### Accuracy is dominated by the VDS you pick
+
+Both directions cut the tables at one VDS, and the finished circuit settles
+wherever its bias puts it — which need not be the slice you asked for. For the
+shipped `cs_amp`, sized at gm/ID 6.75 and L = 0.5 µm:
+
+| | gain_db | gbw_mhz |
+| --- | --- | --- |
+| forward at VDS = 0.9 V (mid-rail default) | 38.25 | 1074 |
+| forward at VDS = 0.367 V (where it actually sits) | 27.17 | 1074 |
+| ngspice | **25.53** | **961** |
+
+GBW is within ~12% either way, because it depends on gm, which the current
+source fixes. Gain is off by 12.7 dB at the default slice and 1.6 dB at the
+true one, because it depends on gds, which collapses as the device approaches
+triode. `asz run <design> -t <si|di>so_amp_OP` reports `vout_v`; for a
+single-stage amp that *is* the device's VDS, so feeding it back with `--vds`
+turns an estimate into a good one.
+
+The corollary for the inverse screen: its feasible ranges are computed at the
+same assumed slice, so treat them as a shortlist to simulate, not as a verdict.
 
 ## Adding a script for another topology
 

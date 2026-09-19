@@ -1,11 +1,6 @@
 """gm/ID screening for cs_amp: specs in, feasible gm/ID ranges out.
 
-    from cs_amp import main
-    for r in main():
-        print(r.length_var, r.length_um, r.gmid)
-
-Screens ``topologies/cs_amp/`` and only that. See gmid_scripts/README.md for
-how the screen works, what it assumes, and what it does not prove.
+Screens ``topologies/cs_amp/`` and only that. See ../README.md.
 """
 
 from __future__ import annotations
@@ -23,34 +18,17 @@ from analog_sizing.config import get_config
 from analog_sizing.connector import ConnectorError, TopologyConfig
 from analog_sizing.schematic import Schematic
 
-#: The topology screened. Not a parameter.
 DESIGN = "cs_amp"
-
-#: PyGMID ``.mat`` tables, relative to the repo root. Read-only.
 LUT_DIR = "lookup_tables/sky130_lookup"
 
-#: gm/ID sweep, S/A. 23 stays inside what sky130A's nfet tables reach, so
-#: PyGMID is never asked to extrapolate.
 GMID_MIN, GMID_MAX, GMID_POINTS = 3.0, 23.0, 120
-
-#: The channel lengths sky130A was swept at, um. L is a discrete axis of the
-#: table, so these are the only values that can be looked up.
 DEFAULT_LENGTHS = [0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.3, 0.4,
                    0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 2.0, 3.0]
-
-#: Drain-source bias, V. Default is mid-rail for sky130A's 1.8 V supply. The
-#: table sweeps 0 to 1.8, both ends excluded: at 0 the device is not in
-#: saturation at all, and 1.8 leaves the stage no headroom.
 DEFAULT_VDS, VDS_MIN, VDS_MAX = 0.9, 0.0, 1.8
-
-#: Source-bulk bias, V, for devices whose bulk is not tied to their source.
-#: The table's own back-bias grid runs 0 to 0.4.
 DEFAULT_VSB, VSB_MIN, VSB_MAX = 0.0, 0.0, 0.4
+FT_OVER_GBW = 10.0
 
-#: Source and bulk pin positions relative to a device's placement origin, from
-#: the PDK symbols. Fixed per device type, so they are constants rather than
-#: something to read at run time:
-#: ``grep '^B 5' $PDK_ROOT/sky130A/libs.tech/xschem/sky130_fd_pr/<model>.sym``
+#: Source and bulk pin offsets from the PDK symbols, per device type.
 PIN_OFFSETS = {
     "nfet_01v8":     {"S": (20.0, 30.0), "B": (20.0, 0.0)},
     "nfet_01v8_lvt": {"S": (20.0, 30.0), "B": (20.0, 0.0)},
@@ -62,9 +40,6 @@ _WIRE = re.compile(r"^N\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+\{lab=([^}]*)\}", re.M
 _PLACED = re.compile(
     r"^C \{[^}]*?([\w]+)\.sym\}\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+\{name=(\w+)", re.M
 )
-
-#: fT must clear this multiple of the gain-bandwidth spec.
-FT_OVER_GBW = 10.0
 
 
 class SizingError(RuntimeError):
@@ -80,8 +55,6 @@ class Device:
     table: Path
     length_var: str | None
     gmid_var: str | None
-    #: back-bias this device actually sees: 0 when the drawing ties its bulk to
-    #: its source, otherwise whatever the caller asked for
     vsb: float = DEFAULT_VSB
     source_bulk_tied: bool = True
 
@@ -91,8 +64,8 @@ class Specs:
     """What ``config.yaml`` asks for: the devices, the floors, the bias."""
 
     devices: list[Device]
-    av0_min: float | None       # gain_db as a magnitude
-    ft_min_ghz: float | None    # FT_OVER_GBW x gbw_mhz
+    av0_min: float | None
+    ft_min_ghz: float | None
     gain_db: float | None
     gbw_mhz: float | None
     vds: float
@@ -115,8 +88,7 @@ class Specs:
 
 @dataclass(frozen=True)
 class VarRange:
-    """One feasible design point: a length and the gm/ID span that works with
-    it, named by the circuit's own optimization variables."""
+    """One feasible design point: a length and the gm/ID span that works."""
 
     device: str
     model: str
@@ -134,7 +106,6 @@ class VarRange:
 
     @property
     def gmid(self) -> tuple[float, float]:
-        """The gm/ID span, for anything that takes bounds."""
         return self.gmid_lo, self.gmid_hi
 
     def __str__(self) -> str:
@@ -147,15 +118,7 @@ class VarRange:
 
 
 def source_bulk_tied(path: Path) -> dict[str, bool]:
-    """Which devices have source and bulk on one net, read off the drawing.
-
-    Xschem connectivity is geometric: a pin sits on the net of the wire whose
-    endpoint it coincides with, and wires are split at T-junctions so a pin
-    always meets an endpoint rather than the middle of a segment. Placement
-    gives the origin, ``flip`` mirrors in x and ``rot`` turns 90 degrees at a
-    time. Auto-named nets are written ``#net1`` here and ``net1`` in a netlist,
-    so the prefix goes before comparing.
-    """
+    """Which devices have source and bulk on one net, read off the drawing."""
     text = path.read_text(encoding="utf-8")
     wires = [(float(a), float(b), float(c), float(d), lab.lstrip("#"))
              for a, b, c, d, lab in _WIRE.findall(text)]
@@ -170,7 +133,7 @@ def source_bulk_tied(path: Path) -> dict[str, bool]:
     tied: dict[str, bool] = {}
     for model, x, y, rot, flip, name in _PLACED.findall(text):
         if model not in PIN_OFFSETS:
-            continue  # not a transistor, or a type with no pin geometry yet
+            continue
         ox, oy, rot, flip = float(x), float(y), int(rot), int(flip)
         nets = {}
         for pin, (dx, dy) in PIN_OFFSETS[model].items():
@@ -214,8 +177,6 @@ def read_specs(vds: float | None = None, vsb: float | None = None) -> Specs:
             f"({VSB_MIN:g} to {VSB_MAX:g} V)"
         )
 
-    # A var reaching an instance's 'gmid' marks it as one to size; failing
-    # that, every device in the drawing.
     gmid_of = topology.vars_driving("gmid")
     length_of = topology.vars_driving("L")
     tied = source_bulk_tied(folder / f"{DESIGN}.sch")
@@ -232,7 +193,6 @@ def read_specs(vds: float | None = None, vsb: float | None = None) -> Specs:
                 f"no pin geometry for {instance}'s symbol ({model}); "
                 f"add it to PIN_OFFSETS"
             )
-        # A bulk tied to its own source has no back bias, whatever was asked for
         devices.append(Device(instance, model, table,
                               length_of.get(instance), gmid_of.get(instance),
                               0.0 if tied[instance] else vsb, tied[instance]))
@@ -244,7 +204,6 @@ def read_specs(vds: float | None = None, vsb: float | None = None) -> Specs:
     return Specs(
         devices=devices,
         av0_min=None if gain_db is None else 10 ** (float(gain_db) / 20),
-        # gbw_mhz is MHz and fT is worked in GHz
         ft_min_ghz=None if gbw_mhz is None else FT_OVER_GBW * float(gbw_mhz) / 1e3,
         gain_db=None if gain_db is None else float(gain_db),
         gbw_mhz=None if gbw_mhz is None else float(gbw_mhz),
@@ -254,8 +213,7 @@ def read_specs(vds: float | None = None, vsb: float | None = None) -> Specs:
 
 
 def check_lengths(lengths) -> list[float]:
-    """L is a discrete axis of the table, so a length is either one the PDK was
-    swept at or it cannot be looked up at all. Order is the caller's."""
+    """Reject any length the PDK was not swept at. Order is the caller's."""
     values = [float(v) for v in lengths]
     stray = [v for v in values
              if not any(abs(g - v) < 1e-9 for g in DEFAULT_LENGTHS)]
@@ -278,11 +236,11 @@ def feasible_range(lut: Lookup, device: Device, length: float,
         vgs = np.asarray(lut.lookupVGS(GM_ID=gmid, VDS=specs.vds,
                                        VSB=device.vsb, L=length), dtype=float)
     except ValueError:
-        return None  # PyGMID cannot invert gm/ID at this slice; see README
+        return None
     if not (av0.shape == ft_w.shape == vgs.shape == gmid.shape):
-        return None  # PyGMID returned [] rather than a curve
+        return None
 
-    ft = ft_w / (2 * np.pi) / 1e9  # gm/Cgg is omega_T, rad/s
+    ft = ft_w / (2 * np.pi) / 1e9  # gm/Cgg is omega_T
     with np.errstate(invalid="ignore"):
         ok = np.isfinite(av0) & np.isfinite(ft) & (av0 > 0) & (ft > 0)
         if specs.av0_min is not None:
@@ -301,13 +259,7 @@ def main(
     vsb: float | None = None,
     verbose: bool = False,
 ) -> list[VarRange]:
-    """Screen cs_amp against its specs; return the feasible gm/ID range per
-    channel length.
-
-    *lengths* must come from ``DEFAULT_LENGTHS`` -- L is a discrete axis of
-    the table. *vds*/*vsb* must be inside what the table covers. An empty list
-    means nothing survives -- an answer about the circuit, not a failure.
-    """
+    """Feasible gm/ID range per channel length. Empty means none survive."""
     lengths = check_lengths(lengths)
     specs = read_specs(vds, vsb)
     if verbose:
