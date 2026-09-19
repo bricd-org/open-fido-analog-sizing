@@ -5,23 +5,24 @@ data. This keeps the pictures, and imports the screening from there rather than
 carrying a second copy of it: the gm/ID cap, the discrete-L check, the bias
 bounds and the VSB read off the drawing all come from that module.
 
-Six charts per sized device, each narrowing the picture further:
+Six charts per sized device, each narrowing the picture further. They are
+numbered in the filename because that order is not the alphabetical one:
 
-``curves``     the raw design space, every length the table carries.
-``limits``     the same, plus the two floors the circuit's specs impose --
-               fT above ``FT_OVER_GBW`` x its gbw spec (green) and Av0 above
-               its gain spec as a magnitude (purple).
-``feasible``   only the lengths that clear both floors at one and the same
-               gm/ID. The rest stay in the legend with no line beside them.
-``segments``   those same lengths with the floor lines taken away and each
-               curve cut at its own floor instead, so only the part that
-               satisfies it is drawn.
-``power``      the segments chart plus the power budget, as a line (amber).
-``viable``     the same again, but with both curves cut to the gm/ID where
-               every constraint holds at once -- gain, speed and budget. On
-               ``segments`` and ``power`` each family is cut at its own floor,
-               so the two end at different gm/ID; here they share one mask, so
-               whatever is left is a bias the finished stage could really use.
+1 ``curves``     the raw design space, every length the table carries.
+2 ``limits``     the same, plus the two floors the circuit's specs impose --
+                 fT above ``FT_OVER_GBW`` x its gbw spec (green) and Av0 above
+                 its gain spec as a magnitude (purple).
+3 ``feasible``   only the lengths that clear both floors at one and the same
+                 gm/ID. The rest stay in the legend with no line beside them.
+4 ``segments``   those same lengths with the floor lines taken away and each
+                 curve cut at its own floor instead, so only the part that
+                 satisfies it is drawn.
+5 ``power``      the segments chart plus the power budget, as a line (black).
+6 ``viable``     the same again, but with both curves cut to the gm/ID where
+                 every constraint holds at once -- gain, speed and budget. On
+                 ``segments`` and ``power`` each family is cut at its own
+                 floor, so the two end at different gm/ID; here they share one
+                 mask, so whatever is left is a bias the stage could use.
 
 The power budget is a third constraint, and unlike the other two it does not
 sit at a fixed height. Spending ``VDD * ID`` has to stay inside the ``power_uw``
@@ -69,7 +70,7 @@ from cs_amp_inverse import (  # noqa: E402
 )
 from cs_amp_forward import si_float  # noqa: E402
 
-#: Charts go to ``<PLOT_DIR>/<circuit>_<chart>.png``. See :func:`chart_path`.
+#: Charts go to ``<PLOT_DIR>/<circuit>_<n>_<chart>.png``. See :func:`chart_path`.
 PLOT_DIR = "gmid_scripts/archive/plots"
 
 #: One colour family per quantity, sampled light-to-dark across the lengths.
@@ -281,6 +282,36 @@ def _shades(name: str, count: int):
     return [cmap(s) for s in np.linspace(SHADE_LO, SHADE_HI, count)]
 
 
+def _stack_legends(fig, ax, sections, *, x=1.04, top=1.0, gap=0.035):
+    """Stack legend boxes down the right margin, each at its natural width.
+
+    They share a left edge; a box is only as wide as its own longest label.
+    What needs measuring is the vertical: a gap guessed from the row count
+    drifts every time the rows change -- and they do, since the floor entries
+    appear only on some charts. So the boxes are drawn once, then each is hung
+    from the real height of the one above it.
+
+    *sections* is ``(handles, labels, kwargs)`` per box, top to bottom.
+
+    They go on the *figure*, not the axes: ``Axes.add_artist`` clips what it
+    is given to the axes patch, and these boxes sit outside it.
+    """
+    common = dict(loc="upper left", bbox_transform=ax.transAxes,
+                  fontsize=8, frameon=True, borderaxespad=0.0)
+    legends = [fig.legend(handles, labels, bbox_to_anchor=(x, top),
+                          **common, **kw) for handles, labels, kw in sections]
+
+    fig.canvas.draw()
+    to_axes = ax.transAxes.inverted()
+    heights = [lg.get_window_extent().transformed(to_axes).height
+               for lg in legends]
+    y = top
+    for legend, height in zip(legends, heights):
+        legend.set_bbox_to_anchor((x, y), transform=ax.transAxes)
+        y -= height + gap
+    return legends
+
+
 def _include(axis, value: float | None) -> None:
     """Widen a log axis so *value* sits inside it, with a little headroom."""
     if value is None or value <= 0:
@@ -293,10 +324,16 @@ def _include(axis, value: float | None) -> None:
 
 
 def chart_path(specs: Specs, device: Device, kind: str) -> Path:
-    """``<PLOT_DIR>/<circuit>_<chart>.png``, with the instance only when the
-    circuit sizes more than one device."""
+    """``<PLOT_DIR>/<circuit>_<n>_<chart>.png``, with the instance only when
+    the circuit sizes more than one device.
+
+    The number is the chart's place in :data:`CHARTS`. Each chart narrows the
+    one before it, and that order is not the alphabetical one, so without the
+    number a directory listing shuffles them out of the sequence that makes
+    them readable.
+    """
     stem = DESIGN if len(specs.devices) == 1 else f"{DESIGN}_{device.instance}"
-    return get_config().resolve(PLOT_DIR) / f"{stem}_{kind}.png"
+    return get_config().resolve(PLOT_DIR) / f"{stem}_{CHARTS.index(kind) + 1}_{kind}.png"
 
 
 def plot_chart(
@@ -353,11 +390,11 @@ def plot_chart(
     av_shades = _shades(AV0_CMAP, len(curves))
     ft_shades = _shades(FT_CMAP, len(curves))
 
-    fig, ax_av = plt.subplots(figsize=(7.4, 4.8))
-    ax_ft = ax_av.twinx()
-    for axis in (ax_av, ax_ft):
-        axis.set_yscale("log")
-    ax_ft.grid(False)  # one grid only; two log grids on top of each other is soup
+    # Both quantities share one log axis. They carry different units, so the
+    # axis cannot be labelled with either one alone -- what separates them is
+    # the colour family and the dash, which the legend spells out.
+    fig, ax = plt.subplots(figsize=(7.4, 4.8))
+    ax.set_yscale("log")
 
     for i in sorted(drawn):
         curve = curves[i]
@@ -367,21 +404,15 @@ def plot_chart(
             av0, ft = curve.above(specs)
         else:
             av0, ft = curve.av0, curve.ft
-        ax_av.plot(curve.gmid, av0, color=av_shades[i], linewidth=1.5,
-                   solid_capstyle="round")
-        ax_ft.plot(curve.gmid, ft, color=ft_shades[i], linewidth=1.5,
-                   linestyle="--", dash_capstyle="round")
+        ax.plot(curve.gmid, av0, color=av_shades[i], linewidth=1.5,
+                solid_capstyle="round")
+        ax.plot(curve.gmid, ft, color=ft_shades[i], linewidth=1.5,
+                linestyle="--", dash_capstyle="round")
 
     av_base, ft_base = av_shades[-1], ft_shades[-1]
-    ax_av.set_xlabel(r"$g_m/I_D$   (S/A)")
-    ax_av.set_ylabel(r"intrinsic gain   $A_{v0} = g_m/g_{ds}$   (V/V)", color=av_base)
-    ax_ft.set_ylabel(r"transit frequency   $f_T = g_m/2\pi C_{gg}$   (GHz)",
-                     color=ft_base)
-    ax_av.tick_params(axis="y", which="both", colors=av_base)
-    ax_ft.tick_params(axis="y", which="both", colors=ft_base)
-    ax_av.spines["left"].set_color(av_base)
-    ax_ft.spines["right"].set_color(ft_base)
-    ax_av.set_xlim(GMID_MIN, GMID_MAX)
+    ax.set_xlabel(r"$g_m/I_D$   (S/A)")
+    ax.set_ylabel(r"$A_{v0}$  (V/V)      and      $f_T$  (GHz)")
+    ax.set_xlim(GMID_MIN, GMID_MAX)
     position = f"{specs.devices.index(device) + 1} of {len(specs.devices)}"
     note = _chart_note(kind, specs)
     if kind == "power":
@@ -389,7 +420,7 @@ def plot_chart(
     elif kind == "viable":
         note = (f"only gm/ID meeting {floors(specs)} "
                 f"and {budget.power_uw:g} uW together")
-    ax_av.set_title(
+    ax.set_title(
         f"{DESIGN}  --  {device.instance} ({device.model}), sized device {position}"
         + (f"  --  {note}" if note else "")
         + f"\nVDS = {specs.vds:.2f} V,  VSB = {device.vsb:.2f} V,  "
@@ -399,21 +430,21 @@ def plot_chart(
 
     floor_handles: list[Line2D] = []
     if show_limits:
-        # Each floor belongs to its own axis, so each is drawn on that axis --
-        # the twin pair share an x but nothing else.
-        _include(ax_av, specs.av0_min)
-        _include(ax_ft, specs.ft_min_ghz)
+        # Both floors are heights on the one axis now, and both have to fit
+        # inside it -- a floor drawn outside the frame says nothing.
+        _include(ax, specs.av0_min)
+        _include(ax, specs.ft_min_ghz)
         if specs.ft_min_ghz is not None:
-            ax_ft.axhline(specs.ft_min_ghz, color=FT_LIMIT_COLOUR, linewidth=1.6,
-                          linestyle=LIMIT_DASH, zorder=4)
+            ax.axhline(specs.ft_min_ghz, color=FT_LIMIT_COLOUR, linewidth=1.6,
+                       linestyle=LIMIT_DASH, zorder=4)
             floor_handles.append(Line2D(
                 [], [], color=FT_LIMIT_COLOUR, linewidth=1.6, linestyle=LIMIT_DASH,
                 label=rf"$f_T \geq$ {specs.ft_min_ghz:.4g} GHz "
                       rf"({FT_OVER_GBW:g}$\times$ GBW)",
             ))
         if specs.av0_min is not None:
-            ax_av.axhline(specs.av0_min, color=AV0_LIMIT_COLOUR, linewidth=1.6,
-                          linestyle=LIMIT_DASH, zorder=4)
+            ax.axhline(specs.av0_min, color=AV0_LIMIT_COLOUR, linewidth=1.6,
+                       linestyle=LIMIT_DASH, zorder=4)
             floor_handles.append(Line2D(
                 [], [], color=AV0_LIMIT_COLOUR, linewidth=1.6, linestyle=LIMIT_DASH,
                 label=rf"$A_{{v0}} \geq$ {specs.av0_min:.4g} "
@@ -421,30 +452,33 @@ def plot_chart(
             ))
 
     if draw_budget:
-        # The budget is a slope on the fT axis, not a height: the line marks
-        # where VDD*ID exactly equals power_uw, and usable designs sit below it.
+        # The budget is a slope in fT, not a height: the line marks where
+        # VDD*ID exactly equals power_uw, and usable designs sit below it. It
+        # bounds fT only -- it says nothing about the Av0 curves sharing the axis.
         span = np.linspace(GMID_MIN, GMID_MAX, 64)
-        ax_ft.plot(span, budget.ft_ghz(span), color=POWER_COLOUR, linewidth=1.6,
-                   linestyle=LIMIT_DASH, zorder=4)
+        ax.plot(span, budget.ft_ghz(span), color=POWER_COLOUR, linewidth=1.6,
+                linestyle=LIMIT_DASH, zorder=4)
         floor_handles.append(Line2D([], [], color=POWER_COLOUR, linewidth=1.6,
                                     linestyle=LIMIT_DASH, label=budget.label))
         # Where it crosses the fT floor is the least gm/ID that can meet both.
         if specs.ft_min_ghz is not None:
             corner = budget.gmid_at(specs.ft_min_ghz)
             if GMID_MIN < corner < GMID_MAX:
-                ax_ft.plot([corner], [specs.ft_min_ghz], marker="o", markersize=5,
-                           color=POWER_COLOUR, zorder=5)
-                ax_ft.annotate(
+                ax.plot([corner], [specs.ft_min_ghz], marker="o", markersize=5,
+                        color=POWER_COLOUR, zorder=5)
+                ax.annotate(
                     f"$g_m/I_D \\geq$ {corner:.2f}", xy=(corner, specs.ft_min_ghz),
                     xytext=(6, -12), textcoords="offset points",
                     fontsize=7, color=POWER_COLOUR,
                 )
 
+    # With one axis for both, the legend is the only place the units are
+    # stated, so each quantity carries its own here.
     quantities = [
         Line2D([], [], color=av_base, linewidth=1.8,
-               label=r"$A_{v0} = g_m/g_{ds}$  (left)"),
+               label=r"$A_{v0} = g_m/g_{ds}$   (V/V)"),
         Line2D([], [], color=ft_base, linewidth=1.8, linestyle="--",
-               label=r"$f_T = g_m/2\pi C_{gg}$  (right)"),
+               label=r"$f_T = g_m/2\pi C_{gg}$   (GHz)"),
         *floor_handles,
     ]
     # A length left out of the feasible chart keeps its legend row but loses its
@@ -462,20 +496,14 @@ def plot_chart(
     # Legends outside the axes: Av0 rises to the right and fT falls, so every
     # corner inside the frame is occupied by one family or the other.
     fig.subplots_adjust(right=0.78)
-    legend = fig.legend(handles=quantities, loc="upper left",
-                        bbox_to_anchor=(1.14, 1.0), bbox_transform=ax_ft.transAxes,
-                        fontsize=8, frameon=True, borderaxespad=0.0)
-    fig.add_artist(legend)
-    lengths_legend = fig.legend(
-        [handles for _, handles, _ in rows],
-        [label for label, _, _ in rows],
-        loc="upper left", bbox_to_anchor=(1.14, 1.0 - 0.085 * len(quantities)),
-        bbox_transform=ax_ft.transAxes, fontsize=8,
-        title=r"$L$  ($\mu$m)", title_fontsize=8, frameon=True,
-        borderaxespad=0.0, handlelength=2.6,
-        ncol=1 + len(rows) // 18,
-        handler_map={tuple: HandlerTuple(ndivide=None, pad=0.35)},
-    )
+    _, lengths_legend = _stack_legends(fig, ax, [
+        (quantities, [handle.get_label() for handle in quantities], {}),
+        ([handles for _, handles, _ in rows],
+         [label for label, _, _ in rows],
+         dict(title=r"$L$  ($\mu$m)", title_fontsize=8, handlelength=2.6,
+              ncol=1 + len(rows) // 18,
+              handler_map={tuple: HandlerTuple(ndivide=None, pad=0.35)})),
+    ])
     for text, (_, _, kept) in zip(lengths_legend.get_texts(), rows):
         if not kept:
             text.set_color("0.55")
@@ -534,7 +562,7 @@ def main(argv: list[str] | None = None) -> int:
                              "source-tied bulk whatever is asked)")
     parser.add_argument("-o", "--out", type=Path, default=None,
                         help="output PNG; needs a single device and a single "
-                             f"--chart (default: {PLOT_DIR}/<circuit>_<chart>.png)")
+                             f"--chart (default: {PLOT_DIR}/<circuit>_<n>_<chart>.png)")
     parser.add_argument("--show", action="store_true", help="also open the figure")
     args = parser.parse_args(argv)
 
