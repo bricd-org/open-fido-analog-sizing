@@ -1,7 +1,7 @@
-"""gm/ID forward pass for cs_amp: (gm/ID, L) in, gain and GBW out.
+"""gm/ID forward pass for cs_amp: (gm/ID, L, ID) in, gain, GBW and power out.
 
 Reports what a choice gives; it does not read the circuit's specs. The command
-line names its two inputs after the circuit's own ``vars``. See ../README.md.
+line names its three inputs after the circuit's own ``vars``. See ../README.md.
 """
 
 from __future__ import annotations
@@ -44,78 +44,140 @@ def si_float(value: object) -> float | None:
     return base * _SI.get(suffix[:1], 1.0)
 
 
+def si_arg(text: str) -> float:
+    """``si_float`` as an argparse type, so ``--ib1 100u`` reads like the .sch."""
+    value = si_float(text)
+    if value is None:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number")
+    return value
+
+
 @dataclass(frozen=True)
 class Operating:
-    """What one (gm/ID, L) choice gives, and what it costs."""
+    """What one (gm/ID, L, ID) choice gives, and what it costs."""
 
     gmid: float
     length_um: float
+    id_a: float
     gain_db: float
     gbw_mhz: float
+    power_uw: float
     av0: float
     gm_s: float
-    id_a: float
     w_um: float
     vgs_v: float
+    #: the circuit's own names for the three inputs, from config.yaml's vars
+    gmid_var: str | None = None
+    length_var: str | None = None
+    current_var: str | None = None
 
     def __str__(self) -> str:
-        return (f"gm/ID {self.gmid:g} S/A, L {self.length_um:g} um\n"
+        return (f"{self.gmid_var or 'gm/ID'} {self.gmid:g} S/A, "
+                f"{self.length_var or 'L'} {self.length_um:g} um, "
+                f"{self.current_var or 'ID'} {self.id_a * 1e6:g} uA\n"
                 f"  gain_db   {self.gain_db:8.2f} dB\n"
                 f"  gbw_mhz   {self.gbw_mhz:8.2f} MHz\n"
+                f"  power_uw  {self.power_uw:8.2f} uW\n"
                 f"  Av0       {self.av0:8.2f} V/V\n"
                 f"  gm        {self.gm_s * 1e3:8.3f} mS\n"
-                f"  ID        {self.id_a * 1e6:8.1f} uA\n"
                 f"  W         {self.w_um:8.3f} um\n"
                 f"  VGS       {self.vgs_v:8.4f} V")
 
 
-def bias_current(folder) -> float:
-    """The drain current: the ``value`` on the circuit's own current source."""
+@dataclass(frozen=True)
+class Bias:
+    """The drain current: which source sets it, and which var turns it."""
+
+    instance: str
+    var: str | None
+    drawn_a: float
+
+    @property
+    def name(self) -> str:
+        """What to call the current, on the command line and in errors."""
+        return self.var or "id"
+
+
+def read_bias(folder, topology: TopologyConfig) -> Bias:
+    """The circuit's current source, named by the var that drives it.
+
+    A current-source load sets the drain current directly, so ID is a variable
+    of the circuit exactly as L and gm/ID are: ``config.yaml`` names it, and
+    the ``value`` drawn on the source is only its default.
+    """
     schematic = Schematic(folder / f"{DESIGN}.sch")
-    sources = [i for i in schematic.instances
-               if not i.is_device and i.get("value") is not None]
-    if len(sources) != 1:
+    sources = {i.name: i for i in schematic.instances
+               if not i.is_device and i.get("value") is not None}
+
+    driving = topology.vars_driving("value")
+    for instance, var in driving.items():
+        if instance not in sources:
+            raise SizingError(
+                f"{DESIGN}: var {var!r} drives {instance}.value, but "
+                f"{DESIGN}.sch has no bias source {instance!r}"
+            )
+    if len(driving) > 1:
+        raise SizingError(
+            f"{DESIGN}: vars drive {len(driving)} bias sources "
+            f"({', '.join(sorted(driving))}); the forward pass sizes one stage"
+        )
+
+    if driving:
+        instance, var = next(iter(driving.items()))
+    elif len(sources) == 1:
+        instance, var = next(iter(sources)), None
+    else:
         raise SizingError(
             f"{DESIGN}.sch has {len(sources)} bias sources "
-            f"({', '.join(i.name for i in sources) or 'none'}); "
-            f"give the drain current with --id"
+            f"({', '.join(sorted(sources)) or 'none'}) and config.yaml names "
+            f"none of them in vars; give the drain current with --id"
         )
-    current = si_float(sources[0].get("value"))
-    if current is None or current <= 0:
+
+    drawn = si_float(sources[instance].get("value"))
+    if drawn is None or drawn <= 0:
         raise SizingError(
-            f"{sources[0].name} has a non-numeric value "
-            f"{sources[0].get('value')!r}; give the drain current with --id"
+            f"{instance} has a non-numeric value "
+            f"{sources[instance].get('value')!r}; "
+            f"give the drain current with --{var or 'id'}"
         )
-    return current
+    return Bias(instance, var, drawn)
 
 
 def main(
     gmid: float,
     length: float,
     *,
-    drain_current: float | None = None,
+    current: float | None = None,
     vds: float | None = None,
     vsb: float | None = None,
 ) -> Operating:
-    """Gain and gain-bandwidth for one (gm/ID, L) choice."""
+    """Gain, gain-bandwidth and power for one (gm/ID, L, ID) choice."""
     length = check_lengths([length])[0]
     specs = read_specs(vds, vsb)
     device = specs.devices[0]
 
     folder = get_config().input_dir / DESIGN
-    current = bias_current(folder) if drain_current is None else float(drain_current)
-    if current <= 0:
-        raise SizingError(f"drain current must be positive, got {current:g} A")
+    topology = TopologyConfig.load(folder / "config.yaml")
+    bias = read_bias(folder, topology)
+    current = bias.drawn_a if current is None else float(current)
+    if not (math.isfinite(current) and current > 0):
+        raise SizingError(
+            f"{bias.name} must be a positive current, got {current:g} A"
+        )
 
-    load_f = si_float(TopologyConfig.load(folder / "config.yaml").conditions.get("CL_F"))
+    load_f = si_float(topology.conditions.get("CL_F"))
+    vdd = si_float(topology.conditions.get("VDD_V"))
     if not load_f:
         raise SizingError(f"{DESIGN}: conditions have no numeric CL_F")
+    if not vdd:
+        raise SizingError(f"{DESIGN}: conditions have no numeric VDD_V")
 
     lut = Lookup(str(device.table))
     where = dict(VDS=specs.vds, VSB=device.vsb, L=length)
     av0 = float(np.asarray(lut.lookup("GM_GDS", GM_ID=gmid, **where), dtype=float))
     id_w = float(np.asarray(lut.lookup("ID_W", GM_ID=gmid, **where), dtype=float))
     vgs = float(np.asarray(lut.lookupVGS(GM_ID=gmid, **where), dtype=float))
+    gm_cdd = float(np.asarray(lut.lookup("GM_CDD", GM_ID=gmid, **where), dtype=float))
     if not (math.isfinite(av0) and av0 > 0 and math.isfinite(id_w) and id_w > 0):
         raise SizingError(
             f"the table has no usable answer at gm/ID = {gmid:g} S/A, "
@@ -124,26 +186,34 @@ def main(
 
     gm = gmid * current
     gain_db = 20.0 * math.log10(av0)   # ideal load: the stage gain is Av0
-    gbw_mhz = gm / (2.0 * math.pi * load_f) / 1e6
+    load_self = gm / gm_cdd            # the device's own drain capacitance
+    gbw_mhz = gm / (2.0 * math.pi * (load_f + load_self)) / 1e6
+    power_uw = vdd * current * 1e6     # the source draws ID off the supply
 
     return Operating(
-        gmid=float(gmid), length_um=length,
+        gmid=float(gmid), length_um=length, id_a=round(current, 12),
         gain_db=round(gain_db, 4), gbw_mhz=round(gbw_mhz, 4),
+        power_uw=round(power_uw, 4),
         av0=round(av0, 4), gm_s=round(gm, 9),
-        id_a=round(current, 12), w_um=round(current / id_w, 4),
-        vgs_v=round(vgs, 4),
+        w_um=round(current / id_w, 4), vgs_v=round(vgs, 4),
+        gmid_var=device.gmid_var, length_var=device.length_var,
+        current_var=bias.var,
     )
 
 
 def _cli(argv: list[str] | None = None) -> int:
-    # The two flags carry the circuit's own variable names, so the command line
+    # The flags carry the circuit's own variable names, so the command line
     # speaks the same vocabulary as config.yaml and the inverse script's rows.
+    gmid_flag, length_flag, current_flag = "gmid", "length", "id"
     try:
         device = read_specs().devices[0]
-        gmid_flag = device.gmid_var or "gmid"
-        length_flag = device.length_var or "length"
+        folder = get_config().input_dir / DESIGN
+        bias = read_bias(folder, TopologyConfig.load(folder / "config.yaml"))
+        gmid_flag = device.gmid_var or gmid_flag
+        length_flag = device.length_var or length_flag
+        current_flag = bias.name
     except (SizingError, ConnectorError):
-        gmid_flag, length_flag = "gmid", "length"  # main() reports why below
+        pass  # keep the generic names; main() reports why below
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(f"--{gmid_flag}", dest="gmid", type=float, required=True,
@@ -153,9 +223,9 @@ def _cli(argv: list[str] | None = None) -> int:
                         metavar=length_flag.upper(),
                         help="channel length, um, from: "
                              + ", ".join(format(g, "g") for g in DEFAULT_LENGTHS))
-    parser.add_argument("--id", dest="drain_current", type=float, default=None,
-                        help="drain current, A (default: the circuit's own "
-                             "current source)")
+    parser.add_argument(f"--{current_flag}", dest="current", type=si_arg,
+                        required=True, metavar=current_flag.upper(),
+                        help="drain current, A, SPICE notation allowed")
     parser.add_argument("--vds", type=float, default=None,
                         help=f"drain-source bias, V (default: {DEFAULT_VDS:g})")
     parser.add_argument("--vsb", type=float, default=None,
@@ -164,7 +234,7 @@ def _cli(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        print(main(args.gmid, args.length, drain_current=args.drain_current,
+        print(main(args.gmid, args.length, current=args.current,
                    vds=args.vds, vsb=args.vsb))
     except (SizingError, ConnectorError) as exc:
         print(f"error: {exc}", file=sys.stderr)

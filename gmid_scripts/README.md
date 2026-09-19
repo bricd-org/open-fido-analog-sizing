@@ -212,42 +212,69 @@ topology or a model with no lookup table, raise `SizingError`.
 
 ## The forward direction
 
-`<topology>_forward.py` runs the other way: give it a gm/ID and a length and it
-returns what they buy. No search, one lookup per quantity and some arithmetic.
+`<topology>_forward.py` runs the other way: give it a gm/ID, a length and a
+drain current and it returns what they buy. No search, one lookup per quantity
+and some arithmetic.
 
 ```python
 from cs_amp_forward import main
-r = main(gmid=10.0, length=0.5)
-print(r.gain_db, r.gbw_mhz)
+r = main(gmid=10.0, length=0.5, current=100e-6)
+print(r.gain_db, r.gbw_mhz, r.power_uw)
 ```
 
-On the command line the two inputs are named after the circuit's own `vars`,
+On the command line the three inputs are named after the circuit's own `vars`,
 so it asks for the same things the inverse script hands back:
 
 ```bash
-python cs_amp_forward.py --gmid1 9.0504 --l1 0.17
+python cs_amp_forward.py --gmid1 9.0504 --l1 0.17 --ib1 100u
 ```
 
 The flags are derived from `config.yaml` at startup, so a topology whose
 variables are called something else gets those names instead; one that declares
-no `vars` falls back to `--gmid` and `--length`. The Python signature keeps the
-generic `gmid=` / `length=` either way, since a library API should not change
-shape with the circuit it is pointed at.
-
-For a stage with an ideal current-source load the drain current is set by that
-source, which is what makes the arithmetic short:
+no `vars` falls back to `--gmid`, `--length` and `--id`. The Python signature
+keeps the generic `gmid=` / `length=` / `current=` either way, since a library
+API should not change shape with the circuit it is pointed at. The names it was
+given come back on the result as `gmid_var` / `length_var` / `current_var`, so
+a caller can map the answer onto the same variables it set.
 
 | output | from |
 | --- | --- |
 | `gain_db` | `20*log10(Av0)`, `Av0 = lookup('GM_GDS', GM_ID=..., L=...)` |
-| `gbw_mhz` | `gm / (2*pi*CL)`, with `gm = (gm/ID) * ID` and `CL` from `conditions` |
+| `gbw_mhz` | `gm / (2*pi*(CL + Cdd))`, with `gm = (gm/ID) * ID`, `CL` from `conditions` and `Cdd = gm / lookup('GM_CDD', ...)` |
+| `power_uw` | `VDD * ID`, `VDD` from `conditions` |
 | `w_um` | `ID / lookup('ID_W', ...)` — the width to draw |
 | `vgs_v` | `lookupVGS(GM_ID=...)` — the gate bias it needs |
 
-ID is the drain current. A current-source load sets it directly, so it is read
-off the `value` of the circuit's own source — only an unambiguous single source
-is taken, and anything else has to be given with `--id`. `gm/ID` is in S/A, so
-`gm = (gm/ID) * ID` comes out in siemens with no scaling.
+`gm/ID` is in S/A, so `gm = (gm/ID) * ID` comes out in siemens with no scaling.
+
+The load's own drain capacitance is in the GBW because it is not small: at
+1 mA a 0.5 µm device carries a few hundred fF against a 1 pF load, and leaving
+it out overstates GBW by that ratio.
+
+### The drain current is a variable too
+
+A current-source load sets the drain current directly, so ID is a knob of the
+circuit exactly as L and gm/ID are — and `config.yaml` names it the same way:
+
+```yaml
+vars:
+  ib1: [I0.value]
+```
+
+That var is what the `--ib1` flag is called after, and the flag is **required**,
+like `--gmid1` and `--l1`: all three variables are stated, none inferred. The
+`value` drawn on `I0` is a starting point for a search, not something the
+command line quietly falls back on — omitting it would hand you the drawn 1 mA,
+five times over the 360 µW budget, without saying so. The Python API still
+takes the drawn value when `current=None`, which is where a default belongs.
+
+If the var names a source the drawing does not have, the script says so rather
+than falling back — a variable that reaches nothing is a config error, not a
+default. With no var naming one, an unambiguous single source in the drawing is
+still taken, and the flag keeps its generic name `--id`.
+
+Currents are accepted in SPICE notation, so `--ib1 100u` and `--ib1 100e-6`
+both work and the flag reads the way the schematic writes it.
 
 It shares `check_lengths` and the bias handling with the inverse script, so L
 is still discrete and VSB still comes from the drawing. It does **not** read
@@ -265,15 +292,15 @@ that to hold.
 
 Both directions cut the tables at one VDS, and the finished circuit settles
 wherever its bias puts it — which need not be the slice you asked for. For the
-shipped `cs_amp`, sized at gm/ID 6.75 and L = 0.5 µm:
+shipped `cs_amp`, sized at gm/ID 6.75, L = 0.5 µm and ID = 1 mA:
 
 | | gain_db | gbw_mhz |
 | --- | --- | --- |
-| forward at VDS = 0.9 V (mid-rail default) | 38.25 | 1074 |
-| forward at VDS = 0.367 V (where it actually sits) | 27.17 | 1074 |
+| forward at VDS = 0.9 V (mid-rail default) | 38.25 | 1036 |
+| forward at VDS = 0.367 V (where it actually sits) | 27.18 | 1024 |
 | ngspice | **25.53** | **961** |
 
-GBW is within ~12% either way, because it depends on gm, which the current
+GBW is within ~8% either way, because it depends on gm, which the current
 source fixes. Gain is off by 12.7 dB at the default slice and 1.6 dB at the
 true one, because it depends on gds, which collapses as the device approaches
 triode. `asz run <design> -t <si|di>so_amp_OP` reports `vout_v`; for a
