@@ -221,6 +221,19 @@ r = main(gmid=10.0, length=0.5)
 print(r.gain_db, r.gbw_mhz)
 ```
 
+On the command line the two inputs are named after the circuit's own `vars`,
+so it asks for the same things the inverse script hands back:
+
+```bash
+python cs_amp_forward.py --gmid1 9.0504 --l1 0.17
+```
+
+The flags are derived from `config.yaml` at startup, so a topology whose
+variables are called something else gets those names instead; one that declares
+no `vars` falls back to `--gmid` and `--length`. The Python signature keeps the
+generic `gmid=` / `length=` either way, since a library API should not change
+shape with the circuit it is pointed at.
+
 For a stage with an ideal current-source load the drain current is set by that
 source, which is what makes the arithmetic short:
 

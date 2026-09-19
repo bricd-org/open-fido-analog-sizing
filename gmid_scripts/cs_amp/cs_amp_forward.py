@@ -1,7 +1,7 @@
 """gm/ID forward pass for cs_amp: (gm/ID, L) in, gain and GBW out.
 
-Reports what a choice gives; it does not read the circuit's specs. See
-../README.md.
+Reports what a choice gives; it does not read the circuit's specs. The command
+line names its two inputs after the circuit's own ``vars``. See ../README.md.
 """
 
 from __future__ import annotations
@@ -136,10 +136,21 @@ def main(
 
 
 def _cli(argv: list[str] | None = None) -> int:
+    # The two flags carry the circuit's own variable names, so the command line
+    # speaks the same vocabulary as config.yaml and the inverse script's rows.
+    try:
+        device = read_specs().devices[0]
+        gmid_flag = device.gmid_var or "gmid"
+        length_flag = device.length_var or "length"
+    except (SizingError, ConnectorError):
+        gmid_flag, length_flag = "gmid", "length"  # main() reports why below
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--gmid", type=float, required=True,
+    parser.add_argument(f"--{gmid_flag}", dest="gmid", type=float, required=True,
+                        metavar=gmid_flag.upper(),
                         help="transconductance efficiency, S/A")
-    parser.add_argument("-L", "--length", type=float, required=True, metavar="L",
+    parser.add_argument(f"--{length_flag}", dest="length", type=float, required=True,
+                        metavar=length_flag.upper(),
                         help="channel length, um, from: "
                              + ", ".join(format(g, "g") for g in DEFAULT_LENGTHS))
     parser.add_argument("--id", dest="drain_current", type=float, default=None,
