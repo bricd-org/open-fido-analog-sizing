@@ -4,11 +4,12 @@ Reads ``<primitive>/circuit_model.spice`` and the transistor template
 ``primitives/MOSFET-ssm.spice``, and writes ``<primitive>/small_signal_model.spice``
 for ``solve.py``, in three steps:
 
-1. Every transistor (an ``M`` line: D G S B, then the model) is replaced by a
-   copy of the template, whose ports are matched to the transistor's terminals
-   by name. Each copied element is renamed ``<element>_<transistor>``, so ``C3``
-   of ``M2`` becomes ``C3_M2``, and a comment above each copy repeats the
-   transistor line it replaced.
+1. Every transistor -- an ``M`` line, or a call to a MOSFET cell the way Xschem
+   netlists sky130 devices (``XM1 d g s b sky130_fd_pr__nfet_01v8 ...``): D G S
+   B, then the model -- is replaced by a copy of the template, whose ports are
+   matched to the transistor's terminals by name. Each copied element is renamed
+   ``<element>_<transistor>``, so ``C3`` of ``M2`` becomes ``C3_M2``, and a
+   comment above each copy repeats the transistor line it replaced.
 2. Fixed voltages become small-signal ground. Supply rails (nodes named VDD,
    VSS, ...; see ``--rails``) are tied to ``GND``, and every independent DC
    voltage source is short-circuited, merging its two nodes -- into GND when
@@ -48,44 +49,15 @@ from pathlib import Path
 
 from analog_sizing.fsutil import write_text
 
+from netlist import GND, GROUND, MOSFET, RAILS, Element, Subckt, read_subckt
+
 PRIMITIVES = Path(__file__).parent
 CIRCUIT = "circuit_model.spice"
 SMALL_SIGNAL = "small_signal_model.spice"
 TEMPLATE = PRIMITIVES / "MOSFET-ssm.spice"
 
-GND = "GND"
-GROUND = {"0", "gnd"}  # SPICE's own names for ground: always ground
-RAILS = ["VDD", "VSS", "VCC", "VEE", "AVDD", "AVSS", "DVDD", "DVSS"]
-
-# Nodes each element connects. Whatever follows them (values, a model name,
-# parameters, an F/H controlling source) is carried along untouched.
-NODE_COUNT = {"M": 4, "R": 2, "C": 2, "L": 2, "V": 2, "I": 2, "E": 4, "G": 4, "F": 2, "H": 2}
-MOSFET = ("d", "g", "s", "b")  # an M line's terminals, in SPICE order
-
 # A voltage source carrying any of these is a signal, not a fixed voltage.
 SIGNAL = re.compile(r"(?i)(ac|sin|pulse|pwl|exp|sffm|am)\b")
-
-
-@dataclass
-class Element:
-    name: str
-    nodes: list[str]                               # as written
-    rest: list[str] = field(default_factory=list)  # everything after the nodes
-    origin: str = ""                               # the transistor line it came from
-
-    @property
-    def kind(self) -> str:
-        return self.name[0].upper()
-
-    def line(self) -> str:
-        return " ".join([self.name, *self.nodes, *self.rest])
-
-
-@dataclass
-class Subckt:
-    name: str
-    ports: list[str]
-    elements: list[Element] = field(default_factory=list)
 
 
 @dataclass
@@ -104,46 +76,6 @@ class Symmetry:
     def axis(self) -> set[str]:
         """The nodes the swap leaves in place: virtual grounds in differential mode."""
         return {n for n, m in self.node.items() if n == m} if self.found else set()
-
-
-def read_subckt(path: Path) -> Subckt:
-    """The one ``.subckt`` in a netlist, keeping spelling and values."""
-    lines: list[str] = []
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.split(";")[0].strip()
-        if line.startswith("+") and lines:
-            lines[-1] += " " + line[1:]
-        elif line and not line.startswith("*"):
-            lines.append(line)
-
-    found: list[Subckt] = []
-    inside = False
-    for line in lines:
-        tokens = line.split()
-        word = tokens[0].lower()
-        if word == ".subckt":
-            ports = []
-            for token in tokens[2:]:
-                if token.lower() == "params:" or "=" in token:
-                    break
-                ports.append(token)
-            found.append(Subckt(tokens[1], ports))
-            inside = True
-        elif word == ".ends":
-            inside = False
-        elif inside and not word.startswith("."):
-            name, kind = tokens[0], tokens[0][0].upper()
-            if kind not in NODE_COUNT:
-                raise SystemExit(f"{path}: {name}: unsupported element "
-                                 f"(allowed: {', '.join(NODE_COUNT)})")
-            count = NODE_COUNT[kind]
-            if len(tokens) < 1 + count + (kind in "FH"):
-                raise SystemExit(f"{path}: {name}: too few fields")
-            found[-1].elements.append(Element(name, tokens[1:1 + count], tokens[1 + count:]))
-
-    if len(found) != 1:
-        raise SystemExit(f"{path}: expected one .subckt, found {len(found)}")
-    return found[0]
 
 
 def signature(e: Element) -> tuple[str, list[str]]:

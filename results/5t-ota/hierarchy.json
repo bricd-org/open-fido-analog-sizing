@@ -1,0 +1,99 @@
+{
+  "design": "5t-ota",
+  "circuit": "topologies/5t-ota/circuit.spice",
+  "subckt": "5t_ota",
+  "root": {
+    "level": 2,
+    "instance": "X1",
+    "subckt": "differential_input_single_output_amplifier",
+    "kind": "differential-input-single-output-amplifier",
+    "ports": [
+      "VDD",
+      "VSS",
+      "Vinp",
+      "Vinn",
+      "Voutp",
+      "Iref"
+    ]
+  },
+  "levels": [
+    {
+      "level": 1,
+      "netlist": "5t-ota_level-1.spice",
+      "top": [
+        {
+          "instance": "X1",
+          "kind": "load-structure",
+          "subckt": "pmos_current_mirror_load",
+          "nodes": [
+            "VDD",
+            "net0",
+            "Voutp"
+          ]
+        },
+        {
+          "instance": "X2",
+          "kind": "gm-structure",
+          "subckt": "nmos_differential_pair",
+          "nodes": [
+            "VSS",
+            "Vinp",
+            "Vinn",
+            "net1",
+            "net0",
+            "Voutp"
+          ],
+          "inputs": [
+            "Vinp",
+            "Vinn"
+          ],
+          "outputs": [
+            "net0",
+            "Voutp"
+          ]
+        },
+        {
+          "instance": "X3",
+          "kind": "bias-structure",
+          "subckt": "nmos_current_mirror_bias",
+          "nodes": [
+            "VSS",
+            "Iref",
+            "net1"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "netlist": "5t-ota_level-2.spice",
+      "top": [
+        {
+          "instance": "X1",
+          "kind": "differential-input-single-output-amplifier",
+          "subckt": "differential_input_single_output_amplifier",
+          "nodes": [
+            "VDD",
+            "VSS",
+            "Vinp",
+            "Vinn",
+            "Voutp",
+            "Iref"
+          ],
+          "members": {
+            "X1": "load-structure",
+            "X2": "gm-structure",
+            "X3": "bias-structure"
+          },
+          "inputs": [
+            "Vinp",
+            "Vinn"
+          ],
+          "outputs": [
+            "Voutp"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -44,6 +44,10 @@ small-signal signal port the abstract model leaves out is left open. Otherwise
 ports are matched by position, as SPICE does. GND is the small-signal
 reference, and the abstract ports matched to it are the abstract one.
 
+``--write`` also saves the values, with the report's verdict and notes, to
+``abstract_values.json`` beside the models, which is where merge_models.py
+reads them from.
+
     python primitives/solve.py                                 # every primitive
     python primitives/solve.py primitives/pmos-current-mirror -v
 """
@@ -51,6 +55,7 @@ reference, and the abstract ports matched to it are the abstract one.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 import warnings
@@ -59,6 +64,8 @@ from pathlib import Path
 from typing import Callable
 
 import sympy
+
+from analog_sizing.fsutil import write_text
 
 try:
     import SymMNA
@@ -72,6 +79,7 @@ except ImportError:
 PRIMITIVES = Path(__file__).parent
 SMALL_SIGNAL = "small_signal_model.spice"
 ABSTRACT = "abstract_model.spice"
+VALUES = "abstract_values.json"
 GND = "gnd"  # where netlist-gen.py ties every fixed voltage (nodes are lower case here)
 
 s = sympy.Symbol("s")  # SymMNA's Laplace variable
@@ -362,6 +370,19 @@ def report(d: Derivation, verbose: bool = False) -> None:
     print()
 
 
+def write_values(d: Derivation) -> Path:
+    """Save the derived values beside the models, for merge_models.py."""
+    record = {
+        "small_signal_model": SMALL_SIGNAL,
+        "abstract_model": ABSTRACT,
+        "ports": dict(d.ports),
+        "exact": d.exact,
+        "notes": d.notes,
+        "values": {name: str(value) for name, value in d.values.items()},
+    }
+    return write_text(d.folder / VALUES, json.dumps(record, indent=2) + "\n")
+
+
 def primitive(arg: str) -> Path:
     """A primitive folder, given by path or by name (``nmos-diff-pair``)."""
     path = Path(arg)
@@ -379,6 +400,8 @@ def main(argv: list[str]) -> int:
                         help="primitive folders or names (default: every one here)")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="also print the small-signal port equations")
+    parser.add_argument("-w", "--write", action="store_true",
+                        help=f"also save the values to <folder>/{VALUES}")
     args = parser.parse_args(argv[1:])
 
     folders = args.folders or sorted(
@@ -387,7 +410,10 @@ def main(argv: list[str]) -> int:
     if not folders:
         raise SystemExit(f"no primitive folders found in {PRIMITIVES}")
     for folder in folders:
-        report(derive(folder), args.verbose)
+        d = derive(folder)
+        report(d, args.verbose)
+        if args.write:
+            print(f"  wrote {write_values(d)}\n")
     return 0
 
 

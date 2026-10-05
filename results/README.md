@@ -66,6 +66,41 @@ Every measured value is in the project's default unit for that quantity, which
 the key name states outright (`gbw_mhz`, `power_uw`, `vnoise_nv_rthz`) — see
 [../docs/framework.md](../docs/framework.md#units).
 
+## The primitives flow
+
+`python primitives/run.py <topology>` runs the primitives flow on a topology's
+`circuit.spice`: STEP 1, `extract-primitives.py`, finds the primitives under
+`primitives/` that it is built from, and STEP 2, `build-hierarchy.py`, groups
+them into amplifiers and the amplifiers into multi-stage ones. Each run rewrites
+these, and removes the level files an earlier, deeper hierarchy left behind:
+
+```
+results/<design>/
+    <design>_primitives.spice      the primitives it is built from: one subcircuit per
+                                   instance, holding the circuit's own transistors, sizes
+                                   and models included; every level includes it
+    <design>_level-1.spice         the circuit rebuilt from its primitives, called as X1,
+                                   X2, ... on its original nodes
+    <design>_level-2.spice         its primitives grouped into amplifiers
+    <design>_level-3.spice         its amplifiers grouped into multi-stage amplifiers, and
+    ...                            so on up to the root: one subcircuit on exactly the
+                                   circuit's ports
+    primitives.json                the connectivity: each instance's name, subcircuit,
+                                   primitive and category, the circuit transistor in each
+                                   of its roles, and the circuit node behind each port
+    hierarchy.json                 every level: each instance's type, what it groups, its
+                                   nodes, inputs and outputs; and which one is the root
+```
+
+Every level is the whole circuit: it includes the primitives and holds every
+subcircuit above them that it calls, and flattened, each one is the original
+again. A level does not include the one below it, which defines the circuit's
+`.subckt` too: ngspice keeps the first of two definitions and ignores the other,
+so the level would simulate as the one below.
+
+Nothing from a primitive's folder is copied here: its models stay in
+`primitives/<category>/<primitive>/`, which `primitives.json` names.
+
 ## See also
 
 * [../docs/workflow.md](../docs/workflow.md) — the whole flow, start to finish

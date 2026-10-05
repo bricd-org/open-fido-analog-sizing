@@ -1,0 +1,20 @@
+* .subckt 5t_ota of topologies/5t-ota/circuit.spice at level 2 of its hierarchy:
+* its primitives grouped into amplifiers. Written by build-hierarchy.py;
+* regenerate it, do not edit it.
+.include "5t-ota_primitives.spice"
+
+* differential_input_single_output_amplifier: X1 (load-structure), X2 (gm-structure), X3 (bias-structure)
+* inputs Vinp, Vinn; outputs Voutp
+.subckt differential_input_single_output_amplifier VDD VSS Vinp Vinn Voutp Iref
+* X1 = pmos_current_mirror_load: VDD = VDD, Iref = net0, Iout = Voutp
+X1 VDD net0 Voutp pmos_current_mirror_load
+* X2 = nmos_differential_pair: VSS = VSS, Vinp = Vinp, Vinn = Vinn, Ibias = net1, Ioutn = net0, Ioutp = Voutp
+X2 VSS Vinp Vinn net1 net0 Voutp nmos_differential_pair
+* X3 = nmos_current_mirror_bias: VSS = VSS, Iref = Iref, Iout = net1
+X3 VSS Iref net1 nmos_current_mirror_bias
+.ends differential_input_single_output_amplifier
+
+.subckt 5t_ota VDD VSS Vinp Vinn Voutp Iref
+* X1 = differential_input_single_output_amplifier: inputs Vinp, Vinn; outputs Voutp
+X1 VDD VSS Vinp Vinn Voutp Iref differential_input_single_output_amplifier
+.ends 5t_ota

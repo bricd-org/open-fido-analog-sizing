@@ -1,0 +1,22 @@
+* The primitives .subckt 5t_ota of topologies/5t-ota/circuit.spice is built
+* from: one subcircuit per instance, holding the circuit's own transistors.
+* Written by extract-primitives.py for the levels of its hierarchy to include;
+* regenerate it, do not edit it.
+
+* pmos_current_mirror_load: primitives/load-structure/pmos-current-mirror-load, with XM1 as M1, XM2 as M2
+.subckt pmos_current_mirror_load VDD Iref Iout
+XM1 Iref Iref VDD VDD sky130_fd_pr__pfet_01v8 l=0.15 w=1 nf=1 m=1
+XM2 Iout Iref VDD VDD sky130_fd_pr__pfet_01v8 l=0.15 w=1 nf=1 m=1
+.ends pmos_current_mirror_load
+
+* nmos_differential_pair: primitives/gm-structure/nmos-differential-pair, with XM3 as M1, XM4 as M2
+.subckt nmos_differential_pair VSS Vinp Vinn Ibias Ioutn Ioutp
+XM3 Ioutn Vinp Ibias VSS sky130_fd_pr__nfet_01v8 l=0.15 w=1 nf=1 m=1
+XM4 Ioutp Vinn Ibias VSS sky130_fd_pr__nfet_01v8 l=0.15 w=1 nf=1 m=1
+.ends nmos_differential_pair
+
+* nmos_current_mirror_bias: primitives/bias-structure/nmos-current-mirror-bias, with XM6 as M1, XM5 as M2
+.subckt nmos_current_mirror_bias VSS Iref Iout
+XM6 Iref Iref VSS VSS sky130_fd_pr__nfet_01v8 l=0.15 w=1 nf=1 m=1
+XM5 Iout Iref VSS VSS sky130_fd_pr__nfet_01v8 l=0.15 w=1 nf=1 m=1
+.ends nmos_current_mirror_bias
