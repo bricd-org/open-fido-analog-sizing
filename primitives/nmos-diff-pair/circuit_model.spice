@@ -1,0 +1,4 @@
+.subckt cct VSS Vinp Vinn Ibias Ioutn Ioutp
+M1 Ioutn Vinp Ibias VSS NMOS
+M2 Ioutp Vinn Ibias VSS NMOS
+.ends cct

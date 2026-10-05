@@ -13,7 +13,10 @@ A primitive folder (``primitives/pmos-current-mirror/``) holds three netlists:
 
 Element values written in the netlists are ignored. Every element stands for
 the symbol of its own name, so each result is an expression in the small-signal
-model's element names (``R1_M1``, ``G1_M2``, ``C3_M2``, ...).
+model's element names (``R1_M1``, ``G1_M2``, ``C3_M2``, ...) -- except one whose
+value is written ``{name}``, which stands for the symbol ``name``. That is how
+netlist-gen.py makes the mirror-image halves of a differential circuit equal
+(``C1_M2 Vinn GND {C1_M1}``), and an abstract model can do the same.
 
 Method. SymMNA builds each subcircuit's modified nodal equations A x = z, and
 SymPy reduces them to the signal ports, eliminating every other node voltage
@@ -35,8 +38,11 @@ The report says whether the match is exact at every frequency -- it is when the
 small-signal Y(s) is itself first order in s, as when every small-signal node is
 a port -- and lists any term the abstract model has no element for.
 
-Ports are matched by position, as SPICE does. GND is the small-signal
-reference, and the abstract ports that line up with it are the abstract one.
+Ports are matched by name when every abstract port names a small-signal one:
+in any order, leaving out any that are GND there (a virtual ground, say). A
+small-signal signal port the abstract model leaves out is left open. Otherwise
+ports are matched by position, as SPICE does. GND is the small-signal
+reference, and the abstract ports matched to it are the abstract one.
 
     python primitives/solve.py                                 # every primitive
     python primitives/solve.py primitives/pmos-current-mirror -v
@@ -45,6 +51,7 @@ reference, and the abstract ports that line up with it are the abstract one.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import warnings
 from dataclasses import dataclass, field
@@ -76,13 +83,20 @@ NODE_COUNT = {"R": 2, "C": 2, "L": 2, "V": 2, "I": 2, "E": 4, "G": 4, "F": 2, "H
 
 @dataclass
 class Element:
-    name: str          # as written: the symbol the element stands for
+    name: str          # as written
     nodes: list[str]   # lower case; SPICE node names are case-insensitive
     control: str = ""  # F, H: the voltage source carrying the controlling current
+    value: str = ""    # the field after the nodes, as written
 
     @property
     def kind(self) -> str:
         return self.name[0].upper()
+
+    @property
+    def symbol(self) -> str:
+        """The symbol it stands for: its name, or the one its value names (``{C1_M1}``)."""
+        named = re.fullmatch(r"\{([A-Za-z_]\w*)\}", self.value)
+        return named.group(1) if named else self.name
 
 
 @dataclass
@@ -102,6 +116,7 @@ class Derivation:
     folder: Path
     small_signal: Subckt
     abstract: Subckt
+    matched: str                   # how the ports were matched: "by name" / "by position"
     ports: list[tuple[str, str]]   # (abstract port, small-signal node), in order
     y: sympy.Matrix                # small-signal Y(s) at those ports
     j: sympy.Matrix                # small-signal Norton currents J(s)
@@ -147,7 +162,8 @@ def read_subckt(path: Path) -> Subckt:
                 raise SystemExit(f"{path}: {name} needs {count} node/source fields")
             nodes = [t.lower() for t in tokens[1:1 + NODE_COUNT[kind]]]
             control = tokens[count] if kind in "FH" else ""
-            found[-1].elements.append(Element(name, nodes, control))
+            value = tokens[1 + count] if len(tokens) > 1 + count else ""
+            found[-1].elements.append(Element(name, nodes, control, value))
 
     if len(found) != 1:
         raise SystemExit(f"{path}: expected one .subckt, found {len(found)}")
@@ -191,7 +207,7 @@ def port_equations(ckt: Subckt, ground: set[str], ports: list[str],
         key = symmna_symbol(e.name)
         if key in rename:
             raise SystemExit(f".subckt {ckt.name}: two elements both become {key} in SymMNA")
-        rename[key] = symbol(e.name)
+        rename[key] = symbol(e.symbol)
     stray = (A.free_symbols | Z.free_symbols) - set(rename) - {s}
     if stray:
         raise SystemExit(f".subckt {ckt.name}: SymMNA produced unexpected symbols {stray}")
@@ -243,18 +259,24 @@ def derive(folder: Path) -> Derivation:
     folder = Path(folder)
     small_signal = read_subckt(folder / SMALL_SIGNAL)
     abstract = read_subckt(folder / ABSTRACT)
-    if len(small_signal.ports) != len(abstract.ports):
-        raise SystemExit(f"{folder}: .subckt {small_signal.name} and .subckt "
-                         f"{abstract.name} have different port counts")
     if GND not in small_signal.nodes:
         raise SystemExit(f"{folder / SMALL_SIGNAL}: no GND node. netlist-gen.py ties "
                          f"every fixed voltage there; regenerate the model")
 
-    # Ports line up by position. Those on GND in the small-signal model are the
+    # Match ports by name if the abstract ones all name small-signal ones, by
+    # position otherwise. Those on GND in the small-signal model are the
     # abstract reference; the others are the signal ports.
-    pairs = list(zip(abstract.ports, small_signal.ports))
+    if set(abstract.ports) <= set(small_signal.ports):
+        matched, pairs = "by name", [(p, p) for p in abstract.ports]
+    elif len(abstract.ports) == len(small_signal.ports):
+        matched, pairs = "by position", list(zip(abstract.ports, small_signal.ports))
+    else:
+        raise SystemExit(f"{folder}: the ports of .subckt {abstract.name} neither name "
+                         f"ports of .subckt {small_signal.name} nor line up with them")
     ground = {a for a, n in pairs if n == GND} | {"0", GND}
     ports = [(a, n) for a, n in pairs if n != GND]
+    left_open = [n for n in dict.fromkeys(small_signal.ports)
+                 if n != GND and n not in {m for _, m in ports}]
     for a, n in ports:
         if n not in small_signal.nodes:
             raise SystemExit(f"{folder}: port {n} of .subckt {small_signal.name} "
@@ -263,18 +285,20 @@ def derive(folder: Path) -> Derivation:
             raise SystemExit(f"{folder}: port {a} of .subckt {abstract.name} "
                              f"connects to no element")
 
-    unknowns = {e.name: sympy.Dummy(e.name) for e in abstract.elements}
+    unknowns = {e.symbol: sympy.Dummy(e.symbol) for e in abstract.elements}
     y_t, j_t = port_equations(small_signal, {GND}, [n for _, n in ports])
     y_m, j_m = port_equations(abstract, ground, [a for a, _ in ports], unknowns.__getitem__)
 
     # Every Y entry is matched on its value and its slope at s = 0, every J
     # entry on its DC value. A condition with no abstract element in it either
     # holds already or is a term the abstract model has nothing to stand for.
-    size = len(ports)
-    entries = [(f"y{i + 1}{k + 1}", y_m[i, k], y_t[i, k]) for i in range(size) for k in range(size)]
+    names = [a for a, _ in ports]
+    entries = [(f"y[{a},{b}]", y_m[i, k], y_t[i, k])
+               for i, a in enumerate(names) for k, b in enumerate(names)]
     conditions = [(f"{label}(0)", at_zero(m, 0), at_zero(t, 0)) for label, m, t in entries]
     conditions += [(f"{label}'(0)", at_zero(m, 1), at_zero(t, 1)) for label, m, t in entries]
-    conditions += [(f"J{i + 1}(0)", at_zero(j_m[i], 0), at_zero(j_t[i], 0)) for i in range(size)]
+    conditions += [(f"J[{a}](0)", at_zero(j_m[i], 0), at_zero(j_t[i], 0))
+                   for i, a in enumerate(names)]
     symbols = set(unknowns.values())
     equations, missing = [], []
     for label, m, t in conditions:
@@ -298,13 +322,18 @@ def derive(folder: Path) -> Derivation:
                 for m, t in [*zip(y_m, y_t), *zip(j_m, j_t)])
 
     notes = []
+    if left_open:
+        notes.append(f"{', '.join(left_open)} of .subckt {small_signal.name} "
+                     f"{'is' if len(left_open) == 1 else 'are'} not in the abstract "
+                     f"model, so left open")
     if missing:
         notes.append("the abstract model has no element for " + ", ".join(missing))
-    currents = [e.name for e in abstract.elements if e.kind == "I"]
+    currents = list(dict.fromkeys(e.symbol for e in abstract.elements if e.kind == "I"))
     if currents and not any(e.kind in "VI" for e in small_signal.elements):
         notes.append(f"the small-signal model has no independent sources, so "
                      f"{', '.join(currents)} {'is' if len(currents) == 1 else 'are'} 0")
-    return Derivation(folder, small_signal, abstract, ports, y_t, j_t, values, exact, notes)
+    return Derivation(folder, small_signal, abstract, matched, ports, y_t, j_t,
+                      values, exact, notes)
 
 
 def report(d: Derivation, verbose: bool = False) -> None:
@@ -312,13 +341,15 @@ def report(d: Derivation, verbose: bool = False) -> None:
     print(f"  small-signal  {d.small_signal.header}")
     print(f"  abstract      {d.abstract.header}")
     print("  ports         " + ", ".join(a if a == n else f"{a} = {n}" for a, n in d.ports)
-          + "  (reference GND)")
+          + f"  ({d.matched}, reference GND)")
     if verbose:
+        names = [a for a, _ in d.ports]
         print("\n  small-signal port equations, i = Y v - J:")
-        for i, k in ((i, k) for i in range(len(d.ports)) for k in range(len(d.ports))):
-            print(f"    y{i + 1}{k + 1} = {in_powers_of_s(d.y[i, k])}")
-        for i in range(len(d.ports)):
-            print(f"    J{i + 1}  = {in_powers_of_s(d.j[i])}")
+        for i, a in enumerate(names):
+            for k, b in enumerate(names):
+                print(f"    y[{a},{b}] = {in_powers_of_s(d.y[i, k])}")
+        for i, a in enumerate(names):
+            print(f"    J[{a}] = {in_powers_of_s(d.j[i])}")
     print()
     width = max(map(len, d.values))
     for name, value in d.values.items():
@@ -331,10 +362,21 @@ def report(d: Derivation, verbose: bool = False) -> None:
     print()
 
 
+def primitive(arg: str) -> Path:
+    """A primitive folder, given by path or by name (``nmos-diff-pair``)."""
+    path = Path(arg)
+    if not path.is_dir() and (PRIMITIVES / arg).is_dir():
+        path = PRIMITIVES / arg
+    for name in (SMALL_SIGNAL, ABSTRACT):
+        if not (path / name).is_file():
+            raise SystemExit(f"{path}: no {name}")
+    return path
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("folders", nargs="*", type=Path,
-                        help="primitive folders (default: every one beside this script)")
+    parser.add_argument("folders", nargs="*", type=primitive,
+                        help="primitive folders or names (default: every one here)")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="also print the small-signal port equations")
     args = parser.parse_args(argv[1:])

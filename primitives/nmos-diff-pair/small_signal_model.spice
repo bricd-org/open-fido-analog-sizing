@@ -1,0 +1,20 @@
+* Small-signal model of .subckt cct in circuit_model.spice, written by
+* netlist-gen.py from MOSFET-ssm.spice. Regenerate it; do not edit it.
+* Differential mode: the circuit is symmetric in Vinp/Vinn, Ioutp/Ioutn, so the
+* nodes on its axis are virtual grounds and mirror images are equal.
+.subckt ssm GND Vinp Vinn Ioutn Ioutp
+* M1 Ioutn Vinp Ibias VSS NMOS
+C1_M1 Vinp GND
+C2_M1 Vinp GND
+C3_M1 Vinp Ioutn
+C4_M1 Ioutn GND
+G1_M1 Ioutn GND Vinp GND
+R1_M1 Ioutn GND
+* M2 Ioutp Vinn Ibias VSS NMOS  (mirror image of M1: same values)
+C1_M2 Vinn GND {C1_M1}
+C2_M2 Vinn GND {C2_M1}
+C3_M2 Vinn Ioutp {C3_M1}
+C4_M2 Ioutp GND {C4_M1}
+G1_M2 Ioutp GND Vinn GND {G1_M1}
+R1_M2 Ioutp GND {R1_M1}
+.ends ssm
