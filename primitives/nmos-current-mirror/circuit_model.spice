@@ -1,0 +1,4 @@
+.subckt cct VSS Iref Iout
+M1 Iref Iref VSS VSS NMOS
+M2 Iout Iref VSS VSS NMOS
+.ends cct
