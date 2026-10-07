@@ -22,7 +22,7 @@ model in differential mode, the only analysis so far, to
 
 Ports that end up on one node -- every rail and virtual ground lands on GND --
 are listed once, so the small-signal ports need not line up by position with
-the circuit's; ``solve.py`` matches them by name.
+the circuit's; build-hierarchy.py matches them by name.
 
 A differential circuit gets two more rules. Its ports pair up by name -- the
 same name ending in p and in n, like ``Vinp``/``Vinn`` -- and when swapping
@@ -32,10 +32,10 @@ every pair maps the whole circuit onto itself:
   virtual grounds in differential mode, so step 2 ties them to GND as well;
 - mirror-image elements are equal: the first of each pair keeps its symbols
   and its twin takes them as its value, so ``C1_M2 Vinn GND {C1_M1}`` is the
-  same symbol as ``C1_M1`` to ``solve.py``.
+  same symbol as ``C1_M1`` to ``mna-solve.py``.
 
-Independent current sources are kept: ``solve.py`` carries them through to the
-abstract model's I elements.
+Independent current sources are kept: ``mna-solve.py`` carries them through as
+the Norton currents its models must match.
 
 build-hierarchy.py builds the design's level 0 out of these models, one per
 primitive block. Nothing is written under primitives/, and a model an earlier

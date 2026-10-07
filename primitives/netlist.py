@@ -1,9 +1,9 @@
 """What the primitives scripts share: reading their SPICE subcircuits.
 
-netlist-gen.py, extract-primitives.py, build-hierarchy.py and merge_models.py
-all read netlists through here. solve.py keeps its own reader, which turns
-elements into symbols. It also says where the models netlist-gen.py makes of a
-design's primitives go, for build-hierarchy.py to find them.
+netlist-gen.py, extract-primitives.py, build-hierarchy.py, mna-solve.py and
+merge_models.py all read netlists through here. It also says where the models
+netlist-gen.py makes of a design's primitives go, for build-hierarchy.py to
+find them.
 """
 
 from __future__ import annotations

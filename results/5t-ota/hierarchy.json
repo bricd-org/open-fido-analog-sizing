@@ -115,6 +115,155 @@
       "primitive-models/pmos-current-mirror-load_DM.spice",
       "primitive-models/nmos-differential-pair_DM.spice",
       "primitive-models/nmos-current-mirror-bias_DM.spice"
-    ]
+    ],
+    "blocks": {
+      "diso_amplifier": {
+        "level": 2,
+        "path": [
+          "X1"
+        ],
+        "parent": "5t-ota_differential",
+        "netlist": "5t-ota_differential.spice",
+        "made_of_netlist": "5t-ota_differential.spice",
+        "made_of": [
+          {
+            "instance": "X1",
+            "subckt": "pmos_current_mirror_load",
+            "nodes": [
+              "GND",
+              "net0",
+              "Voutp"
+            ]
+          },
+          {
+            "instance": "X2",
+            "subckt": "nmos_differential_pair",
+            "nodes": [
+              "GND",
+              "Vinp",
+              "Vinn",
+              "Voutp",
+              "net0"
+            ]
+          },
+          {
+            "instance": "X3",
+            "subckt": "nmos_current_mirror_bias",
+            "nodes": [
+              "GND",
+              "Iref",
+              "GND"
+            ]
+          }
+        ],
+        "ports": {
+          "GND": "GND",
+          "Vinp": "Vinp",
+          "Vinn": "Vinn",
+          "Ioutp": "Voutp"
+        },
+        "open": {
+          "Ioutn": "net0"
+        },
+        "differential_inputs": [
+          "Vinp",
+          "Vinn"
+        ]
+      },
+      "pmos_current_mirror_load": {
+        "level": 1,
+        "path": [
+          "X1",
+          "X1"
+        ],
+        "parent": "diso_amplifier",
+        "netlist": "5t-ota_differential.spice",
+        "made_of_netlist": "5t-ota_differential_primitives.spice",
+        "made_of": [
+          {
+            "instance": "X1",
+            "subckt": "pmos_current_mirror_load",
+            "nodes": [
+              "GND",
+              "Iref",
+              "Iout"
+            ]
+          }
+        ],
+        "ports": {
+          "GND": "GND",
+          "Iref": "Iref",
+          "Iout": "Iout"
+        },
+        "transistors": [
+          "XM1",
+          "XM2"
+        ]
+      },
+      "nmos_differential_pair": {
+        "level": 1,
+        "path": [
+          "X1",
+          "X2"
+        ],
+        "parent": "diso_amplifier",
+        "netlist": "5t-ota_differential.spice",
+        "made_of_netlist": "5t-ota_differential_primitives.spice",
+        "made_of": [
+          {
+            "instance": "X2",
+            "subckt": "nmos_differential_pair",
+            "nodes": [
+              "GND",
+              "Vinp",
+              "Vinn",
+              "Ioutn",
+              "Ioutp"
+            ]
+          }
+        ],
+        "ports": {
+          "GND": "GND",
+          "Vinp": "Vinp",
+          "Vinn": "Vinn",
+          "Ioutp": "Ioutp",
+          "Ioutn": "Ioutn"
+        },
+        "transistors": [
+          "XM3",
+          "XM4"
+        ]
+      },
+      "nmos_current_mirror_bias": {
+        "level": 1,
+        "path": [
+          "X1",
+          "X3"
+        ],
+        "parent": "diso_amplifier",
+        "netlist": "5t-ota_differential.spice",
+        "made_of_netlist": "5t-ota_differential_primitives.spice",
+        "made_of": [
+          {
+            "instance": "X3",
+            "subckt": "nmos_current_mirror_bias",
+            "nodes": [
+              "GND",
+              "Iref",
+              "Iout"
+            ]
+          }
+        ],
+        "ports": {
+          "GND": "GND",
+          "Iref": "Iref",
+          "Iout": "Iout"
+        },
+        "transistors": [
+          "XM6",
+          "XM5"
+        ]
+      }
+    }
   }
 }

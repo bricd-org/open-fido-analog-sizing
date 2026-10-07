@@ -5,10 +5,10 @@
 * primitives/, its ports on the nodes of the same-named ports in
 * 5t-ota_differential_primitives.spice; at level 2, every amplifier replaced by
 * primitives/transconductance-amplifier-ssm.spice, with Vinp and Vinn on its
-* inputs and Ioutp and Ioutn on its outputs, Vinn on GND when it has a single
-* input and Ioutn when it has a single output. .subckt 5t-ota_differential is
-* built from level 2. Written by build-hierarchy.py; regenerate it, do not edit
-* it.
+* inputs and Ioutp and Ioutn on its outputs -- a single input on Vinn with Vinp
+* on GND, a single output on Ioutp with Ioutn open. .subckt 5t-ota_differential
+* is built from level 2. Written by build-hierarchy.py; regenerate it, do not
+* edit it.
 
 * Level 1: every primitive, as the abstract model in its folder under
 * primitives/
@@ -69,6 +69,6 @@ R2 GND Ioutp
 
 .subckt 5t-ota_differential GND Vinp Vinn Voutp Iref
 * Iref: nothing at this level connects to it
-* X1 = diso_amplifier: GND = GND, Vinp = Vinp, Vinn = Vinn, Ioutp = Voutp, Ioutn = GND; one output, so Ioutn on GND
-X1 GND Vinp Vinn Voutp GND diso_amplifier
+* X1 = diso_amplifier: GND = GND, Vinp = Vinp, Vinn = Vinn, Ioutp = Voutp, Ioutn = Ioutn_X1; one output, so Ioutn open
+X1 GND Vinp Vinn Voutp Ioutn_X1 diso_amplifier
 .ends 5t-ota_differential

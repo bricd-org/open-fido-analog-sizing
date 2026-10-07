@@ -17,8 +17,11 @@ circuit's ports, the rails on GND:
                                             circuit built from the top one
     hierarchy.json                          every level: each instance's type, what
                                             it groups, its nodes, inputs and
-                                            outputs; which one is the root; and the
-                                            small-signal netlists
+                                            outputs; which one is the root; the
+                                            small-signal netlists; and, for
+                                            mna-solve.py, each block's instance
+                                            path and what the level below builds
+                                            it from
 
 The hierarchy. Level 1 is the primitives. Level 2: every gm-structure primitive
 is the core of an amplifier: the nodes on its transistors' gates are the
@@ -71,10 +74,12 @@ replaces every primitive by the abstract_model.spice in its folder, its ports
 on the nodes of the level-0 ports of the same name. Level 2 replaces every
 amplifier by primitives/transconductance-amplifier-ssm.spice: Vinp and Vinn on
 its inputs, Ioutp and Ioutn on its outputs -- p and n as its gm core's ports
-name them -- and on GND the ones its type has no node for:
+name them. A single input goes on Vinn, with Vinp on GND, and a single output
+on Ioutp, with Ioutn left open on a node of its own, <port>_<instance> -- so
+G2, from Vinn to Ioutp, carries a single-ended stage's gain:
 
-    single-input-single-output-amplifier              Vinn and Ioutn on GND
-    differential-input-single-output-amplifier        Ioutn on GND
+    single-input-single-output-amplifier              Vinp on GND, Ioutn open
+    differential-input-single-output-amplifier        Ioutn open
     differential-input-differential-output-amplifier  as it is
 
 The circuit's .subckt is built from the top level with a model, calling its
@@ -314,6 +319,8 @@ class Call:
     ports: list[str]   # the subcircuit's, in order
     nodes: list[str]   # the node on each
     about: str = ""    # said after the ports in the comment above it
+    under: list[str] = field(default_factory=list)  # the port one level down each one is
+    open: list[str] = field(default_factory=list)   # its ports left open, on nodes of their own
 
     def line(self) -> str:
         return " ".join([self.name, *self.nodes, self.subckt])
@@ -331,16 +338,16 @@ class View:
 
 
 def place(ports: list[str], call: Call, what: str) -> tuple[list[str], list[str]]:
-    """The node for each of `ports`: that of `call`'s port of the same name, GND for a
-    ground -- or, when the names do not all match, that of its port in the same place.
-    Also returns the ports of `call` that none of `ports` names, GND aside."""
-    named = {p.lower(): n for p, n in zip(call.ports, call.nodes)}
+    """The port of `call` each of `ports` goes to: the one of the same name, GND for a
+    ground -- or, when the names do not all match, the one in the same place. Also
+    returns the ports of `call` that none of `ports` names, GND aside."""
+    named = {p.lower(): p for p in call.ports}
     if all(p.lower() in named or p.lower() in GROUND for p in ports):
         wanted = {p.lower() for p in ports} | GROUND
         return ([named.get(p.lower(), GND) for p in ports],
                 [p for p in call.ports if p.lower() not in wanted])
     if len(ports) == len(call.ports):
-        return list(call.nodes), []
+        return list(call.ports), []
     raise SystemExit(f"{what}: its ports {' '.join(ports)} do not name those of {call.name} = "
                      f"{call.subckt}, {' '.join(call.ports)}, nor line up with them")
 
@@ -446,9 +453,11 @@ def abstract_level(zero: View, instances: dict[str, dict]) -> View:
         if not path.is_file():
             raise SystemExit(f"{shown(path)}: not found; {item.name} = {item.subckt} needs it")
         model = read_subckt(path)
-        nodes, left = place(model.ports, item, shown(path))
-        view.top.append(Call(item.name, item.subckt, model.ports, nodes,
-                             f"{', '.join(left)} left open" if left else ""))
+        under, left = place(model.ports, item, shown(path))
+        node = {p.lower(): n for p, n in zip(item.ports, item.nodes)}
+        view.top.append(Call(item.name, item.subckt, model.ports,
+                             [node.get(p.lower(), GND) for p in under],
+                             f"{', '.join(left)} left open" if left else "", under))
         view.definitions[item.subckt] = [
             f"* {item.subckt}: the abstract model of {shown(path.parent)}",
             f".subckt {item.subckt} {' '.join(model.ports)}",
@@ -480,18 +489,23 @@ def amplifier_level(units: list[Unit], one: View,
             if not (1 <= len(u.inputs) <= 2 and 1 <= len(u.outputs) <= 2):
                 return None, (f"{u.name} = {name} has {len(u.inputs)} inputs and "
                               f"{len(u.outputs)} outputs, not one or two of each")
-            # p then n; the n side of a single input or output on GND.
-            vinp, vinn = [*polarity(u.inputs, cores[0]), GND][:2]
-            ioutp, ioutn = [*polarity(u.outputs, cores[0]), GND][:2]
+            # p then n. A single input goes on Vinn, Vinp on GND, and a single output
+            # on Ioutp, Ioutn open on a node nothing else touches: G2 carries Vinn to
+            # Ioutp.
+            opened = f"{port['ioutn']}_{u.name}"
+            vinp, vinn = polarity(u.inputs, cores[0]) if len(u.inputs) == 2 else \
+                (GND, u.inputs[0])
+            ioutp, ioutn = [*polarity(u.outputs, cores[0]), opened][:2]
             on = {"gnd": GND, "vinp": vinp, "vinn": vinn, "ioutp": ioutp, "ioutn": ioutn}
             nodes = [GND if on[p.lower()].lower() in ground else on[p.lower()]
                      for p in model.ports]
-            single = [(end, port[spare]) for end, spare, count in
-                      (("input", "vinn", len(u.inputs)), ("output", "ioutn", len(u.outputs)))
-                      if count == 1]
+            single = [(end, how) for end, how, count in
+                      (("input", f"{port['vinp']} on GND", len(u.inputs)),
+                       ("output", f"{port['ioutn']} open", len(u.outputs))) if count == 1]
             about = (f"one {' and one '.join(e for e, _ in single)}, so "
-                     f"{' and '.join(s for _, s in single)} on GND") if single else ""
-            view.top.append(Call(u.name, name, model.ports, nodes, about))
+                     f"{' and '.join(h for _, h in single)}") if single else ""
+            view.top.append(Call(u.name, name, model.ports, nodes, about,
+                                 open=[port["ioutn"]] if ioutn == opened else []))
             members = [(calls.get(m) or passives.get(m), kind) for m, kind in u.members.items()]
             view.definitions[name] = [
                 f"* {name}: {AMPLIFIER.name}, for level 1's",
@@ -507,6 +521,59 @@ def amplifier_level(units: list[Unit], one: View,
         elif u.name in passives:     # not if both its ends went to GND
             view.top.append(passives[u.name])
     return view, ""
+
+
+def blocks_of(views: list[View], amplifiers: list[Unit], primitives: list[Unit],
+              instances: dict[str, dict], files: list[str], circuit: str,
+              ground: set[str]) -> dict[str, dict]:
+    """What mna-solve.py needs of every block, from the top level down: its path, the
+    instances from the top level down to it (X1, then X2 within it); the netlist its
+    model is in; what the level below builds it from and in which netlist; the node
+    there each of its ports is on -- and, for one left open, the node it stands for
+    there: an amplifier's open Ioutn stands for its gm core's other output."""
+    blocks, parent, path = {}, {}, {}
+    calls = {c.name: c for c in views[1].top if isinstance(c, Call)}
+    passives = {e.name: e for e in views[1].top if isinstance(e, Element)}
+    cores = {u.name: u for u in primitives if u.kind == GM}
+    if len(views) > 2:
+        tops = {c.name: c for c in views[2].top if isinstance(c, Call)}
+        path = {c.subckt: [c.name] for c in tops.values()}  # what the top level calls
+        for u in amplifiers:
+            if not u.members:
+                continue
+            amp, made = tops[u.name], []
+            for m in u.members:  # as level 1 wires them
+                if m in calls:
+                    made.append({"instance": m, "subckt": calls[m].subckt,
+                                 "nodes": calls[m].nodes})
+                    parent[calls[m].subckt] = amp.subckt
+                    path[calls[m].subckt] = [amp.name, m]
+                elif m in passives:
+                    e = passives[m]
+                    made.append({"instance": m, "element": [e.name, *e.nodes, *e.rest]})
+            pair = [p for p in amp.ports if p.lower() in ("vinp", "vinn")] \
+                if len(u.inputs) == 2 else []
+            core = next(cores[m] for m in u.members if m in cores)
+            rest = [n for n in core.outputs if n not in u.outputs and n.lower() not in ground]
+            blocks[amp.subckt] = {"level": 2, "path": path[amp.subckt], "parent": circuit,
+                                  "netlist": files[1], "made_of_netlist": files[1],
+                                  "made_of": made,
+                                  "ports": {p: n for p, n in zip(amp.ports, amp.nodes)
+                                            if p not in amp.open},
+                                  "open": {p: rest[0] if len(rest) == 1 else None
+                                           for p in amp.open},
+                                  "differential_inputs": pair}
+    zero = {c.name: c for c in views[0].top if isinstance(c, Call)}
+    for c in calls.values():  # each primitive, as its level-0 block
+        z = zero[c.name]
+        blocks[c.subckt] = {"level": 1, "path": path.get(c.subckt, [c.name]),
+                            "parent": parent.get(c.subckt, circuit),
+                            "netlist": files[1], "made_of_netlist": files[0],
+                            "made_of": [{"instance": c.name, "subckt": z.subckt,
+                                         "nodes": z.ports}],
+                            "ports": dict(zip(c.ports, c.under)),
+                            "transistors": list(instances[c.name]["transistors"].values())}
+    return blocks
 
 
 def render(header: str, sections: list[tuple[str, dict[str, list[str]]]],
@@ -591,8 +658,8 @@ def build(design: str) -> list[Path]:
             f"every primitive replaced by the abstract model in its folder under "
             f"primitives/, its ports on the nodes of the same-named ports in {files[0]}",
             f"every amplifier replaced by {shown(AMPLIFIER)}, with Vinp and Vinn on its "
-            f"inputs and Ioutp and Ioutn on its outputs, Vinn on GND when it has a single "
-            f"input and Ioutn when it has a single output"]
+            f"inputs and Ioutp and Ioutn on its outputs -- a single input on Vinn with "
+            f"Vinp on GND, a single output on Ioutp with Ioutn open"]
     titles = ["", "Level 1: every primitive, as the abstract model in its folder under "
                   "primitives/",
               f"Level 2: every amplifier, as {shown(AMPLIFIER)}"]
@@ -621,7 +688,10 @@ def build(design: str) -> list[Path]:
                      "top_level": top,
                      "primitive_models": list(dict.fromkeys(
                          primitive_model(design, i["primitive"]).relative_to(out).as_posix()
-                         for i in manifest["instances"]))}}
+                         for i in manifest["instances"])),
+                     "blocks": blocks_of(views, levels[1] if top == 2 else [], levels[0],
+                                         instances, files, name,
+                                         grounded | {n.lower() for n in tails})}}
     written.append(write_text(out / HIERARCHY, json.dumps(record, indent=2) + "\n"))
     print(f"  {MODE} mode: .subckt {name} {' '.join(model_ports)}, the rails"
           + "".join(f" and {node} (the tail of {pair})" for node, pair in tails.items())

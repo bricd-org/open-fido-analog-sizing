@@ -11,10 +11,13 @@
    into multi-stage ones, up to the root, and writes the circuit's small-signal
    model in differential mode: level 0, out of those primitive models, to
    <design>_differential_primitives.spice, and the levels above it, as
-   subcircuits, to <design>_differential.spice.
+   subcircuits, to <design>_differential.spice;
+4. mna-solve.py derives every block's element values from the level below it,
+   one block at a time from the top level down, into
+   <design>_differential_equations.json.
 
-solve.py and merge_models.py stay where they are, to run by hand, until the
-steps after these are settled.
+merge_models.py stays where it is, to run by hand, until the steps after these
+are settled.
 
 Each step is the script you would run by hand; this one only runs them in
 order, and stops at the first that fails.
@@ -23,11 +26,12 @@ order, and stops at the first that fails.
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
 
-from netlist import shown, topology
+from netlist import RESULTS, shown, topology
 
 PRIMITIVES = Path(__file__).parent
 
@@ -49,6 +53,9 @@ def main(argv: list[str]) -> int:
     step("extract-primitives.py", args.topology)
     step("netlist-gen.py", design)
     step("build-hierarchy.py", design)
+    hierarchy = json.loads((RESULTS / design / "hierarchy.json").read_text(encoding="utf-8"))
+    for block in hierarchy["differential"]["blocks"]:  # listed from the top level down
+        step("mna-solve.py", design, block)
     return 0
 
 
