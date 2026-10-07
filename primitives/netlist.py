@@ -2,7 +2,8 @@
 
 netlist-gen.py, extract-primitives.py, build-hierarchy.py and merge_models.py
 all read netlists through here. solve.py keeps its own reader, which turns
-elements into symbols.
+elements into symbols. It also says where the models netlist-gen.py makes of a
+design's primitives go, for build-hierarchy.py to find them.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from pathlib import Path
 REPO = Path(__file__).parent.parent
 TOPOLOGIES = REPO / "topologies"
 RESULTS = REPO / "results"
+MODELS = "primitive-models"  # in results/<design>/: the models made of its primitives
 
 GND = "GND"
 GROUND = {"0", "gnd"}  # SPICE's own names for ground: always ground
@@ -152,6 +154,13 @@ def comment(text: str) -> list[str]:
     a file name stays whole."""
     return [f"* {line}" for line in textwrap.wrap(text, 78, break_long_words=False,
                                                     break_on_hyphens=False)]
+
+
+def primitive_model(design: str, primitive: str, mode: str = "DM") -> Path:
+    """Where netlist-gen.py writes a design's model of one of its primitives, for one
+    analysis: ``results/<design>/primitive-models/<primitive>_<mode>.spice``, DM being
+    differential mode."""
+    return RESULTS / design / MODELS / f"{primitive}_{mode}.spice"
 
 
 def shown(path: Path) -> str:

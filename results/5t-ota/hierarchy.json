@@ -112,6 +112,11 @@
       "5t-ota_differential_level-0.spice",
       "5t-ota_differential_level-1.spice",
       "5t-ota_differential_level-2.spice"
+    ],
+    "primitive_models": [
+      "primitive-models/pmos-current-mirror-load_DM.spice",
+      "primitive-models/nmos-differential-pair_DM.spice",
+      "primitive-models/nmos-current-mirror-bias_DM.spice"
     ]
   }
 }

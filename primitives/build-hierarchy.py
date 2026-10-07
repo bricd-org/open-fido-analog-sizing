@@ -54,8 +54,8 @@ stays at the top of its level, and joins a group at a later level once every
 node it touches is that group's.
 
 The small-signal models. Level 0 builds every primitive block out of the model
-netlist-gen.py makes of its primitive -- the small_signal_model.spice in the
-primitive's folder, which run.py has it write first -- with the primitive's
+netlist-gen.py makes of its primitive -- primitive-models/<primitive>_DM.spice
+beside these netlists, which run.py has it write first -- with the primitive's
 transistors renamed to the block's: C2_M1 becomes C2_XM3 in the block where XM3
 plays M1. netlist-gen.py has replaced each transistor by
 primitives/MOSFET-ssm.spice and tied the rails to GND, the small-signal ground;
@@ -92,12 +92,11 @@ from pathlib import Path
 
 from analog_sizing.fsutil import write_text
 
-from netlist import (GND, GROUND, REPO, RESULTS, Element, Subckt, comment, read_subckt,
-                     read_subckts, shown)
+from netlist import (GND, GROUND, REPO, RESULTS, Element, Subckt, comment, primitive_model,
+                     read_subckt, read_subckts, shown)
 
 PRIMITIVES = Path(__file__).parent
 AMPLIFIER = PRIMITIVES / "transconductance-amplifier-ssm.spice"
-SMALL_SIGNAL = "small_signal_model.spice"  # netlist-gen.py's, in each primitive's folder
 ABSTRACT = "abstract_model.spice"
 IDENTIFIER = re.compile(r"[A-Za-z_]\w*")
 TWIN = re.compile(r"\{([A-Za-z_]\w*)\}")  # a value naming the symbol it stands for
@@ -347,21 +346,20 @@ def renamed(text: str, roles: dict[str, str]) -> str:
     return IDENTIFIER.sub(rename, text)
 
 
-def transistor_level(units: list[Unit], subckts: dict[str, Subckt], instances: dict[str, dict],
-                     circuit_ports: list[str], rails: set[str]
+def transistor_level(design: str, units: list[Unit], subckts: dict[str, Subckt],
+                     instances: dict[str, dict], circuit_ports: list[str], rails: set[str]
                      ) -> tuple[View, list[str], dict[str, str]]:
-    """Level 0: every primitive block built out of the small_signal_model.spice netlist-gen.py
-    wrote for its primitive, its transistors renamed to the block's. Also returns the ports,
-    and the differential pairs' tails: node -> the pair."""
+    """Level 0: every primitive block built out of the model netlist-gen.py wrote of its
+    primitive, its transistors renamed to the block's. Also returns the ports, and the
+    differential pairs' tails: node -> the pair."""
     view, tails, blocks = View(), {}, {}
     for u in units:
         if u.element.kind != "X":
             continue
         block, inst = subckts[u.element.rest[0]], instances[u.name]
-        path = REPO / inst["library"] / SMALL_SIGNAL
+        path = primitive_model(design, inst["primitive"])
         if not path.is_file():
-            raise SystemExit(f"{shown(path)}: not found; run netlist-gen.py "
-                             f"{shown(path.parent)} first")
+            raise SystemExit(f"{shown(path)}: not found; run netlist-gen.py {design} first")
         model, roles = read_subckt(path), inst["transistors"]
         devices = {e.name: e for e in block.elements}
         elements, mirror = [], {}
@@ -404,7 +402,7 @@ def transistor_level(units: list[Unit], subckts: dict[str, Subckt], instances: d
         view.top.append(Call(u.name, block.name, ports, nodes))
         roles = ", ".join(f"{c} as {t}" for t, c in instances[u.name]["transistors"].items())
         grounds = [p if p.lower() in rails else f"{p} (virtual ground)" for p in on_gnd]
-        lines = [f"* {block.name}: {shown(path)}, with {roles}"
+        lines = [f"* {block.name}: {path.relative_to(RESULTS / design).as_posix()}, with {roles}"
                  + (f"; {', '.join(grounds)} on GND" if grounds else ""),
                  f".subckt {block.name} {' '.join(ports)}"]
         devices, owner = {e.name: e for e in block.elements}, None
@@ -546,7 +544,8 @@ def build(design: str) -> list[Path]:
 
     # The small-signal model, a level at a time.
     instances = {i["instance"]: i for i in manifest["instances"]}
-    zero, model_ports, tails = transistor_level(levels[0], subckts, instances, ports, rails)
+    zero, model_ports, tails = transistor_level(design, levels[0], subckts, instances, ports,
+                                                rails)
     views = [zero, abstract_level(zero, instances)]
     if len(levels) > 1:
         two, why = amplifier_level(levels[1], views[1],
@@ -556,9 +555,9 @@ def build(design: str) -> list[Path]:
         else:
             print(f"  no {MODE} level 2: {why}")
     tail = " and ".join(f"{node}, the tail of {pair}" for node, pair in tails.items())
-    what = [f"every primitive block built out of the {SMALL_SIGNAL} netlist-gen.py wrote in "
-            f"its primitive's folder, the primitive's transistors renamed to the block's, "
-            f"<element>_<transistor>. The rails are on GND"
+    what = [f"every primitive block built out of the model netlist-gen.py made of its "
+            f"primitive, primitive-models/<primitive>_DM.spice, the primitive's transistors "
+            f"renamed to the block's, <element>_<transistor>. The rails are on GND"
             + (f", and so is {tail}: a virtual ground in {MODE} mode" if tails else ""),
             "every primitive replaced by the abstract model in its folder under primitives/, "
             "its ports on the nodes of the level-0 ports of the same name",
@@ -587,7 +586,10 @@ def build(design: str) -> list[Path]:
               "levels": [{"level": k, "top": summary(units)}
                          for k, units in enumerate(levels, 1)],
               MODE: {"assumes": ASSUMES, "subckt": name, "ports": model_ports,
-                     "virtual_grounds": tails, "netlists": netlists}}
+                     "virtual_grounds": tails, "netlists": netlists,
+                     "primitive_models": list(dict.fromkeys(
+                         primitive_model(design, i["primitive"]).relative_to(out).as_posix()
+                         for i in manifest["instances"]))}}
     written.append(write_text(out / HIERARCHY, json.dumps(record, indent=2) + "\n"))
     print(f"  {MODE} mode: .subckt {name} {' '.join(model_ports)}, the rails"
           + "".join(f" and {node} (the tail of {pair})" for node, pair in tails.items())

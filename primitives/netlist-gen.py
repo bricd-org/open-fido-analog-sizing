@@ -1,8 +1,10 @@
-"""Generate a primitive's small-signal model from its circuit model.
+"""Generate the small-signal models of a design's primitives from their circuit models.
 
-Reads ``<primitive>/circuit_model.spice`` and the transistor template
-``primitives/MOSFET-ssm.spice``, and writes ``<primitive>/small_signal_model.spice``
-for ``solve.py``, in three steps:
+For every primitive the design uses -- the primitives.json extract-primitives.py
+wrote names their folders -- reads ``<primitive>/circuit_model.spice`` and the
+transistor template ``primitives/MOSFET-ssm.spice``, and writes the primitive's
+model in differential mode, the only analysis so far, to
+``results/<design>/primitive-models/<primitive>_DM.spice``, in three steps:
 
 1. Every transistor -- an ``M`` line, or a call to a MOSFET cell the way Xschem
    netlists sky130 devices (``XM1 d g s b sky130_fd_pr__nfet_01v8 ...``): D G S
@@ -10,10 +12,10 @@ for ``solve.py``, in three steps:
    matched to the transistor's terminals by name. Each copied element is renamed
    ``<element>_<transistor>``, so ``C3`` of ``M2`` becomes ``C3_M2``, and a
    comment above each copy repeats the transistor line it replaced.
-2. Fixed voltages become small-signal ground. Supply rails (nodes named VDD,
-   VSS, ...; see ``--rails``) are tied to ``GND``, and every independent DC
-   voltage source is short-circuited, merging its two nodes -- into GND when
-   either of them is a rail.
+2. Fixed voltages become small-signal ground. Supply rails (the design's, as
+   extract-primitives.py took them: VDD, VSS, ...) are tied to ``GND``, and
+   every independent DC voltage source is short-circuited, merging its two
+   nodes -- into GND when either of them is a rail.
 3. Elements left with nothing to do are removed: two-terminal elements whose
    ends now sit on one node (a capacitor shorted end to end), and VCCSs whose
    controlling nodes are one node (zero control voltage) or whose output is.
@@ -35,16 +37,17 @@ every pair maps the whole circuit onto itself:
 Independent current sources are kept: ``solve.py`` carries them through to the
 abstract model's I elements.
 
-build-hierarchy.py builds a design's level 0 out of these models, one per
-primitive block, so run.py runs this on every primitive the design uses first.
+build-hierarchy.py builds the design's level 0 out of these models, one per
+primitive block. Nothing is written under primitives/, and a model an earlier
+run wrote, of a primitive the design no longer uses, is removed.
 
-    python primitives/netlist-gen.py                            # every primitive
-    python primitives/netlist-gen.py nmos-differential-pair     # one, by name or path
+    python primitives/netlist-gen.py 5t-ota     # every primitive the design uses
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from dataclasses import dataclass, field
@@ -52,11 +55,13 @@ from pathlib import Path
 
 from analog_sizing.fsutil import write_text
 
-from netlist import GND, GROUND, MOSFET, RAILS, Element, Subckt, read_subckt
+from netlist import (GND, GROUND, MODELS, MOSFET, REPO, RESULTS, Element, Subckt, comment,
+                     primitive_model, read_subckt, shown)
 
 PRIMITIVES = Path(__file__).parent
 CIRCUIT = "circuit_model.spice"
-SMALL_SIGNAL = "small_signal_model.spice"
+MANIFEST = "primitives.json"
+MODE = "DM"  # the analysis these models are for: differential mode
 TEMPLATE = PRIMITIVES / "MOSFET-ssm.spice"
 
 # A voltage source carrying any of these is a signal, not a fixed voltage.
@@ -257,8 +262,8 @@ def prune(elements: list[Element]) -> tuple[list[Element], list[str]]:
     return kept, notes
 
 
-def generate(folder: Path, template_path: Path, rails: set[str]) -> Path:
-    """Write ``<folder>/small_signal_model.spice``; return its path."""
+def generate(folder: Path, template_path: Path, rails: set[str], path: Path) -> Path:
+    """Write the small-signal model of the primitive in `folder` to `path`; return it."""
     circuit = read_subckt(folder / CIRCUIT)
     template = read_subckt(template_path)
     sym = find_symmetry(circuit)
@@ -277,11 +282,12 @@ def generate(folder: Path, template_path: Path, rails: set[str]) -> Path:
     shared = [f"{port} = {', '.join(names)}" for port, names in merged.items() if len(names) > 1]
 
     pairs = ", ".join(f"{p}/{n}" for p, n in sym.pairs)
-    lines = [f"* Small-signal model of .subckt {circuit.name} in {CIRCUIT}, written by",
-             f"* netlist-gen.py from {template_path.name}. Regenerate it; do not edit it."]
+    lines = comment(f"Small-signal model, in differential mode, of .subckt {circuit.name} in "
+                    f"{shown(folder / CIRCUIT)}, written by netlist-gen.py from "
+                    f"{template_path.name}. Regenerate it; do not edit it.")
     if sym.found:
-        lines += [f"* Differential mode: the circuit is symmetric in {pairs}, so the",
-                  "* nodes on its axis are virtual grounds and mirror images are equal."]
+        lines += comment(f"The circuit is symmetric in {pairs}, so the nodes on its axis are "
+                         f"virtual grounds and mirror images are equal.")
     lines.append(f".subckt ssm {' '.join(ports)}")
     origin = ""
     for e in elements:
@@ -290,10 +296,11 @@ def generate(folder: Path, template_path: Path, rails: set[str]) -> Path:
         origin = e.origin
         lines.append(e.line())
     lines.append(".ends ssm")
-    out = write_text(folder / SMALL_SIGNAL, "\n".join(lines) + "\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out = write_text(path, "\n".join(lines) + "\n")
 
     transistors = [e.name for e in circuit.elements if e.kind == "M"]
-    print(f"{folder.name}: {CIRCUIT} -> {SMALL_SIGNAL}")
+    print(f"{folder.name}: {CIRCUIT} -> {path.name}")
     if sym.found:
         twins = ", ".join(f"{second} = {first}" for second, first in sym.twin.items())
         print(f"  symmetric    {pairs}: {twins or 'no twins'}")
@@ -304,41 +311,32 @@ def generate(folder: Path, template_path: Path, rails: set[str]) -> Path:
     print(f"  2. fixed     {', '.join(grounded) or 'nothing'}")
     print(f"  3. removed   {', '.join(removed) or 'nothing'}")
     print(f"  ports        {' '.join(ports)}" + (f"  ({'; '.join(shared)})" if shared else ""))
-    print(f"  wrote {out} ({len(elements)} elements)")
+    print(f"  wrote {shown(out)} ({len(elements)} elements)")
     return out
-
-
-def primitive(arg: str) -> Path:
-    """A primitive folder, given by path or by name (``nmos-differential-pair``),
-    whichever category it is filed under."""
-    path = Path(arg)
-    if not path.is_dir():
-        named = [p.parent for p in PRIMITIVES.rglob(CIRCUIT) if p.parent.name == arg]
-        if len(named) == 1:
-            path = named[0]
-    if not (path / CIRCUIT).is_file():
-        raise SystemExit(f"{path}: no {CIRCUIT}")
-    return path
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("folders", nargs="*", type=primitive,
-                        help="primitive folders or names (default: every one here)")
+    parser.add_argument("design", help="the design under results/ (5t-ota)")
     parser.add_argument("--template", type=Path, default=TEMPLATE,
                         help="transistor small-signal template (default: %(default)s)")
-    parser.add_argument("--rails", type=lambda v: v.split(","), default=RAILS,
-                        metavar="VDD,VSS,...",
-                        help="nodes held at a fixed voltage, tied to GND; 0 and GND "
-                             "always are (default: %(default)s)")
     args = parser.parse_args(argv[1:])
 
-    folders = args.folders or sorted(p.parent for p in PRIMITIVES.rglob(CIRCUIT))
-    if not folders:
-        raise SystemExit(f"no primitive folders found in {PRIMITIVES}")
-    rails = {r.lower() for r in args.rails}
-    for folder in folders:
-        generate(folder, args.template, rails)
+    manifest = RESULTS / args.design / MANIFEST
+    if not manifest.is_file():
+        raise SystemExit(f"{shown(manifest)}: not found; run extract-primitives.py "
+                         f"{args.design} first")
+    record = json.loads(manifest.read_text(encoding="utf-8"))
+    rails = {r.lower() for r in record["rails"]}
+    folders = dict.fromkeys(REPO / i["library"] for i in record["instances"])
+    written = {generate(folder, args.template, rails,
+                        primitive_model(args.design, folder.name, MODE)).name
+               for folder in folders}
+
+    # A model an earlier run wrote, of a primitive the design no longer uses, is out of date.
+    for stale in (RESULTS / args.design / MODELS).glob(f"*_{MODE}.spice"):
+        if stale.name not in written:
+            stale.unlink()
     return 0
 
 

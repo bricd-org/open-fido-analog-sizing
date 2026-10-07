@@ -1,5 +1,7 @@
-* Small-signal model of .subckt cct in circuit_model.spice, written by
-* netlist-gen.py from MOSFET-ssm.spice. Regenerate it; do not edit it.
+* Small-signal model, in differential mode, of .subckt cct in
+* primitives/load-structure/pmos-current-mirror-load/circuit_model.spice,
+* written by netlist-gen.py from MOSFET-ssm.spice. Regenerate it; do not edit
+* it.
 .subckt ssm GND Iref Iout
 * M1 Iref Iref VDD VDD PMOS
 C1_M1 Iref GND

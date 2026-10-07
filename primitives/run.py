@@ -5,12 +5,12 @@
 1. extract-primitives.py finds the primitives the circuit is built from, and
    writes the circuit rebuilt from them, and their connectivity, to
    results/<design>/;
-2. netlist-gen.py writes the small-signal model of each primitive it uses,
-   small_signal_model.spice in the primitive's folder;
+2. netlist-gen.py writes the small-signal model of each primitive it uses, in
+   differential mode, to results/<design>/primitive-models/<primitive>_DM.spice;
 3. build-hierarchy.py groups the primitives into amplifiers, and amplifiers
    into multi-stage ones, up to the root, and writes the circuit's small-signal
    model in differential mode at levels 0, 1 and 2 -- level 0 out of those
-   small_signal_model.spice files.
+   primitive models.
 
 solve.py and merge_models.py stay where they are, to run by hand, until the
 steps after these are settled.
@@ -22,12 +22,11 @@ order, and stops at the first that fails.
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 import sys
 from pathlib import Path
 
-from netlist import REPO, RESULTS, shown, topology
+from netlist import shown, topology
 
 PRIMITIVES = Path(__file__).parent
 
@@ -47,9 +46,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv[1:])
     design, _ = topology(args.topology)
     step("extract-primitives.py", args.topology)
-    manifest = json.loads((RESULTS / design / "primitives.json").read_text(encoding="utf-8"))
-    used = dict.fromkeys(REPO / i["library"] for i in manifest["instances"])
-    step("netlist-gen.py", *used)
+    step("netlist-gen.py", design)
     step("build-hierarchy.py", design)
     return 0
 

@@ -1,12 +1,12 @@
 * .subckt 5t-ota of 5t-ota_primitives.spice in differential mode (inputs purely
 * differential: Vinn = -Vinp), at level 0 of its hierarchy: every primitive
-* block built out of the small_signal_model.spice netlist-gen.py wrote in its
-* primitive's folder, the primitive's transistors renamed to the block's,
-* <element>_<transistor>. The rails are on GND, and so is net1, the tail of X2:
-* a virtual ground in differential mode. Written by build-hierarchy.py;
-* regenerate it, do not edit it.
+* block built out of the model netlist-gen.py made of its primitive,
+* primitive-models/<primitive>_DM.spice, the primitive's transistors renamed to
+* the block's, <element>_<transistor>. The rails are on GND, and so is net1, the
+* tail of X2: a virtual ground in differential mode. Written by
+* build-hierarchy.py; regenerate it, do not edit it.
 
-* pmos_current_mirror_load: primitives/load-structure/pmos-current-mirror-load/small_signal_model.spice, with XM1 as M1, XM2 as M2; VDD on GND
+* pmos_current_mirror_load: primitive-models/pmos-current-mirror-load_DM.spice, with XM1 as M1, XM2 as M2; VDD on GND
 .subckt pmos_current_mirror_load GND Iref Iout
 * XM1 Iref Iref VDD VDD sky130_fd_pr__pfet_01v8 l=0.15 w=1 nf=1 m=1
 C1_XM1 Iref GND
@@ -23,7 +23,7 @@ G1_XM2 Iout GND Iref GND
 R1_XM2 Iout GND
 .ends pmos_current_mirror_load
 
-* nmos_differential_pair: primitives/gm-structure/nmos-differential-pair/small_signal_model.spice, with XM3 as M1, XM4 as M2; VSS, Ibias (virtual ground) on GND
+* nmos_differential_pair: primitive-models/nmos-differential-pair_DM.spice, with XM3 as M1, XM4 as M2; VSS, Ibias (virtual ground) on GND
 .subckt nmos_differential_pair GND Vinp Vinn Ioutn Ioutp
 * XM3 Ioutn Vinp Ibias VSS sky130_fd_pr__nfet_01v8 l=0.15 w=1 nf=1 m=1
 C1_XM3 Vinp GND
@@ -41,7 +41,7 @@ G1_XM4 Ioutp GND Vinn GND {G1_XM3}
 R1_XM4 Ioutp GND {R1_XM3}
 .ends nmos_differential_pair
 
-* nmos_current_mirror_bias: primitives/bias-structure/nmos-current-mirror-bias/small_signal_model.spice, with XM6 as M1, XM5 as M2; VSS on GND
+* nmos_current_mirror_bias: primitive-models/nmos-current-mirror-bias_DM.spice, with XM6 as M1, XM5 as M2; VSS on GND
 .subckt nmos_current_mirror_bias GND Iref Iout
 * XM6 Iref Iref VSS VSS sky130_fd_pr__nfet_01v8 l=0.15 w=1 nf=1 m=1
 C1_XM6 Iref GND

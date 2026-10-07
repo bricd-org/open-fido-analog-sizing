@@ -71,12 +71,12 @@ the key name states outright (`gbw_mhz`, `power_uw`, `vnoise_nv_rthz`) — see
 `python primitives/run.py <topology>` runs the primitives flow on a topology's
 `circuit.spice`: STEP 1, `extract-primitives.py`, finds the primitives under
 `primitives/` that it is built from; `netlist-gen.py` writes each one's
-small-signal model, `small_signal_model.spice` in its folder; and STEP 2,
-`build-hierarchy.py`, groups them into amplifiers and the amplifiers into
-multi-stage ones, then writes the circuit's small-signal model at each level --
-in differential mode, the only analysis so far, its inputs taken to be purely
-differential (Vinn = -Vinp). Each run rewrites these, and removes a level an
-earlier run wrote and this one does not:
+small-signal model into `primitive-models/`; and STEP 2, `build-hierarchy.py`,
+groups them into amplifiers and the amplifiers into multi-stage ones, then
+writes the circuit's small-signal model at each level -- in differential mode,
+the only analysis so far, its inputs taken to be purely differential
+(Vinn = -Vinp). Each run rewrites these, and removes a level or a primitive
+model an earlier run wrote and this one does not:
 
 ```
 results/<design>/
@@ -84,10 +84,14 @@ results/<design>/
                                            subcircuit per instance, holding the circuit's
                                            own transistors, and .subckt <design> calling
                                            them as X1, X2, ... on its original nodes
+    primitive-models/
+        <primitive>_DM.spice               the small-signal model of each primitive the
+                                           circuit uses, in differential mode (DM), from
+                                           its circuit_model.spice
     <design>_differential_level-0.spice    level 0: every primitive block built out of
-                                           its primitive's small_signal_model.spice, its
-                                           transistors renamed to the circuit's; the rails
-                                           and a differential pair's tail on GND
+                                           its primitive's model in primitive-models/,
+                                           its transistors renamed to the circuit's; the
+                                           rails and a differential pair's tail on GND
     <design>_differential_level-1.spice    level 1: every primitive replaced by its
                                            abstract model
     <design>_differential_level-2.spice    level 2: every amplifier replaced by
@@ -109,10 +113,9 @@ with the rails merged into GND, and carry no values: every element stands for
 the symbol of its own name, as in the models under `primitives/`. Levels above 2
 have no model yet.
 
-Nothing from a primitive's folder is copied here: its models stay in
-`primitives/<category>/<primitive>/`, which `primitives.json` names. The flow
-rewrites one of them there, the `small_signal_model.spice` of every primitive
-the design uses.
+Nothing from a primitive's folder is copied here, and nothing is written there:
+its models stay in `primitives/<category>/<primitive>/`, which `primitives.json`
+names.
 
 ## See also
 
