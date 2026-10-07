@@ -35,8 +35,11 @@ every pair maps the whole circuit onto itself:
 Independent current sources are kept: ``solve.py`` carries them through to the
 abstract model's I elements.
 
-    python primitives/netlist-gen.py                    # every primitive
-    python primitives/netlist-gen.py nmos-diff-pair     # one, by name or path
+build-hierarchy.py builds a design's level 0 out of these models, one per
+primitive block, so run.py runs this on every primitive the design uses first.
+
+    python primitives/netlist-gen.py                            # every primitive
+    python primitives/netlist-gen.py nmos-differential-pair     # one, by name or path
 """
 
 from __future__ import annotations
@@ -306,10 +309,13 @@ def generate(folder: Path, template_path: Path, rails: set[str]) -> Path:
 
 
 def primitive(arg: str) -> Path:
-    """A primitive folder, given by path or by name (``nmos-diff-pair``)."""
+    """A primitive folder, given by path or by name (``nmos-differential-pair``),
+    whichever category it is filed under."""
     path = Path(arg)
-    if not path.is_dir() and (PRIMITIVES / arg).is_dir():
-        path = PRIMITIVES / arg
+    if not path.is_dir():
+        named = [p.parent for p in PRIMITIVES.rglob(CIRCUIT) if p.parent.name == arg]
+        if len(named) == 1:
+            path = named[0]
     if not (path / CIRCUIT).is_file():
         raise SystemExit(f"{path}: no {CIRCUIT}")
     return path
@@ -327,7 +333,7 @@ def main(argv: list[str]) -> int:
                              "always are (default: %(default)s)")
     args = parser.parse_args(argv[1:])
 
-    folders = args.folders or sorted(p.parent for p in PRIMITIVES.glob(f"*/{CIRCUIT}"))
+    folders = args.folders or sorted(p.parent for p in PRIMITIVES.rglob(CIRCUIT))
     if not folders:
         raise SystemExit(f"no primitive folders found in {PRIMITIVES}")
     rails = {r.lower() for r in args.rails}

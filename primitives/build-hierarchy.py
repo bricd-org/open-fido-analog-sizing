@@ -1,23 +1,32 @@
-"""Group a circuit's primitives into amplifiers, and amplifiers into multi-stage ones.
+"""Build a circuit's hierarchy on its primitives, and its small-signal model at each level.
 
-STEP 2 of the primitives flow. Reads ``results/<design>/<design>_level-1.spice``,
-the circuit rebuilt from the primitives in ``<design>_primitives.spice`` by
-extract-primitives.py, with the ``primitives.json`` beside it for every
-primitive's category, and builds the circuit's hierarchy a level at a time, up
-to its root, writing a netlist for every level:
+STEP 2 of the primitives flow. Reads ``results/<design>/<design>_primitives.spice``,
+the circuit rebuilt from its primitives by extract-primitives.py, with the
+``primitives.json`` beside it for every primitive's category and folder. It
+groups the primitives into amplifiers, and those into multi-stage amplifiers, up
+to the root of the hierarchy, then writes the circuit's small-signal model in
+differential mode -- the only analysis so far, its inputs taken to be purely
+differential, Vinn = -Vinp -- at each level, as .subckt ``<design>_differential``
+on the circuit's ports, the rails on GND:
 
-    <design>_level-2.spice   the primitives grouped into amplifiers
-    <design>_level-3.spice   the amplifiers grouped into multi-stage amplifiers,
-    ...                      and so on up to the root
-    hierarchy.json           every level: each instance's type, what it groups,
-                             its ports, inputs and outputs; and which is the root
+    <design>_differential_level-0.spice  every transistor replaced by
+                                         MOSFET-ssm.spice, inside its primitive
+    <design>_differential_level-1.spice  every primitive replaced by its
+                                         abstract model
+    <design>_differential_level-2.spice  every amplifier replaced by
+                                         transconductance-amplifier-ssm.spice
+    hierarchy.json                       every level: each instance's type, what
+                                         it groups, its nodes, inputs and
+                                         outputs; which one is the root; and the
+                                         small-signal netlists
 
-Level 2. Every gm-structure primitive is the core of an amplifier: the nodes on
-its transistors' gates are the amplifier's inputs, those on their drains its
-outputs and those on their sources, rails aside, its tail. A load-structure or
-bias-structure primitive joins the amplifier whose outputs or tail it reaches --
-never through its inputs, which belong to whatever drives them, so a first
-stage's load stays out of the second stage it feeds.
+The hierarchy. Level 1 is the primitives. Level 2: every gm-structure primitive
+is the core of an amplifier: the nodes on its transistors' gates are the
+amplifier's inputs, those on their drains its outputs and those on their
+sources, rails aside, its tail. A load-structure or bias-structure primitive
+joins the amplifier whose outputs or tail it reaches -- never through its
+inputs, which belong to whatever drives them, so a first stage's load stays out
+of the second stage it feeds.
 
 Level 3. Amplifiers in cascade, one's output another's input, are grouped into a
 multi-stage amplifier, from its first stage's inputs to its last stage's
@@ -44,12 +53,29 @@ takes -- a bias primitive two amplifiers share, a capacitor between stages --
 stays at the top of its level, and joins a group at a later level once every
 node it touches is that group's.
 
-Each level's netlist is the whole circuit: it includes the primitives, as level
-1 does, and holds every subcircuit of the levels above them up to its own, then
-the circuit's own .subckt calling its top-level instances X1, X2, ... It does
-not include the level below, which defines the circuit's .subckt too: ngspice
-keeps the first of two definitions and ignores the other, so the level would
-simulate as the one below. Flattened, every level is the same circuit.
+The small-signal models. Level 0 builds every primitive block out of the model
+netlist-gen.py makes of its primitive -- the small_signal_model.spice in the
+primitive's folder, which run.py has it write first -- with the primitive's
+transistors renamed to the block's: C2_M1 becomes C2_XM3 in the block where XM3
+plays M1. netlist-gen.py has replaced each transistor by
+primitives/MOSFET-ssm.spice and tied the rails to GND, the small-signal ground;
+in a differential pair it has tied the tail -- the node that swapping its p and
+n halves leaves in place, a virtual ground in differential mode -- to GND too,
+and given each element of the second half its twin's value. Here the tail also
+goes to GND wherever else it reaches, and twins must be identical transistors
+in the circuit. Level 1 replaces every
+primitive by the abstract_model.spice in its folder, its ports on the nodes of
+the level-0 ports of the same name. Level 2 replaces every amplifier by
+primitives/transconductance-amplifier-ssm.spice: Vinp and Vinn on its inputs,
+Ioutp and Ioutn on its outputs -- p and n as its gm core's ports name them --
+and on GND the ones its type has no node for:
+
+    single-input-single-output-amplifier              Vinn and Ioutn on GND
+    differential-input-single-output-amplifier        Ioutn on GND
+    differential-input-differential-output-amplifier  as it is
+
+No level carries values: every element stands for the symbol of its own name,
+as in the models it comes from. Levels above 2 have no model yet.
 
     python primitives/build-hierarchy.py 5t-ota
 """
@@ -66,10 +92,19 @@ from pathlib import Path
 
 from analog_sizing.fsutil import write_text
 
-from netlist import GROUND, RESULTS, Element, comment, read_subckts, shown
+from netlist import (GND, GROUND, REPO, RESULTS, Element, Subckt, comment, read_subckt,
+                     read_subckts, shown)
 
+PRIMITIVES = Path(__file__).parent
+AMPLIFIER = PRIMITIVES / "transconductance-amplifier-ssm.spice"
+SMALL_SIGNAL = "small_signal_model.spice"  # netlist-gen.py's, in each primitive's folder
+ABSTRACT = "abstract_model.spice"
+IDENTIFIER = re.compile(r"[A-Za-z_]\w*")
+TWIN = re.compile(r"\{([A-Za-z_]\w*)\}")  # a value naming the symbol it stands for
 MANIFEST = "primitives.json"
 HIERARCHY = "hierarchy.json"
+MODE = "differential"  # the small-signal analysis the models are for
+ASSUMES = "inputs purely differential: Vinn = -Vinp"  # what that analysis takes as given
 GM, LOAD, BIAS = "gm-structure", "load-structure", "bias-structure"
 STAGES = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
@@ -83,7 +118,6 @@ class Unit:
     outputs: list[str] = field(default_factory=list)       # and its output nodes
     tail: list[str] = field(default_factory=list)          # a gm core's source nodes
     members: dict[str, str] = field(default_factory=dict)  # one level down: name -> kind
-    note: str = ""                                         # the comment above its line
 
     @property
     def name(self) -> str:
@@ -94,10 +128,10 @@ def unique(nodes) -> list[str]:
     return list(dict.fromkeys(nodes))
 
 
-def level_one(out: Path, manifest: dict, grounded: set[str]) -> tuple[list[Unit], dict]:
-    """Level 1's top-level units, and every subcircuit it defines or includes."""
-    path = out / manifest["netlist"]
-    subckts = {s.name: s for s in read_subckts(path)}
+def first_level(out: Path, manifest: dict, grounded: set[str]) -> tuple[list[Unit], dict]:
+    """Level 1's top-level units, the primitives and passives, and every subcircuit
+    of the netlist."""
+    subckts = {s.name: s for s in read_subckts(out / manifest["netlist"])}
     category = {i["instance"]: i["category"] for i in manifest["instances"]}
     units = []
     for e in subckts[manifest["subckt"]].elements:
@@ -106,9 +140,7 @@ def level_one(out: Path, manifest: dict, grounded: set[str]) -> tuple[list[Unit]
             continue
         definition = subckts[e.rest[0]]
         node = dict(zip((p.lower() for p in definition.ports), e.nodes))
-        unit = Unit(e, category.get(e.name, ""),
-                    note=f"{e.name} = {e.rest[0]}: " + ", ".join(
-                        f"{p} = {n}" for p, n in zip(definition.ports, e.nodes)))
+        unit = Unit(e, category.get(e.name, ""))
         if unit.kind == GM:
             def on(terminal: int) -> list[str]:
                 ends = (t.nodes[terminal].lower() for t in definition.elements if t.kind == "M")
@@ -167,8 +199,8 @@ def amplifier_type(inputs: list[str], outputs: list[str], stages: int, what: str
 
 def regroup(units: list[Unit], groups: list[list[Unit]], circuit_ports: list[str],
             grounded: set[str], taken: set[str], circuit: str,
-            whole: bool = False) -> tuple[list[Unit], dict[str, list[str]]]:
-    """The next level: its top-level units, and the new groups' definitions.
+            whole: bool = False) -> list[Unit]:
+    """The next level's top-level units: each group as one, the rest as they were.
 
     `whole` makes the one group in `groups` the root, on the circuit's own ports.
     """
@@ -216,7 +248,6 @@ def regroup(units: list[Unit], groups: list[list[Unit]], circuit_ports: list[str
         kinds.append((kind, ports, inputs, outputs))
 
     counts, seen = Counter(k[0] for k in kinds), Counter()
-    blocks: dict[str, list[str]] = {}
     made: dict[str, Unit] = {}
     for g, (kind, ports, inputs, outputs) in zip(groups, kinds):
         seen[kind] += 1
@@ -226,13 +257,6 @@ def regroup(units: list[Unit], groups: list[list[Unit]], circuit_ports: list[str
             n += 1
             name = f"{base}_{n}"
         taken.add(name)
-        members = ", ".join(f"{u.name} ({u.kind})" for u in g)
-        lines = [f"* {name}: {members}",
-                 f"* inputs {', '.join(inputs)}; outputs {', '.join(outputs)}",
-                 f".subckt {name} {' '.join(ports)}"]
-        for u in g:
-            lines += [*([f"* {u.note}"] if u.note else []), u.element.line()]
-        blocks[name] = [*lines, f".ends {name}"]
         made[g[0].name] = Unit(Element("X", ports, [name], call=True), kind, inputs, outputs,
                                members={u.name: u.kind for u in g})  # numbered below
 
@@ -244,13 +268,10 @@ def regroup(units: list[Unit], groups: list[list[Unit]], circuit_ports: list[str
         new = made.get(u.name, u)
         if new.element.kind == "X":
             k += 1
-            about = (f"inputs {', '.join(new.inputs)}; outputs {', '.join(new.outputs)}"
-                     if u.name in made else f"{new.kind}, {u.name} one level down")
             new = Unit(Element(f"X{k}", new.element.nodes, new.element.rest, call=True),
-                       new.kind, new.inputs, new.outputs, new.tail, new.members,
-                       note=f"X{k} = {new.element.rest[0]}: {about}")
+                       new.kind, new.inputs, new.outputs, new.tail, new.members)
         top.append(new)
-    return top, blocks
+    return top
 
 
 def summary(units: list[Unit]) -> list[dict]:
@@ -269,22 +290,239 @@ def summary(units: list[Unit]) -> list[dict]:
     return entries
 
 
+@dataclass
+class Call:
+    """A subcircuit call at the top of a small-signal level."""
+    name: str          # X1, X2, ...
+    subckt: str
+    ports: list[str]   # the subcircuit's, in order
+    nodes: list[str]   # the node on each
+    about: str = ""    # said after the ports in the comment above it
+
+    def line(self) -> str:
+        return " ".join([self.name, *self.nodes, self.subckt])
+
+    def note(self) -> str:
+        pins = ", ".join(f"{p} = {n}" for p, n in zip(self.ports, self.nodes))
+        return f"* {self.name} = {self.subckt}: {pins}" + (f"; {self.about}" if self.about else "")
+
+
+@dataclass
+class View:
+    """The circuit at one level of its small-signal model."""
+    definitions: dict[str, list[str]] = field(default_factory=dict)  # name -> its .subckt block
+    top: list[Call | Element] = field(default_factory=list)          # calls and passives
+
+
+def place(ports: list[str], call: Call, what: str) -> tuple[list[str], list[str]]:
+    """The node for each of `ports`: that of `call`'s port of the same name, GND for a
+    ground -- or, when the names do not all match, that of its port in the same place.
+    Also returns the ports of `call` that none of `ports` names, GND aside."""
+    named = {p.lower(): n for p, n in zip(call.ports, call.nodes)}
+    if all(p.lower() in named or p.lower() in GROUND for p in ports):
+        wanted = {p.lower() for p in ports} | GROUND
+        return ([named.get(p.lower(), GND) for p in ports],
+                [p for p in call.ports if p.lower() not in wanted])
+    if len(ports) == len(call.ports):
+        return list(call.nodes), []
+    raise SystemExit(f"{what}: its ports {' '.join(ports)} do not name those of {call.name} = "
+                     f"{call.subckt}, {' '.join(call.ports)}, nor line up with them")
+
+
+def polarity(nodes: list[str], core: Call) -> list[str]:
+    """Two nodes as p then n, by the names of the gm core's ports on them (Vinp, Ioutn,
+    ...); one node, or two its ports do not tell apart, as they are."""
+    side = {n: p[-1].lower() for p, n in zip(core.ports, core.nodes) if n in nodes}
+    if len(nodes) == 2 and (side.get(nodes[0]) == "n" or side.get(nodes[1]) == "p"):
+        return nodes[::-1]
+    return nodes
+
+
+def renamed(text: str, roles: dict[str, str]) -> str:
+    """`text` with the primitive's transistors renamed to the circuit's: C2_M1 is C2_XM3
+    where XM3 plays M1."""
+    def rename(m: re.Match) -> str:
+        element, _, role = m.group(0).partition("_")
+        return f"{element}_{roles[role]}" if role in roles else m.group(0)
+    return IDENTIFIER.sub(rename, text)
+
+
+def transistor_level(units: list[Unit], subckts: dict[str, Subckt], instances: dict[str, dict],
+                     circuit_ports: list[str], rails: set[str]
+                     ) -> tuple[View, list[str], dict[str, str]]:
+    """Level 0: every primitive block built out of the small_signal_model.spice netlist-gen.py
+    wrote for its primitive, its transistors renamed to the block's. Also returns the ports,
+    and the differential pairs' tails: node -> the pair."""
+    view, tails, blocks = View(), {}, {}
+    for u in units:
+        if u.element.kind != "X":
+            continue
+        block, inst = subckts[u.element.rest[0]], instances[u.name]
+        path = REPO / inst["library"] / SMALL_SIGNAL
+        if not path.is_file():
+            raise SystemExit(f"{shown(path)}: not found; run netlist-gen.py "
+                             f"{shown(path.parent)} first")
+        model, roles = read_subckt(path), inst["transistors"]
+        devices = {e.name: e for e in block.elements}
+        elements, mirror = [], {}
+        for e in model.elements:
+            new = Element(renamed(e.name, roles), [renamed(n, roles) for n in e.nodes],
+                          [renamed(t, roles) for t in e.rest])
+            twin = TWIN.fullmatch(new.rest[-1]) if new.rest else None
+            if twin:  # a mirror image, taking its twin's value: the same device or nothing
+                mine, theirs = new.name.partition("_")[2], twin.group(1).partition("_")[2]
+                if sorted(t.lower() for t in devices[mine].rest) != \
+                        sorted(t.lower() for t in devices[theirs].rest):
+                    raise SystemExit(
+                        f"{u.name} = {block.name}: {shown(path)} takes {mine} to be the mirror "
+                        f"image of {theirs}, but the circuit sizes them differently:\n"
+                        f"  {devices[mine].line()}\n  {devices[theirs].line()}")
+                mirror[mine] = theirs
+            elements.append(new)
+        # The block's ports the model has no port for went to GND there: its rails, and
+        # a differential pair's tail, which is a virtual ground wherever it reaches.
+        kept = {p.lower() for p in model.ports}
+        on_gnd = [p for p in block.ports if p.lower() not in kept]
+        for port, node in zip(block.ports, u.element.nodes):
+            if port in on_gnd and port.lower() not in rails | GROUND:
+                tails[node] = u.name
+        blocks[u.name] = (block, model.ports, elements, mirror, on_gnd, path)
+    grounded = rails | GROUND | {n.lower() for n in tails}
+
+    def on_top(node: str) -> str:
+        return GND if node.lower() in grounded else node
+
+    for u in units:
+        if u.element.kind != "X":
+            nodes = [on_top(n) for n in u.element.nodes]
+            if len({n.lower() for n in nodes}) > 1:  # not if both its ends are on GND now
+                view.top.append(Element(u.name, nodes, u.element.rest))
+            continue
+        block, ports, elements, mirror, on_gnd, path = blocks[u.name]
+        node = {p.lower(): n for p, n in zip(block.ports, u.element.nodes)}
+        nodes = [GND if p.lower() in GROUND else on_top(node[p.lower()]) for p in ports]
+        view.top.append(Call(u.name, block.name, ports, nodes))
+        roles = ", ".join(f"{c} as {t}" for t, c in instances[u.name]["transistors"].items())
+        grounds = [p if p.lower() in rails else f"{p} (virtual ground)" for p in on_gnd]
+        lines = [f"* {block.name}: {shown(path)}, with {roles}"
+                 + (f"; {', '.join(grounds)} on GND" if grounds else ""),
+                 f".subckt {block.name} {' '.join(ports)}"]
+        devices, owner = {e.name: e for e in block.elements}, None
+        for e in elements:  # each transistor's elements under its line in the circuit
+            mine = e.name.partition("_")[2]
+            if mine != owner and mine in devices:
+                lines.append(f"* {devices[mine].line()}"
+                             + (f"  (mirror image of {mirror[mine]}: same values)"
+                                if mine in mirror else ""))
+                owner = mine
+            lines.append(e.line())
+        view.definitions[block.name] = [*lines, f".ends {block.name}"]
+    return view, unique(on_top(p) for p in circuit_ports), tails
+
+
+def abstract_level(zero: View, instances: dict[str, dict]) -> View:
+    """Level 1: every primitive replaced by the abstract model in its folder."""
+    view = View()
+    for item in zero.top:
+        if not isinstance(item, Call):
+            view.top.append(item)
+            continue
+        path = REPO / instances[item.name]["library"] / ABSTRACT
+        if not path.is_file():
+            raise SystemExit(f"{shown(path)}: not found; {item.name} = {item.subckt} needs it")
+        model = read_subckt(path)
+        nodes, left = place(model.ports, item, shown(path))
+        view.top.append(Call(item.name, item.subckt, model.ports, nodes,
+                             f"{', '.join(left)} left open" if left else ""))
+        view.definitions[item.subckt] = [
+            f"* {item.subckt}: the abstract model of {shown(path.parent)}",
+            f".subckt {item.subckt} {' '.join(model.ports)}",
+            *(e.line() for e in model.elements),
+            f".ends {item.subckt}"]
+    return view
+
+
+def amplifier_level(units: list[Unit], one: View,
+                    ground: set[str]) -> tuple[View | None, str]:
+    """Level 2: every amplifier replaced by transconductance-amplifier-ssm.spice, its
+    inputs and outputs on its ports and GND on those it has no node for; or None, and
+    why not. `ground` holds the nodes on GND in differential mode, in lower case."""
+    model = read_subckt(AMPLIFIER)
+    port = {p.lower(): p for p in model.ports}
+    if sorted(port) != sorted(["gnd", "vinp", "vinn", "ioutp", "ioutn"]):
+        raise SystemExit(f"{shown(AMPLIFIER)}: its ports are {' '.join(model.ports)}, "
+                         f"not GND, Vinp, Vinn, Ioutp and Ioutn")
+    calls = {c.name: c for c in one.top if isinstance(c, Call)}
+    by_subckt = {c.subckt: c for c in calls.values()}
+    passives = {e.name: e for e in one.top if isinstance(e, Element)}
+    view = View()
+    for u in units:
+        name = u.element.rest[0] if u.element.kind == "X" else u.name
+        if u.members:
+            cores = [calls[m] for m, kind in u.members.items() if kind == GM]
+            if len(cores) != 1:
+                return None, f"{u.name} = {name} holds {len(cores)} gm cores, not one"
+            if not (1 <= len(u.inputs) <= 2 and 1 <= len(u.outputs) <= 2):
+                return None, (f"{u.name} = {name} has {len(u.inputs)} inputs and "
+                              f"{len(u.outputs)} outputs, not one or two of each")
+            # p then n; the n side of a single input or output on GND.
+            vinp, vinn = [*polarity(u.inputs, cores[0]), GND][:2]
+            ioutp, ioutn = [*polarity(u.outputs, cores[0]), GND][:2]
+            on = {"gnd": GND, "vinp": vinp, "vinn": vinn, "ioutp": ioutp, "ioutn": ioutn}
+            nodes = [GND if on[p.lower()].lower() in ground else on[p.lower()]
+                     for p in model.ports]
+            single = [(end, port[spare]) for end, spare, count in
+                      (("input", "vinn", len(u.inputs)), ("output", "ioutn", len(u.outputs)))
+                      if count == 1]
+            about = (f"one {' and one '.join(e for e, _ in single)}, so "
+                     f"{' and '.join(s for _, s in single)} on GND") if single else ""
+            view.top.append(Call(u.name, name, model.ports, nodes, about))
+            members = ", ".join(f"{m} ({kind})" for m, kind in u.members.items())
+            view.definitions[name] = [
+                f"* {name}: {AMPLIFIER.name}, for level 1's {members}",
+                f"* inputs {', '.join(u.inputs)}; outputs {', '.join(u.outputs)}",
+                f".subckt {name} {' '.join(model.ports)}",
+                *(e.line() for e in model.elements),
+                f".ends {name}"]
+        elif u.element.kind == "X":  # a primitive no amplifier took
+            c = by_subckt[name]
+            view.top.append(Call(u.name, c.subckt, c.ports, c.nodes, c.about))
+            view.definitions[name] = one.definitions[name]
+        elif u.name in passives:     # not if both its ends went to GND
+            view.top.append(passives[u.name])
+    return view, ""
+
+
+def render(view: View, header: str, name: str, ports: list[str]) -> str:
+    """A small-signal level as a netlist: its subcircuits, then .subckt `name`."""
+    lines = comment(header)
+    for block in view.definitions.values():
+        lines += ["", *block]
+    touched = {n.lower() for item in view.top for n in item.nodes}
+    lines += ["", f".subckt {name} {' '.join(ports)}"]
+    lines += [f"* {p}: nothing at this level connects to it"
+              for p in ports if p.lower() not in touched]
+    for item in view.top:
+        lines += [item.note(), item.line()] if isinstance(item, Call) else [item.line()]
+    lines.append(f".ends {name}")
+    return "\n".join(lines) + "\n"
+
+
 def build(design: str) -> list[Path]:
-    """Write every level above level 1, up to the root, and hierarchy.json."""
+    """Build the hierarchy up to its root; write its small-signal levels and hierarchy.json."""
     out = RESULTS / design
     if not (out / MANIFEST).is_file():
         raise SystemExit(f"{shown(out / MANIFEST)}: not found; run "
                          f"extract-primitives.py {design} first")
     manifest = json.loads((out / MANIFEST).read_text(encoding="utf-8"))
-    grounded = set(manifest["rails"]) | GROUND
-    circuit = manifest["subckt"]
+    rails = {r.lower() for r in manifest["rails"]}
+    grounded = rails | GROUND
+    circuit, netlist = manifest["subckt"], manifest["netlist"]
 
-    units, subckts = level_one(out, manifest, grounded)
-    ports, defined = subckts[circuit].ports, set(subckts)
-    levels = [{"level": 1, "netlist": manifest["netlist"], "top": summary(units)}]
-    blocks: dict[str, list[str]] = {}  # the subcircuits above the primitives, so far
-    written: list[Path] = []
-    print(f"{design}: {manifest['netlist']}, level 1: "
+    units, subckts = first_level(out, manifest, grounded)
+    ports, taken = subckts[circuit].ports, set(subckts)
+    levels = [units]  # each level's top-level units, from level 1
+    print(f"{design}: {netlist}, level 1: "
           + ", ".join(f"{u.name} ({u.kind})" for u in units))
 
     def is_root(units: list[Unit]) -> bool:
@@ -292,49 +530,68 @@ def build(design: str) -> list[Path]:
         return (len(units) == 1 and units[0].element.kind == "X"
                 and units[0].element.nodes == ports)
 
-    while not is_root(units):
+    while not is_root(levels[-1]):
         level = len(levels) + 1
-        groups = amplifiers(units, grounded) if level == 2 else cascades(units)
+        groups = amplifiers(levels[-1], grounded) if level == 2 else cascades(levels[-1])
         whole = not groups
         if whole:  # the rules stop short of the root: gather what is left into it
-            groups = [list(units)]
-        units, new = regroup(units, groups, ports, grounded, defined, circuit, whole)
-        blocks.update(new)
-        what = ("everything left at its top gathered into one subcircuit on its ports"
-                if whole else "its primitives grouped into amplifiers" if level == 2
-                else "its amplifiers grouped into multi-stage amplifiers")
-
-        netlist = f"{design}_level-{level}.spice"
-        lines = [*comment(f".subckt {circuit} of {manifest['circuit']} at level {level} of "
-                          f"its hierarchy: {what}. Written by build-hierarchy.py; "
-                          f"regenerate it, do not edit it."),
-                 f'.include "{manifest["primitives"]}"']
-        for block in blocks.values():
-            lines += ["", *block]
-        lines += ["", f".subckt {circuit} {' '.join(ports)}"]
-        for u in units:
-            lines += [*([f"* {u.note}"] if u.note else []), u.element.line()]
-        lines.append(f".ends {circuit}")
-        written.append(write_text(out / netlist, "\n".join(lines) + "\n"))
-        levels.append({"level": level, "netlist": netlist, "top": summary(units)})
+            groups = [list(levels[-1])]
+        levels.append(regroup(levels[-1], groups, ports, grounded, taken, circuit, whole))
         print(f"  level {level}: " + "; ".join(
             f"{u.name} = {u.element.rest[0]} ({', '.join(u.members)})"
-            if u.members else u.name for u in units))
+            if u.members else u.name for u in levels[-1]))
+    root = levels[-1][0]
+    print(f"  root at level {len(levels)}: {root.name} = {root.element.rest[0]}, "
+          f"on the circuit's ports {' '.join(root.element.nodes)}")
 
-    # A level an earlier run reached and this one does not is out of date.
-    for stale in out.glob(f"{design}_level-*.spice"):
-        number = re.fullmatch(rf"{re.escape(design)}_level-(\d+)\.spice", stale.name)
-        if number and int(number.group(1)) > len(levels):
+    # The small-signal model, a level at a time.
+    instances = {i["instance"]: i for i in manifest["instances"]}
+    zero, model_ports, tails = transistor_level(levels[0], subckts, instances, ports, rails)
+    views = [zero, abstract_level(zero, instances)]
+    if len(levels) > 1:
+        two, why = amplifier_level(levels[1], views[1],
+                                   grounded | {n.lower() for n in tails})
+        if two:
+            views.append(two)
+        else:
+            print(f"  no {MODE} level 2: {why}")
+    tail = " and ".join(f"{node}, the tail of {pair}" for node, pair in tails.items())
+    what = [f"every primitive block built out of the {SMALL_SIGNAL} netlist-gen.py wrote in "
+            f"its primitive's folder, the primitive's transistors renamed to the block's, "
+            f"<element>_<transistor>. The rails are on GND"
+            + (f", and so is {tail}: a virtual ground in {MODE} mode" if tails else ""),
+            "every primitive replaced by the abstract model in its folder under primitives/, "
+            "its ports on the nodes of the level-0 ports of the same name",
+            f"every amplifier replaced by {shown(AMPLIFIER)}, with Vinp and Vinn on its "
+            f"inputs and Ioutp and Ioutn on its outputs; Vinn is on GND when it has a "
+            f"single input, Ioutn when it has a single output"]
+    name = f"{circuit}_{MODE}"
+    written, netlists = [], []
+    for level, view in enumerate(views):
+        header = (f".subckt {circuit} of {netlist} in {MODE} mode ({ASSUMES}), at level "
+                  f"{level} of its hierarchy: {what[level]}. Written by build-hierarchy.py; "
+                  f"regenerate it, do not edit it.")
+        netlists.append(f"{design}_{MODE}_level-{level}.spice")
+        written.append(write_text(out / netlists[-1], render(view, header, name, model_ports)))
+
+    # A level an earlier run wrote and this one did not is out of date.
+    ours = re.compile(rf"{re.escape(design)}_{MODE}_level-\d+\.spice")
+    for stale in out.glob(f"{design}_{MODE}_level-*.spice"):
+        if ours.fullmatch(stale.name) and stale.name not in netlists:
             stale.unlink()
-    root = units[0]
-    record = {"design": design, "circuit": manifest["circuit"], "subckt": circuit,
+    record = {"design": design, "circuit": manifest["circuit"], "netlist": netlist,
+              "subckt": circuit,
               "root": {"level": len(levels), "instance": root.name,
                        "subckt": root.element.rest[0], "kind": root.kind,
                        "ports": root.element.nodes},
-              "levels": levels}
+              "levels": [{"level": k, "top": summary(units)}
+                         for k, units in enumerate(levels, 1)],
+              MODE: {"assumes": ASSUMES, "subckt": name, "ports": model_ports,
+                     "virtual_grounds": tails, "netlists": netlists}}
     written.append(write_text(out / HIERARCHY, json.dumps(record, indent=2) + "\n"))
-    print(f"  root at level {len(levels)}: {root.name} = {root.element.rest[0]}, "
-          f"on the circuit's ports {' '.join(root.element.nodes)}")
+    print(f"  {MODE} mode: .subckt {name} {' '.join(model_ports)}, the rails"
+          + "".join(f" and {node} (the tail of {pair})" for node, pair in tails.items())
+          + " on GND")
     print("  wrote " + ", ".join(shown(p) for p in written))
     return written
 

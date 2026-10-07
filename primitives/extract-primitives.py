@@ -6,21 +6,22 @@ primitive under ``primitives/``, which files them by role as
 finds where each primitive's transistors sit in the circuit, picks the matches
 that cover every transistor exactly once, and writes under ``results/<design>/``:
 
-    <design>_primitives.spice   the primitives: one subcircuit per instance,
-                                holding the circuit's own transistor lines,
-                                sizes and models included
-    <design>_level-1.spice      level 1 of the circuit's hierarchy: it includes
-                                the primitives, and its .subckt calls them -- X1,
-                                X2, ... -- on the circuit's original nodes;
-                                electrically the same circuit
+    <design>_primitives.spice   the circuit rebuilt from its primitives: one
+                                subcircuit per instance, holding the circuit's
+                                own transistor lines, sizes and models included,
+                                and the top level, .subckt <design>, calling them
+                                -- X1, X2, ... -- on the circuit's original
+                                nodes; electrically the same circuit
     primitives.json             the connectivity: every instance's name and
                                 subcircuit, its primitive and category, which
                                 circuit transistor plays each of its transistors,
                                 and the circuit node behind each port
 
-Nothing about a primitive is copied: its models stay in its folder under
-primitives/, which primitives.json names, for the later steps to read there.
-build-hierarchy.py (STEP 2) groups level 1 into the levels above it.
+The top level is named after the design, whatever circuit.spice calls it:
+.subckt 5t-ota for topologies/5t-ota. Nothing about a primitive is copied: its
+models stay in its folder under primitives/, which primitives.json names, for
+the later steps to read there. build-hierarchy.py (STEP 2) builds the circuit's
+hierarchy on this file.
 
 A match maps the primitive's transistors onto circuit transistors of the same
 polarity, and its nodes onto circuit nodes one-to-one, terminal by terminal. A
@@ -180,39 +181,31 @@ def instance_subckt(m: Match, name: str, circuit: Subckt) -> list[str]:
     return [*lines, f".ends {name}"]
 
 
-def primitives_netlist(circuit: Subckt, path: Path, chosen: list[Match],
-                       names: list[str]) -> str:
-    """The circuit's primitives, one subcircuit per instance, for its levels to include."""
-    lines = comment(f"The primitives .subckt {circuit.name} of {shown(path)} is built from: "
-                    f"one subcircuit per instance, holding the circuit's own transistors. "
-                    f"Written by extract-primitives.py for the levels of its hierarchy to "
-                    f"include; regenerate it, do not edit it.")
+def primitives_netlist(circuit: Subckt, path: Path, top: str, chosen: list[Match],
+                       names: list[str], passives: list[Element]) -> str:
+    """The circuit rebuilt from its primitives: one subcircuit per instance, and
+    .subckt `top` calling them on the circuit's original nodes."""
+    lines = comment(f".subckt {circuit.name} of {shown(path)}, rebuilt from the primitives "
+                    f"it is built from: one subcircuit per instance, holding the circuit's "
+                    f"own transistors, and .subckt {top} calling them on the circuit's "
+                    f"original nodes. Written by extract-primitives.py; regenerate it, do "
+                    f"not edit it.")
     for m, name in zip(chosen, names):
         roles = ", ".join(f"{c} as {t}" for t, c in m.transistors.items())
         lines += ["", f"* {name}: {shown(m.folder)}, with {roles}",
                   *instance_subckt(m, name, circuit)]
-    return "\n".join(lines) + "\n"
-
-
-def level_one(circuit: Subckt, path: Path, chosen: list[Match], names: list[str],
-              passives: list[Element], primitives: str) -> str:
-    """Level 1: the circuit's .subckt, calling its primitives on its original nodes."""
-    lines = [*comment(f".subckt {circuit.name} of {shown(path)} at level 1 of its hierarchy: "
-                      f"the circuit rebuilt from the primitives in {primitives}, on its "
-                      f"original nodes. Written by extract-primitives.py; regenerate it, do "
-                      f"not edit it."),
-             f'.include "{primitives}"',
-             "", f".subckt {circuit.name} {' '.join(circuit.ports)}"]
+    lines += ["", f".subckt {top} {' '.join(circuit.ports)}"]
     for k, (m, name) in enumerate(zip(chosen, names), 1):
         lines.append(f"* X{k} = {name}: "
                      + ", ".join(f"{p} = {m.port(p)}" for p in m.pattern.ports))
         lines.append(f"X{k} {' '.join(m.port(p) for p in m.pattern.ports)} {name}")
     lines += [e.line() for e in passives]
-    return "\n".join([*lines, f".ends {circuit.name}"]) + "\n"
+    return "\n".join([*lines, f".ends {top}"]) + "\n"
 
 
 def extract(arg: str, rails: set[str]) -> Path:
-    """Write the primitives, level 1 and ``primitives.json``; return level 1."""
+    """Write the circuit rebuilt from its primitives and ``primitives.json``; return
+    the first."""
     design, path = topology(arg)
     circuit = read_subckt(path)
     transistors = [e.name for e in circuit.elements if e.kind == "M"]
@@ -241,19 +234,17 @@ def extract(arg: str, rails: set[str]) -> Path:
 
     out = RESULTS / design
     out.mkdir(parents=True, exist_ok=True)
-    primitives = write_text(out / f"{design}_primitives.spice",
-                            primitives_netlist(circuit, path, chosen, names))
-    netlist = write_text(out / f"{design}_level-1.spice",
-                         level_one(circuit, path, chosen, names, passives, primitives.name))
+    netlist = write_text(out / f"{design}_primitives.spice",
+                         primitives_netlist(circuit, path, design, chosen, names, passives))
     records = [{"instance": f"X{k}", "subckt": name, "primitive": m.primitive,
                 "category": m.category, "library": shown(m.folder),
                 "transistors": m.transistors,
                 "ports": {p: m.port(p) for p in m.pattern.ports}}
                for k, (m, name) in enumerate(zip(chosen, names), 1)]
 
-    manifest = {"design": design, "circuit": shown(path), "subckt": circuit.name,
-                "primitives": primitives.name, "netlist": netlist.name,
-                "ports": circuit.ports, "rails": sorted(rails), "instances": records,
+    manifest = {"design": design, "circuit": shown(path), "netlist": netlist.name,
+                "subckt": design, "ports": circuit.ports, "rails": sorted(rails),
+                "instances": records,
                 "passives": [{"name": e.name, "nodes": e.nodes, "rest": e.rest}
                              for e in passives]}
     written = write_text(out / MANIFEST, json.dumps(manifest, indent=2) + "\n")
@@ -268,7 +259,7 @@ def extract(arg: str, rails: set[str]) -> Path:
         print(f"  X{k}  {name:<{width}}  {m.category:<{roles}}  {devices}  ({ports})")
     if passives:
         print(f"  passives  {', '.join(e.name for e in passives)}")
-    print(f"  wrote {shown(primitives)}, {shown(netlist)} and {shown(written)}")
+    print(f"  wrote {shown(netlist)} and {shown(written)}")
     return netlist
 
 

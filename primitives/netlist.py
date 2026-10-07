@@ -148,8 +148,10 @@ def subckt_call(path: Path, tokens: list[str], defined: set[str]) -> Element:
 
 
 def comment(text: str) -> list[str]:
-    """`text` as SPICE comment lines, wrapped at 80 columns."""
-    return [f"* {line}" for line in textwrap.wrap(text, 78)]
+    """`text` as SPICE comment lines, wrapped at 80 columns -- between words only, so
+    a file name stays whole."""
+    return [f"* {line}" for line in textwrap.wrap(text, 78, break_long_words=False,
+                                                    break_on_hyphens=False)]
 
 
 def shown(path: Path) -> str:

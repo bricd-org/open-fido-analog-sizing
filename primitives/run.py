@@ -3,13 +3,17 @@
     python primitives/run.py 5t-ota      # a topology, by name or path
 
 1. extract-primitives.py finds the primitives the circuit is built from, and
-   writes them, level 1 of its hierarchy -- the circuit rebuilt from them -- and
-   their connectivity to results/<design>/;
-2. build-hierarchy.py groups them into amplifiers, and amplifiers into
-   multi-stage ones, up to the root, writing a netlist for every level.
+   writes the circuit rebuilt from them, and their connectivity, to
+   results/<design>/;
+2. netlist-gen.py writes the small-signal model of each primitive it uses,
+   small_signal_model.spice in the primitive's folder;
+3. build-hierarchy.py groups the primitives into amplifiers, and amplifiers
+   into multi-stage ones, up to the root, and writes the circuit's small-signal
+   model in differential mode at levels 0, 1 and 2 -- level 0 out of those
+   small_signal_model.spice files.
 
-netlist-gen.py, solve.py and merge_models.py stay where they are, to run by
-hand, until the steps after these are settled.
+solve.py and merge_models.py stay where they are, to run by hand, until the
+steps after these are settled.
 
 Each step is the script you would run by hand; this one only runs them in
 order, and stops at the first that fails.
@@ -18,11 +22,12 @@ order, and stops at the first that fails.
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
 
-from netlist import shown, topology
+from netlist import REPO, RESULTS, shown, topology
 
 PRIMITIVES = Path(__file__).parent
 
@@ -42,6 +47,9 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv[1:])
     design, _ = topology(args.topology)
     step("extract-primitives.py", args.topology)
+    manifest = json.loads((RESULTS / design / "primitives.json").read_text(encoding="utf-8"))
+    used = dict.fromkeys(REPO / i["library"] for i in manifest["instances"])
+    step("netlist-gen.py", *used)
     step("build-hierarchy.py", design)
     return 0
 

@@ -1,7 +1,8 @@
 {
   "design": "5t-ota",
   "circuit": "topologies/5t-ota/circuit.spice",
-  "subckt": "5t_ota",
+  "netlist": "5t-ota_primitives.spice",
+  "subckt": "5t-ota",
   "root": {
     "level": 2,
     "instance": "X1",
@@ -19,7 +20,6 @@
   "levels": [
     {
       "level": 1,
-      "netlist": "5t-ota_level-1.spice",
       "top": [
         {
           "instance": "X1",
@@ -66,7 +66,6 @@
     },
     {
       "level": 2,
-      "netlist": "5t-ota_level-2.spice",
       "top": [
         {
           "instance": "X1",
@@ -95,5 +94,24 @@
         }
       ]
     }
-  ]
+  ],
+  "differential": {
+    "assumes": "inputs purely differential: Vinn = -Vinp",
+    "subckt": "5t-ota_differential",
+    "ports": [
+      "GND",
+      "Vinp",
+      "Vinn",
+      "Voutp",
+      "Iref"
+    ],
+    "virtual_grounds": {
+      "net1": "X2"
+    },
+    "netlists": [
+      "5t-ota_differential_level-0.spice",
+      "5t-ota_differential_level-1.spice",
+      "5t-ota_differential_level-2.spice"
+    ]
+  }
 }

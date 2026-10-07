@@ -1,9 +1,8 @@
 {
   "design": "5t-ota",
   "circuit": "topologies/5t-ota/circuit.spice",
-  "subckt": "5t_ota",
-  "primitives": "5t-ota_primitives.spice",
-  "netlist": "5t-ota_level-1.spice",
+  "netlist": "5t-ota_primitives.spice",
+  "subckt": "5t-ota",
   "ports": [
     "VDD",
     "VSS",
