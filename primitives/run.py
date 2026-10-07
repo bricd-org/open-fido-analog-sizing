@@ -9,8 +9,9 @@
    differential mode, to results/<design>/primitive-models/<primitive>_DM.spice;
 3. build-hierarchy.py groups the primitives into amplifiers, and amplifiers
    into multi-stage ones, up to the root, and writes the circuit's small-signal
-   model in differential mode at levels 0, 1 and 2 -- level 0 out of those
-   primitive models.
+   model in differential mode: level 0, out of those primitive models, to
+   <design>_differential_primitives.spice, and the levels above it, as
+   subcircuits, to <design>_differential.spice.
 
 solve.py and merge_models.py stay where they are, to run by hand, until the
 steps after these are settled.

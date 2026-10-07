@@ -73,10 +73,10 @@ the key name states outright (`gbw_mhz`, `power_uw`, `vnoise_nv_rthz`) — see
 `primitives/` that it is built from; `netlist-gen.py` writes each one's
 small-signal model into `primitive-models/`; and STEP 2, `build-hierarchy.py`,
 groups them into amplifiers and the amplifiers into multi-stage ones, then
-writes the circuit's small-signal model at each level -- in differential mode,
-the only analysis so far, its inputs taken to be purely differential
-(Vinn = -Vinp). Each run rewrites these, and removes a level or a primitive
-model an earlier run wrote and this one does not:
+writes the circuit's small-signal model -- in differential mode, the only
+analysis so far, its inputs taken to be purely differential (Vinn = -Vinp).
+Each run rewrites these, and removes a primitive model an earlier run wrote and
+this one does not:
 
 ```
 results/<design>/
@@ -88,16 +88,17 @@ results/<design>/
         <primitive>_DM.spice               the small-signal model of each primitive the
                                            circuit uses, in differential mode (DM), from
                                            its circuit_model.spice
-    <design>_differential_level-0.spice    level 0: every primitive block built out of
+    <design>_differential_primitives.spice level 0: every primitive block built out of
                                            its primitive's model in primitive-models/,
                                            its transistors renamed to the circuit's; the
                                            rails and a differential pair's tail on GND
-    <design>_differential_level-1.spice    level 1: every primitive replaced by its
-                                           abstract model
-    <design>_differential_level-2.spice    level 2: every amplifier replaced by
+    <design>_differential.spice            every level above it, as subcircuits: level
+                                           1, every primitive's abstract model; level 2,
+                                           every amplifier (diso_amplifier, ...) as
                                            transconductance-amplifier-ssm.spice, Vinn on
                                            GND for a single input, Ioutn for a single
-                                           output
+                                           output; and the circuit built from its top
+                                           level
     primitives.json                        the connectivity: each instance's name,
                                            subcircuit, primitive and category, the circuit
                                            transistor in each of its roles, and the
@@ -108,10 +109,11 @@ results/<design>/
 ```
 
 `<design>_primitives.spice` simulates: flattened, it is the original circuit. The
-small-signal levels are `.subckt <design>_differential`, on the circuit's ports
-with the rails merged into GND, and carry no values: every element stands for
-the symbol of its own name, as in the models under `primitives/`. Levels above 2
-have no model yet.
+two small-signal netlists are `.subckt <design>_differential`, on the circuit's
+ports with the rails merged into GND, and carry no values: every element stands
+for the symbol of its own name, as in the models under `primitives/`. In
+`<design>_differential.spice`, a comment above each amplifier gives the level-1
+lines it stands for. Levels above 2 have no model yet.
 
 Nothing from a primitive's folder is copied here, and nothing is written there:
 its models stay in `primitives/<category>/<primitive>/`, which `primitives.json`
