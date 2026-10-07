@@ -1,7 +1,7 @@
 """What the primitives scripts share: reading their SPICE subcircuits.
 
-netlist-gen.py, extract-primitives.py, build-hierarchy.py, mna-solve.py,
-verify.py and merge_models.py all read netlists through here. It also says where the models
+extract-primitives.py, netlist-gen.py, build-hierarchy.py, mna-solve.py and
+verify.py all read netlists through here. It also says where the models
 netlist-gen.py makes of a design's primitives go, for build-hierarchy.py to
 find them.
 """
@@ -22,9 +22,9 @@ GND = "GND"
 GROUND = {"0", "gnd"}  # SPICE's own names for ground: always ground
 RAILS = ["VDD", "VSS", "VCC", "VEE", "AVDD", "AVSS", "DVDD", "DVSS"]
 
-# Nodes each element connects. Whatever follows them (values, a model name,
-# parameters, an F/H controlling source) is carried along untouched.
-NODE_COUNT = {"M": 4, "R": 2, "C": 2, "L": 2, "V": 2, "I": 2, "E": 4, "G": 4, "F": 2, "H": 2}
+# Nodes each element connects: a transistor, a passive, a VCCS. Whatever follows
+# them (values, a model name, parameters) is carried along untouched.
+NODE_COUNT = {"M": 4, "R": 2, "C": 2, "L": 2, "G": 4}
 MOSFET = ("d", "g", "s", "b")  # a transistor's terminals, in SPICE order
 
 # A model or cell name that says which kind of transistor it is: NMOS, PMOS,
@@ -72,34 +72,15 @@ def read_subckt(path: Path) -> Subckt:
     return found[0]
 
 
-def read_lines(path: Path, within: tuple[Path, ...] = ()) -> list[str]:
-    """A netlist's lines -- comments dropped, continuations joined -- with every
-    file it ``.include``-s read in where it is included, relative to the netlist."""
-    path = path.resolve()
-    if path in within:
-        raise SystemExit(f"{path}: includes itself")
-    lines: list[str] = []
+def read_subckts(path: Path) -> list[Subckt]:
+    """Every ``.subckt`` in a netlist, in order, keeping spelling and values."""
+    lines: list[str] = []  # comments dropped, continuations joined
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.split(";")[0].strip()
         if line.startswith("+") and lines:
             lines[-1] += " " + line[1:]
         elif line and not line.startswith("*"):
             lines.append(line)
-    expanded: list[str] = []
-    for line in lines:
-        words = line.split(maxsplit=1)
-        if words[0].lower() in (".include", ".inc"):
-            expanded += read_lines(path.parent / words[1].strip().strip("\"'"),
-                                   (*within, path))
-        else:
-            expanded.append(line)
-    return expanded
-
-
-def read_subckts(path: Path) -> list[Subckt]:
-    """Every ``.subckt`` in a netlist and what it includes, in order, keeping
-    spelling and values."""
-    lines = read_lines(path)
     defined = {line.split()[1].lower() for line in lines
                if line.split()[0].lower() == ".subckt"}
 
@@ -127,7 +108,7 @@ def read_subckts(path: Path) -> list[Subckt]:
                 raise SystemExit(f"{path}: {name}: unsupported element "
                                  f"(allowed: {', '.join(NODE_COUNT)}, and MOSFET-cell calls)")
             count = NODE_COUNT[kind]
-            if len(tokens) < 1 + count + (kind in "FH"):
+            if len(tokens) < 1 + count:
                 raise SystemExit(f"{path}: {name}: too few fields")
             found[-1].elements.append(Element(name, tokens[1:1 + count], tokens[1 + count:]))
     return found

@@ -14,10 +14,10 @@
    subcircuits, to <design>_differential.spice;
 4. mna-solve.py derives every block's element values from the level below it,
    one block at a time from the top level down, into
-   <design>_differential_equations.json.
-
-verify.py then checks those equations in ngspice; it needs the container, so it
-is run by hand, as is merge_models.py, until the steps after these are settled.
+   <design>_differential_equations.json;
+5. verify.py checks those equations in ngspice, level against level, and
+   prints how closely each model matches the level below it. ngspice runs in
+   the container, as for asz run.
 
 Each step is the script you would run by hand; this one only runs them in
 order, and stops at the first that fails.
@@ -56,6 +56,7 @@ def main(argv: list[str]) -> int:
     hierarchy = json.loads((RESULTS / design / "hierarchy.json").read_text(encoding="utf-8"))
     for block in hierarchy["differential"]["blocks"]:  # listed from the top level down
         step("mna-solve.py", design, block)
+    step("verify.py", design)
     return 0
 
 

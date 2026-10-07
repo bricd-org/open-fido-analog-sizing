@@ -105,17 +105,9 @@
       "Voutp",
       "Iref"
     ],
-    "virtual_grounds": {
-      "net1": "X2"
-    },
     "primitives": "5t-ota_differential_primitives.spice",
     "netlist": "5t-ota_differential.spice",
     "top_level": 2,
-    "primitive_models": [
-      "primitive-models/pmos-current-mirror-load_DM.spice",
-      "primitive-models/nmos-differential-pair_DM.spice",
-      "primitive-models/nmos-current-mirror-bias_DM.spice"
-    ],
     "blocks": {
       "diso_amplifier": {
         "level": 2,

@@ -1,14 +1,14 @@
 """Check a design's small-signal equations in ngspice, level against level.
 
     python primitives/verify.py 5t-ota             # a design under results/
-    python primitives/verify.py 5t-ota --seed 2    # with other dummy values
 
-mna-solve.py writes every block's element values as expressions in the symbols
-of the level below it, into <design>_differential_equations.json. This puts
-numbers on both sides of them and simulates each. Every transistor element at
-level 0 gets a dummy value, log-uniform over a small device's range, and the
-equations carry the values up the hierarchy, so every level stands for the same
-transistors. Then, each in an AC sweep from 1 kHz to 100 GHz:
+The last step of run.py. mna-solve.py writes every block's element values as
+expressions in the symbols of the level below it, into
+<design>_differential_equations.json. This puts numbers on both sides of them
+and simulates each. Every transistor element at level 0 gets a dummy value,
+log-uniform over a small device's range, and the equations carry the values up
+the hierarchy, so every level stands for the same transistors. Then, each in an
+AC sweep from 1 kHz to 100 GHz:
 
   1. every primitive block as level 0 builds it, in
      <design>_differential_primitives.spice, against its abstract model at
@@ -43,10 +43,9 @@ It also makes step 3's top level, for a circuit that is a single amplifier like
 the 5T OTA, that amplifier on the nodes step 2 drove it on, with the values step
 2 gave it: that simulation is step 2's, and step 3 runs only level 0's.
 
-Written to results/<design>/: verification/, every deck that ran and its log
-(the .raw beside it is not committed), and a plot of each comparison; and
-<design>_differential_verification.json, the values used and every comparison's
-errors. ngspice runs in the container, as for asz run.
+The report is printed; results/<design>/verification/ keeps every deck that ran
+and its log (the .raw beside it is not committed). It exits 1 if anything
+differs. ngspice runs in the container, as for asz run.
 """
 
 from __future__ import annotations
@@ -70,11 +69,12 @@ from netlist import GROUND, NODE_COUNT, RESULTS, Element, Subckt, comment, read_
 
 HIERARCHY = "hierarchy.json"
 MODE = "differential"
-FOLDER = "verification"              # in results/<design>/: the decks, their logs, the plots
+FOLDER = "verification"              # in results/<design>/: the decks and their logs
 START, STOP, POINTS = 1e3, 1e11, 20  # the AC sweep: 1 kHz to 100 GHz, points per decade
 TOLERANCE = 0.01  # how close a first-order match must be at START; the report says how far up
 EXACT = 1e-6      # how close an exact one must be over the whole sweep: numerical noise only
 NOISE = 1e-12     # a response below this fraction of what its port carries is numerical noise
+SEED = 1          # of the dummy values
 DUT = "under_test"
 TWIN = re.compile(r"\{([A-Za-z_]\w*)\}")  # a value naming the symbol it stands for
 NAME = re.compile(r"[A-Za-z_]\w*")
@@ -83,8 +83,6 @@ NAME = re.compile(r"[A-Za-z_]\w*")
 DUMMY = {"C": (1e-15, 1e-14), "G": (5e-5, 5e-4), "R": (2e4, 2e5)}
 SCALE = {"t": 1e12, "g": 1e9, "meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9,
          "p": 1e-12, "f": 1e-15, "a": 1e-18}
-COLORS = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2",
-          "#7f7f7f", "#bcbd22", "#17becf"]
 
 
 @dataclass
@@ -121,17 +119,15 @@ class Run:
 
 @dataclass
 class Comparison:
-    name: str                             # the block, or the circuit
-    path: str                             # its instances from the top level down: X1_X2
-    exact: bool                           # its equations are exact, not first order in s
-    reference: Run                        # the level below
-    model: Run                            # the level standing for it
-    reused: bool                          # the model's run is an earlier step's
-    errors: dict[str, np.ndarray]         # per response compared, its error over the sweep
-    curves: dict[str, tuple[np.ndarray, np.ndarray]]  # its values, at either level
-    rows: dict[str, dict]                 # and the error summed up
-    zero: list[str]                       # responses that are noise at both levels
-    only: dict[str, int]                  # responses one level alone gives -> that level
+    name: str                 # the block, or the circuit
+    path: str                 # its instances from the top level down: X1_X2
+    exact: bool               # its equations are exact, not first order in s
+    reference: Run            # the level below
+    model: Run                # the level standing for it
+    reused: bool              # the model's run is an earlier step's
+    rows: dict[str, dict]     # per response compared: its error, summed up
+    zero: list[str]           # responses that are noise at both levels
+    only: dict[str, int]      # responses one level alone gives -> that level
     agrees: bool
 
     @property
@@ -145,7 +141,6 @@ class Context:
     hierarchy: dict
     netlists: dict[str, dict[str, Subckt]]   # file -> its subcircuits by name
     values: dict[str, float | None]          # every symbol's value: None idle, inf open
-    tolerance: float
     ngspice: Ngspice
     runs: dict[str, Run] = field(default_factory=dict)  # by bench name
 
@@ -175,23 +170,15 @@ def spice_number(text: str) -> float:
     return float(found.group(1)) * SCALE.get(found.group(2) or "", 1.0)
 
 
-def value_of(e: Element) -> str | None:
-    """The value written on an element's line, if any: F and H name their controlling
-    source before it."""
-    at = 1 if e.kind in "FH" else 0
-    return e.rest[at] if len(e.rest) > at else None
-
-
-def dummies(defs: dict[str, Subckt], seed: int) -> dict[str, float]:
+def dummies(defs: dict[str, Subckt]) -> dict[str, float]:
     """A dummy value for every symbol of level 0: each element written without a value,
     and any its twins name -- log-uniform in its kind's range, to three digits."""
     symbols = []
     for sub in defs.values():
         for e in sub.elements:
             if not e.call:
-                value = value_of(e)
-                symbols += TWIN.findall(value) if value else [e.name]
-    rng, values = random.Random(seed), {}
+                symbols += TWIN.findall(e.rest[0]) if e.rest else [e.name]
+    rng, values = random.Random(SEED), {}
     for symbol in unique(symbols):
         if symbol[0].upper() not in DUMMY:
             raise SystemExit(f"{symbol}: no dummy value for a {symbol[0].upper()} element "
@@ -273,9 +260,8 @@ def valued(e: Element, symbol: str, values: dict, params: dict[str, float]) -> s
     nothing to do, or adds nothing: a capacitor or a source at 0, a resistor at oo."""
     if e.call:
         return e.line()
-    value = value_of(e)
-    if value is not None:  # its own value, or its twin's: {C1_XM3}
-        for twin in TWIN.findall(value):
+    if e.rest:  # its own value, or its twin's: {C1_XM3}
+        for twin in TWIN.findall(e.rest[0]):
             if values.get(twin) is None:
                 raise SystemExit(f"{e.name}: no value for {twin}")
             params[twin] = values[twin]
@@ -287,7 +273,7 @@ def valued(e: Element, symbol: str, values: dict, params: dict[str, float]) -> s
         return f"* {e.line()}   (idle: shorted, or controlled by nothing)"
     # One that adds nothing is left out: written in, a node only it touches would leave
     # ngspice a singular matrix.
-    if (e.kind in "RL" and math.isinf(v)) or (e.kind in "CGEFH" and v == 0):
+    if (e.kind in "RL" and math.isinf(v)) or (e.kind in "CG" and v == 0):
         return f"* {e.line()}   ({symbol} = {'oo' if math.isinf(v) else 0}: adds nothing)"
     if math.isinf(v) or v == 0:
         raise SystemExit(f"{e.name}: {symbol} = {v} would short its nodes")
@@ -373,9 +359,8 @@ def at(key: str) -> tuple[str, bool]:
     return key.partition(" per ")[0], key.endswith("outputs open")
 
 
-def compare(ctx: Context, name: str, path: str, exact: bool, reference: Run,
-            model: Run, keys: list[str], gain: tuple[str, list[str]] | None = None,
-            reused: bool = False) -> Comparison:
+def compare(name: str, path: str, exact: bool, reference: Run, model: Run, keys: list[str],
+            gain: tuple[str, list[str]] | None = None, reused: bool = False) -> Comparison:
     """Every response in `keys` at one level against the other, and the gain from `gain`'s
     drive to its outputs."""
     ref, mod = dict(reference.responses), dict(model.responses)
@@ -398,7 +383,7 @@ def compare(ctx: Context, name: str, path: str, exact: bool, reference: Run,
 
     scale = {p: np.where(largest(ref, p) > 0, largest(ref, p), largest(mod, p))
              for p in unique(map(at, both))}
-    errors, curves, rows, zero, only = {}, {}, {}, [], {}
+    rows, zero, only = {}, [], {}
     for k in keys:
         if k not in both:
             there = ref if k in ref else mod
@@ -413,19 +398,16 @@ def compare(ctx: Context, name: str, path: str, exact: bool, reference: Run,
             continue
         diff = np.abs(b - a)
         err = np.divide(diff, measure, out=np.where(diff > 0, np.inf, 0.0), where=measure > 0)
-        over = np.flatnonzero(err > ctx.tolerance)
-        errors[k], curves[k] = err, (a, b)
-        rows[k] = {"at_lowest_frequency": float(f"{err[0]:.3g}"),
-                   "worst": float(f"{err.max():.3g}"),
-                   "worst_at_hz": float(f"{freq[err.argmax()]:.4g}"),
+        over = np.flatnonzero(err > TOLERANCE)
+        rows[k] = {"at_start": float(err[0]), "worst": float(err.max()),
+                   "worst_at_hz": float(freq[err.argmax()]),
                    # up to the last frequency before it first leaves the tolerance; None if
                    # it starts outside, STOP if it never leaves
-                   "within_tolerance_up_to_hz": STOP if not over.size else
-                   (float(f"{freq[over[0] - 1]:.4g}") if over[0] else None)}
+                   "within_up_to_hz": STOP if not over.size else
+                   (float(freq[over[0] - 1]) if over[0] else None)}
     agrees = all(r["worst"] <= EXACT for r in rows.values()) if exact else \
-        all(r["at_lowest_frequency"] <= ctx.tolerance for r in rows.values())
-    return Comparison(name, path, exact, reference, model, reused, errors, curves, rows,
-                      zero, only, agrees)
+        all(r["at_start"] <= TOLERANCE for r in rows.values())
+    return Comparison(name, path, exact, reference, model, reused, rows, zero, only, agrees)
 
 
 # ----------------------------------------------------------------------
@@ -459,7 +441,7 @@ def primitive(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
             simulate(ctx, one, f"verify.py, step 1: {name} ({path}) at level 1, its abstract "
                                f"model in {record['netlist']}, with the values its equations "
                                f"give from level 0's")]
-    return compare(ctx, name, path, node["exact"], *runs, zero.expected())
+    return compare(name, path, node["exact"], *runs, zero.expected())
 
 
 def above(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
@@ -505,7 +487,7 @@ def above(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
     inputs, outputs = unit.get("inputs", []), [o for o in unit.get("outputs", []) if o in signal]
     drive = "vd" if len(pair) == 2 else (f"v({inputs[0]})" if len(inputs) == 1 else None)
     gain = (drive, outputs) if drive and outputs else None
-    return compare(ctx, name, path, node["exact"], *runs, below.expected(), gain)
+    return compare(name, path, node["exact"], *runs, below.expected(), gain)
 
 
 def whole(ctx: Context, exact: bool) -> Comparison:
@@ -551,7 +533,7 @@ def whole(ctx: Context, exact: bool) -> Comparison:
                                        f"values the equations give from level 0's")
     drive = drives[0].name if inputs and outputs else None
     gain = (drive, outputs) if drive else None
-    return compare(ctx, circuit, "", exact, reference, model, zero.expected(), gain,
+    return compare(circuit, "", exact, reference, model, zero.expected(), gain,
                    reused=same is not None)
 
 
@@ -571,13 +553,13 @@ def pct(e: float) -> str:
     return "inf" if math.isinf(e) else f"{100 * e:.3g} %" if e >= 0.01 else f"{100 * e:.2g} %"
 
 
-def report(c: Comparison, tolerance: float) -> None:
+def report(c: Comparison) -> None:
     lo, hi = c.levels
     what = f"{c.name}" + (f" ({c.path})" if c.path else "")
     how = "exact" if c.exact else "matched to first order in s"
     verdict = ("agrees" if c.agrees else "DIFFERS") + (
         " to numerical precision over the whole sweep" if c.exact else
-        f" within {pct(tolerance)} at {hz(START)}")
+        f" within {pct(TOLERANCE)} at {hz(START)}")
     print(f"  {what}: level {lo} against level {hi}, {how} -- {verdict}")
     runs = [shown(c.reference.deck), shown(c.model.deck)
             + ("  (step 2's run: the same circuit)" if c.reused else "")]
@@ -588,12 +570,12 @@ def report(c: Comparison, tolerance: float) -> None:
             print(f"    worst error {pct(worst['worst'])}, over {len(c.rows)} responses")
     else:
         width = max(map(len, c.rows), default=8) + 2
-        print(f"    {'':<{width}}{'at ' + hz(START):<13}{'worst':<25}within {pct(tolerance)} up to")
+        print(f"    {'':<{width}}{'at ' + hz(START):<13}{'worst':<25}within {pct(TOLERANCE)} up to")
         for k, r in c.rows.items():
-            within = r["within_tolerance_up_to_hz"]
+            within = r["within_up_to_hz"]
             band = "the whole sweep" if within == STOP else (hz(within) if within else "nowhere")
             worst = f"{pct(r['worst'])} at {hz(r['worst_at_hz'])}"
-            print(f"    {k:<{width}}{pct(r['at_lowest_frequency']):<13}{worst:<25}{band}")
+            print(f"    {k:<{width}}{pct(r['at_start']):<13}{worst:<25}{band}")
     if c.zero:
         print(f"    zero at both levels, nothing coupling there: "
               + (", ".join(c.zero) if len(c.zero) <= 4 else f"{len(c.zero)} more responses"))
@@ -601,72 +583,8 @@ def report(c: Comparison, tolerance: float) -> None:
         print(f"    {k}: only level {level} has it")
 
 
-def figure(c: Comparison, tolerance: float, path: Path) -> Path:
-    """The comparison as a picture: an amplifier's gain at either level, and every
-    response's error over the sweep."""
-    import matplotlib
-    matplotlib.use("Agg")  # headless, like the rest of the flow
-    import matplotlib.pyplot as plt
-
-    from analog_sizing.plotting import use_style
-
-    use_style()
-    lo, hi = c.levels
-    gains = [k for k in c.rows if k.endswith("outputs open")]
-    panels = 3 if gains else 1
-    fig, axes = plt.subplots(panels, 1, sharex=True, squeeze=False,
-                             figsize=(7.2, 1.2 + 2.4 * panels),
-                             gridspec_kw=dict(hspace=0.12))
-    axes = axes[:, 0]
-    f = c.reference.freq
-    for k, key in enumerate(gains):
-        a, b = c.curves[key]
-        for ax, curve in ((axes[0], lambda x: 20 * np.log10(np.abs(x))),
-                          (axes[1], lambda x: np.degrees(np.unwrap(np.angle(x))))):
-            ax.semilogx(f, curve(a), color=COLORS[k], linewidth=1.6,
-                        label=f"{key.partition(',')[0]}, level {lo}")
-            ax.semilogx(f, curve(b), color=COLORS[k], linewidth=1.2, linestyle="--",
-                        label=f"{key.partition(',')[0]}, level {hi}")
-    if gains:
-        axes[0].set_ylabel("gain, outputs open (dB)")
-        axes[1].set_ylabel("phase (deg)")
-        axes[0].legend(fontsize=7, loc="lower left")
-    err = axes[-1]
-    bottom = 1e-17  # below numerical noise
-    for k, (key, e) in enumerate(c.errors.items()):
-        err.loglog(f, np.clip(e, bottom, None), color=COLORS[k % len(COLORS)], linewidth=1.1,
-                   label=key)
-    err.axhline(tolerance, color="0.35", linestyle="--", linewidth=0.8)
-    err.text(f[0] * 1.3, tolerance * 2, f"tolerance {pct(tolerance)}", fontsize=7, color="0.35")
-    err.set_ylabel(f"error, level {hi} against {lo}")
-    err.set_xlabel("frequency (Hz)")
-    err.set_ylim(bottom, max(10.0, max((e[np.isfinite(e)].max(initial=0) for e in
-                                        c.errors.values()), default=1) * 3))
-    err.legend(fontsize=6, loc="center left", bbox_to_anchor=(1.01, 0.5))
-    err.set_xlim(f[0], f[-1])
-    axes[0].set_title(f"{c.name}" + (f" ({c.path})" if c.path else "")
-                      + f": level {lo} against level {hi}", fontsize=9)
-    fig.savefig(path, dpi=160, bbox_inches="tight")
-    plt.close(fig)
-    return path
-
-
-def summary(c: Comparison, design: Path, figure_path: Path) -> dict:
-    lo, hi = c.levels
-    return {"block" if c.path else "circuit": c.name, **({"path": c.path} if c.path else {}),
-            "levels": [lo, hi], "exact": c.exact, "agrees": c.agrees,
-            "decks": [c.reference.deck.relative_to(design).as_posix(),
-                      c.model.deck.relative_to(design).as_posix()],
-            **({"reused": "the second deck is step 2's run of the same circuit"}
-               if c.reused else {}),
-            "drives": {d.name: d.on for d in c.reference.bench.drives},
-            "plot": figure_path.relative_to(design).as_posix(),
-            "responses": c.rows, "zero": c.zero,
-            **({"only": {k: f"level {v}" for k, v in c.only.items()}} if c.only else {})}
-
-
 # ----------------------------------------------------------------------
-def verify(design: str, seed: int, tolerance: float) -> int:
+def verify(design: str) -> int:
     out = RESULTS / design
     path = out / HIERARCHY
     if not path.is_file():
@@ -683,8 +601,8 @@ def verify(design: str, seed: int, tolerance: float) -> int:
 
     # One set of values, from the transistors up.
     values: dict[str, float | None] = dummies(
-        {n: s for n, s in netlists[d["primitives"]].items() if n != circuit}, seed)
-    level0 = dict(values)
+        {n: s for n, s in netlists[d["primitives"]].items() if n != circuit})
+    level0 = len(values)
     for node in tree[circuit].values():
         if isinstance(node, dict) and "block" in node:
             carry_up(node, values)
@@ -692,26 +610,21 @@ def verify(design: str, seed: int, tolerance: float) -> int:
 
     folder = out / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
-    for old in [*folder.glob("*.spice"), *folder.glob("*.log"), *folder.glob("*.raw"),
-                *folder.glob("*.png")]:
+    for old in [*folder.glob("*.spice"), *folder.glob("*.log"), *folder.glob("*.raw")]:
         old.unlink()  # this script's own output, from an earlier run
-    ctx = Context(folder, hierarchy, netlists, values, tolerance, Ngspice())
+    ctx = Context(folder, hierarchy, netlists, values, Ngspice())
 
     print(f"{design}: {shown(path)} in ngspice, AC from {hz(START)} to {hz(STOP)}, "
           f"{POINTS} points per decade")
-    print(f"  dummy values for the {len(level0)} symbols of level 0 (seed {seed}), log-uniform "
+    print(f"  dummy values for the {level0} symbols of level 0 (seed {SEED}), log-uniform "
           + ", ".join(f"{k} {lo:g} to {hi:g}" for k, (lo, hi) in DUMMY.items())
           + "; every level above from the equations")
     records = ctx.records
-    steps: dict[str, dict] = {}
-    comparisons: list[Comparison] = []
 
     print("\nstep 1: every primitive block at level 0 against its abstract model at level 1")
     one = [primitive(ctx, b, r, nodes[b]) for b, r in records.items() if r["level"] == 1]
     for c in one:
-        report(c, tolerance)
-    steps["1"] = {"what": "every primitive block at level 0 against its abstract model at "
-                          "level 1, every port driven in turn", "comparisons": one}
+        report(c)
 
     print("\nstep 2: every block above level 1 as the level below builds it, against its own "
           "model")
@@ -719,67 +632,32 @@ def verify(design: str, seed: int, tolerance: float) -> int:
                                                          key=lambda x: x[1]["level"])
            if r["level"] > 1]
     for c in two:
-        report(c, tolerance)
+        report(c)
     if not two:
         print("  none: the top level is level 1")
-    steps["2"] = {"what": "every block above level 1 as the level below builds it, against "
-                          "its own model, driven as mna-solve.py matched it", "comparisons": two}
 
     print(f"\nstep 3: the whole circuit at level 0 against the circuit built from level "
           f"{d['top_level']}")
+    three = []
     if all(c.agrees for c in one):
         three = [whole(ctx, all(n.get("exact") for n in nodes.values()))]
-        report(three[0], tolerance)
+        report(three[0])
     else:
-        three = []
         print("  skipped: a primitive differs in step 1")
-    steps["3"] = {"what": "the whole circuit at level 0 against the circuit built from its "
-                          "top level, driven at its inputs and outputs",
-                  "comparisons": three,
-                  **({} if three else {"skipped": "a primitive differs in step 1"})}
-    comparisons = [*one, *two, *three]
 
-    plots = [figure(c, tolerance, folder / f"{c.name}.png") for c in comparisons]
-    by_level: dict[str, dict] = {"0": level0}
-    for name, node in nodes.items():
-        by_level.setdefault(str(node["level"]), {}).update(
-            {k: values[k] for k in node["values"]})
-    passives = {k: v for k, v in values.items()
-                if k not in level0 and not any(k in group for group in by_level.values())}
-    figures = dict(zip(map(id, comparisons), plots))
-    record = {
-        "design": design, "mode": MODE, "assumes": d["assumes"],
-        "equations": path.name,
-        "sweep": {"from_hz": START, "to_hz": STOP, "points_per_decade": POINTS},
-        "seed": seed, "tolerance": tolerance, "exact_tolerance": EXACT,
-        "measure": "a response's error is |model - reference|, the reference being the level "
-                   "below, over the largest |reference| at the same port or node, over every "
-                   "drive, at that frequency",
-        "values": {f"level {k}": {s: "oo" if v is not None and math.isinf(v) else v
-                                  for s, v in vs.items()}
-                   for k, vs in sorted(by_level.items())} | (
-                       {"passives": passives} if passives else {}),
-        "steps": {k: {**s, "comparisons": [summary(c, out, figures[id(c)])
-                                           for c in s["comparisons"]]}
-                  for k, s in steps.items()},
-        "agrees": all(c.agrees for c in comparisons) and bool(three),
-    }
-    written = write_text(out / f"{design}_{MODE}_verification.json",
-                         json.dumps(record, indent=2) + "\n")
-    print(f"\n  wrote {shown(written)}, and the decks, logs and plots in {shown(folder)}")
-    return 0 if record["agrees"] else 1
+    comparisons = [*one, *two, *three]
+    differ = [c.name for c in comparisons if not c.agrees]
+    print(f"\n  {len(comparisons) - len(differ)} of {len(comparisons)} comparisons agree"
+          + (f"; {', '.join(differ)} differ" if differ else "")
+          + ("; step 3 skipped" if not three else "")
+          + f". The decks and logs are in {shown(folder)}")
+    return 0 if three and not differ else 1
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("design", help="the design under results/ (5t-ota)")
-    parser.add_argument("--seed", type=int, default=1,
-                        help="the seed of level 0's dummy values (default 1)")
-    parser.add_argument("--tolerance", type=float, default=TOLERANCE,
-                        help=f"the relative error a first-order match must stay within at "
-                             f"{START:g} Hz (default {TOLERANCE:g})")
-    args = parser.parse_args(argv[1:])
-    return verify(args.design, args.seed, args.tolerance)
+    return verify(parser.parse_args(argv[1:]).design)
 
 
 if __name__ == "__main__":

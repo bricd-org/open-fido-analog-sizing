@@ -12,10 +12,8 @@ model in differential mode, the only analysis so far, to
    matched to the transistor's terminals by name. Each copied element is renamed
    ``<element>_<transistor>``, so ``C3`` of ``M2`` becomes ``C3_M2``, and a
    comment above each copy repeats the transistor line it replaced.
-2. Fixed voltages become small-signal ground. Supply rails (the design's, as
-   extract-primitives.py took them: VDD, VSS, ...) are tied to ``GND``, and
-   every independent DC voltage source is short-circuited, merging its two
-   nodes -- into GND when either of them is a rail.
+2. Supply rails (the design's, as extract-primitives.py took them: VDD, VSS,
+   ...) are tied to ``GND``, the small-signal ground.
 3. Elements left with nothing to do are removed: two-terminal elements whose
    ends now sit on one node (a capacitor shorted end to end), and VCCSs whose
    controlling nodes are one node (zero control voltage) or whose output is.
@@ -34,9 +32,6 @@ every pair maps the whole circuit onto itself:
   and its twin takes them as its value, so ``C1_M2 Vinn GND {C1_M1}`` is the
   same symbol as ``C1_M1`` to ``mna-solve.py``.
 
-Independent current sources are kept: ``mna-solve.py`` carries them through as
-the Norton currents its models must match.
-
 build-hierarchy.py builds the design's level 0 out of these models, one per
 primitive block. Nothing is written under primitives/, and a model an earlier
 run wrote, of a primitive the design no longer uses, is removed.
@@ -48,7 +43,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -63,9 +57,6 @@ CIRCUIT = "circuit_model.spice"
 MANIFEST = "primitives.json"
 MODE = "DM"  # the analysis these models are for: differential mode
 TEMPLATE = PRIMITIVES / "MOSFET-ssm.spice"
-
-# A voltage source carrying any of these is a signal, not a fixed voltage.
-SIGNAL = re.compile(r"(?i)(ac|sin|pulse|pwl|exp|sffm|am)\b")
 
 
 @dataclass
@@ -88,26 +79,21 @@ class Symmetry:
 
 def signature(e: Element) -> tuple[str, list[str]]:
     """What a mirror image must share: the kind, model and values, in any order."""
-    rest = e.rest[1:] if e.kind in "FH" else e.rest  # minus the controlling source
-    return e.kind, sorted(t.lower() for t in rest)
+    return e.kind, sorted(t.lower() for t in e.rest)
 
 
 def mirror_nodes(e: Element, f: Element, node: dict[str, str]) -> dict[str, str] | None:
-    """The new node pairings that make `f` the mirror image of `e`, or None."""
+    """The new node pairings that make transistor `f` the mirror image of `e`, or None."""
     if signature(e) != signature(f):
         return None
-    # A two-terminal passive is the same element either way round.
-    for target in ([f.nodes, f.nodes[::-1]] if e.kind in "RCL" else [f.nodes]):
-        extra: dict[str, str] = {}
-        for a, b in zip((n.lower() for n in e.nodes), (n.lower() for n in target)):
-            image = node.get(a, extra.get(a))
-            if image is None and b not in node and b not in extra:
-                extra[a], extra[b] = b, a  # an internal node, seen for the first time
-            elif image != b:
-                break
-        else:
-            return extra
-    return None
+    extra: dict[str, str] = {}
+    for a, b in zip((n.lower() for n in e.nodes), (n.lower() for n in f.nodes)):
+        image = node.get(a, extra.get(a))
+        if image is None and b not in node and b not in extra:
+            extra[a], extra[b] = b, a  # an internal node, seen for the first time
+        elif image != b:
+            return None
+    return extra
 
 
 def find_symmetry(circuit: Subckt) -> Symmetry:
@@ -161,90 +147,35 @@ def copied_node(node: str, connect: dict[str, str], owner: str) -> str:
     return f"{node}_{owner}"       # internal to the template: one per copy
 
 
-def as_twin(kind: str, rest: list[str], symbol: str) -> list[str]:
-    """`rest` with the value replaced by ``{symbol}``, the symbol it stands for."""
-    return [*rest[:1], f"{{{symbol}}}"] if kind in "FH" else [f"{{{symbol}}}"]
-
-
-def expand(circuit: Subckt, template: Subckt, path: Path,
-           twin: dict[str, str]) -> list[Element]:
-    """Step 1: every transistor replaced by a renamed copy of the template.
-
-    An element in `twin` takes the values of the element it names, a
-    transistor's copies those of the other transistor's copies.
-    """
+def expand(circuit: Subckt, template: Subckt, twin: dict[str, str]) -> list[Element]:
+    """Step 1: every transistor replaced by a renamed copy of the template, a mirror
+    image's copies taking the values of its twin's."""
     terminals = [p.lower() for p in template.ports]
-    if not set(terminals) <= set(MOSFET) or len(set(terminals)) != len(terminals):
-        raise SystemExit(f"{path}: the template's ports must be named D, G, S and B "
-                         f"(any order), not {' '.join(template.ports)}")
-    if any(t.kind == "M" for t in template.elements):
-        raise SystemExit(f"{path}: the template cannot hold a transistor itself")
-
     elements = []
     for e in circuit.elements:
         first = twin.get(e.name)
-        if e.kind != "M":
-            # Independent sources keep their own values: a mirrored pair of
-            # them is not one equal source.
-            if first and e.kind not in "VI":
-                e = Element(e.name, e.nodes, as_twin(e.kind, e.rest, first))
-            elements.append(e)
-            continue
         connect = {t: n for t, n in zip(MOSFET, e.nodes) if t in terminals}
         origin = e.line() + (f"  (mirror image of {first}: same values)" if first else "")
         for t in template.elements:
-            rest = [f"{t.rest[0]}_{e.name}", *t.rest[1:]] if t.kind in "FH" else t.rest
-            if first:
-                rest = as_twin(t.kind, rest, f"{t.name}_{first}")
+            rest = [f"{{{t.name}_{first}}}"] if first else t.rest
             nodes = [copied_node(n, connect, e.name) for n in t.nodes]
             elements.append(Element(f"{t.name}_{e.name}", nodes, list(rest), origin))
-
-    names = [e.name.lower() for e in elements]
-    clashes = sorted({e.name for e in elements if names.count(e.name.lower()) > 1})
-    if clashes:
-        raise SystemExit(f"{circuit.name}: generated names clash with the circuit's: "
-                         f"{', '.join(clashes)}")
     return elements
 
 
 def ground_fixed(ports: list[str], elements: list[Element], rails: set[str],
                  virtual: set[str]) -> tuple[list[str], list[Element], list[str]]:
-    """Step 2: rails and virtual grounds tied to GND, fixed voltage sources shorted."""
-    parent: dict[str, str] = {}  # union-find over lower-case node names
-
-    def find(n: str) -> str:
-        n = n.lower()
-        while parent.get(n, n) != n:
-            n = parent[n]
-        return n
-
-    kept, notes = [], []
-    for e in elements:
-        if e.kind == "V" and not any(SIGNAL.match(t) for t in e.rest):
-            parent[find(e.nodes[0])] = find(e.nodes[1])
-            notes.append(f"{e.name} shorted")
-        else:
-            kept.append(e)
-
-    # Ports come first, so a merged node keeps the name of a port in it.
+    """Step 2: the rails, and any virtual ground, tied to GND."""
+    fixed = rails | GROUND | virtual
+    # Ports come first, so a node keeps the spelling of the port it is.
     spelling: dict[str, str] = {}
     for n in [*ports, *(n for e in elements for n in e.nodes)]:
         spelling.setdefault(n.lower(), n)
-    groups: dict[str, list[str]] = {}
-    for n in spelling:
-        groups.setdefault(find(n), []).append(n)
-    name = {}
-    for members in groups.values():
-        grounded = any(m in rails or m in GROUND or m in virtual for m in members)
-        merged = GND if grounded else spelling[members[0]]
-        for m in members:
-            name[m] = merged
-            if spelling[m] != merged:
-                why = " (virtual ground)" if m in virtual else ""
-                notes.append(f"{spelling[m]} -> {merged}{why}")
-
+    name = {k: GND if k in fixed else n for k, n in spelling.items()}
+    notes = [f"{n} -> {GND}" + (" (virtual ground)" if k in virtual else "")
+             for k, n in spelling.items() if k in fixed and n != GND]
     kept = [Element(e.name, [name[n.lower()] for n in e.nodes], e.rest, e.origin)
-            for e in kept]
+            for e in elements]
     return [name[p.lower()] for p in ports], kept, notes
 
 
@@ -253,7 +184,7 @@ def prune(elements: list[Element]) -> tuple[list[Element], list[str]]:
     kept, notes = [], []
     for e in elements:
         a, b, *control = (n.lower() for n in e.nodes)
-        if e.kind in "RCLIFG" and a == b:
+        if a == b:
             notes.append(f"{e.name} (both ends on {e.nodes[0]})")
         elif e.kind == "G" and control[0] == control[1]:
             notes.append(f"{e.name} (controlled by {e.nodes[2]} to itself)")
@@ -262,14 +193,13 @@ def prune(elements: list[Element]) -> tuple[list[Element], list[str]]:
     return kept, notes
 
 
-def generate(folder: Path, template_path: Path, rails: set[str], path: Path) -> Path:
+def generate(folder: Path, rails: set[str], path: Path) -> Path:
     """Write the small-signal model of the primitive in `folder` to `path`; return it."""
     circuit = read_subckt(folder / CIRCUIT)
-    template = read_subckt(template_path)
     sym = find_symmetry(circuit)
     virtual = sym.axis - rails - GROUND
 
-    elements = expand(circuit, template, template_path, sym.twin if sym.found else {})
+    elements = expand(circuit, read_subckt(TEMPLATE), sym.twin if sym.found else {})
     ports, elements, grounded = ground_fixed(circuit.ports, elements, rails, virtual)
     elements, removed = prune(elements)
 
@@ -284,7 +214,7 @@ def generate(folder: Path, template_path: Path, rails: set[str], path: Path) -> 
     pairs = ", ".join(f"{p}/{n}" for p, n in sym.pairs)
     lines = comment(f"Small-signal model, in differential mode, of .subckt {circuit.name} in "
                     f"{shown(folder / CIRCUIT)}, written by netlist-gen.py from "
-                    f"{template_path.name}. Regenerate it; do not edit it.")
+                    f"{TEMPLATE.name}. Regenerate it; do not edit it.")
     if sym.found:
         lines += comment(f"The circuit is symmetric in {pairs}, so the nodes on its axis are "
                          f"virtual grounds and mirror images are equal.")
@@ -318,8 +248,6 @@ def generate(folder: Path, template_path: Path, rails: set[str], path: Path) -> 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("design", help="the design under results/ (5t-ota)")
-    parser.add_argument("--template", type=Path, default=TEMPLATE,
-                        help="transistor small-signal template (default: %(default)s)")
     args = parser.parse_args(argv[1:])
 
     manifest = RESULTS / args.design / MANIFEST
@@ -329,8 +257,7 @@ def main(argv: list[str]) -> int:
     record = json.loads(manifest.read_text(encoding="utf-8"))
     rails = {r.lower() for r in record["rails"]}
     folders = dict.fromkeys(REPO / i["library"] for i in record["instances"])
-    written = {generate(folder, args.template, rails,
-                        primitive_model(args.design, folder.name, MODE)).name
+    written = {generate(folder, rails, primitive_model(args.design, folder.name, MODE)).name
                for folder in folders}
 
     # A model an earlier run wrote, of a primitive the design no longer uses, is out of date.

@@ -31,8 +31,7 @@ the one whose port names agree most with the circuit's node names wins: a diff
 pair matches either way round, and this puts its Vinp on the circuit's Vinp.
 
 Resistors, capacitors and inductors outside every primitive stay in the
-rebuilt circuit as they were, and are listed in primitives.json for
-merge_models.py to carry across; any other element is an error.
+rebuilt circuit as they were; any other element is an error.
 
     python primitives/extract-primitives.py 5t-ota    # a topology, by name or path
 """
@@ -244,9 +243,7 @@ def extract(arg: str, rails: set[str]) -> Path:
 
     manifest = {"design": design, "circuit": shown(path), "netlist": netlist.name,
                 "subckt": design, "ports": circuit.ports, "rails": sorted(rails),
-                "instances": records,
-                "passives": [{"name": e.name, "nodes": e.nodes, "rest": e.rest}
-                             for e in passives]}
+                "instances": records}
     written = write_text(out / MANIFEST, json.dumps(manifest, indent=2) + "\n")
 
     print(f"{design}: {shown(path)}, {len(transistors)} transistors, "
@@ -266,12 +263,8 @@ def extract(arg: str, rails: set[str]) -> Path:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("topology", help="a topology, by name (5t-ota) or path")
-    parser.add_argument("--rails", type=lambda v: v.split(","), default=RAILS,
-                        metavar="VDD,VSS,...",
-                        help="the circuit's rails; 0 and GND always are "
-                             "(default: %(default)s)")
     args = parser.parse_args(argv[1:])
-    extract(args.topology, {r.lower() for r in args.rails})
+    extract(args.topology, {r.lower() for r in RAILS})
     return 0
 
 

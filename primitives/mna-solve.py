@@ -1,7 +1,6 @@
 """Derive one block's element values from the level of the hierarchy below it.
 
-    python primitives/mna-solve.py 5t-ota diso_amplifier       # a design, one of its blocks
-    python primitives/mna-solve.py 5t-ota diso_amplifier -v    # and the level below's equations
+    python primitives/mna-solve.py 5t-ota diso_amplifier    # a design, one of its blocks
 
 A block is a subcircuit of a design's small-signal model as build-hierarchy.py
 writes it: an amplifier at level 2, a primitive at level 1, both in
@@ -26,11 +25,11 @@ name instead, which is how a mirror image takes its twin's values. So a block's
 values are expressions in the symbols of the level below, and following them
 down the hierarchy ends at the transistors.
 
-Method. SymMNA builds each network's modified nodal equations A x = z, and
-SymPy reduces them to the block's signal ports, eliminating every other node
-voltage and branch current (a Schur complement):
+Method. SymMNA builds each network's modified nodal equations, and SymPy
+reduces them to the block's signal ports, eliminating every other node voltage
+and branch current (a Schur complement):
 
-    i = Y(s) v - J(s)
+    i = Y(s) v
 
 where v holds the port voltages and i the currents driven into the ports.
 Ports on GND are the reference, in the model as in the network it stands for:
@@ -38,7 +37,7 @@ a single-input amplifier has its Vinp there. In differential mode a block with
 a differential input is driven purely differentially -- Vinp at +vd/2, Vinn at
 -vd/2 -- so v follows from vd and the other ports' own voltages, the drives.
 Each port's current is then matched per drive, at s = 0 and in its slope there,
-to first order in s; and so is each port's Norton current at s = 0.
+to first order in s.
 
 A port left open, like a single-output amplifier's Ioutn, is a node of the
 model's own, so it reaches the other ports only through the model. Where it
@@ -94,7 +93,7 @@ HIERARCHY = "hierarchy.json"
 MODE = "differential"   # the analysis build-hierarchy.py writes the blocks for
 GND = "gnd"             # the small-signal reference; nodes are lower case here
 GROUND = {GND, "0"}
-LINEAR = "RCLVIEGFH"
+LINEAR = "RCLG"
 TWIN = re.compile(r"\{([A-Za-z_]\w*)\}")  # a value naming the symbol it stands for
 ABSENT = {"R": sympy.oo, "L": sympy.oo}   # an element taken as absent is open; any other, 0
 NAMING = ("Each block's values are expressions in the symbols of what it is made of. A "
@@ -115,7 +114,6 @@ class Element:
     name: str          # unique in its network; its first letter is its kind
     nodes: list[str]   # lower case
     symbol: str        # the symbol it stands for
-    control: str = ""  # F, H: the voltage source carrying the controlling current
 
     @property
     def kind(self) -> str:
@@ -127,7 +125,6 @@ class Network:
     name: str
     elements: list[Element] = field(default_factory=list)
     symbols: list[str] = field(default_factory=list)  # every element's, in order
-    idle: list[str] = field(default_factory=list)     # those with nothing to do here
 
     @property
     def nodes(self) -> set[str]:
@@ -136,22 +133,17 @@ class Network:
     def add(self, line: Line, nodes: list[str], within: str = "") -> None:
         """Add a netlist element on `nodes`, standing for <name>_<within> -- its own
         name when `within` is empty -- or for the symbol its value names, likewise."""
-        kind = line.name[0].upper()
-        if kind not in LINEAR:
-            raise SystemExit(f"{self.name}: {line.name} is not a linear element "
-                             f"(allowed: {', '.join(LINEAR)})")
+        if line.name[0].upper() not in LINEAR:
+            raise SystemExit(f"{self.name}: {line.name} is not an R, C, L or G element")
         tail = f"_{within}" if within else ""
-        values = line.rest[1:] if kind in "FH" else line.rest
-        named = TWIN.fullmatch(values[0]) if values else None
+        named = TWIN.fullmatch(line.rest[0]) if line.rest else None
         symbol = (named.group(1) if named else line.name) + tail
         self.symbols.append(symbol)
         nodes = [GND if n.lower() in GROUND else n.lower() for n in nodes]
         a, b, *control = nodes
-        if kind in "RCLG" and (a == b or (kind == "G" and control[0] == control[1])):
-            self.idle.append(symbol)  # shorted end to end, or controlled by nothing
-            return
-        self.elements.append(Element(line.name + tail, nodes, symbol,
-                                     line.rest[0] + tail if kind in "FH" else ""))
+        if a == b or (control and control[0] == control[1]):
+            return  # shorted end to end, or controlled by nothing: it has nothing to do
+        self.elements.append(Element(line.name + tail, nodes, symbol))
 
 
 @dataclass
@@ -160,8 +152,6 @@ class Derivation:
     record: dict                                 # its entry in hierarchy.json
     signal: list[tuple[str, str]]                # (model port, node one level down), off GND
     voltage: dict[str, sympy.Expr]               # each signal port's voltage, in the drives
-    y: sympy.Matrix                              # the level below's i = Y v - J there
-    j: sympy.Matrix
     values: dict[str, sympy.Expr | None]         # symbol -> expression; None if unused
     free: list[str]                              # left free, so taken as absent
     unmatched: list[str]                         # contradicting the conditions before them
@@ -171,21 +161,15 @@ class Derivation:
 
 
 def symmna_symbol(name: str) -> sympy.Symbol:
-    """The symbol SymMNA makes for an element.
-
-    It capitalizes every netlist line, lower-cases controlled-source gains and
-    renames E to Ea (``E`` is Euler's number in SymPy): ``G1_M2 -> g1_m2``.
-    """
+    """The symbol SymMNA makes for an element: it capitalizes every netlist line and
+    lower-cases a VCCS's gain, ``G1_M2 -> g1_m2``."""
     name = name.capitalize()
-    if name[0] == "E":
-        name = "Ea" + name[1:]
-    return sympy.Symbol(name.lower() if name[0] in "EFGH" else name)
+    return sympy.Symbol(name.lower() if name[0] == "G" else name)
 
 
 def port_equations(net: Network, ports: list[str],
-                   symbol: Callable[[str], sympy.Symbol] = sympy.Symbol,
-                   ) -> tuple[sympy.Matrix, sympy.Matrix]:
-    """``(Y(s), J(s))`` of ``i = Y v - J`` at `ports`, GND the reference.
+                   symbol: Callable[[str], sympy.Symbol] = sympy.Symbol) -> sympy.Matrix:
+    """``Y(s)`` of ``i = Y v`` at `ports`, GND the reference.
 
     `symbol` gives the symbol an element stands for, from its name.
     """
@@ -194,13 +178,11 @@ def port_equations(net: Network, ports: list[str],
     index = {GND: 0}
     for node in (n for e in net.elements for n in e.nodes):
         index.setdefault(node, max(index.values()) + 1)
-    lines = [" ".join([e.name, *(str(index[n]) for n in e.nodes),
-                       *([e.control] if e.control else []), "1"])
+    lines = [" ".join([e.name, *(str(index[n]) for n in e.nodes), "1"])
              for e in net.elements]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # pandas deprecations raised inside SymMNA
-        _, _, _, A, X, Z = SymMNA.smna("\n".join(lines) + "\n")
-    Z = sympy.Matrix(Z)
+        _, _, _, A, X, _ = SymMNA.smna("\n".join(lines) + "\n")
 
     rename = {}
     for e in net.elements:
@@ -208,25 +190,24 @@ def port_equations(net: Network, ports: list[str],
         if key in rename:
             raise SystemExit(f"{net.name}: two elements both become {key} in SymMNA")
         rename[key] = symbol(e.symbol)
-    stray = (A.free_symbols | Z.free_symbols) - set(rename) - {s}
+    stray = A.free_symbols - set(rename) - {s}
     if stray:
         raise SystemExit(f"{net.name}: SymMNA produced unexpected symbols {stray}")
-    A, Z = A.xreplace(rename), Z.xreplace(rename)
+    A = A.xreplace(rename)
 
-    # Keep the port voltages (p) and eliminate everything else (q):
-    #   Y = A_pp - A_pq A_qq^-1 A_qp,   J = z_p - A_pq A_qq^-1 z_q
+    # Keep the port voltages (p) and eliminate everything else (q),
+    #   Y = A_pp - A_pq A_qq^-1 A_qp,
     # through the adjugate, which keeps every entry one flat fraction.
     p = [X.index(sympy.Symbol(f"v{index[port]}")) for port in ports]
     q = [k for k in range(len(X)) if k not in p]
-    y, j = A.extract(p, p), Z.extract(p, [0])
+    y = A.extract(p, p)
     if q:
         det = A.extract(q, q).det(method="berkowitz")
         if sympy.cancel(det) == 0:
             raise SystemExit(f"{net.name}: singular network (a floating node?)")
-        adjugate = A.extract(q, q).adjugate(method="berkowitz")
-        y -= A.extract(p, q) * adjugate * A.extract(q, p) / det
-        j -= A.extract(p, q) * adjugate * Z.extract(q, [0]) / det
-    return y.applyfunc(sympy.cancel), j.applyfunc(sympy.cancel)
+        y -= A.extract(p, q) * A.extract(q, q).adjugate(method="berkowitz") \
+            * A.extract(q, p) / det
+    return y.applyfunc(sympy.cancel)
 
 
 def at_zero(expr: sympy.Expr, order: int) -> sympy.Expr:
@@ -245,13 +226,6 @@ def tidy(expr: sympy.Expr) -> sympy.Expr:
     # term out of a fraction, e.g. C3_M2 + C4_M2*(...)/(...).
     forms += [sympy.apart(expr, x) for x in sorted(expr.free_symbols, key=str)]
     return min(forms, key=sympy.count_ops)
-
-
-def in_powers_of_s(expr: sympy.Expr) -> str:
-    """`expr` as (polynomial in s) / (polynomial in s), coefficients factored."""
-    num, den = sympy.fraction(sympy.cancel(expr))
-    num, den = (sympy.collect(sympy.expand(p), s, sympy.factor) for p in (num, den))
-    return str(num) if den == 1 else f"({num}) / ({den})"
 
 
 def hierarchy_of(design: str) -> dict:
@@ -316,8 +290,8 @@ def derive(design: str, name: str) -> Derivation:
             raise SystemExit(f"{name}: none of its elements connects to its port {p}")
 
     unknowns = {e.symbol: sympy.Dummy(e.symbol) for e in own.elements}
-    y_r, j_r = port_equations(below, [n.lower() for _, n in signal])
-    y_m, j_m = port_equations(own, [p.lower() for p, _ in signal], unknowns.__getitem__)
+    y_r = port_equations(below, [n.lower() for _, n in signal])
+    y_m = port_equations(own, [p.lower() for p, _ in signal], unknowns.__getitem__)
 
     # The drives: vd for a differential input, every other port's own voltage.
     pair = [p for p in record.get("differential_inputs", []) if p in dict(signal)]
@@ -341,7 +315,6 @@ def derive(design: str, name: str) -> Derivation:
                 conditions.append(((order, role),
                                    f"i({p}) per {d}, {('value', 'slope')[order]} at s = 0",
                                    at_zero(c_m[k, i], order), at_zero(c_r[k, i], order)))
-        conditions.append(((0, 0), f"J({p}) at s = 0", at_zero(j_m[k], 0), at_zero(j_r[k], 0)))
 
     # A port left open, matched as the node it stands for one level down, with every
     # port shorted -- after every condition at the ports the block is wired by.
@@ -349,8 +322,8 @@ def derive(design: str, name: str) -> Derivation:
         if not there or there.lower() not in below.nodes or o.lower() not in own.nodes:
             continue
         names = [*(p for p, _ in signal), o]
-        y_ro, _ = port_equations(below, [*(n.lower() for _, n in signal), there.lower()])
-        y_mo, _ = port_equations(own, [p.lower() for p in names], unknowns.__getitem__)
+        y_ro = port_equations(below, [*(n.lower() for _, n in signal), there.lower()])
+        y_mo = port_equations(own, [p.lower() for p in names], unknowns.__getitem__)
         last = len(names) - 1
         for a, b in [(last, k) for k in range(len(names))] + [(k, last) for k in range(last)]:
             for order in (0, 1):
@@ -400,8 +373,7 @@ def derive(design: str, name: str) -> Derivation:
         return sympy.cancel(v)
 
     solution = {x: settle(v) for x, v in solutions[0].items()}
-    exact = all(sympy.cancel(settle(m.xreplace(solution)) - t) == 0
-                for m, t in [*zip(c_m, c_r), *zip(j_m, j_r)])
+    exact = all(sympy.cancel(settle(m.xreplace(solution)) - t) == 0 for m, t in zip(c_m, c_r))
     values = {}
     for symbol in own.symbols:
         x = unknowns.get(symbol)
@@ -415,11 +387,11 @@ def derive(design: str, name: str) -> Derivation:
         for t in record.get("transistors", []):
             transistors[t] = {e.name: e.symbol for e in below.elements
                               if e.name.partition("_")[2] == t}
-    return Derivation(name, record, signal, voltage, y_r, j_r, values,
+    return Derivation(name, record, signal, voltage, values,
                       [x.name for x in free], left, missing, exact, transistors)
 
 
-def report(d: Derivation, verbose: bool = False) -> None:
+def report(d: Derivation) -> None:
     r = d.record
     print(f"{d.block}: level {r['level']}, in {r['netlist']}; "
           f"from level {r['level'] - 1}, in {r['made_of_netlist']}")
@@ -430,14 +402,6 @@ def report(d: Derivation, verbose: bool = False) -> None:
     drive = [f"{p} = {v}" for p, v in d.voltage.items() if v.has(vd)]
     if drive:
         print(f"  drive   purely differential: {', '.join(drive)}")
-    if verbose:
-        names = [p for p, _ in d.signal]
-        print(f"\n  level {r['level'] - 1}'s port equations, i = Y v - J:")
-        for i, a in enumerate(names):
-            for k, b in enumerate(names):
-                print(f"    y[{a},{b}] = {in_powers_of_s(d.y[i, k])}")
-        for i, a in enumerate(names):
-            print(f"    J[{a}] = {in_powers_of_s(d.j[i])}")
     print()
     width = max(map(len, d.values))
     for symbol, value in d.values.items():
@@ -503,11 +467,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("design", help="the design under results/ (5t-ota)")
     parser.add_argument("block", help="one of its blocks, as hierarchy.json names them "
                                       "(diso_amplifier)")
-    parser.add_argument("-v", "--verbose", action="store_true",
-                        help="also print the level below's port equations")
     args = parser.parse_args(argv[1:])
     d = derive(args.design, args.block)
-    report(d, args.verbose)
+    report(d)
     print(f"  wrote {shown(store(args.design, d))}")
     return 0
 

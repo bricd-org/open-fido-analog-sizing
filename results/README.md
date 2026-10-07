@@ -75,9 +75,10 @@ small-signal model into `primitive-models/`; STEP 2, `build-hierarchy.py`,
 groups them into amplifiers and the amplifiers into multi-stage ones, then
 writes the circuit's small-signal model -- in differential mode, the only
 analysis so far, its inputs taken to be purely differential (Vinn = -Vinp);
-and `mna-solve.py`, called once per block from the top level down, derives
-each block's element values from the level below it. Each run rewrites these,
-and removes a primitive model an earlier run wrote and this one does not:
+`mna-solve.py`, called once per block from the top level down, derives each
+block's element values from the level below it; and `verify.py` checks them in
+ngspice and prints how closely each model matches. Each run rewrites these, and
+removes a primitive model an earlier run wrote and this one does not:
 
 ```
 results/<design>/
@@ -104,13 +105,8 @@ results/<design>/
                                            of the level below, as a tree: the circuit,
                                            its blocks, the blocks each is made of, down
                                            to each primitive's transistors
-    <design>_differential_verification.json
-                                           verify.py's check of those equations in
-                                           ngspice: the values it used, and every
-                                           comparison's errors over the sweep
     verification/                          every deck verify.py ran and its log,
-                                           <block>_level-<n>.spice, and a plot of each
-                                           comparison
+                                           <block>_level-<n>.spice
     primitives.json                        the connectivity: each instance's name,
                                            subcircuit, primitive and category, the circuit
                                            transistor in each of its roles, and the
@@ -134,16 +130,17 @@ from the top level down to the block holding the element: `C1_X1` is C1 of X1
 At level 0 every element keeps its name after its transistor (`C2_XM3`). The tree
 nests every block under its instance name, so a symbol's path is where to find
 its block, and each block's values are expressions in the symbols of the blocks
-it is made of: substituting them level by level ends at the transistors. An amplifier is matched under a purely differential drive, to
-first order in s, and an open Ioutn as the node its gm core's other output
-drives. A block also records what its model cannot match (`unmatched`, and the
-terms it has `missing` an element for), which of its elements have nothing to
-do (a `null` value), and which no condition fixes (`free`, taken as absent).
+it is made of: substituting them level by level ends at the transistors. An
+amplifier is matched under a purely differential drive, to first order in s,
+and an open Ioutn as the node its gm core's other output drives. A block also
+records what its model cannot match (`unmatched`, and the terms it has
+`missing` an element for), which of its elements have nothing to do (a `null`
+value), and which no condition fixes (`free`, taken as absent).
 
-`python primitives/verify.py <design>`, run by hand after the flow since it needs
-the container, checks the equations in ngspice, AC from 1 kHz to 100 GHz. The
-transistor elements get dummy values, and the equations carry them up, so every
-level stands for the same transistors. It simulates every primitive block at
+`verify.py`, the last step, checks the equations in ngspice, which runs in the
+container, AC from 1 kHz to 100 GHz, and prints the result. The transistor
+elements get dummy values, and the equations carry them up, so every level
+stands for the same transistors. It simulates every primitive block at
 level 0 against its abstract model at level 1 (step 1); every amplifier as level
 1 builds it against its model at level 2 (step 2); and, if step 1 agrees, the
 whole circuit at level 0 against its top level (step 3). Each block is driven as

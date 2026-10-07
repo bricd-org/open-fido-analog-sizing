@@ -684,11 +684,7 @@ def build(design: str) -> list[Path]:
               "levels": [{"level": k, "top": summary(units)}
                          for k, units in enumerate(levels, 1)],
               MODE: {"assumes": ASSUMES, "subckt": name, "ports": model_ports,
-                     "virtual_grounds": tails, "primitives": files[0], "netlist": files[1],
-                     "top_level": top,
-                     "primitive_models": list(dict.fromkeys(
-                         primitive_model(design, i["primitive"]).relative_to(out).as_posix()
-                         for i in manifest["instances"])),
+                     "primitives": files[0], "netlist": files[1], "top_level": top,
                      "blocks": blocks_of(views, levels[1] if top == 2 else [], levels[0],
                                          instances, files, name,
                                          grounded | {n.lower() for n in tails})}}
