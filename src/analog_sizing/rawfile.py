@@ -132,6 +132,13 @@ def read_raw(path: str | Path) -> list[RawPlot]:
             elif key == "variables":
                 for _ in range(nvars):
                     nl = raw.find(b"\n", pos)
+                    if nl == -1:
+                        # An aborted analysis (a singular matrix) can stop the file
+                        # here; carrying on from pos = 0 would re-read it forever.
+                        raise ValueError(
+                            f"{path}: truncated raw file (variable list of plot "
+                            f"{plot.plotname!r})"
+                        )
                     fields = _decode(raw[pos:nl]).split()
                     pos = nl + 1
                     # "<idx> <name> <unit> [extra...]"

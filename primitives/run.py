@@ -16,8 +16,8 @@
    one block at a time from the top level down, into
    <design>_differential_equations.json.
 
-merge_models.py stays where it is, to run by hand, until the steps after these
-are settled.
+verify.py then checks those equations in ngspice; it needs the container, so it
+is run by hand, as is merge_models.py, until the steps after these are settled.
 
 Each step is the script you would run by hand; this one only runs them in
 order, and stops at the first that fails.

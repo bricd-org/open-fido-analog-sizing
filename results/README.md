@@ -104,6 +104,13 @@ results/<design>/
                                            of the level below, as a tree: the circuit,
                                            its blocks, the blocks each is made of, down
                                            to each primitive's transistors
+    <design>_differential_verification.json
+                                           verify.py's check of those equations in
+                                           ngspice: the values it used, and every
+                                           comparison's errors over the sweep
+    verification/                          every deck verify.py ran and its log,
+                                           <block>_level-<n>.spice, and a plot of each
+                                           comparison
     primitives.json                        the connectivity: each instance's name,
                                            subcircuit, primitive and category, the circuit
                                            transistor in each of its roles, and the
@@ -132,6 +139,20 @@ first order in s, and an open Ioutn as the node its gm core's other output
 drives. A block also records what its model cannot match (`unmatched`, and the
 terms it has `missing` an element for), which of its elements have nothing to
 do (a `null` value), and which no condition fixes (`free`, taken as absent).
+
+`python primitives/verify.py <design>`, run by hand after the flow since it needs
+the container, checks the equations in ngspice, AC from 1 kHz to 100 GHz. The
+transistor elements get dummy values, and the equations carry them up, so every
+level stands for the same transistors. It simulates every primitive block at
+level 0 against its abstract model at level 1 (step 1); every amplifier as level
+1 builds it against its model at level 2 (step 2); and, if step 1 agrees, the
+whole circuit at level 0 against its top level (step 3). Each block is driven as
+`mna-solve.py` matched it, a voltage source on every port, and the current into
+each port is compared per drive. An exact block must agree to numerical
+precision. A first-order one must agree within the tolerance at 1 kHz, and the
+report says up to what frequency it keeps to it. A circuit whose top level is a
+single amplifier is that amplifier on the same nodes with the same values, so
+step 3 reuses step 2's run of it rather than simulating it again.
 
 Nothing from a primitive's folder is copied here, and nothing is written there:
 its models stay in `primitives/<category>/<primitive>/`, which `primitives.json`

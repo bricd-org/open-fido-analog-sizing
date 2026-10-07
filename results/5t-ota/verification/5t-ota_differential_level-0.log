@@ -1,0 +1,30 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * verify.py, step 3: .subckt 5t-ota_differential of
+
+binary raw file "/foss/designs/PROJECTS/llm-analog-sizing/results/5t-ota/verification/5t-ota_differential_level-0.raw"
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+ Linear circuit, option noopac given: no OP analysis
+No. of Data Columns : 17  
+
+No. of Data Rows : 161
+
+Total analysis time (seconds) = 0.00340685
+
+Total elapsed time (seconds) = 0.019 
+
+Total DRAM available = 7796.020 MB.
+DRAM currently available = 6504.961 MB.
+Maximum ngspice program size =   26.105 MB.
+Current ngspice program size =   13.516 MB.
+
+Shared ngspice pages =   11.109 MB.
+Text (code) pages =    5.895 MB.
+Stack = 0 bytes.
+Library pages =    2.367 MB.
+
