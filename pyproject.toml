@@ -7,7 +7,7 @@ name = "analog-sizing"
 version = "0.1.0"
 description = "LLM-assisted analog circuit sizing on top of IIC-OSIC-TOOLS (ngspice + Xschem)"
 requires-python = ">=3.13"
-dependencies = ["numpy", "matplotlib", "pyyaml", "scienceplots"]
+dependencies = ["numpy", "matplotlib", "pyyaml", "scienceplots", "control>=0.10"]
 
 [project.scripts]
 asz = "analog_sizing.cli:main"

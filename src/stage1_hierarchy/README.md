@@ -17,12 +17,12 @@ python src/stage1_hierarchy/stage1-run.py 5t-ota
 ```
 
 `stage1-run.py` runs the six steps in order, in the `gmid` environment, and
-stops at the first that fails. Besides the package's own dependencies, stage 1
-needs SymPy, [SymMNA](https://github.com/Tiburonboy/SymMNA) (one file, put on the
-Python path) and python-control (`pip install control`) in that environment. Each step is a script that can also run on its
-own, with the same argument: the design, or for step 1 the topology. Every file
-goes to `results/<design>/`; [results/README.md](../../results/README.md) lists
-them.
+stops at the first that fails. python-control comes with the package's
+dependencies; stage 1 also needs SymPy and
+[SymMNA](https://github.com/Tiburonboy/SymMNA) (one file, put on the Python path)
+in that environment. Each step is a script that can also run on its own, with
+the same argument: the design, or for step 1 the topology. Every file goes to
+`results/<design>/`; [results/README.md](../../results/README.md) lists them.
 
 ## The flow
 

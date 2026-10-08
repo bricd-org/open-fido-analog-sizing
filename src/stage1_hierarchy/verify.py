@@ -32,7 +32,8 @@ from netlist import GROUND, NODE_COUNT, RESULTS, Element, Subckt, comment, read_
 try:
     import control
 except ImportError:
-    sys.exit("python-control is not installed: pip install control, in this environment.")
+    sys.exit("python-control is not installed: re-run src/wrappers/setup_env, which "
+             "installs the package's dependencies.")
 
 HIERARCHY = "hierarchy.json"
 MODE = "differential"
