@@ -164,6 +164,8 @@ anywhere.
 | `src/run.py` | samples the gm/ID feasible region and checks the estimates against ngspice; `config.yaml` holds its parameters |
 | `src/example_plot_best.py` | re-simulates the chosen design and plots the measurements |
 | `src/wrappers/` | shell wrappers: one-time env setup, and `asz` without activating |
+| `src/stage1_hierarchy/` | stage 1: a hierarchy of small-signal models over a circuit's primitives, its equations, and their check in ngspice |
+| `primitives/` | the primitive library — each primitive's circuit and abstract model, filed by role — and the transistor and amplifier small-signal templates |
 | `gmid_scripts/` | gm/ID screening: reads the lookup tables, narrows the search space before any simulation |
 | `lookup_tables/` | **read-only** curated sweep data; the framework never writes here |
 | `docs/` | documentation |
@@ -184,6 +186,7 @@ starting point for a real design.
 | [src/README.md](src/README.md) | the package source, writing a sizing config, and checking the gm/ID estimates |
 | [gmid_scripts/README.md](gmid_scripts/README.md) | gm/ID screening: the spec floors, reading the tables with PyGMID, and the feasible ranges it returns |
 | [src/wrappers/README.md](src/wrappers/README.md) | the environment wrappers |
+| [src/stage1_hierarchy/README.md](src/stage1_hierarchy/README.md) | stage 1: building the hierarchy, deriving each block's equations, and verifying them |
 
 ## License
 

@@ -1,42 +1,9 @@
-"""Generate the small-signal models of a design's primitives from their circuit models.
+"""Stage 1, step 2: each primitive's small-signal model, in differential mode.
 
-For every primitive the design uses -- the primitives.json extract-primitives.py
-wrote names their folders -- reads ``<primitive>/circuit_model.spice`` and the
-transistor template ``primitives/MOSFET-ssm.spice``, and writes the primitive's
-model in differential mode, the only analysis so far, to
-``results/<design>/primitive-models/<primitive>_DM.spice``, in three steps:
+    python src/stage1_hierarchy/netlist-gen.py 5t-ota    # every primitive the design uses
 
-1. Every transistor -- an ``M`` line, or a call to a MOSFET cell the way Xschem
-   netlists sky130 devices (``XM1 d g s b sky130_fd_pr__nfet_01v8 ...``): D G S
-   B, then the model -- is replaced by a copy of the template, whose ports are
-   matched to the transistor's terminals by name. Each copied element is renamed
-   ``<element>_<transistor>``, so ``C3`` of ``M2`` becomes ``C3_M2``, and a
-   comment above each copy repeats the transistor line it replaced.
-2. Supply rails (the design's, as extract-primitives.py took them: VDD, VSS,
-   ...) are tied to ``GND``, the small-signal ground.
-3. Elements left with nothing to do are removed: two-terminal elements whose
-   ends now sit on one node (a capacitor shorted end to end), and VCCSs whose
-   controlling nodes are one node (zero control voltage) or whose output is.
-
-Ports that end up on one node -- every rail and virtual ground lands on GND --
-are listed once, so the small-signal ports need not line up by position with
-the circuit's; build-hierarchy.py matches them by name.
-
-A differential circuit gets two more rules. Its ports pair up by name -- the
-same name ending in p and in n, like ``Vinp``/``Vinn`` -- and when swapping
-every pair maps the whole circuit onto itself:
-
-- the nodes the swap leaves in place, such as the pair's common source, are
-  virtual grounds in differential mode, so step 2 ties them to GND as well;
-- mirror-image elements are equal: the first of each pair keeps its symbols
-  and its twin takes them as its value, so ``C1_M2 Vinn GND {C1_M1}`` is the
-  same symbol as ``C1_M1`` to ``mna-solve.py``.
-
-build-hierarchy.py builds the design's level 0 out of these models, one per
-primitive block. Nothing is written under primitives/, and a model an earlier
-run wrote, of a primitive the design no longer uses, is removed.
-
-    python primitives/netlist-gen.py 5t-ota     # every primitive the design uses
+Writes results/<design>/primitive-models/<primitive>_DM.spice from the primitive's
+circuit_model.spice and primitives/mosfet-ssm.spice. The rules: README.md.
 """
 
 from __future__ import annotations
@@ -49,14 +16,13 @@ from pathlib import Path
 
 from analog_sizing.fsutil import write_text
 
-from netlist import (GND, GROUND, MODELS, MOSFET, REPO, RESULTS, Element, Subckt, comment,
-                     primitive_model, read_subckt, shown)
+from netlist import (GND, GROUND, MODELS, MOSFET, PRIMITIVES, REPO, RESULTS, Element, Subckt,
+                     comment, primitive_model, read_subckt, shown)
 
-PRIMITIVES = Path(__file__).parent
 CIRCUIT = "circuit_model.spice"
 MANIFEST = "primitives.json"
-MODE = "DM"  # the analysis these models are for: differential mode
-TEMPLATE = PRIMITIVES / "MOSFET-ssm.spice"
+MODE = "DM"  # differential mode
+TEMPLATE = PRIMITIVES / "mosfet-ssm.spice"
 
 
 @dataclass
@@ -108,8 +74,7 @@ def find_symmetry(circuit: Subckt) -> Symmetry:
     for p, n in pairs:
         sym.node[p.lower()], sym.node[n.lower()] = n.lower(), p.lower()
 
-    # Place one element at a time: one whose image is certain (its nodes already
-    # paired) or the only candidate, which pairs up its internal nodes.
+    # Place an element whose image is certain, or the only candidate, one at a time.
     mirror: list[tuple[Element, Element]] = []
     unmatched = list(circuit.elements)
     placed = True
@@ -203,8 +168,7 @@ def generate(folder: Path, rails: set[str], path: Path) -> Path:
     ports, elements, grounded = ground_fixed(circuit.ports, elements, rails, virtual)
     elements, removed = prune(elements)
 
-    # One entry per node: ports merged onto the same one (VSS and a virtual
-    # ground, both on GND) collapse into the first of them.
+    # Ports now on one node (VSS and a virtual ground, both on GND) are listed once.
     merged: dict[str, list[str]] = {}
     for original, port in zip(circuit.ports, ports):
         merged.setdefault(port, []).append(original)
@@ -260,7 +224,7 @@ def main(argv: list[str]) -> int:
     written = {generate(folder, rails, primitive_model(args.design, folder.name, MODE)).name
                for folder in folders}
 
-    # A model an earlier run wrote, of a primitive the design no longer uses, is out of date.
+    # A model of a primitive the design no longer uses is out of date.
     for stale in (RESULTS / args.design / MODELS).glob(f"*_{MODE}.spice"):
         if stale.name not in written:
             stale.unlink()

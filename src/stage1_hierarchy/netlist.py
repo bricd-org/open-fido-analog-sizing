@@ -1,10 +1,4 @@
-"""What the primitives scripts share: reading their SPICE subcircuits.
-
-extract-primitives.py, netlist-gen.py, build-hierarchy.py, mna-solve.py and
-verify.py all read netlists through here. It also says where the models
-netlist-gen.py makes of a design's primitives go, for build-hierarchy.py to
-find them.
-"""
+"""Shared by the stage-1 scripts: where things are, and reading SPICE subcircuits."""
 
 from __future__ import annotations
 
@@ -13,23 +7,19 @@ import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
 
-REPO = Path(__file__).parent.parent
+REPO = Path(__file__).resolve().parents[2]
+PRIMITIVES = REPO / "primitives"  # the primitive library and the two templates
 TOPOLOGIES = REPO / "topologies"
 RESULTS = REPO / "results"
-MODELS = "primitive-models"  # in results/<design>/: the models made of its primitives
+MODELS = "primitive-models"  # in results/<design>/
 
 GND = "GND"
-GROUND = {"0", "gnd"}  # SPICE's own names for ground: always ground
+GROUND = {"0", "gnd"}  # SPICE's own names for ground
 RAILS = ["VDD", "VSS", "VCC", "VEE", "AVDD", "AVSS", "DVDD", "DVSS"]
 
-# Nodes each element connects: a transistor, a passive, a VCCS. Whatever follows
-# them (values, a model name, parameters) is carried along untouched.
-NODE_COUNT = {"M": 4, "R": 2, "C": 2, "L": 2, "G": 4}
+NODE_COUNT = {"M": 4, "R": 2, "C": 2, "L": 2, "G": 4}  # nodes per element kind
 MOSFET = ("d", "g", "s", "b")  # a transistor's terminals, in SPICE order
-
-# A model or cell name that says which kind of transistor it is: NMOS, PMOS,
-# or a sky130 cell such as sky130_fd_pr__nfet_01v8.
-POLARITY = re.compile(r"(?i)([np])(fet|mos)")
+POLARITY = re.compile(r"(?i)([np])(fet|mos)")  # NMOS, PMOS, sky130_fd_pr__nfet_01v8, ...
 
 
 @dataclass
@@ -42,8 +32,7 @@ class Element:
 
     @property
     def kind(self) -> str:
-        """Its SPICE letter: X for a call to one of its netlist's own subcircuits,
-        M for every transistor, a call to a MOSFET cell included."""
+        """Its SPICE letter: X for a subcircuit call, M for a transistor or MOSFET cell."""
         letter = self.name[0].upper()
         return ("X" if self.call else "M") if letter == "X" else letter
 
@@ -65,7 +54,7 @@ class Subckt:
 
 
 def read_subckt(path: Path) -> Subckt:
-    """The one ``.subckt`` in a netlist, keeping spelling and values."""
+    """The one ``.subckt`` in a netlist."""
     found = read_subckts(path)
     if len(found) != 1:
         raise SystemExit(f"{path}: expected one .subckt, found {len(found)}")
@@ -115,9 +104,8 @@ def read_subckts(path: Path) -> list[Subckt]:
 
 
 def subckt_call(path: Path, tokens: list[str], defined: set[str]) -> Element:
-    """A subcircuit call: to one of the netlist's own subcircuits, or else to a
-    MOSFET cell, the way Xschem netlists sky130 devices --
-    ``XM1 d g s b sky130_fd_pr__nfet_01v8 l=0.15 w=1 nf=1 m=1``."""
+    """A call to one of the netlist's own subcircuits, or to a MOSFET cell the way
+    Xschem netlists sky130 devices: ``XM1 d g s b sky130_fd_pr__nfet_01v8 l=0.15 ...``."""
     k = len(tokens)
     while k > 1 and "=" in tokens[k - 1]:
         k -= 1  # tokens[k:] are the parameters, tokens[k - 1] the subcircuit
@@ -131,23 +119,20 @@ def subckt_call(path: Path, tokens: list[str], defined: set[str]) -> Element:
 
 
 def comment(text: str) -> list[str]:
-    """`text` as SPICE comment lines, wrapped at 80 columns -- between words only, so
-    a file name stays whole."""
+    """`text` as SPICE comment lines within 80 columns, never splitting a file name."""
     return [f"* {line}" for line in textwrap.wrap(text, 78, break_long_words=False,
                                                     break_on_hyphens=False)]
 
 
 def primitive_model(design: str, primitive: str, mode: str = "DM") -> Path:
-    """Where netlist-gen.py writes a design's model of one of its primitives, for one
-    analysis: ``results/<design>/primitive-models/<primitive>_<mode>.spice``, DM being
-    differential mode."""
+    """``results/<design>/primitive-models/<primitive>_<mode>.spice``: DM, differential mode."""
     return RESULTS / design / MODELS / f"{primitive}_{mode}.spice"
 
 
 def shown(path: Path) -> str:
-    """`path` as messages print it: relative to the repo when it is inside."""
+    """`path` relative to the repo when it is inside, for messages."""
     try:
-        return path.resolve().relative_to(REPO.resolve()).as_posix()
+        return path.resolve().relative_to(REPO).as_posix()
     except ValueError:
         return str(path)
 

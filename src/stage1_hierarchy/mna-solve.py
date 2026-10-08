@@ -1,66 +1,10 @@
-"""Derive one block's element values from the level of the hierarchy below it.
+"""Stage 1, step 4: derive one block's element values from the level below it.
 
-    python primitives/mna-solve.py 5t-ota diso_amplifier    # a design, one of its blocks
+    python src/stage1_hierarchy/mna-solve.py 5t-ota diso_amplifier    # a design, one block
 
-A block is a subcircuit of a design's small-signal model as build-hierarchy.py
-writes it: an amplifier at level 2, a primitive at level 1, both in
-<design>_differential.spice. Its elements -- transconductance-amplifier-ssm.spice
-for an amplifier, the abstract model for a primitive -- are the unknowns. What
-they must reproduce is the block as the level below builds it: an amplifier is
-its primitives' level-1 subcircuits, wired as level 1 wires them; a primitive
-is its level-0 block in <design>_differential_primitives.spice, made of its
-transistors' small-signal elements. The differential section of hierarchy.json
-says, for every block, its path -- the instances from the top level down to it
--- where its model is, what it is made of, and which node of that each of its
-ports is.
-
-Every element stands for a symbol. Above level 0 that is <element>_<path>: C1
-of diso_amplifier, instance X1 at the top, is C1_X1, and C1 of
-nmos_differential_pair, X2 within it, is C1_X1_X2. Every block names its own
-elements C1, C2, ..., and an instance name recurs from level to level -- X1 is
-the amplifier at level 2 and the load at level 1 -- but a path does not. At
-level 0 a symbol is the element's own name, which netlist-gen.py made
-<element>_<transistor>: C2_XM3. A value written {name} stands for the symbol
-name instead, which is how a mirror image takes its twin's values. So a block's
-values are expressions in the symbols of the level below, and following them
-down the hierarchy ends at the transistors.
-
-Method. SymMNA builds each network's modified nodal equations, and SymPy
-reduces them to the block's signal ports, eliminating every other node voltage
-and branch current (a Schur complement):
-
-    i = Y(s) v
-
-where v holds the port voltages and i the currents driven into the ports.
-Ports on GND are the reference, in the model as in the network it stands for:
-a single-input amplifier has its Vinp there. In differential mode a block with
-a differential input is driven purely differentially -- Vinp at +vd/2, Vinn at
--vd/2 -- so v follows from vd and the other ports' own voltages, the drives.
-Each port's current is then matched per drive, at s = 0 and in its slope there,
-to first order in s.
-
-A port left open, like a single-output amplifier's Ioutn, is a node of the
-model's own, so it reaches the other ports only through the model. Where it
-stands for a node of the level below -- an amplifier's open Ioutn, the output
-its gm core drives that is not the amplifier's -- the model is matched there
-too, with every port shorted: that is what fixes the elements on it.
-
-A model need not meet every condition. They are taken in order -- values at
-s = 0 before slopes; for each, a port's own drive, then the coupling into an
-input, then into any other port; those at an open port last -- and one that
-contradicts those before it is left unmatched, and reported with what it
-leaves over. An element with nothing to do -- shorted, or controlled by nothing
--- has no value. One that no condition fixes -- in parallel with another, or
-reaching the ports only at higher order -- is taken as absent: 0 for a
-capacitor or a source, infinite for a resistor.
-
-The values go into results/<design>/<design>_differential_equations.json, a
-tree that follows the hierarchy: the circuit, its blocks, and under each the
-blocks it is made of, down to each primitive's transistors and the symbols
-their elements stand for -- every block under its instance name, so a symbol's
-path is where to find its block. run.py calls this once per block, from the top
-level down; each call rewrites the tree from hierarchy.json, keeping what the
-earlier calls solved.
+Matches the block's model to the level below with symbolic MNA, to first order in
+s, and stores the values in results/<design>/<design>_differential_equations.json.
+The method, the symbol names and the matching rules: README.md.
 """
 
 from __future__ import annotations
@@ -131,8 +75,7 @@ class Network:
         return {n for e in self.elements for n in e.nodes}
 
     def add(self, line: Line, nodes: list[str], within: str = "") -> None:
-        """Add a netlist element on `nodes`, standing for <name>_<within> -- its own
-        name when `within` is empty -- or for the symbol its value names, likewise."""
+        """Add an element on `nodes`, standing for <name>_<within>, or the {symbol} it names."""
         if line.name[0].upper() not in LINEAR:
             raise SystemExit(f"{self.name}: {line.name} is not an R, C, L or G element")
         tail = f"_{within}" if within else ""
@@ -161,8 +104,7 @@ class Derivation:
 
 
 def symmna_symbol(name: str) -> sympy.Symbol:
-    """The symbol SymMNA makes for an element: it capitalizes every netlist line and
-    lower-cases a VCCS's gain, ``G1_M2 -> g1_m2``."""
+    """The symbol SymMNA makes for an element: ``C1_M2 -> C1_m2``, ``G1_M2 -> g1_m2``."""
     name = name.capitalize()
     return sympy.Symbol(name.lower() if name[0] == "G" else name)
 
@@ -173,8 +115,7 @@ def port_equations(net: Network, ports: list[str],
 
     `symbol` gives the symbol an element stands for, from its name.
     """
-    # SymMNA wants integer nodes numbered 0..N, 0 being the reference, and a
-    # number on every line; the value itself never enters the symbolic matrices.
+    # SymMNA wants nodes numbered 0..N (0 the reference) and a value it then ignores.
     index = {GND: 0}
     for node in (n for e in net.elements for n in e.nodes):
         index.setdefault(node, max(index.values()) + 1)
@@ -195,9 +136,7 @@ def port_equations(net: Network, ports: list[str],
         raise SystemExit(f"{net.name}: SymMNA produced unexpected symbols {stray}")
     A = A.xreplace(rename)
 
-    # Keep the port voltages (p) and eliminate everything else (q),
-    #   Y = A_pp - A_pq A_qq^-1 A_qp,
-    # through the adjugate, which keeps every entry one flat fraction.
+    # Y = A_pp - A_pq A_qq^-1 A_qp, through the adjugate: one flat fraction per entry.
     p = [X.index(sympy.Symbol(f"v{index[port]}")) for port in ports]
     q = [k for k in range(len(X)) if k not in p]
     y = A.extract(p, p)
@@ -222,8 +161,7 @@ def tidy(expr: sympy.Expr) -> sympy.Expr:
     """The shortest of a few equivalent forms of `expr`."""
     expr = sympy.cancel(expr)
     forms = [expr, sympy.factor(expr), sympy.simplify(expr)]
-    # Written as a polynomial in each symbol in turn: this is what pulls a lone
-    # term out of a fraction, e.g. C3_M2 + C4_M2*(...)/(...).
+    # As a polynomial in each symbol in turn, pulling a lone term out of a fraction.
     forms += [sympy.apart(expr, x) for x in sorted(expr.free_symbols, key=str)]
     return min(forms, key=sympy.count_ops)
 
@@ -316,8 +254,7 @@ def derive(design: str, name: str) -> Derivation:
                                    f"i({p}) per {d}, {('value', 'slope')[order]} at s = 0",
                                    at_zero(c_m[k, i], order), at_zero(c_r[k, i], order)))
 
-    # A port left open, matched as the node it stands for one level down, with every
-    # port shorted -- after every condition at the ports the block is wired by.
+    # An open port, matched as the node it stands for, every port shorted; last.
     for o, there in record.get("open", {}).items():
         if not there or there.lower() not in below.nodes or o.lower() not in own.nodes:
             continue
@@ -364,8 +301,7 @@ def derive(design: str, name: str) -> Derivation:
     opens = [x for x in free if kind[x.name] in ABSENT]
 
     def settle(v: sympy.Expr) -> sympy.Expr:
-        """`v` with the free elements absent: the zeros first, so no 0 * oo arises,
-        then each open one as a limit."""
+        """`v` with the free elements absent: zeros first (no 0 * oo), then limits."""
         v = sympy.sympify(v).xreplace(zeros)
         for x in opens:
             if v.has(x):
@@ -441,8 +377,7 @@ def store(design: str, d: Derivation) -> Path:
         children.setdefault(rec["parent"], []).append(b)
 
     def node(b: str) -> dict:
-        """Block `b` in the tree, under its own instance name: what it is, its values,
-        and what it is made of."""
+        """Block `b` in the tree: what it is, its values, and what it is made of."""
         rec, done = records[b], solved.get(b, {"values": None})
         entry = {"block": b, "level": rec["level"],
                  **{k: v for k, v in done.items() if k not in ("block", "level", "made_of")}}

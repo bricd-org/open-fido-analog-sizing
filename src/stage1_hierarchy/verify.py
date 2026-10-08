@@ -1,51 +1,10 @@
-"""Check a design's small-signal equations in ngspice, level against level.
+"""Stage 1, step 5: check the equations in ngspice, level against level.
 
-    python primitives/verify.py 5t-ota             # a design under results/
+    python src/stage1_hierarchy/verify.py 5t-ota
 
-The last step of run.py. mna-solve.py writes every block's element values as
-expressions in the symbols of the level below it, into
-<design>_differential_equations.json. This puts numbers on both sides of them
-and simulates each. Every transistor element at level 0 gets a dummy value,
-log-uniform over a small device's range, and the equations carry the values up
-the hierarchy, so every level stands for the same transistors. Then, each in an
-AC sweep from 1 kHz to 100 GHz:
-
-  1. every primitive block as level 0 builds it, in
-     <design>_differential_primitives.spice, against its abstract model at
-     level 1, in <design>_differential.spice;
-  2. every block above that -- an amplifier at level 2 -- as the level below
-     builds it, its primitives' abstract models wired as level 1 wires them,
-     against its own model;
-  3. if every primitive agreed, the whole circuit at level 0 against the
-     circuit built from its top level.
-
-A block is driven as mna-solve.py matched it: a voltage source on every port
-and one drive at a time -- a differential input as one, vd, Vinp at +1/2 and
-Vinn at -1/2 -- with the current into every port compared, per drive. A port
-the model leaves open, like a single-output amplifier's Ioutn, is a node of its
-own; its voltage is compared with the node it stands for one level down. An
-amplifier's gain with its outputs open follows from the same currents, and is
-compared too. The circuit is driven at its inputs and outputs; any other port,
-a bias input, is left open.
-
-A block whose equations are exact must agree to numerical precision over the
-whole sweep; one matched to first order in s, within the tolerance at 1 kHz --
-and the report says how far up in frequency it stays within it. An error is
-measured against the largest response at the same port or node, over every
-drive: a port's own admittance against itself, a coupling into it against what
-the port carries. A coupling a million times smaller than that, missing from
-the model, is a millionth off, not all of it.
-
-One set of values runs through every step, so step 2 tests the equations on
-level-1 values a circuit can have -- a diode-connected load's R1 near 1/gm, a
-pair's two halves alike -- and a mismatch in step 3 traces to step 1 or step 2.
-It also makes step 3's top level, for a circuit that is a single amplifier like
-the 5T OTA, that amplifier on the nodes step 2 drove it on, with the values step
-2 gave it: that simulation is step 2's, and step 3 runs only level 0's.
-
-The report is printed; results/<design>/verification/ keeps every deck that ran
-and its log (the .raw beside it is not committed). It exits 1 if anything
-differs. ngspice runs in the container, as for asz run.
+Simulates every block against the level below it, with dummy transistor values
+carried up through the equations, and prints how closely each model matches.
+Exits 1 if any comparison differs. What it compares, and how: README.md.
 """
 
 from __future__ import annotations
@@ -78,8 +37,7 @@ SEED = 1          # of the dummy values
 DUT = "under_test"
 TWIN = re.compile(r"\{([A-Za-z_]\w*)\}")  # a value naming the symbol it stands for
 NAME = re.compile(r"[A-Za-z_]\w*")
-# Level 0's dummy values, log-uniform between these: a small transistor's
-# capacitances, transconductances and output resistance.
+# Level 0's dummy values, log-uniform: a small transistor's C, gm and ro.
 DUMMY = {"C": (1e-15, 1e-14), "G": (5e-5, 5e-4), "R": (2e4, 2e5)}
 SCALE = {"t": 1e12, "g": 1e9, "meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9,
          "p": 1e-12, "f": 1e-15, "a": 1e-18}
@@ -103,8 +61,7 @@ class Bench:
     watch: dict[str, str] = field(default_factory=dict)  # node left open -> node it stands for
 
     def expected(self) -> list[str]:
-        """Every response it gives: the current into each port, the voltage on each node
-        left open -- named by the node it stands for -- per drive."""
+        """Every response: the current into each port, the voltage on each open node."""
         return [*(f"i({n}) per {d.name}" for d in self.drives for n in self.ports),
                 *(f"v({n}) per {d.name}" for d in self.drives for n in self.watch.values())]
 
@@ -171,8 +128,7 @@ def spice_number(text: str) -> float:
 
 
 def dummies(defs: dict[str, Subckt]) -> dict[str, float]:
-    """A dummy value for every symbol of level 0: each element written without a value,
-    and any its twins name -- log-uniform in its kind's range, to three digits."""
+    """A dummy value, to three digits, for every symbol of level 0."""
     symbols = []
     for sub in defs.values():
         for e in sub.elements:
@@ -189,8 +145,7 @@ def dummies(defs: dict[str, Subckt]) -> dict[str, float]:
 
 
 def evaluate(expr: str | None, values: dict, what: str) -> float | None:
-    """An equation of the tree at the values of the level below: None for an element with
-    nothing to do, inf for a resistor taken as absent."""
+    """An equation at the values of the level below: None if idle, inf if open."""
     if expr is None:
         return None
     names = [n for n in unique(NAME.findall(expr)) if n != "oo"]
@@ -209,8 +164,7 @@ def evaluate(expr: str | None, values: dict, what: str) -> float | None:
 
 
 def carry_up(node: dict, values: dict) -> None:
-    """The values of `node` of the equations tree and of every block below it, from level
-    0's in `values` up: what it is made of first."""
+    """The values of `node` and of every block below it, from level 0's up."""
     for item in (node.get("made_of") or {}).values():
         if isinstance(item, dict) and "block" in item:
             carry_up(item, values)
@@ -256,8 +210,7 @@ def reachable(lines: list[Element], defs: dict[str, Subckt]) -> list[str]:
 
 
 def valued(e: Element, symbol: str, values: dict, params: dict[str, float]) -> str:
-    """Element `e`'s line with its value: its own, or {symbol} -- commented out if it has
-    nothing to do, or adds nothing: a capacitor or a source at 0, a resistor at oo."""
+    """Element `e`'s line with its value -- commented out if idle, 0 or open."""
     if e.call:
         return e.line()
     if e.rest:  # its own value, or its twin's: {C1_XM3}
@@ -271,8 +224,7 @@ def valued(e: Element, symbol: str, values: dict, params: dict[str, float]) -> s
     v = values[symbol]
     if v is None:
         return f"* {e.line()}   (idle: shorted, or controlled by nothing)"
-    # One that adds nothing is left out: written in, a node only it touches would leave
-    # ngspice a singular matrix.
+    # Left out, so a node only it touches cannot make the matrix singular.
     if (e.kind in "RL" and math.isinf(v)) or (e.kind in "CG" and v == 0):
         return f"* {e.line()}   ({symbol} = {'oo' if math.isinf(v) else 0}: adds nothing)"
     if math.isinf(v) or v == 0:
@@ -282,9 +234,7 @@ def valued(e: Element, symbol: str, values: dict, params: dict[str, float]) -> s
 
 
 def deck(ctx: Context, bench: Bench, about: str) -> str:
-    """`bench` as an ngspice deck: the subcircuits it calls, every element with its value;
-    the bench itself as .subckt under_test; and a copy of that per drive, a voltage source
-    on every port."""
+    """`bench` as an ngspice deck: its subcircuits with values, and one copy per drive."""
     defs, records = ctx.netlists[bench.netlist], ctx.records
     params: dict[str, float] = {}
     body = []
@@ -344,9 +294,7 @@ def simulate(ctx: Context, bench: Bench, about: str) -> Run:
 # comparing
 # ----------------------------------------------------------------------
 def gains(run: Run, drive: str, outputs: list[str]) -> dict[str, np.ndarray]:
-    """The voltage on every output per `drive`, the outputs open. Each output has a drive
-    of its own too, so the currents into them, c per `drive` and C per their own, give
-    i = c + C v = 0 with the outputs open: v = -C^-1 c."""
+    """The outputs' voltages per `drive`, the outputs open: i = c + C v = 0, v = -C^-1 c."""
     c = np.stack([run.responses[f"i({o}) per {drive}"] for o in outputs], axis=-1)[..., None]
     C = np.stack([np.stack([run.responses[f"i({o}) per v({p})"] for p in outputs], axis=-1)
                   for o in outputs], axis=-2)
@@ -361,8 +309,7 @@ def at(key: str) -> tuple[str, bool]:
 
 def compare(name: str, path: str, exact: bool, reference: Run, model: Run, keys: list[str],
             gain: tuple[str, list[str]] | None = None, reused: bool = False) -> Comparison:
-    """Every response in `keys` at one level against the other, and the gain from `gain`'s
-    drive to its outputs."""
+    """Every response in `keys`, and the gain, at one level against the other."""
     ref, mod = dict(reference.responses), dict(model.responses)
     keys = list(keys)
     if gain:
@@ -374,10 +321,7 @@ def compare(name: str, path: str, exact: bool, reference: Run, model: Run, keys:
         raise SystemExit(f"{name}: the two runs swept different frequencies")
     both = [k for k in keys if k in ref and k in mod]
 
-    # What an error is measured against, per frequency: the largest response at the same
-    # port or node over every drive, at the level below -- or the model's, where the level
-    # below has nothing there. So a port's own admittance is held to itself, and a coupling
-    # into it to what flows there: one a million times smaller cannot fail the port.
+    # An error is measured against the largest response at its port or node, per frequency.
     def largest(side: dict, place: tuple[str, bool]) -> np.ndarray:
         return np.max([np.abs(side[k]) for k in both if at(k) == place], axis=0)
 
@@ -401,8 +345,7 @@ def compare(name: str, path: str, exact: bool, reference: Run, model: Run, keys:
         over = np.flatnonzero(err > TOLERANCE)
         rows[k] = {"at_start": float(err[0]), "worst": float(err.max()),
                    "worst_at_hz": float(freq[err.argmax()]),
-                   # up to the last frequency before it first leaves the tolerance; None if
-                   # it starts outside, STOP if it never leaves
+                   # None if it starts outside the tolerance, STOP if it never leaves
                    "within_up_to_hz": STOP if not over.size else
                    (float(freq[over[0] - 1]) if over[0] else None)}
     agrees = all(r["worst"] <= EXACT for r in rows.values()) if exact else \
@@ -423,8 +366,7 @@ def unit_of(hierarchy: dict, subckt: str) -> dict:
 
 
 def primitive(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
-    """Step 1: a primitive block at level 0 against its abstract model at level 1, every
-    port driven in turn, each on the node of its level-0 port of that name."""
+    """Step 1: a primitive block at level 0 against its abstract model, every port in turn."""
     low = record["made_of"][0]
     model = ctx.netlists[record["netlist"]][name]
     ports = [n for n in low["nodes"] if not grounded(n)]
@@ -445,9 +387,7 @@ def primitive(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
 
 
 def above(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
-    """Step 2: a block above level 1 as the level below builds it against its own model,
-    driven as mna-solve.py matched it: a differential input as one drive, every other
-    port on its own; a port the model leaves open, watched."""
+    """Step 2: a block above level 1 as the level below builds it, against its own model."""
     level, inst = record["level"], record["path"][-1]
     model = ctx.netlists[record["netlist"]][name]
     parent = ctx.netlists[record["netlist"]].get(record["parent"])
@@ -461,7 +401,7 @@ def above(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
             if p in record["ports"]]
     drives = [Drive("vd", {pair[0]: 0.5, pair[1]: -0.5})] if len(pair) == 2 else []
     drives += [Drive(f"v({n})", {n: 1.0}) for n in signal if n not in pair]
-    # Its open ports, on the nodes its parent's call gives them, stand for nodes below.
+    # Its open ports stand for nodes one level down.
     on = dict(zip(model.ports, line.nodes))
     opened = {on[p]: there for p, there in record.get("open", {}).items() if there}
     lines = []
@@ -491,9 +431,8 @@ def above(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
 
 
 def whole(ctx: Context, exact: bool) -> Comparison:
-    """Step 3: the circuit at level 0 against the circuit built from its top level, driven
-    at its inputs and outputs; reusing step 2's run of a top level that is one block alone,
-    on the same nodes and drives."""
+    """Step 3: the circuit at level 0 against its top level; reuses step 2's run of a top
+    level that is one block alone."""
     d = ctx.hierarchy[MODE]
     circuit, top = d["subckt"], d["top_level"]
     root = ctx.hierarchy["root"]
@@ -517,8 +456,7 @@ def whole(ctx: Context, exact: bool) -> Comparison:
     own = Bench(f"{circuit}_level-{top}", top, d["netlist"], line, driven, drives, watch)
     reference = simulate(ctx, zero, f"verify.py, step 3: .subckt {circuit} of {d['primitives']},"
                                     f" the whole circuit at level 0, with dummy values")
-    # The top level alone: one block, called on the circuit's nodes. If step 2 ran it on
-    # them with these drives, it is the same circuit, with the same values.
+    # A top level that is one block, run by step 2 on these nodes and drives, is that run.
     body = ctx.netlists[d["netlist"]][circuit].elements
     same = None
     if len(body) == 1 and body[0].call and body[0].rest[0] in ctx.records:

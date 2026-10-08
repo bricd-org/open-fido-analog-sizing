@@ -1,39 +1,9 @@
-"""Find the primitives a circuit is built from, and rebuild it out of them.
+"""Stage 1, step 1: find the primitives a circuit is made of, and rebuild it from them.
 
-Reads a topology's ``circuit.spice`` and the ``circuit_model.spice`` of every
-primitive under ``primitives/``, which files them by role as
-``primitives/<category>/<primitive>/`` (``load-structure/pmos-current-mirror-load``),
-finds where each primitive's transistors sit in the circuit, picks the matches
-that cover every transistor exactly once, and writes under ``results/<design>/``:
+    python src/stage1_hierarchy/extract-primitives.py 5t-ota    # a topology, by name or path
 
-    <design>_primitives.spice   the circuit rebuilt from its primitives: one
-                                subcircuit per instance, holding the circuit's
-                                own transistor lines, sizes and models included,
-                                and the top level, .subckt <design>, calling them
-                                -- X1, X2, ... -- on the circuit's original
-                                nodes; electrically the same circuit
-    primitives.json             the connectivity: every instance's name and
-                                subcircuit, its primitive and category, which
-                                circuit transistor plays each of its transistors,
-                                and the circuit node behind each port
-
-The top level is named after the design, whatever circuit.spice calls it:
-.subckt 5t-ota for topologies/5t-ota. Nothing about a primitive is copied: its
-models stay in its folder under primitives/, which primitives.json names, for
-the later steps to read there. build-hierarchy.py (STEP 2) builds the circuit's
-hierarchy on this file.
-
-A match maps the primitive's transistors onto circuit transistors of the same
-polarity, and its nodes onto circuit nodes one-to-one, terminal by terminal. A
-rail port (VDD, VSS, ...) has to land on a circuit rail, and a node internal to
-the primitive on one that nothing outside the match touches. Among the covers,
-the one whose port names agree most with the circuit's node names wins: a diff
-pair matches either way round, and this puts its Vinp on the circuit's Vinp.
-
-Resistors, capacitors and inductors outside every primitive stay in the
-rebuilt circuit as they were; any other element is an error.
-
-    python primitives/extract-primitives.py 5t-ota    # a topology, by name or path
+Writes results/<design>/<design>_primitives.spice and primitives.json. How the
+matching works: README.md, beside this file.
 """
 
 from __future__ import annotations
@@ -47,10 +17,9 @@ from pathlib import Path
 
 from analog_sizing.fsutil import write_text
 
-from netlist import (GROUND, RAILS, RESULTS, Element, Subckt, comment, read_subckt, shown,
-                     topology)
+from netlist import (GROUND, PRIMITIVES, RAILS, RESULTS, Element, Subckt, comment, read_subckt,
+                     shown, topology)
 
-PRIMITIVES = Path(__file__).parent
 MODEL = "circuit_model.spice"
 MANIFEST = "primitives.json"
 
@@ -68,7 +37,7 @@ class Match:
 
     @property
     def category(self) -> str:
-        """The role it is filed under, such as ``load-structure``; '' if none."""
+        """The role it is filed under: ``load-structure``, ...; '' if none."""
         return self.folder.parent.relative_to(PRIMITIVES).as_posix().strip(".")
 
     @property
@@ -85,7 +54,7 @@ class Match:
 
 
 def matches(folder: Path, circuit: Subckt, rails: set[str]) -> list[Match]:
-    """Every way the transistors of the primitive in `folder` sit in the circuit."""
+    """Every placement of the primitive in `folder` on the circuit's transistors."""
     pattern = read_subckt(folder / MODEL)
     if not pattern.elements or any(e.kind != "M" or e.polarity is None
                                    for e in pattern.elements):
@@ -171,7 +140,7 @@ def instance_names(chosen: list[Match]) -> list[str]:
 
 
 def instance_subckt(m: Match, name: str, circuit: Subckt) -> list[str]:
-    """The instance as a subcircuit: the primitive's ports, the circuit's transistors."""
+    """An instance as a subcircuit: the primitive's ports, the circuit's transistors."""
     lines_of = {e.name: e for e in circuit.elements}
     lines = [f".subckt {name} {' '.join(m.pattern.ports)}"]
     for t in m.pattern.elements:
@@ -182,8 +151,8 @@ def instance_subckt(m: Match, name: str, circuit: Subckt) -> list[str]:
 
 def primitives_netlist(circuit: Subckt, path: Path, top: str, chosen: list[Match],
                        names: list[str], passives: list[Element]) -> str:
-    """The circuit rebuilt from its primitives: one subcircuit per instance, and
-    .subckt `top` calling them on the circuit's original nodes."""
+    """The circuit rebuilt from its primitives: one subcircuit per instance, called
+    from .subckt `top` on the circuit's own nodes."""
     lines = comment(f".subckt {circuit.name} of {shown(path)}, rebuilt from the primitives "
                     f"it is built from: one subcircuit per instance, holding the circuit's "
                     f"own transistors, and .subckt {top} calling them on the circuit's "
@@ -203,8 +172,7 @@ def primitives_netlist(circuit: Subckt, path: Path, top: str, chosen: list[Match
 
 
 def extract(arg: str, rails: set[str]) -> Path:
-    """Write the circuit rebuilt from its primitives and ``primitives.json``; return
-    the first."""
+    """Write <design>_primitives.spice and primitives.json; return the first."""
     design, path = topology(arg)
     circuit = read_subckt(path)
     transistors = [e.name for e in circuit.elements if e.kind == "M"]

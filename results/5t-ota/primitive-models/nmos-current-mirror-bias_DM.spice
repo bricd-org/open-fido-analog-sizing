@@ -1,6 +1,6 @@
 * Small-signal model, in differential mode, of .subckt cct in
 * primitives/bias-structure/nmos-current-mirror-bias/circuit_model.spice,
-* written by netlist-gen.py from MOSFET-ssm.spice. Regenerate it; do not edit
+* written by netlist-gen.py from mosfet-ssm.spice. Regenerate it; do not edit
 * it.
 .subckt ssm GND Iref Iout
 * M1 Iref Iref VSS VSS NMOS

@@ -1,94 +1,10 @@
-"""Build a circuit's hierarchy on its primitives, and its small-signal model.
+"""Stage 1, step 3: group the primitives into a hierarchy, and write its small-signal levels.
 
-STEP 2 of the primitives flow. Reads ``results/<design>/<design>_primitives.spice``,
-the circuit rebuilt from its primitives by extract-primitives.py, with the
-``primitives.json`` beside it for every primitive's category and folder. It
-groups the primitives into amplifiers, and those into multi-stage amplifiers, up
-to the root of the hierarchy, then writes the circuit's small-signal model in
-differential mode -- the only analysis so far, its inputs taken to be purely
-differential, Vinn = -Vinp -- as .subckt ``<design>_differential`` on the
-circuit's ports, the rails on GND:
+    python src/stage1_hierarchy/build-hierarchy.py 5t-ota
 
-    <design>_differential_primitives.spice  level 0: every primitive block, its
-                                            transistors replaced by MOSFET-ssm.spice
-    <design>_differential.spice             every level above it in one netlist:
-                                            the primitives' abstract models (level
-                                            1), the amplifiers' (level 2), and the
-                                            circuit built from the top one
-    hierarchy.json                          every level: each instance's type, what
-                                            it groups, its nodes, inputs and
-                                            outputs; which one is the root; the
-                                            small-signal netlists; and, for
-                                            mna-solve.py, each block's instance
-                                            path and what the level below builds
-                                            it from
-
-The hierarchy. Level 1 is the primitives. Level 2: every gm-structure primitive
-is the core of an amplifier: the nodes on its transistors' gates are the
-amplifier's inputs, those on their drains its outputs and those on their
-sources, rails aside, its tail. A load-structure or bias-structure primitive
-joins the amplifier whose outputs or tail it reaches -- never through its
-inputs, which belong to whatever drives them, so a first stage's load stays out
-of the second stage it feeds.
-
-Level 3. Amplifiers in cascade, one's output another's input, are grouped into a
-multi-stage amplifier, from its first stage's inputs to its last stage's
-outputs.
-
-The levels go on until a single subcircuit is left at the top, its ports
-exactly the circuit's own: the root of the hierarchy. A circuit that is one
-amplifier, like the 5T OTA, reaches it at level 2. Where the rules above stop
-short of it -- two amplifiers that are not in cascade, a capacitor across the
-rails, a port nothing touches -- one last level gathers everything left into a
-single subcircuit on the circuit's ports, typed as its amplifier when it holds
-just one, and as a plain ``circuit``, ``<circuit>_root``, when it does not.
-
-A group's ports are the nodes it shares with the rest of the circuit, in the
-circuit's port order, and its type follows from its inputs and from the outputs
-it exposes -- one or two of each, single or differential -- and gives its
-subcircuit a short name:
-
-    single-input-single-output-amplifier              siso_amplifier
-    differential-input-single-output-amplifier        diso_amplifier
-    differential-input-differential-output-amplifier  dido_amplifier
-
-with ``two-stage-`` (``two_stage_``) and so on in front of a multi-stage one.
-Whatever no group takes -- a bias primitive two amplifiers share, a capacitor
-between stages -- stays at the top of its level, and joins a group at a later
-level once every node it touches is that group's.
-
-The small-signal models. Level 0, <design>_differential_primitives.spice, builds
-every primitive block out of the model netlist-gen.py makes of its primitive --
-primitive-models/<primitive>_DM.spice beside these netlists, which run.py has it
-write first -- with the primitive's transistors renamed to the block's: C2_M1
-becomes C2_XM3 in the block where XM3 plays M1. netlist-gen.py has replaced
-each transistor by primitives/MOSFET-ssm.spice and tied the rails to GND, the
-small-signal ground; in a differential pair it has tied the tail -- the node
-that swapping its p and n halves leaves in place, a virtual ground in
-differential mode -- to GND too, and given each element of the second half its
-twin's value. Here the tail also goes to GND wherever else it reaches, and twins
-must be identical transistors in the circuit.
-
-<design>_differential.spice holds the levels above it as subcircuits. Level 1
-replaces every primitive by the abstract_model.spice in its folder, its ports
-on the nodes of the level-0 ports of the same name. Level 2 replaces every
-amplifier by primitives/transconductance-amplifier-ssm.spice: Vinp and Vinn on
-its inputs, Ioutp and Ioutn on its outputs -- p and n as its gm core's ports
-name them. A single input goes on Vinn, with Vinp on GND, and a single output
-on Ioutp, with Ioutn left open on a node of its own, <port>_<instance> -- so
-G2, from Vinn to Ioutp, carries a single-ended stage's gain:
-
-    single-input-single-output-amplifier              Vinp on GND, Ioutn open
-    differential-input-single-output-amplifier        Ioutn open
-    differential-input-differential-output-amplifier  as it is
-
-The circuit's .subckt is built from the top level with a model, calling its
-amplifiers and whatever no amplifier took; a comment above each amplifier gives
-the level-1 lines it stands for. No level carries values: every element stands
-for the symbol of its own name, as in the models it comes from. Levels above 2
-have no model yet.
-
-    python primitives/build-hierarchy.py 5t-ota
+Writes results/<design>/<design>_differential_primitives.spice (level 0),
+<design>_differential.spice (every level above it) and hierarchy.json. The
+grouping rules and the models: README.md.
 """
 
 from __future__ import annotations
@@ -103,18 +19,17 @@ from pathlib import Path
 
 from analog_sizing.fsutil import write_text
 
-from netlist import (GND, GROUND, REPO, RESULTS, Element, Subckt, comment, primitive_model,
-                     read_subckt, read_subckts, shown)
+from netlist import (GND, GROUND, PRIMITIVES, REPO, RESULTS, Element, Subckt, comment,
+                     primitive_model, read_subckt, read_subckts, shown)
 
-PRIMITIVES = Path(__file__).parent
 AMPLIFIER = PRIMITIVES / "transconductance-amplifier-ssm.spice"
 ABSTRACT = "abstract_model.spice"
 IDENTIFIER = re.compile(r"[A-Za-z_]\w*")
 TWIN = re.compile(r"\{([A-Za-z_]\w*)\}")  # a value naming the symbol it stands for
 MANIFEST = "primitives.json"
 HIERARCHY = "hierarchy.json"
-MODE = "differential"  # the small-signal analysis the models are for
-ASSUMES = "inputs purely differential: Vinn = -Vinp"  # what that analysis takes as given
+MODE = "differential"
+ASSUMES = "inputs purely differential: Vinn = -Vinp"
 GM, LOAD, BIAS = "gm-structure", "load-structure", "bias-structure"
 STAGES = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
@@ -139,8 +54,7 @@ def unique(nodes) -> list[str]:
 
 
 def first_level(out: Path, manifest: dict, grounded: set[str]) -> tuple[list[Unit], dict]:
-    """Level 1's top-level units, the primitives and passives, and every subcircuit
-    of the netlist."""
+    """Level 1's units, the primitives and passives, and the netlist's subcircuits."""
     subckts = {s.name: s for s in read_subckts(out / manifest["netlist"])}
     category = {i["instance"]: i["category"] for i in manifest["instances"]}
     units = []
@@ -208,8 +122,7 @@ def amplifier_type(inputs: list[str], outputs: list[str], stages: int, what: str
 
 
 def short_name(kind: str) -> str:
-    """The subcircuit name for a type: ``diso_amplifier`` for a
-    differential-input-single-output-amplifier, ``two_stage_`` in front if so."""
+    """``diso_amplifier`` for a differential-input-single-output-amplifier, and so on."""
     found = re.fullmatch(r"(?:(\w+)-stage-)?(single|differential)-input-"
                          r"(single|differential)-output-amplifier", kind)
     if not found:
@@ -221,10 +134,8 @@ def short_name(kind: str) -> str:
 def regroup(units: list[Unit], groups: list[list[Unit]], circuit_ports: list[str],
             grounded: set[str], taken: set[str], circuit: str,
             whole: bool = False) -> list[Unit]:
-    """The next level's top-level units: each group as one, the rest as they were.
-
-    `whole` makes the one group in `groups` the root, on the circuit's own ports.
-    """
+    """The next level's units: each group as one, the rest as they were; `whole` makes
+    the one group the root, on the circuit's own ports."""
     def touched(us) -> set[str]:
         return {n for u in us for n in u.element.nodes if n.lower() not in grounded}
 
@@ -338,9 +249,8 @@ class View:
 
 
 def place(ports: list[str], call: Call, what: str) -> tuple[list[str], list[str]]:
-    """The port of `call` each of `ports` goes to: the one of the same name, GND for a
-    ground -- or, when the names do not all match, the one in the same place. Also
-    returns the ports of `call` that none of `ports` names, GND aside."""
+    """The port of `call` each of `ports` goes to, by name (else by place), and the
+    ports of `call` none of them names."""
     named = {p.lower(): p for p in call.ports}
     if all(p.lower() in named or p.lower() in GROUND for p in ports):
         wanted = {p.lower() for p in ports} | GROUND
@@ -353,8 +263,7 @@ def place(ports: list[str], call: Call, what: str) -> tuple[list[str], list[str]
 
 
 def polarity(nodes: list[str], core: Call) -> list[str]:
-    """Two nodes as p then n, by the names of the gm core's ports on them (Vinp, Ioutn,
-    ...); one node, or two its ports do not tell apart, as they are."""
+    """Two nodes as p then n, by the gm core's port names on them; else as they are."""
     side = {n: p[-1].lower() for p, n in zip(core.ports, core.nodes) if n in nodes}
     if len(nodes) == 2 and (side.get(nodes[0]) == "n" or side.get(nodes[1]) == "p"):
         return nodes[::-1]
@@ -362,8 +271,7 @@ def polarity(nodes: list[str], core: Call) -> list[str]:
 
 
 def renamed(text: str, roles: dict[str, str]) -> str:
-    """`text` with the primitive's transistors renamed to the circuit's: C2_M1 is C2_XM3
-    where XM3 plays M1."""
+    """`text` with the primitive's transistors renamed to the circuit's: C2_M1 -> C2_XM3."""
     def rename(m: re.Match) -> str:
         element, _, role = m.group(0).partition("_")
         return f"{element}_{roles[role]}" if role in roles else m.group(0)
@@ -373,9 +281,8 @@ def renamed(text: str, roles: dict[str, str]) -> str:
 def transistor_level(design: str, units: list[Unit], subckts: dict[str, Subckt],
                      instances: dict[str, dict], circuit_ports: list[str], rails: set[str]
                      ) -> tuple[View, list[str], dict[str, str]]:
-    """Level 0: every primitive block built out of the model netlist-gen.py wrote of its
-    primitive, its transistors renamed to the block's. Also returns the ports, and the
-    differential pairs' tails: node -> the pair."""
+    """Level 0: every block built from its primitive's model, transistors renamed; also
+    the ports, and the pairs' tails (node -> pair)."""
     view, tails, blocks = View(), {}, {}
     for u in units:
         if u.element.kind != "X":
@@ -401,8 +308,7 @@ def transistor_level(design: str, units: list[Unit], subckts: dict[str, Subckt],
                         f"  {devices[mine].line()}\n  {devices[theirs].line()}")
                 mirror[mine] = theirs
             elements.append(new)
-        # The block's ports the model has no port for went to GND there: its rails, and
-        # a differential pair's tail, which is a virtual ground wherever it reaches.
+        # Ports the model lacks went to GND: rails, and a pair's tail (a virtual ground).
         kept = {p.lower() for p in model.ports}
         on_gnd = [p for p in block.ports if p.lower() not in kept]
         for port, node in zip(block.ports, u.element.nodes):
@@ -468,9 +374,8 @@ def abstract_level(zero: View, instances: dict[str, dict]) -> View:
 
 def amplifier_level(units: list[Unit], one: View,
                     ground: set[str]) -> tuple[View | None, str]:
-    """Level 2: every amplifier replaced by transconductance-amplifier-ssm.spice, its
-    inputs and outputs on its ports and GND on those it has no node for; or None, and
-    why not. `ground` holds the nodes on GND in differential mode, in lower case."""
+    """Level 2: every amplifier as transconductance-amplifier-ssm.spice; or None, and why
+    not. `ground`: the nodes on GND in differential mode, in lower case."""
     model = read_subckt(AMPLIFIER)
     port = {p.lower(): p for p in model.ports}
     if sorted(port) != sorted(["gnd", "vinp", "vinn", "ioutp", "ioutn"]):
@@ -489,9 +394,7 @@ def amplifier_level(units: list[Unit], one: View,
             if not (1 <= len(u.inputs) <= 2 and 1 <= len(u.outputs) <= 2):
                 return None, (f"{u.name} = {name} has {len(u.inputs)} inputs and "
                               f"{len(u.outputs)} outputs, not one or two of each")
-            # p then n. A single input goes on Vinn, Vinp on GND, and a single output
-            # on Ioutp, Ioutn open on a node nothing else touches: G2 carries Vinn to
-            # Ioutp.
+            # A single input on Vinn (Vinp on GND), a single output on Ioutp (Ioutn open).
             opened = f"{port['ioutn']}_{u.name}"
             vinp, vinn = polarity(u.inputs, cores[0]) if len(u.inputs) == 2 else \
                 (GND, u.inputs[0])
@@ -526,11 +429,7 @@ def amplifier_level(units: list[Unit], one: View,
 def blocks_of(views: list[View], amplifiers: list[Unit], primitives: list[Unit],
               instances: dict[str, dict], files: list[str], circuit: str,
               ground: set[str]) -> dict[str, dict]:
-    """What mna-solve.py needs of every block, from the top level down: its path, the
-    instances from the top level down to it (X1, then X2 within it); the netlist its
-    model is in; what the level below builds it from and in which netlist; the node
-    there each of its ports is on -- and, for one left open, the node it stands for
-    there: an amplifier's open Ioutn stands for its gm core's other output."""
+    """Every block's record for mna-solve.py and verify.py, from the top level down."""
     blocks, parent, path = {}, {}, {}
     calls = {c.name: c for c in views[1].top if isinstance(c, Call)}
     passives = {e.name: e for e in views[1].top if isinstance(e, Element)}
@@ -578,8 +477,7 @@ def blocks_of(views: list[View], amplifiers: list[Unit], primitives: list[Unit],
 
 def render(header: str, sections: list[tuple[str, dict[str, list[str]]]],
            top: list[Call | Element], name: str, ports: list[str]) -> str:
-    """A small-signal netlist: each section's subcircuits under its title, then
-    .subckt `name` calling `top`."""
+    """A small-signal netlist: each section's subcircuits, then .subckt `name` on `top`."""
     lines = comment(header)
     for title, definitions in sections:
         if title and definitions:
@@ -644,8 +542,7 @@ def build(design: str) -> list[Path]:
             views.append(two)
         else:
             print(f"  no {MODE} level 2: {why}")
-    # Two netlists: level 0, then every level above it as subcircuits, the circuit's
-    # own .subckt built from the top one.
+    # Two netlists: level 0, then every level above it, the circuit built from the top one.
     name, top = f"{circuit}_{MODE}", len(views) - 1
     files = [f"{design}_{MODE}_primitives.spice", f"{design}_{MODE}.spice"]
     head = f".subckt {circuit} of {netlist} in {MODE} mode ({ASSUMES})"
