@@ -3,6 +3,43 @@
   "mode": "differential",
   "assumes": "inputs purely differential: Vinn = -Vinp",
   "naming": "Each block's values are expressions in the symbols of what it is made of. A symbol is <element>_<path>, the path being the instances from the top level down to the block holding the element, as the tree nests them: C1_X1 is C1 of X1, C1_X1_X2 is C1 of X2 within X1. At level 0 each element keeps the name netlist-gen.py gave it after its transistor: C2_XM3. A value of null is an element with nothing to do in the block, shorted or controlled by nothing; one listed as free is fixed by no condition, and taken as absent: 0, or oo for a resistor.",
+  "performance_note": "performance: each amplifier's, and the circuit's. transfer_function: H(s) from the drive to each output's voltage, every output loaded by a capacitor to GND (CL_<path> for an amplifier, CL for the circuit) and otherwise open, in the symbols of the amplifiers' own elements, which their values map to the level below; the circuit's connects its amplifiers' models as its top level does, so they load one another. numerator and denominator are the coefficients n0, n1, ... and d0, d1, ... of s^0, s^1, ..., exact, d0 = 1. poles_rad_s and zeros_rad_s are the roots of each factor in s, each -c[k-1]/c[k] of its coefficients c: exact for a factor of degree 1, else the estimate for real roots far apart; a positive one is in the right half-plane. With two outputs, the output is their difference. terms, each in those before it: A0 = n0, the DC gain; wgbw = |n0/d1|, the gain-bandwidth product in rad/s; kft = n1/d1, the feedthrough; wu, the unity-gain frequency in rad/s of n0 + n1 s over 1 + d1 s: exact for one pole and one zero, an estimate past that, imaginary where the gain stays below 1. With two outputs, n0, n0/d1 and n1/d1 are the differences of the outputs'. gain_db is exact; gbw_mhz is the unity-gain frequency, as the AC testbenches measure it; pm_deg is 180 less how far the phase at wu lags the phase at DC, from the poles and zeros, and with two outputs the outputs' lags averaged, weighted by |n0/d1|.",
+  "performance": {
+    "circuit": "5t-ota_differential",
+    "from_level": 2,
+    "input": "vd, purely differential: Vinp = vd/2, Vinn = -vd/2",
+    "output": "v(Voutp)",
+    "load": {
+      "CL": "from Voutp to GND"
+    },
+    "transfer_function": {
+      "v(Voutp) per vd": {
+        "numerator": [
+          "G2_X1*R2_X1/2",
+          "-C6_X1*R2_X1/2"
+        ],
+        "denominator": [
+          "1",
+          "R2_X1*(C4_X1 + C6_X1 + CL)"
+        ],
+        "poles_rad_s": [
+          "-1/(R2_X1*(C4_X1 + C6_X1 + CL))"
+        ],
+        "zeros_rad_s": [
+          "G2_X1/C6_X1"
+        ]
+      }
+    },
+    "terms": {
+      "A0": "G2_X1*R2_X1/2",
+      "wgbw": "G2_X1/(2*(C4_X1 + C6_X1 + CL))",
+      "kft": "-C6_X1/(2*(C4_X1 + C6_X1 + CL))",
+      "wu": "wgbw*sqrt((1 - 1/A0**2)/(1 - kft**2))"
+    },
+    "gain_db": "20*log(Abs(A0))/log(10)",
+    "gbw_mhz": "wu/(2000000*pi)",
+    "pm_deg": "180 - 180*(atan(C6_X1*wu/G2_X1) + atan(R2_X1*wu*(C4_X1 + C6_X1 + CL)))/pi"
+  },
   "5t-ota_differential": {
     "X1": {
       "block": "diso_amplifier",
@@ -38,6 +75,40 @@
         "Ioutn as net0: i(Ioutp) per v(Ioutn), slope at s = 0: -C12_X1_X1"
       ],
       "exact": false,
+      "performance": {
+        "input": "vd, purely differential: Vinp = vd/2, Vinn = -vd/2",
+        "output": "v(Ioutp)",
+        "load": {
+          "CL_X1": "from Ioutp to GND"
+        },
+        "transfer_function": {
+          "v(Ioutp) per vd": {
+            "numerator": [
+              "G2_X1*R2_X1/2",
+              "-C6_X1*R2_X1/2"
+            ],
+            "denominator": [
+              "1",
+              "R2_X1*(C4_X1 + C6_X1 + CL_X1)"
+            ],
+            "poles_rad_s": [
+              "-1/(R2_X1*(C4_X1 + C6_X1 + CL_X1))"
+            ],
+            "zeros_rad_s": [
+              "G2_X1/C6_X1"
+            ]
+          }
+        },
+        "terms": {
+          "A0": "G2_X1*R2_X1/2",
+          "wgbw": "G2_X1/(2*(C4_X1 + C6_X1 + CL_X1))",
+          "kft": "-C6_X1/(2*(C4_X1 + C6_X1 + CL_X1))",
+          "wu": "wgbw*sqrt((1 - 1/A0**2)/(1 - kft**2))"
+        },
+        "gain_db": "20*log(Abs(A0))/log(10)",
+        "gbw_mhz": "wu/(2000000*pi)",
+        "pm_deg": "180 - 180*(atan(C6_X1*wu/G2_X1) + atan(R2_X1*wu*(C4_X1 + C6_X1 + CL_X1)))/pi"
+      },
       "made_of": {
         "X1": {
           "block": "pmos_current_mirror_load",

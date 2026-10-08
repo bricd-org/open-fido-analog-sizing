@@ -3,8 +3,8 @@
     python src/stage1_hierarchy/stage1-run.py 5t-ota    # a topology, by name or path
 
 extract-primitives.py, netlist-gen.py, build-hierarchy.py, mna-solve.py once per
-block from the top level down, then verify.py; it stops at the first that fails.
-The steps: README.md.
+block from the top level down, tf-solve.py, then verify.py; it stops at the first
+that fails. The steps: README.md.
 """
 
 from __future__ import annotations
@@ -40,6 +40,7 @@ def main(argv: list[str]) -> int:
     hierarchy = json.loads((RESULTS / design / "hierarchy.json").read_text(encoding="utf-8"))
     for block in hierarchy["differential"]["blocks"]:  # listed from the top level down
         step("mna-solve.py", design, block)
+    step("tf-solve.py", design)
     step("verify.py", design)
     return 0
 

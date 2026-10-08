@@ -4,8 +4,10 @@ Stage 1 takes a transistor-level circuit and builds a hierarchy of small-signal
 models over it: the transistors, the primitives they form (a current mirror, a
 differential pair), and the amplifiers the primitives form. For every block it
 derives equations that give the block's element values in terms of the level
-below, so that following them down ends at the transistors. A last step checks
-every equation in ngspice.
+below, so that following them down ends at the transistors. For every amplifier,
+and for the circuit, it derives the transfer function, and from it the gain, the
+gain-bandwidth and the phase margin as equations. A last step checks every
+equation in ngspice.
 
 The analysis is differential mode only, for now: the inputs are taken to be
 purely differential, Vinn = −Vinp.
@@ -14,8 +16,10 @@ purely differential, Vinn = −Vinp.
 python src/stage1_hierarchy/stage1-run.py 5t-ota
 ```
 
-`stage1-run.py` runs the five steps in order, in the `gmid` environment, and
-stops at the first that fails. Each step is a script that can also run on its
+`stage1-run.py` runs the six steps in order, in the `gmid` environment, and
+stops at the first that fails. Besides the package's own dependencies, stage 1
+needs SymPy, [SymMNA](https://github.com/Tiburonboy/SymMNA) (one file, put on the
+Python path) and python-control (`pip install control`) in that environment. Each step is a script that can also run on its
 own, with the same argument: the design, or for step 1 the topology. Every file
 goes to `results/<design>/`; [results/README.md](../../results/README.md) lists
 them.
@@ -47,21 +51,25 @@ groups them into amplifiers
         S4["`**4 · mna-solve.py**
 once per block, top level down
 → the equations, as a tree`"]
-        S5["`**5 · verify.py**
+        S5["`**5 · tf-solve.py**
+each amplifier's H(s)
+and the circuit's
+→ gain, GBW and PM equations`"]
+        S6["`**6 · verify.py**
 every level against the one below
 → the report, verification/`"]
         NG["`**ngspice**
 in the IIC-OSIC-TOOLS container`"]
         CIRC --> S1
         LIB --> S1
-        S1 --> S2 --> S3 --> S4 --> S5 --> NG
+        S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> NG
     end
     style PAGE fill:#ffffff,stroke:#ffffff
     classDef input fill:#dcfce7,stroke:#15803d,stroke-width:1.5px,color:#000000
     classDef work fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
     classDef cont fill:#fef3c7,stroke:#b45309,stroke-width:1.5px,color:#000000
     class CIRC,LIB input
-    class S1,S2,S3,S4,S5 work
+    class S1,S2,S3,S4,S5,S6 work
     class NG cont
 ```
 
@@ -126,7 +134,9 @@ The 5T OTA's hierarchy, each block over the blocks it is made of:
 - **The top level** is `.subckt <design>_differential`: the circuit, built from
   the highest level that has a model.
 
-Levels above 2 group amplifiers into multi-stage ones, but have no model yet.
+Levels above 2 group amplifiers into multi-stage ones, but have no model yet. A
+multi-stage amplifier's gain, GBW and PM are the circuit's, from its amplifiers
+connected as `tf-solve.py` connects them.
 
 Every element stands for a symbol, written `<element>_<path>`. The path is the
 instances from the top level down to the block holding the element:
@@ -313,15 +323,98 @@ The values go into `<design>_differential_equations.json`. It is a tree keyed by
 instance name: the circuit, its blocks, and under each the blocks it is made
 of, down to each primitive's transistors and the symbols their elements stand
 for. A symbol's path is where to find its block. Each call rewrites the tree
-from `hierarchy.json`, keeping what the earlier calls solved.
+from `hierarchy.json`, keeping what the earlier calls solved. It drops the
+block's gain, GBW and PM equations, and the circuit's, for `tf-solve.py` to
+write again.
 
 The algebra is symbolic, so this suits small blocks: the 5T OTA's amplifier
 solves in seconds.
 
-## 5 · verify.py
+## 5 · tf-solve.py
+
+Derives each amplifier's transfer function, and the circuit's, and from each the
+gain, gain-bandwidth and phase margin as equations. Every one is in the symbols
+of the amplifiers' own elements (`G2_X1`, `C6_X1`, ...), and the values
+`mna-solve.py` derived map those down, level by level, to the transistors.
+
+- **An amplifier.** Its level-2 model, without the elements its values leave
+  out, driven as `mna-solve.py` drove it: a differential input as vd, a single
+  input on Vinn. Each output gets a capacitor to GND, `CL_<path>`, and is
+  otherwise open. The output is v(Ioutp), or v(Ioutp) − v(Ioutn) for a
+  differential output.
+- **The circuit.** Its top level, every amplifier replaced by its model and
+  connected as the top level connects them, with a capacitor `CL` on each of
+  the circuit's outputs. This is how the stages' transfer functions combine:
+  through their port equations, so each stage loads the one before it, and a
+  Miller capacitor across a stage splits the poles. A product of the stages'
+  own transfer functions would miss both. The 5T OTA's circuit is its one
+  amplifier, so its equations are the amplifier's with `CL` for `CL_X1`.
+- **H(s).** The same port equations as `mna-solve.py`, at the inputs and
+  outputs. With the outputs open, v_out = −Y_oo⁻¹ Y_oi v_in. Each output's
+  H(s) = N(s) / D(s) is exact, scaled so that D(0) = 1.
+- **Poles and zeros.** Each factor of N and D in s gives its roots, each
+  −c[k−1] / c[k] of its coefficients c. That is exact for a factor of degree 1,
+  and the usual estimate for real roots far apart otherwise. A positive root is
+  in the right half-plane.
+
+From N = n0 + n1 s + … and D = 1 + d1 s + …, each in the ones before it:
+
+| Term | Is | |
+| --- | --- | --- |
+| `A0` | n0, the DC gain, signed | exact |
+| `wgbw` | \|n0 / d1\|, the gain-bandwidth product, rad/s | exact |
+| `kft` | n1 / d1, the feedthrough the zeros give | exact |
+| `wu` | wgbw · √((1 − 1/A0²) / (1 − kft²)), the unity-gain frequency, rad/s | exact for one pole and one zero |
+| `gain_db` | 20 log10 \|A0\| | exact |
+| `gbw_mhz` | wu / 2π, in MHz | as `wu` |
+| `pm_deg` | 180° less the phase lag at wu, Σ atan(wu / \|p\|) over the poles plus Σ atan(wu / z) over the zeros | from the poles and zeros |
+
+`gbw_mhz` is the unity-gain frequency, as the AC testbenches measure it: the
+gain-bandwidth product, less the finite gain's and the feedthrough's share.
+`wu` is imaginary where the gain stays below 1, and so is everything that uses
+it. `gain_db`, `gbw_mhz` and `pm_deg` take the testbenches' keys and units, so
+they compare straight with a topology's specs. With a differential output, n0,
+n0/d1 and n1/d1 are the differences of the two outputs', and `pm_deg` averages
+their phase lags, weighted by each one's |n0/d1|.
+
+The 5T OTA's:
+
+```
+A0      = G2_X1*R2_X1/2
+wgbw    = G2_X1/(2*(C4_X1 + C6_X1 + CL_X1))
+kft     = -C6_X1/(2*(C4_X1 + C6_X1 + CL_X1))
+wu      = wgbw*sqrt((1 - 1/A0**2)/(1 - kft**2))
+gain_db = 20*log(Abs(A0))/log(10)
+gbw_mhz = wu/(2000000*pi)
+pm_deg  = 180 - 180*(atan(C6_X1*wu/G2_X1) + atan(R2_X1*wu*(C4_X1 + C6_X1 + CL_X1)))/pi
+```
+
+One pole at the output, 1/(R2·(C4 + C6 + CL)), and a right-half-plane zero at
+G2/C6, C6 being the pair's gate–drain capacitance. G2_X1 holds the mirror: its
+value is G2_X1_X2 + G12_X1_X1 · G1_X1_X2 · (R1_X1_X1 ∥ R1_X1_X2), the pair's gm
+plus the half of the signal that comes round through the mirror, close to 2 gm.
+R2_X1 is r_o,n ∥ r_o,p, so A0 comes out near gm · (r_o,n ∥ r_o,p).
+
+The equations go into `<design>_differential_equations.json` as `performance`:
+in each amplifier's node, before what it is made of, and the circuit's at the
+top of the file. `performance_note` there says what each entry is. Each holds:
+
+- `input`, `output` and `load`: the drive, the output, and the load's symbol;
+- `transfer_function`: per output, `numerator` and `denominator` as the
+  coefficients of s⁰, s¹, …, and `poles_rad_s` and `zeros_rad_s`;
+- `terms`, then `gain_db`, `gbw_mhz` and `pm_deg`, as strings SymPy reads back.
+
+To put numbers on them, evaluate each block's values from the transistors up,
+set the load, then the terms in order. For exact numbers instead of estimates,
+put the same values into `numerator` and `denominator` and solve H(s) with
+python-control, as `verify.py` does: `control.margin` gives the unity-gain
+frequency and the phase margin.
+
+## 6 · verify.py
 
 Puts numbers on both sides of every equation and simulates them, as AC sweeps
-from 1 kHz to 100 GHz.
+from 1 kHz to 100 GHz. Every deck is a linear small-signal model: no transistor
+is simulated.
 
 Every transistor element at level 0 gets a dummy value, log-uniform over a small
 device's range: C from 1 to 10 fF, G from 50 to 500 µS, R from 20 to 200 kΩ.
@@ -356,9 +449,34 @@ that. Step 3 runs only if every primitive agreed in step 1.
   it is that amplifier on the same nodes with the same values. Step 3 then
   reuses step 2's run and simulates only level 0.
 
-The report is printed, and `verify.py` exits 1 if any comparison differs. The
-decks it ran and their ngspice logs stay in `results/<design>/verification/`;
-the waveforms beside them are not committed.
+**Gain, GBW and PM.** Step 2 checks each amplifier's equations from
+`tf-solve.py`, and step 3 the circuit's, on the runs those steps already made.
+Every output is loaded by 1 pF, the value given to each `CL` symbol. No
+simulation is added: the loaded response follows from the port currents
+simulated, v_out = −(Y_oo + jω·1 pF)⁻¹ Y_oi v_in.
+
+- **H(s)** at those values must match the model's response to numerical
+  precision over the whole sweep. That checks the derivation.
+- **gain_db, gbw_mhz and pm_deg** are found four ways:
+
+  | Column | From |
+  | --- | --- |
+  | estimate | the closed-form equations, terms first |
+  | H(s) | the equations' H(s), solved exactly by python-control |
+  | level 2, or the top level | the model's simulated response, solved by python-control as frequency-response data |
+  | level 1, or level 0 | the level below's simulated response, the same way |
+
+  python-control finds the unity-gain frequency and the phase margin there,
+  with the response's sign taken out so its low-frequency phase is 0, which is
+  how the AC testbenches measure them. The gain is the response's at 1 kHz.
+  The estimates must come within 0.1 dB, 10 % and 5° of each of the other
+  three columns. Where H(s) solved also misses the level below, the miss is the
+  model's, not the estimates', and the report says so.
+
+The report is printed, and `verify.py` exits 1 if any comparison or any set of
+gain, GBW and PM equations differs. The decks it ran and their ngspice logs stay
+in `results/<design>/verification/`; the waveforms beside them are not
+committed.
 
 ## Known limitations
 
@@ -377,3 +495,11 @@ the waveforms beside them are not committed.
 - **A bias node inside an amplifier floats.** That includes a bias current
   shared by two amplifiers and a bias voltage port, because the template has
   no port for it. Step 2 or step 3 shows the mismatch this causes.
+- **GBW and PM are estimates past one pole and one zero.** `wu` comes from H's
+  first-order terms, so in a multi-stage amplifier the other poles and zeros
+  near the unity-gain frequency move it: in a Miller-compensated two-stage
+  amplifier the second pole pulls the real unity-gain frequency below `wu`, the
+  more the closer it is. The poles and zeros of a factor of degree 2 or more are
+  estimates too, good when they are far apart. `verify.py` sets the estimates
+  beside H(s) solved exactly; for an exact number, solve H(s) with
+  python-control.

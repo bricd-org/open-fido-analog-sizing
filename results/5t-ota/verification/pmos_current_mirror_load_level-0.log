@@ -14,17 +14,17 @@ No. of Data Columns : 9
 
 No. of Data Rows : 161
 
-Total analysis time (seconds) = 0.00329322
+Total analysis time (seconds) = 0.00797156
 
-Total elapsed time (seconds) = 0.044 
+Total elapsed time (seconds) = 0.024 
 
 Total DRAM available = 7796.023 MB.
-DRAM currently available = 6556.355 MB.
-Maximum ngspice program size =   25.973 MB.
-Current ngspice program size =   13.266 MB.
+DRAM currently available = 6507.965 MB.
+Maximum ngspice program size =   25.977 MB.
+Current ngspice program size =   13.086 MB.
 
-Shared ngspice pages =   10.902 MB.
+Shared ngspice pages =   10.926 MB.
 Text (code) pages =    5.895 MB.
 Stack = 0 bytes.
-Library pages =    2.234 MB.
+Library pages =    2.238 MB.
 

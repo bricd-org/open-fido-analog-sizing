@@ -336,7 +336,7 @@ content it describes**. Put a change where it belongs rather than growing
 | `src/README.md` | the package modules, writing a sizing config, and `run.py`'s check of the gm/ID estimates against ngspice |
 | `gmid_scripts/README.md` | gm/ID screening before simulation: the spec floors, reading the PyGMID tables, discrete L and the bias slice, the feasible ranges returned |
 | `src/wrappers/README.md` | the shell wrappers for env setup and the CLI |
-| `src/stage1_hierarchy/README.md` | stage 1: grouping a circuit's primitives into a hierarchy of small-signal models, deriving each block's equations with `mna-solve.py`, and checking them in ngspice |
+| `src/stage1_hierarchy/README.md` | stage 1: grouping a circuit's primitives into a hierarchy of small-signal models, deriving each block's equations with `mna-solve.py` and each amplifier's transfer function, gain, GBW and PM with `tf-solve.py`, and checking them in ngspice |
 
 `src/wrappers/` was `scripts/` at the repo root. Both `setup_env` variants
 resolve the repo root **two levels up** from their own location, so moving that

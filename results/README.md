@@ -70,8 +70,10 @@ the key name states outright (`gbw_mhz`, `power_uw`, `vnoise_nv_rthz`) — see
 
 `python src/stage1_hierarchy/stage1-run.py <topology>` builds a hierarchy of
 small-signal models over a topology's `circuit.spice`, derives each block's
-element values from the level below it, and checks them in ngspice;
-[../src/stage1_hierarchy/README.md](../src/stage1_hierarchy/README.md) says how.
+element values from the level below it, derives each amplifier's and the
+circuit's transfer function with its gain, GBW and PM, and checks them all in
+ngspice; [../src/stage1_hierarchy/README.md](../src/stage1_hierarchy/README.md)
+says how.
 Each run rewrites these, and removes a primitive model an earlier run wrote and
 this one does not:
 
@@ -99,7 +101,10 @@ results/<design>/
     <design>_differential_equations.json   every block's element values in the symbols
                                            of the level below, as a tree: the circuit,
                                            its blocks, the blocks each is made of, down
-                                           to each primitive's transistors
+                                           to each primitive's transistors; and each
+                                           amplifier's and the circuit's performance:
+                                           its transfer function, and its gain_db,
+                                           gbw_mhz and pm_deg equations
     verification/                          every deck verify.py ran and its log,
                                            <block>_level-<n>.spice
     primitives.json                        the connectivity: each instance's name,
@@ -123,6 +128,7 @@ which `primitives.json` names.
 
 * [../docs/workflow.md](../docs/workflow.md) — the whole flow, start to finish
 * [../src/stage1_hierarchy/README.md](../src/stage1_hierarchy/README.md) — how
-  stage 1 builds the hierarchy, derives the equations and checks them
+  stage 1 builds the hierarchy, derives the equations, the gain, GBW and PM
+  among them, and checks them
 * [../src/README.md](../src/README.md) — the sizing loop that writes
   `best_sizes.json`

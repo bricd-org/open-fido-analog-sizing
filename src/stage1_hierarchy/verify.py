@@ -1,10 +1,12 @@
-"""Stage 1, step 5: check the equations in ngspice, level against level.
+"""Stage 1, step 6: check the equations in ngspice, level against level.
 
     python src/stage1_hierarchy/verify.py 5t-ota
 
 Simulates every block against the level below it, with dummy transistor values
-carried up through the equations, and prints how closely each model matches.
-Exits 1 if any comparison differs. What it compares, and how: README.md.
+carried up through the equations, and prints how closely each model matches, and
+how closely the gain, GBW and PM equations match the simulated responses. Only
+linear models are simulated. Exits 1 if any comparison differs. What it compares,
+and how: README.md.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 import sympy
@@ -26,6 +29,11 @@ from analog_sizing.fsutil import write_text
 
 from netlist import GROUND, NODE_COUNT, RESULTS, Element, Subckt, comment, read_subckts, shown
 
+try:
+    import control
+except ImportError:
+    sys.exit("python-control is not installed: pip install control, in this environment.")
+
 HIERARCHY = "hierarchy.json"
 MODE = "differential"
 FOLDER = "verification"              # in results/<design>/: the decks and their logs
@@ -34,9 +42,15 @@ TOLERANCE = 0.01  # how close a first-order match must be at START; the report s
 EXACT = 1e-6      # how close an exact one must be over the whole sweep: numerical noise only
 NOISE = 1e-12     # a response below this fraction of what its port carries is numerical noise
 SEED = 1          # of the dummy values
+LOAD = 1e-12      # every output's load to GND, for the gain, GBW and PM: 1 pF
+# How close the gain, GBW and PM estimates must come to H(s) solved and to both levels'
+# responses: in dB, as a fraction, in degrees.
+CLOSE = {"gain_db": 0.1, "gbw_mhz": 0.1, "pm_deg": 5.0}
 DUT = "under_test"
 TWIN = re.compile(r"\{([A-Za-z_]\w*)\}")  # a value naming the symbol it stands for
 NAME = re.compile(r"[A-Za-z_]\w*")
+FUNCTIONS = {"oo", "pi", "atan", "log", "Abs", "sqrt"}  # names in an equation, not symbols
+PER = re.compile(r"v\(([^()\s]+)\) per (vd|v\(([^()\s]+)\))")  # an output, per its drive
 # Level 0's dummy values, log-uniform: a small transistor's C, gm and ro.
 DUMMY = {"C": (1e-15, 1e-14), "G": (5e-5, 5e-4), "R": (2e4, 2e5)}
 SCALE = {"t": 1e12, "g": 1e9, "meg": 1e6, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9,
@@ -75,6 +89,19 @@ class Run:
 
 
 @dataclass
+class Performance:
+    output: str                          # v(Voutp) per vd: what H(s) is
+    error: float                         # the equations' H(s) against the model's, at worst
+    rows: dict[str, list[float | None]]  # gain_db, ...: estimated, H(s) solved, model, below
+    off: dict[str, list[str]]            # an estimate too far from -> what it is too far from
+    model: list[str]                     # where H(s) solved is itself too far from the level below
+
+    @property
+    def agrees(self) -> bool:
+        return self.error <= EXACT and not self.off
+
+
+@dataclass
 class Comparison:
     name: str                 # the block, or the circuit
     path: str                 # its instances from the top level down: X1_X2
@@ -86,6 +113,7 @@ class Comparison:
     zero: list[str]           # responses that are noise at both levels
     only: dict[str, int]      # responses one level alone gives -> that level
     agrees: bool
+    performance: Performance | None = None  # an amplifier's or the circuit's
 
     @property
     def levels(self) -> tuple[int, int]:
@@ -144,11 +172,14 @@ def dummies(defs: dict[str, Subckt]) -> dict[str, float]:
     return values
 
 
-def evaluate(expr: str | None, values: dict, what: str) -> float | None:
-    """An equation at the values of the level below: None if idle, inf if open."""
+def evaluate(expr: str | None, values: dict, what: str, estimate: bool = False) -> float | None:
+    """An equation at the values of the level below: None if idle, inf if open. An
+    `estimate` is None where it has no value, as a unity-gain frequency below unity gain."""
     if expr is None:
         return None
-    names = [n for n in unique(NAME.findall(expr)) if n != "oo"]
+    names = [n for n in unique(NAME.findall(expr)) if n not in FUNCTIONS]
+    if estimate and any(n in values and values[n] is None for n in names):
+        return None
     missing = [n for n in names if values.get(n) is None]
     if missing:
         raise SystemExit(f"{what} = {expr}: no value for {', '.join(missing)}")
@@ -160,7 +191,12 @@ def evaluate(expr: str | None, values: dict, what: str) -> float | None:
             x = sympy.limit(x, sympy.Symbol(n), sympy.oo)
     if not x.is_number or x.has(sympy.zoo, sympy.nan):
         raise SystemExit(f"{what} = {expr}: undefined at these values")
-    return float(x)
+    value = complex(x)
+    if value.imag:
+        if estimate:
+            return None
+        raise SystemExit(f"{what} = {expr}: not real at these values")
+    return value.real
 
 
 def carry_up(node: dict, values: dict) -> None:
@@ -293,13 +329,14 @@ def simulate(ctx: Context, bench: Bench, about: str) -> Run:
 # ----------------------------------------------------------------------
 # comparing
 # ----------------------------------------------------------------------
-def gains(run: Run, drive: str, outputs: list[str]) -> dict[str, np.ndarray]:
-    """The outputs' voltages per `drive`, the outputs open: i = c + C v = 0, v = -C^-1 c."""
+def voltages(run: Run, drive: str, outputs: list[str], load: float = 0.0) -> np.ndarray:
+    """The outputs' voltages per `drive`, a column each, every output loaded by `load` to
+    GND and otherwise open: i = c + (C + jw load) v = 0, so v = -(C + jw load)^-1 c."""
     c = np.stack([run.responses[f"i({o}) per {drive}"] for o in outputs], axis=-1)[..., None]
     C = np.stack([np.stack([run.responses[f"i({o}) per v({p})"] for p in outputs], axis=-1)
                   for o in outputs], axis=-2)
-    v = -np.linalg.solve(C, c)[..., 0]
-    return {f"v({o}) per {drive}, outputs open": v[:, k] for k, o in enumerate(outputs)}
+    C = C + (2j * np.pi * run.freq * load)[:, None, None] * np.eye(len(outputs))
+    return -np.linalg.solve(C, c)[..., 0]
 
 
 def at(key: str) -> tuple[str, bool]:
@@ -313,8 +350,10 @@ def compare(name: str, path: str, exact: bool, reference: Run, model: Run, keys:
     ref, mod = dict(reference.responses), dict(model.responses)
     keys = list(keys)
     if gain:
-        ref |= gains(reference, *gain)
-        mod |= gains(model, *gain)
+        drive, outputs = gain
+        for side, run in ((ref, reference), (mod, model)):
+            v = voltages(run, drive, outputs)
+            side |= {f"v({o}) per {drive}, outputs open": v[:, k] for k, o in enumerate(outputs)}
         keys += [k for k in ref if k.endswith("outputs open")]
     freq = reference.freq
     if not np.allclose(freq, model.freq):
@@ -351,6 +390,59 @@ def compare(name: str, path: str, exact: bool, reference: Run, model: Run, keys:
     agrees = all(r["worst"] <= EXACT for r in rows.values()) if exact else \
         all(r["at_start"] <= TOLERANCE for r in rows.values())
     return Comparison(name, path, exact, reference, model, reused, rows, zero, only, agrees)
+
+
+def margins(h: control.LTI, gain: complex) -> dict[str, float | None]:
+    """gain_db, gbw_mhz and pm_deg of a response whose low-frequency value is `gain`, as the
+    AC testbenches measure them: the unity-gain frequency, and 180 plus the phase there
+    relative to the low-frequency phase. python-control finds both."""
+    found = {"gain_db": 20 * math.log10(abs(gain)), "gbw_mhz": None, "pm_deg": None}
+    _, pm, _, wu = control.margin(h * float(np.sign(gain.real)))
+    if abs(gain) > 1 and math.isfinite(wu):
+        found |= {"gbw_mhz": wu / (2e6 * math.pi), "pm_deg": float(pm)}
+    return found
+
+
+def performance(c: Comparison, equations: dict, node: Callable[[str], str],
+                values: dict) -> Performance:
+    """The gain, GBW and PM equations against the two runs `c` compared, every output
+    loaded by LOAD: H(s) against the model's response, and each estimate against H(s)
+    solved and against both levels' responses."""
+    values = values | {symbol: LOAD for symbol in equations["load"]}
+    for name, expr in equations["terms"].items():  # each in those before it
+        values[name] = evaluate(expr, values, name, estimate=True)
+    outputs, h, drive = [], 0, ""
+    for k, (key, tf) in enumerate(equations["transfer_function"].items()):
+        found = PER.fullmatch(key)
+        if not found:
+            raise SystemExit(f"{key}: not a transfer function verify.py can read")
+        outputs.append(node(found.group(1)))
+        drive = f"v({node(found.group(3))})" if found.group(3) else "vd"
+        num, den = ([evaluate(x, values, f"{key}, {part}") for x in tf[part]][::-1]
+                    for part in ("numerator", "denominator"))
+        h = h + (-1) ** k * control.tf(num, den)  # the output, or the difference of two
+    w = 2 * np.pi * c.model.freq
+    model, below = (voltages(run, drive, outputs, LOAD) @ np.array([1, -1][:len(outputs)])
+                    for run in (c.model, c.reference))
+    floor = NOISE * np.max(np.abs(model))
+    error = float(np.max(np.abs(h(1j * w) - model) / np.maximum(np.abs(model), floor)))
+    solved = [margins(h, control.dcgain(h)),
+              *(margins(control.frd(r, w, smooth=True), r[0]) for r in (model, below))]
+    rows = {k: [evaluate(equations[k], values, k, estimate=True), *(m[k] for m in solved)]
+            for k in CLOSE}
+
+    def close(k: str, estimate: float | None, other: float | None) -> bool:
+        if estimate is None or other is None:  # no unity-gain frequency: both, or wrong
+            return estimate is None and other is None
+        off = estimate / other - 1 if k == "gbw_mhz" else estimate - other
+        return abs(off) <= CLOSE[k]
+
+    columns = ["H(s)", *(f"level {n}" for n in c.levels[::-1])]
+    off = {k: [col for col, x in zip(columns, row[1:]) if not close(k, row[0], x)]
+           for k, row in rows.items()}
+    model = [k for k, row in rows.items() if not close(k, row[1], row[3])]
+    output = " - ".join(f"v({o})" for o in outputs) + f" per {drive}"
+    return Performance(output, error, rows, {k: v for k, v in off.items() if v}, model)
 
 
 # ----------------------------------------------------------------------
@@ -427,12 +519,16 @@ def above(ctx: Context, name: str, record: dict, node: dict) -> Comparison:
     inputs, outputs = unit.get("inputs", []), [o for o in unit.get("outputs", []) if o in signal]
     drive = "vd" if len(pair) == 2 else (f"v({inputs[0]})" if len(inputs) == 1 else None)
     gain = (drive, outputs) if drive and outputs else None
-    return compare(name, path, node["exact"], *runs, below.expected(), gain)
+    c = compare(name, path, node["exact"], *runs, below.expected(), gain)
+    if node.get("performance"):
+        c.performance = performance(c, node["performance"], record["ports"].__getitem__,
+                                    ctx.values)
+    return c
 
 
-def whole(ctx: Context, exact: bool) -> Comparison:
-    """Step 3: the circuit at level 0 against its top level; reuses step 2's run of a top
-    level that is one block alone."""
+def whole(ctx: Context, exact: bool, equations: dict | None) -> Comparison:
+    """Step 3: the circuit at level 0 against its top level, and its gain, GBW and PM
+    `equations`; reuses step 2's run of a top level that is one block alone."""
     d = ctx.hierarchy[MODE]
     circuit, top = d["subckt"], d["top_level"]
     root = ctx.hierarchy["root"]
@@ -471,8 +567,11 @@ def whole(ctx: Context, exact: bool) -> Comparison:
                                        f"values the equations give from level 0's")
     drive = drives[0].name if inputs and outputs else None
     gain = (drive, outputs) if drive else None
-    return compare(circuit, "", exact, reference, model, zero.expected(), gain,
-                   reused=same is not None)
+    c = compare(circuit, "", exact, reference, model, zero.expected(), gain,
+                reused=same is not None)
+    if equations:
+        c.performance = performance(c, equations, str, ctx.values)
+    return c
 
 
 # ----------------------------------------------------------------------
@@ -519,6 +618,32 @@ def report(c: Comparison) -> None:
               + (", ".join(c.zero) if len(c.zero) <= 4 else f"{len(c.zero)} more responses"))
     for k, level in c.only.items():
         print(f"    {k}: only level {level} has it")
+    p = c.performance
+    if p:
+        within = (f"within {CLOSE['gain_db']:g} dB, {pct(CLOSE['gbw_mhz'])} and "
+                  f"{CLOSE['pm_deg']:g} deg")
+        columns = ["H(s)", f"level {hi}", f"level {lo}"]
+        apart = {col: [k for k, v in p.off.items() if col in v] for col in columns}
+
+        def listed(keys: list[str]) -> str:
+            return " and ".join([", ".join(keys[:-1]), keys[-1]] if len(keys) > 1 else keys)
+
+        verdict = (f"the estimates agree with H(s) solved, level {hi} and level {lo}, "
+                   f"{within}") if p.agrees else "DIFFER: " + "; ".join(
+            [*([f"H(s) from level {hi}'s response"] if p.error > EXACT else []),
+             *(f"the {listed(keys)} estimate{'s' if len(keys) > 1 else ''} from {col}"
+               + (", as H(s) solved is too: the model's error, not theirs"
+                  if col == f"level {lo}" and set(keys) <= set(p.model) else "")
+               for col, keys in apart.items() if keys)]) + f" (not {within})"
+        print(f"    gain, GBW and PM, every output loaded by {LOAD * 1e12:g} pF -- {verdict}")
+        print(f"      H(s) = {p.output}: "
+              + (f"within {pct(p.error)} of" if p.error <= EXACT else
+                 f"off by up to {pct(p.error)} from")
+              + f" level {hi}'s response over the whole sweep")
+        print(f"      {'':<10}" + "".join(f"{x:<12}" for x in ["estimate", *columns]).rstrip())
+        for k, row in p.rows.items():
+            print(f"      {k:<10}"
+                  + "".join(f"{'-' if v is None else f'{v:.4g}':<12}" for v in row).rstrip())
 
 
 # ----------------------------------------------------------------------
@@ -536,6 +661,11 @@ def verify(design: str) -> int:
     netlists = {f: {s.name: s for s in read_subckts(out / f)}
                 for f in (d["primitives"], d["netlist"])}
     circuit = d["subckt"]
+    nodes = tree_blocks(tree[circuit])
+    if any(r["level"] == 2 and "performance" not in nodes.get(b, {})
+           for b, r in d["blocks"].items()) or (d["top_level"] > 1 and "performance" not in tree):
+        raise SystemExit(f"{shown(path)}: no gain, GBW and PM equations; run tf-solve.py "
+                         f"first")
 
     # One set of values, from the transistors up.
     values: dict[str, float | None] = dummies(
@@ -544,7 +674,6 @@ def verify(design: str) -> int:
     for node in tree[circuit].values():
         if isinstance(node, dict) and "block" in node:
             carry_up(node, values)
-    nodes = tree_blocks(tree[circuit])
 
     folder = out / FOLDER
     folder.mkdir(parents=True, exist_ok=True)
@@ -565,7 +694,7 @@ def verify(design: str) -> int:
         report(c)
 
     print("\nstep 2: every block above level 1 as the level below builds it, against its own "
-          "model")
+          "model; an amplifier's gain, GBW and PM equations against both")
     two = [above(ctx, b, r, nodes[b]) for b, r in sorted(records.items(),
                                                          key=lambda x: x[1]["level"])
            if r["level"] > 1]
@@ -575,21 +704,26 @@ def verify(design: str) -> int:
         print("  none: the top level is level 1")
 
     print(f"\nstep 3: the whole circuit at level 0 against the circuit built from level "
-          f"{d['top_level']}")
+          f"{d['top_level']}, and its gain, GBW and PM equations against both")
     three = []
     if all(c.agrees for c in one):
-        three = [whole(ctx, all(n.get("exact") for n in nodes.values()))]
+        three = [whole(ctx, all(n.get("exact") for n in nodes.values()),
+                       tree.get("performance"))]
         report(three[0])
     else:
         print("  skipped: a primitive differs in step 1")
 
     comparisons = [*one, *two, *three]
     differ = [c.name for c in comparisons if not c.agrees]
+    checked = [c for c in comparisons if c.performance]
+    off = [c.name for c in checked if not c.performance.agrees]
     print(f"\n  {len(comparisons) - len(differ)} of {len(comparisons)} comparisons agree"
-          + (f"; {', '.join(differ)} differ" if differ else "")
+          + (f" ({', '.join(differ)} differ)" if differ else "")
+          + (f", and {len(checked) - len(off)} of {len(checked)} sets of gain, GBW and PM "
+             f"equations" + (f" ({', '.join(off)} differ)" if off else "") if checked else "")
           + ("; step 3 skipped" if not three else "")
           + f". The decks and logs are in {shown(folder)}")
-    return 0 if three and not differ else 1
+    return 0 if three and not differ and not off else 1
 
 
 def main(argv: list[str]) -> int:
