@@ -17,7 +17,8 @@ python src/stage1_hierarchy/stage1-run.py 5t-ota
 ```
 
 `stage1-run.py` runs the six steps in order, in the `gmid` environment, and
-stops at the first that fails. python-control comes with the package's
+stops at the first that fails. With `--agent`, an agent does steps 1 to 3.
+python-control comes with the package's
 dependencies; stage 1 also needs SymPy and
 [SymMNA](https://github.com/Tiburonboy/SymMNA) (one file, put on the Python path)
 in that environment. Each step is a script that can also run on its own, with
@@ -174,6 +175,98 @@ folder, which circuit transistor plays each of its transistors, and the node
 behind each port. Nothing is copied from a primitive's folder; the later steps
 read it there.
 
+## Steps 1 to 3 by an agent: hierarchy-agent.py
+
+```bash
+python src/stage1_hierarchy/hierarchy-agent.py 5t-ota                    # steps 1 to 3
+python src/stage1_hierarchy/hierarchy-agent.py 5t-ota --with-candidates  # it may consult the matcher (step 1)
+python src/stage1_hierarchy/hierarchy-agent.py 5t-ota --with-rules       # it may consult the rules' grouping (step 3)
+python src/stage1_hierarchy/stage1-run.py 5t-ota --agent                 # steps 1 to 3, then 4 to 6 as usual
+```
+
+Here Claude works as an agent. It is given a goal (steps 1 to 3, checked) and
+a toolbox, and decides its own next step from what each tool returns, the way
+an expert would. The work is split by what each side does best:
+
+| Step | Decided by | Carried out by | Checked by |
+| --- | --- | --- | --- |
+| 1 · decomposition | Claude | Python writes it (`place`) | the matching rules, then Claude |
+| 2 · primitive models | Python (`netlist-gen.py`) | Python | Claude reads each model; `check-models` |
+| 3 · grouping | Claude | Python writes the levels (`group`) | what the flow needs, then Claude; `check-level0` |
+
+- **How it runs.** Through the Claude Code CLI, headless, on its login (no API
+  key), from an empty folder of its own, so no project's CLAUDE.md reaches it.
+  It can read the repository. The only commands it may run are the toolbox's,
+  `hierarchy-tools.py`, each allowed by name; any other command is denied. It
+  cannot edit files, so every write goes through the toolbox.
+- **Steps 1 and 3 are its own.** By default it decomposes the circuit from
+  `circuit` and `library` alone, and groups level 1 from `units` alone. `place`
+  and `group` check what it decides but suggest nothing. Python's own answers,
+  the matcher's `candidates` and the rules' `rule-grouping`, are denied unless
+  `--with-candidates` or `--with-rules` is given, so the modes can be compared;
+  `build-hierarchy` is never available to it. For the run, `results/<design>/`
+  is moved out of the repository, so no earlier run's answer can be read.
+  Afterwards, whatever the run did not write again is put back. Documentation
+  that describes a circuit's hierarchy, such as this README's for the 5T OTA,
+  stays readable, so evaluate on circuits no document describes.
+- **The toolbox.** Each command also runs by hand:
+
+  | Command | Does |
+  | --- | --- |
+  | `library`, `circuit` | the primitive library; the netlist, polarities, and what touches each node |
+  | `candidates` | every placement the deterministic matcher finds, and the cover it would pick; only with `--with-candidates` |
+  | `place` | checks a decomposition against the matching rules `extract-primitives.py` places a primitive by, and only then writes step 1's outputs |
+  | `netlist-gen` | step 2, the script as it is |
+  | `check-models` | step 2, checked: each `_DM.spice` model against its primitive's full transistor-level model |
+  | `units` | level 1's units, what step 3 groups: their nodes, and each gm core's inputs (gates), outputs (drains) and tail (sources) |
+  | `rule-grouping` | how `build-hierarchy.py`'s rules would group them, writing nothing; only with `--with-rules` |
+  | `group` | step 3 as decided: `--amplifier NAME CORE [MEMBER ...]` per amplifier, `--multistage AMP AMP [UNIT ...]` per multi-stage amplifier; checked, then written by `build-hierarchy.py` (below) |
+  | `show-hierarchy` | `hierarchy.json`, summarised |
+  | `check-level0` | step 3, checked: level 0 against the whole circuit's full transistor-level model |
+  | `build-hierarchy` | step 3 by the rules; for running by hand, not offered to the agent |
+
+- **The two checks.** Both are numeric, independent of the scripts they check.
+  They expand every transistor into `mosfet-ssm.spice` with nothing pruned and
+  only the rails grounded, give every element a dummy value (as `verify.py`
+  does, with gmb a fifth of gm, twins sharing values), and solve both networks
+  by nodal analysis from 1 kHz to 10 GHz.
+  - `check-models` drives a symmetric primitive's port pairs antisymmetrically,
+    with the axis node left free, and any other primitive's ports one at a time.
+    The model must match exactly: a difference is an error in step 2.
+  - `check-level0` drives the circuit's differential input pair, holds any
+    other input (a reference) at AC ground, leaves the outputs open, and
+    compares the gain. It also shows how far each node level 0 grounds as a
+    virtual ground actually moves. A tail that moves a little, under a mirror
+    load, costs level 0 a few percent of gain, more with the low gm·ro of the
+    dummy values: the accepted approximation. A tail that moves as much as the
+    signal, as in a pair driven from one side against a reference, means the
+    virtual ground does not hold, and the agent reports it.
+- **No new primitives.** Transistors that fit no primitive are not forced into
+  one, and nothing is written. The agent reports status `missing_primitive`,
+  with the transistors, the structure they form and its role, and the script
+  prints a warning and exits 2.
+- **What it writes,** in `results/<design>/agent/`:
+  - `report.json`: the status, rails, decomposition with each instance's
+    function, any missing primitive, a verdict and evidence on each step-2
+    model, the grouping it chose and its verdict on step 3, where it disagrees
+    with Python's answers when it had them, the issues found, and a summary.
+    The runner adds what it checked itself under `run`: the mode (`candidates`,
+    `rules`), time, turns, tool calls, which steps' outputs this run really
+    wrote, and two comparisons with pure Python, worked out after the agent
+    finishes by the scripts' own functions, writing nothing:
+    - `matcher_agrees`: whether `extract-primitives.py`, as it runs, knowing
+      rails only by name, picks the same decomposition; null where it finds
+      none, such as when the rails are called `vpwr`. Beside it,
+      `matcher_agrees_given_rails`: the same, told the rails the agent found.
+    - `rules_agree`: whether `build-hierarchy.py`'s rules, applied to the
+      agent's level 1, group it the same way; null where they fail on it. It
+      starts from the agent's step 1 so as to compare the grouping alone.
+  - `transcript.jsonl`: every event of the run, each tool call and its output.
+- **Exit status:** 0 when steps 1 to 3 are done and no issue is an error; 2
+  when a primitive is missing; 1 otherwise.
+
+It shows each tool call as it happens. On the 5T OTA it takes under a minute.
+
 ## 2 · netlist-gen.py
 
 Writes each primitive's small-signal model, in differential mode, to
@@ -243,6 +336,30 @@ own name.
   | differential input, differential output | as it is |
 
   An open Ioutn sits on a node of its own, `Ioutn_<instance>`.
+
+### Grouping as decided
+
+```bash
+python src/stage1_hierarchy/build-hierarchy.py 5t-ota --grouping grouping.json
+```
+
+The grouping can come from outside instead of from the rules: a JSON file, or
+the agent's `group` command, naming each amplifier's gm core and other members,
+and any multi-stage amplifiers:
+
+```json
+{"amplifiers": [{"name": "A1", "core": "X2", "members": ["X1", "X3"]}],
+ "multistage": []}
+```
+
+A multi-stage entry lists two or more amplifiers by name, then any level-1 unit
+outside them that belongs to the whole. A decided grouping is held to what the
+flow needs, not to the rules: one gm-structure core per amplifier, every
+gm-structure the core of one, each amplifier's members connected through nodes
+off the rails, nothing in two places. A unit no amplifier names stays at the
+top, where the rules would have joined it to a group. Everything after the
+grouping is built as for the rules, and `hierarchy.json` records the decision
+under `grouping`.
 
 `hierarchy.json` records every level: each instance's type, members, nodes,
 inputs and outputs, and the root. For every block it records what

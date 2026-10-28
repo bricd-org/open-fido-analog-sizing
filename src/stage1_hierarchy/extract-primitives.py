@@ -171,10 +171,8 @@ def primitives_netlist(circuit: Subckt, path: Path, top: str, chosen: list[Match
     return "\n".join([*lines, f".ends {top}"]) + "\n"
 
 
-def extract(arg: str, rails: set[str]) -> Path:
-    """Write <design>_primitives.spice and primitives.json; return the first."""
-    design, path = topology(arg)
-    circuit = read_subckt(path)
+def parts(circuit: Subckt, path: Path) -> tuple[list[str], list[Element]]:
+    """The circuit's transistors, and its passives; stops on any other element."""
     transistors = [e.name for e in circuit.elements if e.kind == "M"]
     unknown = [e.name for e in circuit.elements if e.kind == "M" and e.polarity is None]
     if unknown:
@@ -184,6 +182,14 @@ def extract(arg: str, rails: set[str]) -> Path:
     if other:
         raise SystemExit(f"{shown(path)}: {', '.join(other)}: only transistors, R, C and "
                          f"L are handled")
+    return transistors, passives
+
+
+def extract(arg: str, rails: set[str]) -> Path:
+    """Write <design>_primitives.spice and primitives.json; return the first."""
+    design, path = topology(arg)
+    circuit = read_subckt(path)
+    transistors, passives = parts(circuit, path)
 
     found = []
     for folder in sorted(p.parent for p in PRIMITIVES.rglob(MODEL)):
@@ -195,8 +201,17 @@ def extract(arg: str, rails: set[str]) -> Path:
     if chosen is None:
         raise SystemExit(f"{shown(path)}: the matches overlap, and none of their "
                          f"combinations uses every transistor exactly once")
-    order = {t: i for i, t in enumerate(transistors)}
-    chosen.sort(key=lambda m: min(order[t] for t in m.devices))
+    print(f"{design}: {shown(path)}, {len(transistors)} transistors, "
+          f"{len(found)} matches found")
+    return write(design, path, circuit, chosen, passives, rails)
+
+
+def write(design: str, path: Path, circuit: Subckt, chosen: list[Match],
+          passives: list[Element], rails: set[str], extra: dict | None = None) -> Path:
+    """Write the cover `chosen` as <design>_primitives.spice and primitives.json, with
+    `extra` added to the second; print it, and return the first."""
+    order = {e.name: i for i, e in enumerate(circuit.elements)}
+    chosen = sorted(chosen, key=lambda m: min(order[t] for t in m.devices))
     names = instance_names(chosen)
 
     out = RESULTS / design
@@ -211,11 +226,9 @@ def extract(arg: str, rails: set[str]) -> Path:
 
     manifest = {"design": design, "circuit": shown(path), "netlist": netlist.name,
                 "subckt": design, "ports": circuit.ports, "rails": sorted(rails),
-                "instances": records}
+                "instances": records, **(extra or {})}
     written = write_text(out / MANIFEST, json.dumps(manifest, indent=2) + "\n")
 
-    print(f"{design}: {shown(path)}, {len(transistors)} transistors, "
-          f"{len(found)} matches found")
     width = max(map(len, names))
     roles = max(len(m.category) for m in chosen)
     for k, (m, name) in enumerate(zip(chosen, names), 1):

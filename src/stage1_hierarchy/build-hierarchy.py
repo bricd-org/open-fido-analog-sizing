@@ -1,6 +1,7 @@
 """Stage 1, step 3: group the primitives into a hierarchy, and write its small-signal levels.
 
-    python src/stage1_hierarchy/build-hierarchy.py 5t-ota
+    python src/stage1_hierarchy/build-hierarchy.py 5t-ota                          # by the rules
+    python src/stage1_hierarchy/build-hierarchy.py 5t-ota --grouping grouping.json # as decided
 
 Writes results/<design>/<design>_differential_primitives.spice (level 0),
 <design>_differential.spice (every level above it) and hierarchy.json. The
@@ -110,6 +111,144 @@ def cascades(units: list[Unit]) -> list[list[Unit]]:
     return [chain for chain in chains.values() if len(chain) > 1]
 
 
+def connected(parts: dict[str, set[str]]) -> bool:
+    """Whether parts, each a set of nodes, form one piece through the nodes they share."""
+    names = list(parts)
+    if not names:
+        return True
+    reached, frontier = {names[0]}, [names[0]]
+    while frontier:
+        here = parts[frontier.pop()]
+        for other in names:
+            if other not in reached and parts[other] & here:
+                reached.add(other)
+                frontier.append(other)
+    return len(reached) == len(names)
+
+
+def check_decision(decision: dict, units: list[Unit], grounded: set[str]) -> list[str]:
+    """What is wrong with a decided grouping of level 1's `units`. It is held only to what
+    the flow needs: one gm core per amplifier, every gm core in one, members connected,
+    nothing in two places. Not to the rules amplifiers() and cascades() group by."""
+    errors: list[str] = []
+    by_name = {u.name: u for u in units}
+
+    def nodes(u: Unit) -> set[str]:
+        return {n for n in u.element.nodes if n.lower() not in grounded}
+
+    amps = decision.get("amplifiers", [])
+    names = [a["name"] for a in amps]
+    for name in {n for n in names if names.count(n) > 1}:
+        errors.append(f"amplifier {name}: named twice")
+    for name in set(names) & set(by_name):
+        errors.append(f"amplifier {name}: a level-1 unit is already called that")
+    owner: dict[str, str] = {}
+    reach: dict[str, set[str]] = {}  # an amplifier's nodes, for the multi-stage check
+    for a in amps:
+        what = f"amplifier {a['name']}"
+        core = by_name.get(a["core"])
+        if core is None:
+            errors.append(f"{what}: its core {a['core']} is not a level-1 unit "
+                          f"({', '.join(by_name)})")
+            continue
+        if core.kind != GM:
+            errors.append(f"{what}: its core {a['core']} is a {core.kind or 'unclassified'} "
+                          f"unit, not a {GM}")
+        parts = {a["core"]: nodes(core)}
+        for m in a["members"]:
+            u = by_name.get(m)
+            if u is None:
+                errors.append(f"{what}: {m} is not a level-1 unit ({', '.join(by_name)})")
+            elif u.kind == GM:
+                errors.append(f"{what}: {m} is a second {GM}; an amplifier has one core, so "
+                              f"it is the core of an amplifier of its own")
+            else:
+                parts[m] = nodes(u)
+        for m in [a["core"], *a["members"]]:
+            if m in owner:
+                errors.append(f"{m} is in amplifier {owner[m]} and amplifier {a['name']}")
+            owner[m] = a["name"]
+        if not connected(parts):
+            errors.append(f"{what}: its members {', '.join(parts)} do not all connect, "
+                          f"through nodes off the rails, to one another")
+        reach[a["name"]] = set().union(*parts.values())
+    for u in units:
+        if u.kind == GM and u.name not in owner:
+            errors.append(f"{u.name} is a {GM} but the core of no amplifier")
+
+    placed: dict[str, int] = {}
+    for k, group in enumerate(decision.get("multistage", []), 1):
+        what = f"multi-stage group {k} ({' '.join(group)})"
+        stages = [g for g in group if g in reach]
+        if len(stages) < 2:
+            errors.append(f"{what}: holds {len(stages)} amplifier(s); a multi-stage "
+                          f"amplifier holds two or more")
+        parts = {}
+        for g in group:
+            if g in reach:
+                parts[g] = reach[g]
+            elif g in owner:
+                errors.append(f"{what}: {g} is inside amplifier {owner[g]}; name the "
+                              f"amplifier instead")
+            elif g in by_name:
+                parts[g] = nodes(by_name[g])
+            else:
+                errors.append(f"{what}: {g} is neither an amplifier nor a level-1 unit")
+            if g in placed:
+                errors.append(f"{g} is in multi-stage groups {placed[g]} and {k}")
+            placed[g] = k
+        if not connected(parts):
+            errors.append(f"{what}: its parts do not all connect to one another")
+    return errors
+
+
+def decided(decision: dict, level: int, levels: list[list[Unit]]) -> list[list[Unit]]:
+    """The groups a decided grouping makes at `level`: its amplifiers at level 2, its
+    multi-stage groups at level 3, nothing above."""
+    units = levels[-1]
+    if level == 2:
+        by_name = {u.name: u for u in units}
+        return [[by_name[a["core"]], *(by_name[m] for m in a["members"])]
+                for a in decision.get("amplifiers", [])]
+    if level == 3:
+        first = {u.name: u for u in levels[0]}
+        name_of: dict[str, Unit] = {}  # a decided name -> its unit at level 2
+        for a in decision.get("amplifiers", []):
+            leaves = {a["core"], *a["members"]}
+            name_of[a["name"]] = next(u for u in units if set(u.members) == leaves)
+        for name, u in first.items():  # a level-1 unit no amplifier took
+            key = u.element.rest[0] if u.element.kind == "X" else u.name
+            match = [v for v in units if not v.members and
+                     (v.element.rest[0] if v.element.kind == "X" else v.name) == key]
+            if match:
+                name_of[name] = match[0]
+        return [[name_of[g] for g in group] for group in decision.get("multistage", [])]
+    return []
+
+
+def groupings(levels: list[dict]) -> set[frozenset[str]]:
+    """Every group a hierarchy forms, as the level-1 units in it, from its levels as
+    hierarchy.json records them; for comparing two groupings of the same circuit."""
+    def key(u: dict) -> str:
+        return u.get("subckt") or u["instance"]
+
+    previous = {u["instance"]: frozenset([key(u)]) for u in levels[0]["top"]}
+    by_key = {key(u): frozenset([key(u)]) for u in levels[0]["top"]}
+    found = set()
+    for level in levels[1:]:
+        current = {}
+        for u in level["top"]:
+            if u.get("members"):
+                leaves = frozenset().union(*(previous[m] for m in u["members"]))
+                found.add(leaves)
+            else:
+                leaves = by_key.get(key(u), frozenset([key(u)]))
+            current[u["instance"]] = leaves
+            by_key[key(u)] = leaves
+        previous = current
+    return found
+
+
 def amplifier_type(inputs: list[str], outputs: list[str], stages: int, what: str) -> str:
     """``differential-input-single-output-amplifier``, ``two-stage-`` in front if so."""
     def side(nodes: list[str], end: str) -> str:
@@ -133,15 +272,16 @@ def short_name(kind: str) -> str:
 
 def regroup(units: list[Unit], groups: list[list[Unit]], circuit_ports: list[str],
             grounded: set[str], taken: set[str], circuit: str,
-            whole: bool = False) -> list[Unit]:
+            whole: bool = False, join: bool = True) -> list[Unit]:
     """The next level's units: each group as one, the rest as they were; `whole` makes
-    the one group the root, on the circuit's own ports."""
+    the one group the root, on the circuit's own ports. `join` lets a unit no group took
+    join the one group holding every node it touches; a decided grouping does not."""
     def touched(us) -> set[str]:
         return {n for u in us for n in u.element.nodes if n.lower() not in grounded}
 
     # What no group took joins the one group holding every node it touches.
     grouped = {u.name for g in groups for u in g}
-    joined = True
+    joined = join
     while joined:
         joined = False
         for u in units:
@@ -494,22 +634,29 @@ def render(header: str, sections: list[tuple[str, dict[str, list[str]]]],
     return "\n".join(lines) + "\n"
 
 
-def build(design: str) -> list[Path]:
-    """Build the hierarchy up to its root; write its small-signal levels and hierarchy.json."""
+def group(design: str, decision: dict | None = None) -> tuple[list[list[Unit]], dict, dict]:
+    """The hierarchy's levels up to its root, each as its top-level units from level 1:
+    grouped by the rules, amplifiers() then cascades(), or by `decision`, a decided
+    grouping (README.md); with the manifest and the netlist's subcircuits."""
     out = RESULTS / design
     if not (out / MANIFEST).is_file():
         raise SystemExit(f"{shown(out / MANIFEST)}: not found; run "
                          f"extract-primitives.py {design} first")
     manifest = json.loads((out / MANIFEST).read_text(encoding="utf-8"))
-    rails = {r.lower() for r in manifest["rails"]}
-    grounded = rails | GROUND
+    grounded = {r.lower() for r in manifest["rails"]} | GROUND
     circuit, netlist = manifest["subckt"], manifest["netlist"]
 
     units, subckts = first_level(out, manifest, grounded)
+    if decision is not None:
+        errors = check_decision(decision, units, grounded)
+        if errors:
+            raise SystemExit("the grouping does not hold:\n"
+                             + "\n".join(f"  {e}" for e in errors))
     ports, taken = subckts[circuit].ports, set(subckts)
     levels = [units]  # each level's top-level units, from level 1
     print(f"{design}: {netlist}, level 1: "
-          + ", ".join(f"{u.name} ({u.kind})" for u in units))
+          + ", ".join(f"{u.name} ({u.kind})" for u in units)
+          + ("; grouped as decided" if decision is not None else ""))
 
     def is_root(units: list[Unit]) -> bool:
         """One subcircuit left at the top, on exactly the circuit's ports."""
@@ -518,17 +665,34 @@ def build(design: str) -> list[Path]:
 
     while not is_root(levels[-1]):
         level = len(levels) + 1
-        groups = amplifiers(levels[-1], grounded) if level == 2 else cascades(levels[-1])
+        if decision is None:
+            groups = amplifiers(levels[-1], grounded) if level == 2 else cascades(levels[-1])
+        else:
+            groups = decided(decision, level, levels)
         whole = not groups
-        if whole:  # the rules stop short of the root: gather what is left into it
+        if whole:  # the grouping stops short of the root: gather what is left into it
             groups = [list(levels[-1])]
-        levels.append(regroup(levels[-1], groups, ports, grounded, taken, circuit, whole))
+        levels.append(regroup(levels[-1], groups, ports, grounded, taken, circuit, whole,
+                              join=decision is None))
         print(f"  level {level}: " + "; ".join(
             f"{u.name} = {u.element.rest[0]} ({', '.join(u.members)})"
             if u.members else u.name for u in levels[-1]))
     root = levels[-1][0]
     print(f"  root at level {len(levels)}: {root.name} = {root.element.rest[0]}, "
           f"on the circuit's ports {' '.join(root.element.nodes)}")
+    return levels, manifest, subckts
+
+
+def build(design: str, decision: dict | None = None) -> list[Path]:
+    """Build the hierarchy up to its root, by the rules or as `decision` groups it; write its
+    small-signal levels and hierarchy.json."""
+    out = RESULTS / design
+    levels, manifest, subckts = group(design, decision)
+    rails = {r.lower() for r in manifest["rails"]}
+    grounded = rails | GROUND
+    circuit, netlist = manifest["subckt"], manifest["netlist"]
+    ports = subckts[circuit].ports
+    root = levels[-1][0]
 
     # The small-signal model, a level at a time.
     instances = {i["instance"]: i for i in manifest["instances"]}
@@ -580,6 +744,7 @@ def build(design: str) -> list[Path]:
                        "ports": root.element.nodes},
               "levels": [{"level": k, "top": summary(units)}
                          for k, units in enumerate(levels, 1)],
+              **({"grouping": {"by": "decision", **decision}} if decision is not None else {}),
               MODE: {"assumes": ASSUMES, "subckt": name, "ports": model_ports,
                      "primitives": files[0], "netlist": files[1], "top_level": top,
                      "blocks": blocks_of(views, levels[1] if top == 2 else [], levels[0],
@@ -596,8 +761,12 @@ def build(design: str) -> list[Path]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("design", help="the design under results/ (5t-ota)")
+    parser.add_argument("--grouping", type=Path,
+                        help="group as this decided grouping, a JSON file, instead of by the "
+                             "rules (README.md)")
     args = parser.parse_args(argv[1:])
-    build(args.design)
+    decision = json.loads(args.grouping.read_text(encoding="utf-8")) if args.grouping else None
+    build(args.design, decision)
     return 0
 
 

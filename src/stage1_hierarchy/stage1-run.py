@@ -1,10 +1,12 @@
 """Stage 1: run the whole hierarchy flow on a topology, step by step.
 
-    python src/stage1_hierarchy/stage1-run.py 5t-ota    # a topology, by name or path
+    python src/stage1_hierarchy/stage1-run.py 5t-ota          # a topology, by name or path
+    python src/stage1_hierarchy/stage1-run.py 5t-ota --agent  # an agent does steps 1 to 3
 
-extract-primitives.py, netlist-gen.py, build-hierarchy.py, mna-solve.py once per
-block from the top level down, tf-solve.py, then verify.py; it stops at the first
-that fails. The steps: README.md.
+extract-primitives.py, netlist-gen.py and build-hierarchy.py (or, with --agent,
+hierarchy-agent.py for all three), mna-solve.py once per block from the top level
+down, tf-solve.py, then verify.py; it stops at the first that fails. The steps:
+README.md.
 """
 
 from __future__ import annotations
@@ -32,11 +34,16 @@ def step(script: str, *args: Path | str) -> None:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("topology", help="a topology, by name (5t-ota) or path")
+    parser.add_argument("--agent", action="store_true",
+                        help="an agent does steps 1 to 3 and checks them: hierarchy-agent.py")
     args = parser.parse_args(argv[1:])
     design, _ = topology(args.topology)
-    step("extract-primitives.py", args.topology)
-    step("netlist-gen.py", design)
-    step("build-hierarchy.py", design)
+    if args.agent:
+        step("hierarchy-agent.py", args.topology)
+    else:
+        step("extract-primitives.py", args.topology)
+        step("netlist-gen.py", design)
+        step("build-hierarchy.py", design)
     hierarchy = json.loads((RESULTS / design / "hierarchy.json").read_text(encoding="utf-8"))
     for block in hierarchy["differential"]["blocks"]:  # listed from the top level down
         step("mna-solve.py", design, block)

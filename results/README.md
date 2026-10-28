@@ -110,7 +110,11 @@ results/<design>/
     primitives.json                        the connectivity: each instance's name,
                                            subcircuit, primitive and category, the circuit
                                            transistor in each of its roles, and the
-                                           circuit node behind each port
+                                           circuit node behind each port; written by
+                                           hierarchy-agent.py, also the rails it found
+    agent/                                 hierarchy-agent.py only: report.json, the
+                                           agent's verdicts and what the runner checked,
+                                           and transcript.jsonl, every step of the run
     hierarchy.json                         every level: each instance's type, what it
                                            groups, its nodes, inputs and outputs; which
                                            one is the root; the small-signal netlists;

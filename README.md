@@ -134,6 +134,25 @@ python src/example_sizing_loop.py src/cs_amp_sizing.yaml  # cs_amp
 python src/example_plot_best.py src/cs_amp_sizing.yaml
 ```
 
+Stage 1 builds a hierarchy of small-signal models over a circuit and derives its
+equations. It runs by fixed Python rules, or with Claude deciding the steps that
+need judgment: finding the circuit's primitives (step 1) and grouping them into
+amplifiers (step 3). Claude runs through the Claude Code CLI on its own login, so
+no API key is needed; `unset ANTHROPIC_API_KEY` first, or Claude Code uses that
+instead. Stage 1 also needs SymPy and
+[SymMNA](https://github.com/Tiburonboy/SymMNA) in the `gmid` environment:
+
+```bash
+python src/stage1_hierarchy/stage1-run.py 5t-ota            # Python rules, all six steps
+python src/stage1_hierarchy/stage1-run.py 5t-ota --agent    # an agent does steps 1 to 3
+python src/stage1_hierarchy/hierarchy-agent.py 5t-ota       # the agent alone, steps 1 to 3
+```
+
+The agent's report, with how pure Python compares, is in
+`results/<design>/agent/report.json`.
+[src/stage1_hierarchy/README.md](src/stage1_hierarchy/README.md) has the steps,
+the agent and its options.
+
 **New here? Read [docs/workflow.md](docs/workflow.md)** — the same flow, step by
 step, with pointers into the detail for each stage.
 
