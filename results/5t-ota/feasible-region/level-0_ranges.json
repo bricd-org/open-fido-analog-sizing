@@ -1,0 +1,418 @@
+{
+  "design": "5t-ota",
+  "level": 0,
+  "describes": "the transistors' small-signal models",
+  "specs": {
+    "gain_db": {
+      "min": 38.0
+    },
+    "gbw_mhz": {
+      "min": 20.0
+    },
+    "pm_deg": {
+      "min": 60.0
+    }
+  },
+  "held_to": {
+    "gain_db": {
+      "min": 39.3
+    },
+    "gbw_mhz": {
+      "min": 22.0
+    },
+    "pm_deg": {
+      "min": 70.0
+    }
+  },
+  "note": "feasible: the span of each element over the realizable designs that meet the specs; realizable: over every realizable design. drives_specs: the element is in the performance terms pushed down to this level (pushed_down, each term in this level's symbols). inside_ranges_above: how many realizable designs lie inside every feasible range of the level above, as if only those ranges were handed down.",
+  "designs": {
+    "realizable": 47003,
+    "meeting_specs": 579,
+    "inside_ranges_above": 2652,
+    "of_which_meet_specs": 579
+  },
+  "pushed_down": {
+    "A0": "R1_XM2*R1_XM3*(G1_XM2*G1_XM3*R1_XM1*R1_XM3/((G1_XM1*R1_XM1 + 1)*(R1_XM1/(G1_XM1*R1_XM1 + 1) + R1_XM3)) + G1_XM3)/(2*(R1_XM2 + R1_XM3))",
+    "wgbw": "(G1_XM2*G1_XM3*R1_XM1*R1_XM3/((G1_XM1*R1_XM1 + 1)*(R1_XM1/(G1_XM1*R1_XM1 + 1) + R1_XM3)) + G1_XM3)/(2*C3_XM2*G1_XM2*R1_XM1*R1_XM3/((G1_XM1*R1_XM1 + 1)*(R1_XM1/(G1_XM1*R1_XM1 + 1) + R1_XM3)) + 2*C3_XM2 + 2*C3_XM3 + 2*C4_XM2 + 2*C4_XM3 + 2*CL)",
+    "kft": "-C3_XM3/(2*C3_XM2*G1_XM2*R1_XM1*R1_XM3/((G1_XM1*R1_XM1 + 1)*(R1_XM1/(G1_XM1*R1_XM1 + 1) + R1_XM3)) + 2*C3_XM2 + 2*C3_XM3 + 2*C4_XM2 + 2*C4_XM3 + 2*CL)"
+  },
+  "blocks": {
+    "XM1": {
+      "kind": "sky130_fd_pr__pfet_01v8",
+      "stands_for": [
+        "XM1"
+      ],
+      "elements": {
+        "C1_XM1": {
+          "unit": "F",
+          "feasible": [
+            5.20069e-16,
+            7.90346e-15
+          ],
+          "realizable": [
+            5.12988e-17,
+            7.90346e-15
+          ],
+          "drives_specs": false
+        },
+        "C2_XM1": {
+          "unit": "F",
+          "feasible": [
+            7.65871e-15,
+            7.77988e-14
+          ],
+          "realizable": [
+            3.06308e-16,
+            7.99441e-14
+          ],
+          "drives_specs": false
+        },
+        "C4_XM1": {
+          "unit": "F",
+          "feasible": [
+            8.10034e-16,
+            6.21727e-15
+          ],
+          "realizable": [
+            1.48982e-16,
+            9.04589e-15
+          ],
+          "drives_specs": false
+        },
+        "G1_XM1": {
+          "unit": "S",
+          "feasible": [
+            5.07903e-05,
+            0.000301812
+          ],
+          "realizable": [
+            5.17338e-06,
+            0.000496932
+          ],
+          "drives_specs": true
+        },
+        "R1_XM1": {
+          "unit": "Ohm",
+          "feasible": [
+            738951.0,
+            7080310.0
+          ],
+          "realizable": [
+            17387.2,
+            137912000.0
+          ],
+          "drives_specs": true
+        }
+      }
+    },
+    "XM2": {
+      "kind": "sky130_fd_pr__pfet_01v8",
+      "stands_for": [
+        "XM2"
+      ],
+      "elements": {
+        "C1_XM2": {
+          "unit": "F",
+          "feasible": [
+            5.20069e-16,
+            7.90346e-15
+          ],
+          "realizable": [
+            5.12988e-17,
+            7.90346e-15
+          ],
+          "drives_specs": false
+        },
+        "C2_XM2": {
+          "unit": "F",
+          "feasible": [
+            7.65871e-15,
+            7.77988e-14
+          ],
+          "realizable": [
+            3.06308e-16,
+            7.99441e-14
+          ],
+          "drives_specs": false
+        },
+        "C3_XM2": {
+          "unit": "F",
+          "feasible": [
+            1.56494e-16,
+            1.22123e-15
+          ],
+          "realizable": [
+            4.88027e-18,
+            1.66086e-15
+          ],
+          "drives_specs": true
+        },
+        "C4_XM2": {
+          "unit": "F",
+          "feasible": [
+            8.10034e-16,
+            6.21727e-15
+          ],
+          "realizable": [
+            1.48982e-16,
+            9.04589e-15
+          ],
+          "drives_specs": true
+        },
+        "G1_XM2": {
+          "unit": "S",
+          "feasible": [
+            5.07903e-05,
+            0.000301812
+          ],
+          "realizable": [
+            5.17338e-06,
+            0.000496932
+          ],
+          "drives_specs": true
+        },
+        "R1_XM2": {
+          "unit": "Ohm",
+          "feasible": [
+            738951.0,
+            7080310.0
+          ],
+          "realizable": [
+            17387.2,
+            137912000.0
+          ],
+          "drives_specs": true
+        }
+      }
+    },
+    "XM3": {
+      "kind": "sky130_fd_pr__nfet_01v8",
+      "stands_for": [
+        "XM3",
+        "XM4"
+      ],
+      "elements": {
+        "C1_XM3": {
+          "unit": "F",
+          "feasible": [
+            1.05955e-15,
+            1.31678e-14
+          ],
+          "realizable": [
+            9.04406e-17,
+            1.39934e-14
+          ],
+          "drives_specs": false
+        },
+        "C2_XM3": {
+          "unit": "F",
+          "feasible": [
+            1.04584e-14,
+            8.61935e-14
+          ],
+          "realizable": [
+            3.16137e-16,
+            9.35155e-14
+          ],
+          "drives_specs": false
+        },
+        "C3_XM3": {
+          "unit": "F",
+          "feasible": [
+            8.77358e-16,
+            6.90394e-15
+          ],
+          "realizable": [
+            1.07892e-16,
+            1.30333e-14
+          ],
+          "drives_specs": true
+        },
+        "C4_XM3": {
+          "unit": "F",
+          "feasible": [
+            1.72887e-15,
+            1.34862e-14
+          ],
+          "realizable": [
+            2.07e-16,
+            2.25313e-14
+          ],
+          "drives_specs": true
+        },
+        "G1_XM3": {
+          "unit": "S",
+          "feasible": [
+            0.000140464,
+            0.00053053
+          ],
+          "realizable": [
+            9.82396e-06,
+            0.000987901
+          ],
+          "drives_specs": true
+        },
+        "R1_XM3": {
+          "unit": "Ohm",
+          "feasible": [
+            218877.0,
+            979976.0
+          ],
+          "realizable": [
+            12943.9,
+            17245800.0
+          ],
+          "drives_specs": true
+        }
+      }
+    },
+    "XM5": {
+      "kind": "sky130_fd_pr__nfet_01v8",
+      "stands_for": [
+        "XM5"
+      ],
+      "elements": {
+        "C1_XM5": {
+          "unit": "F",
+          "feasible": [
+            1.36508e-16,
+            1.70514e-13
+          ],
+          "realizable": [
+            8.01164e-17,
+            1.87741e-13
+          ],
+          "drives_specs": false
+        },
+        "C2_XM5": {
+          "unit": "F",
+          "feasible": [
+            6.19681e-16,
+            1.3047e-12
+          ],
+          "realizable": [
+            3.3239e-16,
+            1.35451e-12
+          ],
+          "drives_specs": false
+        },
+        "C3_XM5": {
+          "unit": "F",
+          "feasible": [
+            1.99071e-16,
+            1.50461e-13
+          ],
+          "realizable": [
+            1.10096e-16,
+            4.0029e-13
+          ],
+          "drives_specs": false
+        },
+        "C4_XM5": {
+          "unit": "F",
+          "feasible": [
+            4.33395e-16,
+            7.0896e-14
+          ],
+          "realizable": [
+            2.53827e-16,
+            9.35108e-14
+          ],
+          "drives_specs": false
+        },
+        "G1_XM5": {
+          "unit": "S",
+          "feasible": [
+            0.000139419,
+            0.00106533
+          ],
+          "realizable": [
+            1.87341e-05,
+            0.00198614
+          ],
+          "drives_specs": false
+        },
+        "R1_XM5": {
+          "unit": "Ohm",
+          "feasible": [
+            10125.8,
+            385860.0
+          ],
+          "realizable": [
+            4068.29,
+            3166890.0
+          ],
+          "drives_specs": false
+        }
+      }
+    },
+    "XM6": {
+      "kind": "sky130_fd_pr__nfet_01v8",
+      "stands_for": [
+        "XM6"
+      ],
+      "elements": {
+        "C1_XM6": {
+          "unit": "F",
+          "feasible": [
+            9.05397e-17,
+            1.65701e-13
+          ],
+          "realizable": [
+            8.38005e-17,
+            2.04468e-13
+          ],
+          "drives_specs": false
+        },
+        "C2_XM6": {
+          "unit": "F",
+          "feasible": [
+            3.67498e-16,
+            1.36484e-12
+          ],
+          "realizable": [
+            2.97435e-16,
+            1.40521e-12
+          ],
+          "drives_specs": false
+        },
+        "C4_XM6": {
+          "unit": "F",
+          "feasible": [
+            1.99538e-16,
+            4.65273e-14
+          ],
+          "realizable": [
+            1.95651e-16,
+            5.0109e-14
+          ],
+          "drives_specs": false
+        },
+        "G1_XM6": {
+          "unit": "S",
+          "feasible": [
+            1.35955e-05,
+            0.00171955
+          ],
+          "realizable": [
+            1.04806e-05,
+            0.00192773
+          ],
+          "drives_specs": false
+        },
+        "R1_XM6": {
+          "unit": "Ohm",
+          "feasible": [
+            14365.2,
+            17440900.0
+          ],
+          "realizable": [
+            10531.2,
+            21088900.0
+          ],
+          "drives_specs": false
+        }
+      }
+    }
+  }
+}

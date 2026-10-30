@@ -124,11 +124,46 @@ symbols of the level below. Nothing from a primitive's folder is copied here, an
 nothing is written there: its models stay in `primitives/<category>/<primitive>/`,
 which `primitives.json` names.
 
+## Stage 2: the feasible region
+
+`python src/stage2_feasible-region/stage2-run.py <design>` finds, from a design's
+specs and stage 1's equations, the range of every element at every level that
+meets them, and every transistor's range of gm/ID, L and drain current; then it
+sizes a few feasible designs and simulates them.
+[../src/stage2_feasible-region/README.md](../src/stage2_feasible-region/README.md)
+says how. Each run rewrites these:
+
+```
+results/<design>/feasible-region/
+    design-space.json        the run's inputs (specs, margins, conditions, design
+                             space), the DC model: every node's voltage, the groups
+                             sharing a VGS, every drain current in the free ones;
+                             and how many designs were drawn, realizable, feasible
+    designs.npz              the realizable designs' variables, which every later
+                             step evaluates again (not committed: step 0 rewrites it
+                             from its seed)
+    level-<n>_ranges.json    per block of level n, each element's feasible and
+                             realizable span, whether it drives the specs; the
+                             performance terms in level n's symbols
+    gmid-ranges.json         stage 2's output: per transistor, its lengths and its
+                             span of gm/ID, drain current, width, bias and fT, and
+                             per length
+    feasible-designs.csv     200 feasible designs: each transistor's operating
+                             point, the bias currents, the predicted performance
+    verification.json        the designs step 5 simulated: sizes, predicted against
+                             simulated, the specs met
+    verification/
+        testbenches/         the testbenches, netlisted on their own
+        point-<k>/           each design: its sized circuit, every deck and log
+```
+
 ## See also
 
 * [../docs/workflow.md](../docs/workflow.md) — the whole flow, start to finish
 * [../src/stage1_hierarchy/README.md](../src/stage1_hierarchy/README.md) — how
   stage 1 builds the hierarchy, derives the equations, the gain, GBW and PM
   among them, and checks them
+* [../src/stage2_feasible-region/README.md](../src/stage2_feasible-region/README.md)
+  — how stage 2 finds the feasible region, level by level, and checks it
 * [../src/README.md](../src/README.md) — the sizing loop that writes
   `best_sizes.json`

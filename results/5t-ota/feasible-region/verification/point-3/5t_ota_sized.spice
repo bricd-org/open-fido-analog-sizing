@@ -1,0 +1,9 @@
+.subckt 5t_ota_sized VDD VSS Vinp Vinn Voutp
+XM1 net0 net0 VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=15.77 nf=1 ad=4.5733 as=4.5733 pd=32.12 ps=32.12 nrd=0.0183893 nrs=0.0183893 sa=0 sb=0 sd=0 mult=1 m=1
+XM2 Voutp net0 VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=15.77 nf=1 ad=4.5733 as=4.5733 pd=32.12 ps=32.12 nrd=0.0183893 nrs=0.0183893 sa=0 sb=0 sd=0 mult=1 m=1
+XM3 net0 Vinp net1 VSS sky130_fd_pr__nfet_01v8 L=0.9 W=18.27 nf=1 ad=5.2983 as=5.2983 pd=37.12 ps=37.12 nrd=0.015873 nrs=0.015873 sa=0 sb=0 sd=0 mult=1 m=1
+XM4 Voutp Vinn net1 VSS sky130_fd_pr__nfet_01v8 L=0.9 W=18.27 nf=1 ad=5.2983 as=5.2983 pd=37.12 ps=37.12 nrd=0.015873 nrs=0.015873 sa=0 sb=0 sd=0 mult=1 m=1
+XM5 net1 Iref VSS VSS sky130_fd_pr__nfet_01v8 L=0.8 W=2.52 nf=1 ad=0.7308 as=0.7308 pd=5.62 ps=5.62 nrd=0.115079 nrs=0.115079 sa=0 sb=0 sd=0 mult=18 m=18
+XM6 Iref Iref VSS VSS sky130_fd_pr__nfet_01v8 L=0.8 W=2.52 nf=1 ad=0.7308 as=0.7308 pd=5.62 ps=5.62 nrd=0.115079 nrs=0.115079 sa=0 sb=0 sd=0 mult=1 m=1
+IIref VDD Iref DC 3.70404e-06
+.ends 5t_ota_sized

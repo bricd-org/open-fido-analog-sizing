@@ -165,6 +165,7 @@ anywhere.
 | `src/example_plot_best.py` | re-simulates the chosen design and plots the measurements |
 | `src/wrappers/` | shell wrappers: one-time env setup, and `asz` without activating |
 | `src/stage1_hierarchy/` | stage 1: a hierarchy of small-signal models over a circuit's primitives, its equations, the gain, GBW and PM equations of its amplifiers, and their check in ngspice |
+| `src/stage2_feasible-region/` | stage 2: from the specs and stage 1's equations, every element's feasible range at every level, every transistor's gm/ID, L and drain current, and a few feasible designs checked in ngspice |
 | `primitives/` | the primitive library — each primitive's circuit and abstract model, filed by role — and the transistor and amplifier small-signal templates |
 | `gmid_scripts/` | gm/ID screening: reads the lookup tables, narrows the search space before any simulation |
 | `lookup_tables/` | **read-only** curated sweep data; the framework never writes here |
@@ -187,6 +188,7 @@ starting point for a real design.
 | [gmid_scripts/README.md](gmid_scripts/README.md) | gm/ID screening: the spec floors, reading the tables with PyGMID, and the feasible ranges it returns |
 | [src/wrappers/README.md](src/wrappers/README.md) | the environment wrappers |
 | [src/stage1_hierarchy/README.md](src/stage1_hierarchy/README.md) | stage 1: building the hierarchy, deriving each block's equations and each amplifier's gain, GBW and PM, and verifying them |
+| [src/stage2_feasible-region/README.md](src/stage2_feasible-region/README.md) | stage 2: the design space, the feasible range of every level's elements and every transistor's gm/ID, L and current, and their check in ngspice |
 
 ## License
 

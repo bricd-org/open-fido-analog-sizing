@@ -1,0 +1,74 @@
+# Stage 2's inputs for the 5T OTA (topologies/5t-ota/circuit.spice): what it must
+# achieve, under which conditions, and the design space its transistors may take.
+# The interface, analyses, conditions and specs keys are a topology config.yaml's;
+# bias, space and verify are stage 2's own. See README.md.
+
+name: 5t-ota
+
+# How its ports meet the standard testbenches, for step 5.
+interface:
+  input: differential
+  output: single_ended
+  kind: amp
+  dut_symbol: dut_amp
+  ports:
+    INP: Vinp
+    INN: Vinn
+    # Voutp belongs on OUTP. But dddc3b8 swapped dut_amp.sym's OUTP and OUTN pins and
+    # the diso testbenches were not rewired, so as drawn they load and measure the
+    # socket's OUTN, and tie OUTP off. Swap these back once they are.
+    OUTP: NC
+    OUTN: Voutp
+    VDD: VDD
+    VSS: VSS
+
+analyses:
+  - AC
+  - OP
+
+# As the testbenches take them. CL_F loads the output; VCM_V is the inputs' DC level.
+conditions:
+  VDD_V: 1.8
+  VCM_V: 0.9
+  CL_F: 1p
+  temp: 27
+  corner: tt
+
+# In the testbenches' keys and units. power_uw may be capped too.
+specs:
+  gain_db:
+    min: 38
+  gbw_mhz:
+    min: 20
+  pm_deg:
+    min: 60
+
+# How far inside each spec the equations must land, in the spec's own unit: what
+# simulation showed them to be off by, over 20 feasible designs. Stage 1 grounds the
+# pair's tail, which reads the gain high, by up to 1.27 dB for a pair at L = 0.6 um
+# and a few tenths at 0.9 um; GBW came within -5 % and +8 %; PM 3 to 8 degrees low,
+# every transistor carrying the signal being fast enough (ft_over_gbw).
+margins:
+  gain_db: 1.3
+  gbw_mhz: 2
+  pm_deg: 10
+
+# A port a bias current drives, and the rail that current comes from. It is part of
+# the circuit, not the testbench: step 5 puts the source inside the DUT.
+bias:
+  Iref: VDD
+
+space:
+  gmid:                 # S/A, per device type: the window every transistor must sit in
+    nfet_01v8: [5, 20]
+    pfet_01v8: [5, 10]  # the pfet models are not trusted below 150 mV of overdrive
+  length_um: [0.15, 3]  # the tables' own lengths within this span
+  current_a: [1u, 100u]  # every transistor's drain current
+  width_um: [0.42, 100]
+  ft_over_gbw: 10       # a transistor carrying the signal: fT >= 10x the unity-gain frequency
+  samples: 1000000      # designs drawn; about 7% are realizable
+  seed: 1
+
+verify:
+  points: 5             # feasible designs simulated in step 5
+  seed: 1

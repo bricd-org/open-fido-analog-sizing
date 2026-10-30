@@ -1,0 +1,555 @@
+{
+  "design": "5t-ota",
+  "specs": {
+    "gain_db": {
+      "min": 38.0
+    },
+    "gbw_mhz": {
+      "min": 20.0
+    },
+    "pm_deg": {
+      "min": 60.0
+    }
+  },
+  "note": "Feasible designs drawn from feasible-designs.csv, sized with PyGMID (W_um = ID / (ID/W) at the design's gm/ID, L, VDS and VSB), every group drawn as copies of one finger (fingers of finger_W_um, drawn_W_um in all), and simulated on the standard testbenches, the bias current inside the circuit. predicted: stage 1's equations at the design's lookup-table values, and the DC model's output voltage; simulated: what the testbenches measured.",
+  "points": [
+    {
+      "point": 1,
+      "design": 1517,
+      "folder": "results/5t-ota/feasible-region/verification/point-1",
+      "sizes": {
+        "XM1": {
+          "L_um": 0.9,
+          "W_um": 4.134,
+          "gmid": 8.14032,
+          "ID_A": 8.83748e-06,
+          "W_um_from_the_sample": 4.13353,
+          "finger_W_um": 4.13,
+          "fingers": 1,
+          "drawn_W_um": 4.13
+        },
+        "XM2": {
+          "L_um": 0.9,
+          "W_um": 4.134,
+          "gmid": 8.14032,
+          "ID_A": 8.83748e-06,
+          "W_um_from_the_sample": 4.13353,
+          "finger_W_um": 4.13,
+          "fingers": 1,
+          "drawn_W_um": 4.13
+        },
+        "XM3": {
+          "L_um": 0.8,
+          "W_um": 8.521,
+          "gmid": 17.6379,
+          "ID_A": 8.83748e-06,
+          "W_um_from_the_sample": 8.52052,
+          "finger_W_um": 8.52,
+          "fingers": 1,
+          "drawn_W_um": 8.52
+        },
+        "XM4": {
+          "L_um": 0.8,
+          "W_um": 8.521,
+          "gmid": 17.6379,
+          "ID_A": 8.83748e-06,
+          "W_um_from_the_sample": 8.52052,
+          "finger_W_um": 8.52,
+          "fingers": 1,
+          "drawn_W_um": 8.52
+        },
+        "XM5": {
+          "L_um": 0.19,
+          "W_um": 1.87,
+          "gmid": 13.6691,
+          "ID_A": 1.7675e-05,
+          "W_um_from_the_sample": 1.86997,
+          "finger_W_um": 0.74,
+          "fingers": 3,
+          "drawn_W_um": 2.22
+        },
+        "XM6": {
+          "L_um": 0.19,
+          "W_um": 0.7383,
+          "gmid": 13.0058,
+          "ID_A": 9.90354e-06,
+          "W_um_from_the_sample": 0.738299,
+          "finger_W_um": 0.74,
+          "fingers": 1,
+          "drawn_W_um": 0.74
+        }
+      },
+      "bias_currents_A": {
+        "Iref": 9.90354e-06
+      },
+      "predicted": {
+        "gain_db": 40.0735,
+        "gbw_mhz": 24.337,
+        "pm_deg": 90.5047,
+        "power_uw": 49.6413,
+        "vout_v": 0.575
+      },
+      "simulated": {
+        "gain_db": 39.3778,
+        "gbw_mhz": 28.7783,
+        "pm_deg": 86.7524,
+        "isup_ua": 31.6332,
+        "power_uw": 56.9397,
+        "vout_v": 0.551618
+      },
+      "specs_met": {
+        "gain_db": true,
+        "gbw_mhz": true,
+        "pm_deg": true
+      },
+      "meets_specs": true
+    },
+    {
+      "point": 2,
+      "design": 22766,
+      "folder": "results/5t-ota/feasible-region/verification/point-2",
+      "sizes": {
+        "XM1": {
+          "L_um": 0.7,
+          "W_um": 3.854,
+          "gmid": 8.57261,
+          "ID_A": 9.34112e-06,
+          "W_um_from_the_sample": 3.8536,
+          "finger_W_um": 3.85,
+          "fingers": 1,
+          "drawn_W_um": 3.85
+        },
+        "XM2": {
+          "L_um": 0.7,
+          "W_um": 3.854,
+          "gmid": 8.57261,
+          "ID_A": 9.34112e-06,
+          "W_um_from_the_sample": 3.8536,
+          "finger_W_um": 3.85,
+          "fingers": 1,
+          "drawn_W_um": 3.85
+        },
+        "XM3": {
+          "L_um": 0.8,
+          "W_um": 5.325,
+          "gmid": 15.4867,
+          "ID_A": 9.34112e-06,
+          "W_um_from_the_sample": 5.3247,
+          "finger_W_um": 5.32,
+          "fingers": 1,
+          "drawn_W_um": 5.32
+        },
+        "XM4": {
+          "L_um": 0.8,
+          "W_um": 5.325,
+          "gmid": 15.4867,
+          "ID_A": 9.34112e-06,
+          "W_um_from_the_sample": 5.3247,
+          "finger_W_um": 5.32,
+          "fingers": 1,
+          "drawn_W_um": 5.32
+        },
+        "XM5": {
+          "L_um": 0.6,
+          "W_um": 4.493,
+          "gmid": 11.746,
+          "ID_A": 1.86822e-05,
+          "W_um_from_the_sample": 4.49308,
+          "finger_W_um": 1.5,
+          "fingers": 3,
+          "drawn_W_um": 4.5
+        },
+        "XM6": {
+          "L_um": 0.6,
+          "W_um": 3.008,
+          "gmid": 12.1398,
+          "ID_A": 1.39432e-05,
+          "W_um_from_the_sample": 3.0076,
+          "finger_W_um": 1.5,
+          "fingers": 2,
+          "drawn_W_um": 3.0
+        }
+      },
+      "bias_currents_A": {
+        "Iref": 1.39432e-05
+      },
+      "predicted": {
+        "gain_db": 39.3416,
+        "gbw_mhz": 22.6639,
+        "pm_deg": 90.5772,
+        "power_uw": 58.7259,
+        "vout_v": 0.6
+      },
+      "simulated": {
+        "gain_db": 39.4098,
+        "gbw_mhz": 22.2259,
+        "pm_deg": 88.3688,
+        "isup_ua": 32.3016,
+        "power_uw": 58.1428,
+        "vout_v": 0.606211
+      },
+      "specs_met": {
+        "gain_db": true,
+        "gbw_mhz": true,
+        "pm_deg": true
+      },
+      "meets_specs": true
+    },
+    {
+      "point": 3,
+      "design": 25507,
+      "folder": "results/5t-ota/feasible-region/verification/point-3",
+      "sizes": {
+        "XM1": {
+          "L_um": 0.7,
+          "W_um": 15.77,
+          "gmid": 9.41613,
+          "ID_A": 3.05751e-05,
+          "W_um_from_the_sample": 15.7701,
+          "finger_W_um": 15.77,
+          "fingers": 1,
+          "drawn_W_um": 15.77
+        },
+        "XM2": {
+          "L_um": 0.7,
+          "W_um": 15.77,
+          "gmid": 9.41613,
+          "ID_A": 3.05751e-05,
+          "W_um_from_the_sample": 15.7701,
+          "finger_W_um": 15.77,
+          "fingers": 1,
+          "drawn_W_um": 15.77
+        },
+        "XM3": {
+          "L_um": 0.9,
+          "W_um": 18.27,
+          "gmid": 15.2173,
+          "ID_A": 3.05751e-05,
+          "W_um_from_the_sample": 18.2721,
+          "finger_W_um": 18.27,
+          "fingers": 1,
+          "drawn_W_um": 18.27
+        },
+        "XM4": {
+          "L_um": 0.9,
+          "W_um": 18.27,
+          "gmid": 15.2173,
+          "ID_A": 3.05751e-05,
+          "W_um_from_the_sample": 18.2721,
+          "finger_W_um": 18.27,
+          "fingers": 1,
+          "drawn_W_um": 18.27
+        },
+        "XM5": {
+          "L_um": 0.8,
+          "W_um": 45.15,
+          "gmid": 16.0809,
+          "ID_A": 6.11502e-05,
+          "W_um_from_the_sample": 45.1493,
+          "finger_W_um": 2.52,
+          "fingers": 18,
+          "drawn_W_um": 45.36
+        },
+        "XM6": {
+          "L_um": 0.8,
+          "W_um": 2.523,
+          "gmid": 16.1035,
+          "ID_A": 3.70404e-06,
+          "W_um_from_the_sample": 2.52318,
+          "finger_W_um": 2.52,
+          "fingers": 1,
+          "drawn_W_um": 2.52
+        }
+      },
+      "bias_currents_A": {
+        "Iref": 3.70404e-06
+      },
+      "predicted": {
+        "gain_db": 39.6424,
+        "gbw_mhz": 71.82,
+        "pm_deg": 90.4591,
+        "power_uw": 116.738,
+        "vout_v": 0.625
+      },
+      "simulated": {
+        "gain_db": 39.6576,
+        "gbw_mhz": 71.2503,
+        "pm_deg": 82.7493,
+        "isup_ua": 64.1656,
+        "power_uw": 115.498,
+        "vout_v": 0.614603
+      },
+      "specs_met": {
+        "gain_db": true,
+        "gbw_mhz": true,
+        "pm_deg": true
+      },
+      "meets_specs": true
+    },
+    {
+      "point": 4,
+      "design": 37211,
+      "folder": "results/5t-ota/feasible-region/verification/point-4",
+      "sizes": {
+        "XM1": {
+          "L_um": 0.7,
+          "W_um": 2.665,
+          "gmid": 7.19239,
+          "ID_A": 9.52938e-06,
+          "W_um_from_the_sample": 2.66481,
+          "finger_W_um": 2.66,
+          "fingers": 1,
+          "drawn_W_um": 2.66
+        },
+        "XM2": {
+          "L_um": 0.7,
+          "W_um": 2.665,
+          "gmid": 7.19239,
+          "ID_A": 9.52938e-06,
+          "W_um_from_the_sample": 2.66481,
+          "finger_W_um": 2.66,
+          "fingers": 1,
+          "drawn_W_um": 2.66
+        },
+        "XM3": {
+          "L_um": 0.9,
+          "W_um": 16.39,
+          "gmid": 19.4447,
+          "ID_A": 9.52938e-06,
+          "W_um_from_the_sample": 16.3869,
+          "finger_W_um": 16.39,
+          "fingers": 1,
+          "drawn_W_um": 16.39
+        },
+        "XM4": {
+          "L_um": 0.9,
+          "W_um": 16.39,
+          "gmid": 19.4447,
+          "ID_A": 9.52938e-06,
+          "W_um_from_the_sample": 16.3869,
+          "finger_W_um": 16.39,
+          "fingers": 1,
+          "drawn_W_um": 16.39
+        },
+        "XM5": {
+          "L_um": 0.6,
+          "W_um": 13.04,
+          "gmid": 16.9814,
+          "ID_A": 1.90588e-05,
+          "W_um_from_the_sample": 13.0396,
+          "finger_W_um": 0.48,
+          "fingers": 27,
+          "drawn_W_um": 12.96
+        },
+        "XM6": {
+          "L_um": 0.6,
+          "W_um": 1.905,
+          "gmid": 16.9262,
+          "ID_A": 2.984e-06,
+          "W_um_from_the_sample": 1.90452,
+          "finger_W_um": 0.48,
+          "fingers": 4,
+          "drawn_W_um": 1.92
+        }
+      },
+      "bias_currents_A": {
+        "Iref": 2.984e-06
+      },
+      "predicted": {
+        "gain_db": 39.3066,
+        "gbw_mhz": 28.64,
+        "pm_deg": 90.4856,
+        "power_uw": 39.677,
+        "vout_v": 0.55
+      },
+      "simulated": {
+        "gain_db": 39.8115,
+        "gbw_mhz": 28.2543,
+        "pm_deg": 86.4264,
+        "isup_ua": 21.4898,
+        "power_uw": 38.6816,
+        "vout_v": 0.56438
+      },
+      "specs_met": {
+        "gain_db": true,
+        "gbw_mhz": true,
+        "pm_deg": true
+      },
+      "meets_specs": true
+    },
+    {
+      "point": 5,
+      "design": 44174,
+      "folder": "results/5t-ota/feasible-region/verification/point-5",
+      "sizes": {
+        "XM1": {
+          "L_um": 0.9,
+          "W_um": 7.168,
+          "gmid": 8.92267,
+          "ID_A": 1.24023e-05,
+          "W_um_from_the_sample": 7.16813,
+          "finger_W_um": 7.17,
+          "fingers": 1,
+          "drawn_W_um": 7.17
+        },
+        "XM2": {
+          "L_um": 0.9,
+          "W_um": 7.168,
+          "gmid": 8.92267,
+          "ID_A": 1.24023e-05,
+          "W_um_from_the_sample": 7.16813,
+          "finger_W_um": 7.17,
+          "fingers": 1,
+          "drawn_W_um": 7.17
+        },
+        "XM3": {
+          "L_um": 0.6,
+          "W_um": 6.435,
+          "gmid": 16.2237,
+          "ID_A": 1.24023e-05,
+          "W_um_from_the_sample": 6.43531,
+          "finger_W_um": 6.44,
+          "fingers": 1,
+          "drawn_W_um": 6.44
+        },
+        "XM4": {
+          "L_um": 0.6,
+          "W_um": 6.435,
+          "gmid": 16.2237,
+          "ID_A": 1.24023e-05,
+          "W_um_from_the_sample": 6.43531,
+          "finger_W_um": 6.44,
+          "fingers": 1,
+          "drawn_W_um": 6.44
+        },
+        "XM5": {
+          "L_um": 3.0,
+          "W_um": 25.55,
+          "gmid": 11.7037,
+          "ID_A": 2.48046e-05,
+          "W_um_from_the_sample": 25.5507,
+          "finger_W_um": 0.94,
+          "fingers": 27,
+          "drawn_W_um": 25.38
+        },
+        "XM6": {
+          "L_um": 3.0,
+          "W_um": 1.877,
+          "gmid": 12.0908,
+          "ID_A": 1.94291e-06,
+          "W_um_from_the_sample": 1.87721,
+          "finger_W_um": 0.94,
+          "fingers": 2,
+          "drawn_W_um": 1.88
+        }
+      },
+      "bias_currents_A": {
+        "Iref": 1.94291e-06
+      },
+      "predicted": {
+        "gain_db": 39.6285,
+        "gbw_mhz": 31.4505,
+        "pm_deg": 90.5496,
+        "power_uw": 48.1455,
+        "vout_v": 0.6
+      },
+      "simulated": {
+        "gain_db": 38.6357,
+        "gbw_mhz": 30.9883,
+        "pm_deg": 86.3768,
+        "isup_ua": 26.3306,
+        "power_uw": 47.3951,
+        "vout_v": 0.593468
+      },
+      "specs_met": {
+        "gain_db": true,
+        "gbw_mhz": true,
+        "pm_deg": true
+      },
+      "meets_specs": true
+    }
+  ],
+  "met": "5 of 5",
+  "summary": {
+    "gain_db": {
+      "predicted": [
+        40.0735,
+        39.3416,
+        39.6424,
+        39.3066,
+        39.6285
+      ],
+      "simulated": [
+        39.3778,
+        39.4098,
+        39.6576,
+        39.8115,
+        38.6357
+      ]
+    },
+    "gbw_mhz": {
+      "predicted": [
+        24.337,
+        22.6639,
+        71.82,
+        28.64,
+        31.4505
+      ],
+      "simulated": [
+        28.7783,
+        22.2259,
+        71.2503,
+        28.2543,
+        30.9883
+      ]
+    },
+    "pm_deg": {
+      "predicted": [
+        90.5047,
+        90.5772,
+        90.4591,
+        90.4856,
+        90.5496
+      ],
+      "simulated": [
+        86.7524,
+        88.3688,
+        82.7493,
+        86.4264,
+        86.3768
+      ]
+    },
+    "power_uw": {
+      "predicted": [
+        49.6413,
+        58.7259,
+        116.738,
+        39.677,
+        48.1455
+      ],
+      "simulated": [
+        56.9397,
+        58.1428,
+        115.498,
+        38.6816,
+        47.3951
+      ]
+    },
+    "vout_v": {
+      "predicted": [
+        0.575,
+        0.6,
+        0.625,
+        0.55,
+        0.6
+      ],
+      "simulated": [
+        0.551618,
+        0.606211,
+        0.614603,
+        0.56438,
+        0.593468
+      ]
+    }
+  }
+}

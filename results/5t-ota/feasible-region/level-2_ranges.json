@@ -1,0 +1,164 @@
+{
+  "design": "5t-ota",
+  "level": 2,
+  "describes": "the amplifiers' abstract models",
+  "specs": {
+    "gain_db": {
+      "min": 38.0
+    },
+    "gbw_mhz": {
+      "min": 20.0
+    },
+    "pm_deg": {
+      "min": 60.0
+    }
+  },
+  "held_to": {
+    "gain_db": {
+      "min": 39.3
+    },
+    "gbw_mhz": {
+      "min": 22.0
+    },
+    "pm_deg": {
+      "min": 70.0
+    }
+  },
+  "note": "feasible: the span of each element over the realizable designs that meet the specs; realizable: over every realizable design. drives_specs: the element is in the performance terms pushed down to this level (pushed_down, each term in this level's symbols). inside_ranges_above: how many realizable designs lie inside every feasible range of the level above, as if only those ranges were handed down.",
+  "designs": {
+    "realizable": 47003,
+    "meeting_specs": 579
+  },
+  "pushed_down": {
+    "A0": "G2_X1*R2_X1/2",
+    "wgbw": "G2_X1/(2*C4_X1 + 2*C6_X1 + 2*CL)",
+    "kft": "-C6_X1/(2*C4_X1 + 2*C6_X1 + 2*CL)"
+  },
+  "blocks": {
+    "X1": {
+      "kind": "diso_amplifier",
+      "elements": {
+        "C1_X1": {
+          "unit": "F",
+          "feasible": [
+            1.1518e-14,
+            9.70227e-14
+          ],
+          "realizable": [
+            4.11394e-16,
+            1.03391e-13
+          ],
+          "drives_specs": false
+        },
+        "C2_X1": {
+          "unit": "F",
+          "feasible": [
+            2.4735e-14,
+            1.81827e-13
+          ],
+          "realizable": [
+            1.35041e-15,
+            1.83213e-13
+          ],
+          "drives_specs": false
+        },
+        "C3_X1": {
+          "unit": "F",
+          "feasible": [
+            1.1518e-14,
+            9.70227e-14
+          ],
+          "realizable": [
+            4.11394e-16,
+            1.03391e-13
+          ],
+          "drives_specs": false
+        },
+        "C4_X1": {
+          "unit": "F",
+          "feasible": [
+            4.76953e-15,
+            1.91795e-14
+          ],
+          "realizable": [
+            4.28299e-16,
+            2.87347e-14
+          ],
+          "drives_specs": true
+        },
+        "C5_X1": {
+          "unit": "F",
+          "feasible": [
+            8.77358e-16,
+            6.90394e-15
+          ],
+          "realizable": [
+            1.07892e-16,
+            1.30333e-14
+          ],
+          "drives_specs": false
+        },
+        "C6_X1": {
+          "unit": "F",
+          "feasible": [
+            8.77358e-16,
+            6.90394e-15
+          ],
+          "realizable": [
+            1.07892e-16,
+            1.30333e-14
+          ],
+          "drives_specs": true
+        },
+        "G1_X1": {
+          "unit": "S",
+          "feasible": [
+            0.000140464,
+            0.00053053
+          ],
+          "realizable": [
+            9.82396e-06,
+            0.000987901
+          ],
+          "drives_specs": false
+        },
+        "G2_X1": {
+          "unit": "S",
+          "feasible": [
+            0.000278475,
+            0.00104932
+          ],
+          "realizable": [
+            1.95581e-05,
+            0.00187362
+          ],
+          "drives_specs": true
+        },
+        "R1_X1": {
+          "unit": "Ohm",
+          "feasible": [
+            3258.89,
+            19111.5
+          ],
+          "realizable": [
+            1724.41,
+            181117.0
+          ],
+          "drives_specs": false
+        },
+        "R2_X1": {
+          "unit": "Ohm",
+          "feasible": [
+            177580.0,
+            772548.0
+          ],
+          "realizable": [
+            10480.5,
+            12801200.0
+          ],
+          "drives_specs": true
+        }
+      }
+    }
+  }
+}
