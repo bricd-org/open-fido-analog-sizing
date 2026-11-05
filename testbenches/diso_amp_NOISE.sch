@@ -5,7 +5,7 @@ V {}
 S {}
 F {}
 E {}
-N 620 -320 680 -320 {lab=OUT}
+N 620 -290 680 -290 {lab=OUT}
 N 470 -410 470 -370 {lab=VDD}
 N 340 -520 340 -480 {lab=VDD}
 N 340 -420 340 -380 {lab=0}
@@ -13,9 +13,9 @@ N 250 -320 250 -280 {lab=INP}
 N 250 -220 250 -180 {lab=0}
 N 340 -290 340 -250 {lab=INN}
 N 340 -190 340 -150 {lab=0}
-N 680 -320 680 -280 {lab=OUT}
+N 680 -290 680 -280 {lab=OUT}
 N 680 -220 680 -180 {lab=0}
-N 620 -290 640 -290 {lab=#net1}
+N 620 -320 640 -320 {lab=#net1}
 N 530 -410 530 -370 {lab=0}
 N 570 -410 570 -400 {lab=0}
 N 530 -410 570 -410 {lab=0}
@@ -60,7 +60,7 @@ value=".control
 .endc"}
 C {devices/lab_pin.sym} 250 -320 0 0 {name=p1 sig_type=std_logic lab=INP}
 C {devices/lab_pin.sym} 340 -290 0 0 {name=p2 sig_type=std_logic lab=INN}
-C {devices/lab_pin.sym} 680 -320 0 1 {name=p4 sig_type=std_logic lab=OUT}
+C {devices/lab_pin.sym} 680 -290 0 1 {name=p4 sig_type=std_logic lab=OUT}
 C {devices/gnd.sym} 570 -400 0 0 {name=l6 lab=0}
 C {devices/lab_pin.sym} 340 -520 0 0 {name=p3 sig_type=std_logic lab=VDD}
 C {devices/gnd.sym} 340 -380 0 0 {name=l1 lab=0}
@@ -72,4 +72,4 @@ value='CL_F'
 footprint=1206
 device="ceramic capacitor"}
 C {devices/gnd.sym} 680 -180 0 0 {name=l16 lab=0}
-C {noconn.sym} 640 -290 0 1 {name=l4}
+C {noconn.sym} 640 -320 0 1 {name=l4}
