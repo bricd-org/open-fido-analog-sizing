@@ -101,14 +101,18 @@ class SpiceBatch:
     """Runs a model evaluation's points through SPICE."""
 
     def __init__(self, model_dir: Path, work_dir: Path, dut_subckt: str,
-                 decks: dict[str, Circuit], bias_tb: str, container: Container | None = None):
+                 decks: dict[str, Circuit], bias_tb: str, container: Container | None = None,
+                 testbenches=None):
         self.model_dir = model_dir
         self.work_dir = work_dir
         self.dut = dut_subckt
         self.decks = decks
         self.bias_tb = bias_tb
         self.container = container or Container()
-        self.texts = {tb: (model_dir / f"{tb}.spice").read_text(encoding="utf-8") for tb in decks}
+        #: the testbenches each point runs: those given (the bias testbench always), else all
+        keep = None if testbenches is None else {bias_tb, *testbenches}
+        self.texts = {tb: (model_dir / f"{tb}.spice").read_text(encoding="utf-8")
+                      for tb in decks if keep is None or tb in keep}
         self.probes = [(m.cell, m.name, m.model) for m in decks[bias_tb].mosfets if m.cell]
         #: control lines to run first in a testbench (e.g. a supply probe), per testbench
         self.inject: dict[str, list[str]] = {}
@@ -156,6 +160,10 @@ class SpiceBatch:
                     ratio = np.abs(sid) / np.maximum(d["id"], 1e-18)
                 bad = np.isfinite(ratio) & ((ratio > SANE_ID_RATIO) | (ratio < 1 / SANE_ID_RATIO))
                 status[(status == 0) & bad] = 2
+        # the gate area of what SPICE simulated -- geometry, so exact
+        cells = [c for c, p in ev.sizes.items() if "W" in p and "L" in p]
+        if cells:
+            out["area_um2"] = np.sum([ev.sizes[c]["W"] * ev.sizes[c]["L"] for c in cells], axis=0)
         for k in out:
             out[k] = np.where(status == 0, out[k], np.nan)
         out["spice_status"] = status

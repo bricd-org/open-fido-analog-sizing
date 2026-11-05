@@ -166,15 +166,18 @@ def _coverage(model, rows, history, path):
             k = h["pass"]
             v = np.array([r[name] for r in rows if r["pass"] == k])
             x = k + rng.uniform(-0.25, 0.25, v.size)
-            ax.scatter(x, v * (1e6 if not name.endswith((".gm_id", ".L")) else 1), s=14,
+            c = next((c for c in model.space.currents if c.name == name), None)
+            ax.scatter(x, v * (1e6 if (c and c.log) else 1), s=14,
                        color=PASS_RAMP[min(k, len(PASS_RAMP) - 1)], edgecolor=SURFACE, lw=0.4)
         g = next((g for g in model.space.groups if name.startswith(g.name + ".")), None)
         c = next((c for c in model.space.currents if c.name == name), None)
-        lo, hi = (g.gm_id if name.endswith(".gm_id") else g.L) if g else (c.lo * 1e6, c.hi * 1e6)
+        lo, hi = ((g.gm_id if name.endswith(".gm_id") else g.L) if g else
+                  ((c.lo * 1e6, c.hi * 1e6) if c.log else (c.lo, c.hi)))
         ax.axhspan(lo, hi, color=BAND, zorder=0)
-        if name.endswith(".L") or c:
+        if name.endswith(".L") or (c and c.log):
             ax.set_yscale("log")
-        unit = "S/A" if name.endswith(".gm_id") else ("µm" if name.endswith(".L") else "µA")
+        unit = ("S/A" if name.endswith(".gm_id") else "µm" if name.endswith(".L") else
+                "µA" if (c and c.log) else "V")
         ax.set_title(f"{name} [{unit}]")
         ax.set_xticks([h["pass"] for h in history])
         ax.set_xlabel("pass")
@@ -270,13 +273,14 @@ def _residual_drivers(flow, model, rows):
     """Per metric: the design variable the width-characterized model's error (what
     tier 2 has to correct) follows most, and r."""
     feats = list(model.space.names) + [f"{g.devices[0]}.W" for g in model.space.groups]
+    linear = {c.name for c in model.space.currents if not c.log}
     out = {}
     for m in flow.metrics:
         e = _err(flow, m, [r[f"devices.{m}"] for r in rows], [r[f"spice.{m}"] for r in rows])
         best = (0.0, None, None)
         for f in feats:
             x = np.array([r[f] for r in rows], dtype=float)
-            if f.endswith((".L", ".W")) or not f.endswith(".gm_id"):
+            if f.endswith((".L", ".W")) or not (f.endswith(".gm_id") or f in linear):
                 x = np.log(np.abs(x))
             ok = np.isfinite(e) & np.isfinite(x)
             if ok.sum() > 5 and np.std(x[ok]) > 0:
@@ -421,8 +425,10 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
     for g in model.space.groups:
         w(f"| {g.name} | {', '.join(g.devices)} | {g.gm_id[0]:g} – {g.gm_id[1]:g} | {g.L[0]:g} – {g.L[1]:g} |")
     for c in model.space.currents:
-        how = f"{c.device}'s drain current, solved through {c.solve}" if c.device else f"{c.source}'s value"
-        w(f"\n- `{c.name}`: {c.lo * 1e6:.3g} – {c.hi * 1e6:.3g} µA ({how})")
+        how = (f"{c.device}'s drain current, solved through {c.solve}" if c.device else
+               f"the voltage at {c.node}, held by solving {c.solve}" if c.node else f"{c.source}'s value")
+        span = f"{c.lo * 1e6:.3g} – {c.hi * 1e6:.3g} µA" if c.log else f"{c.lo:g} – {c.hi:g} V"
+        w(f"\n- `{c.name}`: {span} ({how})")
     w("\nWhere each pass sampled (grey band: the declared range):\n")
     w("![Design-space coverage by pass](plots/coverage.png)\n")
 
@@ -498,7 +504,8 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
                 f" **{nc} did not converge in SPICE and {wb} settled on a bias far from the "
                 "circuit's** (a probed transistor's current more than 3× off) — excluded from "
                 "scoring and fitting; SPICE's numbers there are not the circuit's.")
-        w(f"2. **Simulate.** {h['points']} points × {len(model.decks)} testbenches in SPICE.{note}")
+        n_tb = len({model.bias_tb, *model.testbench_of.values()})      # the ones the model measures
+        w(f"2. **Simulate.** {h['points']} points × {n_tb} testbenches in SPICE.{note}")
         w("3. **Score** — on these points, before any fitting on them:\n")
         w("   | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |")
         w("   | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
@@ -533,8 +540,9 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
             errs = {m: abs(float(_err(flow, m, r[f"surrogate.{m}"], r[f"spice.{m}"]))) /
                     (flow.tolerance.get(m) or 1.0) for m in flow.metrics}
             wm = max(errs, key=lambda m: errs[m] if np.isfinite(errs[m]) else -1)
-            vals = " | ".join(f"{r[n] * 1e6:.3g} µ" if not n.endswith((".gm_id", ".L")) else f"{r[n]:.3g}"
-                              for n in space_names)
+            volts = {c.name for c in model.space.currents if not c.log}
+            vals = " | ".join(f"{r[n]:.3g}" if (n.endswith((".gm_id", ".L")) or n in volts)
+                              else f"{r[n] * 1e6:.3g} µ" for n in space_names)
             e = float(_err(flow, wm, r[f"surrogate.{wm}"], r[f"spice.{wm}"]))
             w(f"   | {r['point']} | {vals} | {wm} | {e:+.3f} {unit(wm)} |")
         w(f"\n![Pass {k}: error distributions](plots/pass-{k}.png)\n")

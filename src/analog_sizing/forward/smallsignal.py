@@ -149,9 +149,19 @@ class SmallSignal:
                         rhs[i] += sign * s.ac
         return rhs
 
-    def ac(self, freqs: np.ndarray, node: str) -> np.ndarray:
-        """V(node) for every source's AC value, (N, F)."""
-        out = self._i(node)
+    def solve_all(self, freqs: np.ndarray, rows=slice(None)) -> np.ndarray:
+        """The full AC solution -- every node voltage and branch current -- for
+        every source's AC value, (n, F, size) for the given rows of points."""
+        rhs = self._excitation()
+        w = 2j * np.pi * freqs
+        A = self.G[rows][:, None] + w[None, :, None, None] * self.C[rows][:, None]
+        return np.linalg.solve(A, np.broadcast_to(rhs, A.shape[:-1])[..., None])[..., 0]
+
+    def ac(self, freqs: np.ndarray, node) -> np.ndarray:
+        """V(node) -- or V(node) - V(reference) for ``(node, reference)`` -- for
+        every source's AC value, (N, F)."""
+        node, ref = (node, None) if isinstance(node, str) else node
+        out, ref = self._i(node), (self._i(ref) if ref else None)
         rhs = self._excitation()
         H = np.empty((self.N, freqs.size), dtype=complex)
         w = 2j * np.pi * freqs
@@ -159,12 +169,14 @@ class SmallSignal:
             sl = slice(lo, lo + CHUNK)
             A = self.G[sl, None] + w[None, :, None, None] * self.C[sl, None]
             x = np.linalg.solve(A, np.broadcast_to(rhs, A.shape[:-1])[..., None])[..., 0]
-            H[sl] = x[..., out]
+            H[sl] = x[..., out] - (x[..., ref] if ref is not None else 0.0)
         return H
 
-    def noise(self, freqs: np.ndarray, node: str, source: str, temp_c: float):
-        """Output noise PSD (V^2/Hz) at ``node`` and the gain from ``source``, (N, F)."""
-        out = self._i(node)
+    def noise(self, freqs: np.ndarray, node, source: str, temp_c: float):
+        """Output noise PSD (V^2/Hz) at ``node`` -- a node, or (node, reference) for
+        a differential output -- and the gain from ``source``, (N, F)."""
+        out, ref = (node, None) if isinstance(node, str) else node
+        out, ref = self._i(out), (self._i(ref) if ref else None)
         src_branch = None
         b = self.net.n
         for si in self.net.vsrc:
@@ -179,6 +191,8 @@ class SmallSignal:
         gain = np.empty((self.N, freqs.size), dtype=complex)
         w = 2j * np.pi * freqs
         e = np.zeros(self.size); e[out] = 1.0
+        if ref is not None:
+            e[ref] = -1.0
         for lo in range(0, self.N, CHUNK):
             sl = slice(lo, lo + CHUNK)
             A = self.G[sl, None] + w[None, :, None, None] * self.C[sl, None]

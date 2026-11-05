@@ -159,19 +159,30 @@ class Circuit:
             return None
         return int(spice_number(m.group(1))), spice_number(m.group(2)), spice_number(m.group(3))
 
-    def noise_setup(self) -> tuple[str, str] | None:
-        """``(output node, input source)`` of its ``noise v(OUT) Vinp ...`` line."""
-        m = re.search(r"^\s*noise\s+v\((\w+)\)\s+(\w+)", self.control, re.I | re.M)
-        return (m.group(1), m.group(2)) if m else None
+    def noise_setup(self) -> tuple[tuple[str, str | None], str] | None:
+        """``((output, reference or None), input source)`` of its ``noise v(OUT) Vinp``
+        or ``noise v(OP,ON) Vid`` line."""
+        m = re.search(r"^\s*noise\s+v\((\w+)(?:\s*,\s*(\w+))?\)\s+(\w+)", self.control, re.I | re.M)
+        return ((m.group(1), m.group(2)), m.group(3)) if m else None
 
     def let(self, name: str, default: float) -> float:
         m = re.search(rf"^\s*let\s+{name}\s*=\s*(\S+)\s*$", self.control, re.I | re.M)
         return spice_number(m.group(1)) if m else default
 
+    def probe(self, default: str = "OUT") -> tuple[str, str | None]:
+        """The output the AC measurements read: (node, reference or None) --
+        from ``vdb(a)``, ``vdb(a,b)``, ``v(a,b)`` or ``v(a) - v(b)``."""
+        c = self.control
+        for pattern in (r"vdb\(\s*(\w+)\s*(?:,\s*(\w+)\s*)?\)",
+                        r"\bv\(\s*(\w+)\s*\)\s*-\s*v\(\s*(\w+)\s*\)",
+                        r"\bv\(\s*(\w+)\s*,\s*(\w+)\s*\)"):
+            m = re.search(pattern, c, re.I)
+            if m:
+                return m.group(1), m.group(2)
+        return default, None
+
     def probe_node(self, default: str = "OUT") -> str:
-        """The node the AC measurements read, from ``vdb(<node>)``."""
-        m = re.search(r"vdb\((\w+)\)", self.control, re.I)
-        return m.group(1) if m else default
+        return self.probe(default)[0]
 
 
 # ----------------------------------------------------------------------

@@ -76,6 +76,7 @@ SUFFIX_UNITS: dict[str, Unit] = {
     "mv": Unit("mV", 1e-3, "V", "voltage"),
     "f": Unit("F", 1.0, "F", "capacitance"),
     "pf": Unit("pF", 1e-12, "F", "capacitance"),
+    "um2": Unit("um^2", 1e-12, "m^2", "area"),
 }
 
 #: Units for specific measurement keys, where the name alone is not enough or a
@@ -96,6 +97,7 @@ UNITS: dict[str, Unit] = {
                            "input-referred current noise density"),
     "vnoise_rms_uv_rms": Unit("uVrms", 1e-6, "V", "integrated input noise"),
     "sr_v_per_us": Unit("V/us", 1e6, "V/s", "slew rate"),
+    "area_um2": Unit("um^2", 1e-12, "m^2", "gate area (sum of W*L)"),
 }
 
 

@@ -1,14 +1,11 @@
 """Level 3 -- the metrics, measured on the model the way each testbench
 measures them in SPICE.
 
-Each testbench's ``.control`` block is the definition: its sweep, its probe
-node, its spot frequency and the MEAS keys it echoes are read from the deck,
-and each key below reproduces that testbench's arithmetic, interpolation
-included (``meas ... when`` interpolates linearly between sweep points, so the
-model does too). Differences between the model and SPICE are then the model's,
-never the measurement's.
-
-A key the model does not know is reported as missing, not guessed.
+Each testbench's ``.control`` block is the definition. An op or ac testbench's
+code is run as it is (:mod:`.control`); a noise testbench's sweep, output,
+input source and spot frequency are read from it and measured here, with
+ngspice's own integration. Differences between the model and SPICE are then
+the model's, never the measurement's.
 """
 
 from __future__ import annotations
@@ -21,10 +18,7 @@ from .circuit import Circuit
 from .dc import Network, OperatingPoint
 from .smallsignal import SmallSignal
 
-AC_KEYS = ("gain_db", "gbw_mhz", "pm_deg")
-OP_KEYS = ("isup_ua", "power_uw", "vout_v")
-NOISE_KEYS = ("vnoise_nv_rthz", "vnoise_rms_uv_rms")
-KNOWN = AC_KEYS + OP_KEYS + NOISE_KEYS
+NOISE_KEYS = ("vnoise_nv_rthz", "vnoise_rms_uv_rms")    # what a noise testbench may report
 
 
 def decade_grid(ppd: int, fstart: float, fstop: float) -> np.ndarray:
@@ -55,52 +49,12 @@ def _first_crossing(x: np.ndarray, level: float = 0.0):
     return k, t
 
 
-def ac_metrics(net: Network, ss: SmallSignal, circuit: Circuit) -> dict[str, np.ndarray]:
-    ppd, f1, f2 = circuit.sweep("ac")
-    freqs = decade_grid(ppd, f1, f2)
-    node = node_named(net, circuit.probe_node())
-    H = ss.ac(freqs, node)
-    vdb = 20 * np.log10(np.maximum(np.abs(H), 1e-300))
-    phase = np.degrees(np.unwrap(np.angle(H), axis=1))
-    at1 = np.array([np.interp(1.0, freqs, row) for row in vdb]) if f1 != 1.0 else vdb[:, 0]
-    ph1 = np.array([np.interp(1.0, freqs, row) for row in phase]) if f1 != 1.0 else phase[:, 0]
-    k, t = _first_crossing(vdb)
-    rows = np.arange(vdb.shape[0])
-    kk = np.clip(k, 0, freqs.size - 2)
-    fu = freqs[kk] + t * (freqs[kk + 1] - freqs[kk])
-    ph_u = phase[rows, kk] + t * (phase[rows, kk + 1] - phase[rows, kk])
-    none = k < 0
-    return {"gain_db": at1,
-            "gbw_mhz": np.where(none, np.nan, fu / 1e6),
-            "pm_deg": np.where(none, np.nan, 180.0 + (ph_u - ph1))}
-
-
-def op_metrics(net: Network, op: OperatingPoint, circuit: Circuit) -> dict[str, np.ndarray]:
-    ctl = circuit.control
-    out: dict[str, np.ndarray] = {}
-    m = re.search(r"i\((\w+)\)", ctl, re.I)
-    if m:
-        b = None
-        for n, si in enumerate(net.vsrc):
-            if net.c.sources[si].name.lower() == m.group(1).lower():
-                b = n
-        if b is not None:
-            isup = np.abs(op.J[:, b])
-            out["isup_ua"] = isup * 1e6
-            mp = re.search(r"power_uw\s*=.*?v\((\w+)\)", ctl, re.I)
-            if mp:
-                out["power_uw"] = isup * net._v(op.V, node_named(net, mp.group(1))) * 1e6
-    mv = re.search(r"vout_v\s*=\s*v\((\w+)\)", ctl, re.I)
-    if mv:
-        out["vout_v"] = net._v(op.V, node_named(net, mv.group(1)))
-    return out
-
-
 def noise_metrics(net: Network, ss: SmallSignal, circuit: Circuit) -> dict[str, np.ndarray]:
     ppd, f1, f2 = circuit.sweep("noise")
-    node, source = circuit.noise_setup()
+    (node, ref), source = circuit.noise_setup()
     freqs = decade_grid(ppd, f1, f2)
-    S_out, gain = ss.noise(freqs, node_named(net, node), source, circuit.temp_c)
+    probe = (node_named(net, node), node_named(net, ref) if ref else None)
+    S_out, gain = ss.noise(freqs, probe, source, circuit.temp_c)
     S_in = S_out / np.maximum(np.abs(gain) ** 2, 1e-300)
     fspot = circuit.let("fspot", 1e3)
     idx = int(round(ppd * np.log10(fspot / f1)))
@@ -117,15 +71,16 @@ def noise_metrics(net: Network, ss: SmallSignal, circuit: Circuit) -> dict[str, 
 
 
 def measure(net: Network, op: OperatingPoint, circuit: Circuit, keys) -> dict[str, np.ndarray]:
-    """Every requested key this testbench reports, on the model."""
+    """Every requested key this testbench reports, on the model: an op or ac
+    testbench by running its own control code (:mod:`.control`), a noise one here."""
+    from . import control
+
     wanted = [k for k in circuit.reports if k in keys]
+    if not wanted:
+        return {}
+    if control.handles(circuit):
+        return control.run(net, op, circuit, wanted)
     out: dict[str, np.ndarray] = {}
-    if any(k in OP_KEYS for k in wanted):
-        out.update(op_metrics(net, op, circuit))
-    if any(k in AC_KEYS + NOISE_KEYS for k in wanted):
-        ss = SmallSignal(net, op)
-        if any(k in AC_KEYS for k in wanted) and circuit.sweep("ac"):
-            out.update(ac_metrics(net, ss, circuit))
-        if any(k in NOISE_KEYS for k in wanted) and circuit.sweep("noise"):
-            out.update(noise_metrics(net, ss, circuit))
+    if any(k in NOISE_KEYS for k in wanted) and circuit.sweep("noise"):
+        out.update(noise_metrics(net, SmallSignal(net, op), circuit))
     return {k: v for k, v in out.items() if k in wanted}

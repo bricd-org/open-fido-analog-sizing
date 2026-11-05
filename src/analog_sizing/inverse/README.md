@@ -68,6 +68,13 @@ did not calibrate (power, when only supply current was) gets 2 %. A spec on a
 metric no testbench reports is an error, except supply current and power, which
 the model derives from the bias testbench's own supply.
 
+A spec on a metric a testbench reports but `forward.metrics` does not model is
+**SPICE-only**: left out of the search, checked on every SPICE candidate, and
+never re-anchored (there is no margin the search could act on). This is how
+fdda-ina's CMRR and PSRR are handled — in a symmetric nominal simulation both
+are unbounded (SPICE prints its ~200 dB floor), so the model has nothing to
+predict until mismatch is modelled.
+
 **The design vector** ([search.py](search.py)). Each group's gm/ID (continuous),
 the index of its L among the lookup table's lengths (an integer — lengths are never
 interpolated), and each current (searched in log). The surrogate turns it into
@@ -160,6 +167,21 @@ the cheapest (58.4 µW) missed GBW in SPICE — the one-in-ten case a p90 margin
 allows — and the next passed: checking several distinct candidates is what made
 re-anchoring unnecessary.
 
+**FDDA** ([report](../../../projects/fdda-ina/results/inverse/report.md)) — the
+study's own specs, minimise power: **not all met, and the search says why.**
+3000 screened + 9840 optimised designs on the surrogate (~15 min) found none
+meeting every spec with its margin; the binding one is noise. The chosen design
+(the candidate SPICE put closest): 39.9 µW, gain 73.6 dB, GBW 2.31 MHz, area
+2238 µm², noise **357 nV/√Hz** against ≤ 250 (the study's drawn design: 777),
+phase margin 58.9° against ≥ 60. Over the whole search the lowest noise any
+realisable design reaches is ~320 nV/√Hz, at any power: at 1 kHz it is flicker
+noise, and the pair cannot grow long enough — L > 0.8 µm raises its VSG until
+the tail, at VCM = 0.9 V, loses its headroom. The study's own flow never
+enforced its noise spec. Reaching 250 needs a different design space (a lower
+input common mode, or a topology with more tail headroom), not more search.
+CMRR and PSRR were checked in SPICE only: ~210 dB, the symmetric circuit's
+numerical floor — they pass, and say nothing until mismatch is simulated.
+
 ## Limits, and what comes next
 
 - **One objective.** The search minimises one quantity; a Pareto front (power
@@ -170,7 +192,9 @@ re-anchoring unnecessary.
 - **The margin is the forward tolerance, a p90.** One candidate in ten can miss by
   up to it; checking several distinct candidates, and re-anchoring, covers that.
 - **Corners and mismatch** are not in the loop: sizing is at the typical corner and
-  nominal temperature in `conditions:`.
+  nominal temperature in `conditions:`. Specs that only mismatch makes meaningful
+  (CMRR, PSRR, offset) are checked in SPICE only, and a nominal SPICE run passes
+  them trivially — a Monte Carlo testbench is what would test them.
 
 ## References
 

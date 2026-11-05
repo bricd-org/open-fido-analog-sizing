@@ -56,17 +56,20 @@ def _specs_figure(doc, path):
         for t in s["designed_to"]:
             if t is not None:
                 ax.axvline(t, color=INK2, lw=1, ls=":")
-        ax.scatter([s["surrogate"]], [0], s=70, color=BLUE, marker="o", zorder=3, label="surrogate")
+        if s["surrogate"] is not None:
+            ax.scatter([s["surrogate"]], [0], s=70, color=BLUE, marker="o", zorder=3, label="surrogate")
         ax.scatter([s["spice"]], [0], s=70, color=INK, marker="D", zorder=4, label="SPICE")
         ax.set_yticks([])
         ax.set_ylim(-1, 1)
         ax.grid(axis="y", visible=False)
         ok = "✓" if s["met"] else "✗"
         ax.set_title(f"{s['metric']}  spec {('≥ ' + format(s['min'], 'g')) if s['min'] is not None else ''}"
-                     f"{(' ≤ ' + format(s['max'], 'g')) if s['max'] is not None else ''}  {ok}", fontsize=9)
+                     f"{(' ≤ ' + format(s['max'], 'g')) if s['max'] is not None else ''}  {ok}"
+                     + ("  (SPICE only)" if s.get("spice_only") else ""), fontsize=9)
     for ax in list(axes.flat)[len(specs):]:
         ax.axis("off")
-    h, lab = axes.flat[0].get_legend_handles_labels()
+    first = next(ax for ax, s in zip(axes.flat, specs) if s["surrogate"] is not None)
+    h, lab = first.get_legend_handles_labels()
     fig.legend(h, lab, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.0))
     fig.text(0.5, 0.005, "grey: outside the spec · solid: the spec · dotted: what the search designed to "
              "(spec + margin)", ha="center", va="bottom", fontsize=8, color=INK2)
@@ -82,7 +85,8 @@ def _tradeoffs(flow, problem, doc, path):
     if keep.size > 5000:
         keep = np.random.default_rng(0).choice(keep, 5000, replace=False)
     feasible = viol[keep] == 0
-    specs = [s for s in doc["specs"] if s["metric"] != flow.objective.what]   # not the objective against itself
+    specs = [s for s in doc["specs"] if s["metric"] != flow.objective.what   # not the objective against itself
+             and not s.get("spice_only")]                                 # nor what the search never saw
     if not specs:
         return
     nr, nc = _grid(len(specs))
@@ -175,6 +179,10 @@ def write_report(flow, problem, doc) -> None:
     w("## 1 · Specs\n")
     w("Each spec is designed to with a margin — the forward model's tolerance for that metric, "
       "widened by any SPICE miss along the way — so the surrogate's p90 error still lands inside it.\n")
+    blind = [s["metric"] for s in doc["specs"] if s.get("spice_only")]
+    if blind:
+        w(f"{', '.join(blind)}: not predicted by the forward model, so not searched — checked in SPICE "
+          "only (*surrogate* —).\n")
     w("| metric | spec | designed to | surrogate | SPICE | confirmed | met |\n| --- | --- | --- | ---: | ---: | ---: | --- |")
     for s in doc["specs"]:
         spec = " ".join(([f"≥ {s['min']:g}"] if s["min"] is not None else []) + ([f"≤ {s['max']:g}"] if s["max"] is not None else []))
@@ -188,8 +196,10 @@ def write_report(flow, problem, doc) -> None:
 
     w("## 2 · The design\n")
     w("| design variable | value |\n| --- | ---: |")
+    volts = set(problem.linear)
     for n, v in doc["design_point"].items():
-        w(f"| {n} | {v * 1e6:.4g} µA |" if not n.endswith((".gm_id", ".L")) else f"| {n} | {v:.4g} |")
+        w(f"| {n} | {v:.4g} {'V' if n in volts else ''} |" if (n.endswith((".gm_id", ".L")) or n in volts)
+          else f"| {n} | {v * 1e6:.4g} µA |")
     w("\n| instance | W [µm] | L [µm] | gm/ID [S/A] | ID [µA] | VDS − 2/(gm/ID) [V] |\n| --- | ---: | ---: | ---: | ---: | ---: |")
     for cell, p in doc["sizes"].items():
         if "W" in p:
@@ -225,7 +235,7 @@ def write_report(flow, problem, doc) -> None:
     w(f"| round | # | {obj['minimize']} (surrogate → SPICE) | " + " | ".join(names) + " |")
     w("| ---: | ---: | --- | " + " | ".join("---" for _ in names) + " |")
     for r in rows:
-        cells = [f"{float(r[f'surrogate.{m}']):.4g} → {float(r[f'spice.{m}']):.4g} "
+        cells = [f"{_fmt(float(r[f'surrogate.{m}']))} → {float(r[f'spice.{m}']):.4g} "
                  f"{'✓' if r[f'meets.{m}'] == 'True' else '✗'}" for m in names]
         w(f"| {r['round']} | {r['candidate']} | {float(r['objective_surrogate']):.4g} → "
           f"{float(r['objective_spice']):.4g} | " + " | ".join(cells) + " |")

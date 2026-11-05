@@ -63,6 +63,18 @@ def _annotate(ax, text: str, xy, xytext, **kwargs):
     )
 
 
+def _ac_output(run, ac):
+    """The AC output the testbench measures: ``v(out)``, or what its control
+    block reads -- ``vdb(x)``, ``v(a,b)`` or ``v(a) - v(b)`` (a differential output)."""
+    if "v(out)" in ac:
+        return ac["v(out)"]
+    from .forward.circuit import load_deck
+
+    node, ref = load_deck(run.deck).probe()
+    vec = ac[f"v({node.lower()})"]
+    return vec - ac[f"v({ref.lower()})"] if ref else vec
+
+
 # ----------------------------------------------------------------------
 # plotters
 # ----------------------------------------------------------------------
@@ -72,7 +84,7 @@ def plot_ac(run, measured: Mapping[str, float], title: str):
 
     ac = run.result.by_name("AC")
     freq = np.abs(np.real(ac["frequency"]))
-    vout = ac["v(out)"]
+    vout = _ac_output(run, ac)
     mag_db = 20 * np.log10(np.abs(vout))
     phase_deg = np.degrees(np.angle(vout))
 

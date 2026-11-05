@@ -57,8 +57,8 @@ lookup tables, shifted to each transistor's W`"]
 DC solve: widths, bias sources, node voltages`"]
         L2["`**level 2 · small signal** — smallsignal.py
 gm, gds, C, noise of every device → AC, noise`"]
-        L3["`**level 3 · metrics** — measure.py
-each testbench's own measurement`"]
+        L3["`**level 3 · metrics** — control.py, measure.py
+each testbench's own measurement code`"]
         L4["`**level 4 · calibration** — calibrate.py
 per-metric residual, refitted every pass`"]
         OUT["`**sizes + metrics**
@@ -80,12 +80,13 @@ W, L, bias values · gain, GBW, PM, ...`"]
 
 | Level | Module | What it does |
 | --- | --- | --- |
-| deck | [circuit.py](circuit.py) | Flattens a testbench deck — PDK transistors, V/I sources, R, C, L, the XSPICE `limit` servo — with every DUT element keeping its schematic name (`XM1` → `M1`). Also reads the deck's `.control` block: sweeps, probe node, `fspot`, MEAS keys |
+| deck | [circuit.py](circuit.py) | Flattens a testbench deck — PDK transistors, V/I sources, R, C, L, the XSPICE `limit` servo — with every DUT element keeping its schematic name (`XM1` → `M1`). Also reads the deck's `.control` block: sweeps, output probe (a node, or `v(OP) - v(ON)`), `fspot`, MEAS keys |
 | 0 · device | [lut.py](lut.py) | The tables (`lookup_tables/sky130_lookup/*.mat`, W = 5 µm). Current density as `exp` of a bilinear interpolation of log(ID/W) in (VGS, VSB), linear in VDS; every ratio trilinear. Lengths are never interpolated — a design's L is one of the table's own. Also reads each model card's flicker exponent `ef` from the PDK |
 | 0 · device, at its width | [characterize.py](characterize.py) | Tier 1 of the calibration, below: the measured VGS shift, gds factor and capacitance factors of every transistor at its own W, L, VDS and VSB |
-| 1 · bias | [dc.py](dc.py) | Newton on KCL with table currents, vectorised over design points. **Design mode**: unknowns are node voltages, one width per group and every solved bias source; equations add "the group's first transistor is at its gm/ID" and "each solved current is met". **Analysis mode**: widths and sources given (the drawn circuit, or a SPICE point) |
+| 1 · bias | [dc.py](dc.py) | Newton on KCL with table currents, vectorised over design points. **Design mode**: unknowns are node voltages, one width per group and every solved bias source; equations add "the group's first transistor is at its gm/ID", "each solved current is met" and "each pinned node is at its voltage". **Analysis mode**: widths and sources given (the drawn circuit, or a SPICE point). The Jacobian is stamped as SPICE stamps it — each transistor differentiated at its own terminals, all of one device type in one table read — so an iteration costs five table reads whatever the circuit's size |
 | 2 · small signal | [smallsignal.py](smallsignal.py) | At the operating point, every transistor's gm, gmb, gds, Cgs, Cgd, Cgb, Cdb, Csb and noise (Sth + Sfl/f^ef) from the tables; the rest of the deck stamped as SPICE would. One complex MNA solve per frequency for AC; one adjoint solve per frequency for noise |
-| 3 · metrics | [measure.py](measure.py) | Each MEAS key exactly as its testbench computes it — gain at 1 Hz, GBW at the 0 dB crossing interpolated linearly on the same `dec` grid, PM relative to the low-frequency phase, noise at `fspot` and integrated as a power law between points |
+| 3 · metrics | [control.py](control.py) | An `op` or `ac` testbench's own `.control` code — `let`, `meas ac ... find/when`, `echo MEAS` — run on the model's operating point and AC solution, interpolating as ngspice does. Any measurement a testbench writes is measured on the model the same way, with nothing to register |
+| 3 · metrics | [measure.py](measure.py) | A noise testbench: its sweep, output (a node or a differential pair), input source and `fspot` read from the deck; the density at `fspot` and the integral as a power law between points, as ngspice integrates |
 | 4 · calibration | [calibrate.py](calibrate.py) | Tier 2, below: the per-metric residual, and the `Surrogate` |
 | | [model.py](model.py) | `ForwardModel`: the levels in order, design and analysis mode, validity checks |
 | | [spice.py](spice.py) | The reference: the same decks at a point's sizes, run in parallel in the container, with every transistor's SPICE operating point probed |
@@ -98,9 +99,15 @@ Two details that matter more than they look:
   density 40 % low on the drawn 5T OTA. Read from the PDK, the model lands within
   0.02 % of SPICE.
 - **Validity.** A point is kept only if the DC solve converges, every transistor
-  has VDS ≥ 2/(gm/ID), every width is within 0.42–500 µm and every metric is
-  defined. The others are reported with the reason (`M5 not saturated`, ...) and
-  replaced by fresh draws.
+  has VDS ≥ 2/(gm/ID) (less `forward.saturation_margin`), every width is within
+  `forward.width_limits` (0.42–500 µm by default) and every metric is defined.
+  The others are reported with the reason and replaced by fresh draws. A DC
+  failure names the equation left unmet (`no DC solution: pcasc gm/ID`), and a
+  gm/ID above what the device reaches at that L is caught before the solve.
+- **gm/ID is not monotonic in VGS everywhere.** Under body bias, sky130's
+  `pfet_01v8` at L = 0.3 µm flattens near 17 S/A for VSG 0.85–1.0 V, and
+  Newton can stall on the wrong side of the plateau. Points that do not
+  converge are started again from shifted VGS (`RETRY_VGS`).
 
 ## Calibration
 
@@ -270,6 +277,20 @@ anyway. The flow detects this (the log's convergence failure, or a probed
 transistor whose SPICE current is far from the circuit's) and excludes those
 points; the testbench needs a `.nodeset` on its input to fix it at source.
 
+**The FDDA** (`fdda-ina`: 23 transistors, 20 design variables, a CMFB loop;
+the model measures three of its five testbenches) **converged at pass 1** —
+gain 0.28 dB, GBW 1.0 %, PM 0.74°, power 0.4 %, output common mode 2 mV,
+noise 2.0 % (p90 on fresh points):
+[projects/fdda-ina/results/forward/report.md](../../../projects/fdda-ina/results/forward/report.md).
+Here the bare tables are far off — 6.4 dB, 38 %, 6.4°, 101 % on noise —
+because the input pair is ~300 µm wide and the cascodes ~1 µm, both far from
+the tables' 5 µm; the width characterization alone brings them to 0.94 dB,
+1.5 %, 2.9° and 2.1 %. At the study's own sizes the model is within 0.49 dB,
+1.3 %, 0.5°, 0.01 %, 2 mV and 1.2 % of SPICE, every transistor's current
+within 4 %. What it took to get there is in the solver: a design space where a
+third of the points has no headroom for the tail, node-voltage design
+variables, and a stamped Jacobian (~40 ms a point, from ~1 s).
+
 ## Limits, and what comes next
 
 What each one would buy is visible in the report's per-pass tables and its
@@ -289,7 +310,14 @@ What each one would buy is visible in the report's per-pass tables and its
   Points the model rejects (VDS < 2/(gm/ID)) never reach SPICE.
 - **Supported elements** are those the shipped testbenches use. A new element kind
   (E, G, F, H sources, other XSPICE blocks) needs a stamp in `dc.py` and
-  `smallsignal.py`; a new MEAS key, a line in `measure.py`.
+  `smallsignal.py`; a new analysis kind (`tran`, `dc` sweeps, `.temp` loops)
+  needs a solver beside `op`/`ac`/`noise` — slew rate, settling and temperature
+  coefficients are out of reach until then.
+- **Mismatch.** The model, like a nominal SPICE run, is symmetric: CMRR, PSRR of
+  a fully differential output and offset come out unbounded (SPICE: its ~200 dB
+  floor). They need a mismatch analysis (Pelgrom σ per device, propagated through
+  the same small-signal network) before they can be modelled; until then the
+  inverse flow checks such specs in SPICE only.
 - **Design mode needs a well-posed bias.** Every solved current needs a source to
   solve, and every group's gm/ID needs a free width. A multi-stage amplifier whose
   output DC level the testbench leaves floating (open loop) has no unique

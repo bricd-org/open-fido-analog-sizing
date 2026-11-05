@@ -46,9 +46,14 @@ class Spec:
     kind: str             # "abs": margin in the metric's unit; "rel": a fraction
     margin: float         # abs: units; rel: fraction (0.03 = 3 %)
     unit_scale: float     # what one unit of violation is: the tolerance, or 1 %
+    #: True for a metric the forward model does not predict (a CMRR that only
+    #: mismatch makes finite, a transient): not searched, checked in SPICE only
+    spice_only: bool = False
 
     def target(self) -> tuple[float | None, float | None]:
         """The bounds the search must meet: the spec, moved inside by the margin."""
+        if self.spice_only:
+            return self.lo, self.hi
         if self.kind == "abs":
             return (None if self.lo is None else self.lo + self.margin,
                     None if self.hi is None else self.hi - self.margin)
@@ -132,8 +137,12 @@ class Problem:
             self.grids[f"{g.name}.L"] = grid
             self.names.append(f"{g.name}.L"); self.lo.append(0); self.hi.append(len(grid) - 1)
             self.integer.append(True)
+        self.linear = set()                      # bias voltages: searched linearly
         for c in self.space.currents:
-            self.names.append(c.name); self.lo.append(np.log(c.lo)); self.hi.append(np.log(c.hi))
+            lo, hi = (np.log(c.lo), np.log(c.hi)) if c.log else (c.lo, c.hi)
+            if not c.log:
+                self.linear.add(c.name)
+            self.names.append(c.name); self.lo.append(lo); self.hi.append(hi)
             self.integer.append(False)
         self.lo, self.hi = np.array(self.lo, float), np.array(self.hi, float)
         self.integer = np.array(self.integer)
@@ -151,7 +160,7 @@ class Problem:
             if name in self.grids:
                 grid = self.grids[name]
                 out[name] = grid[np.clip(np.rint(X[:, j]).astype(int), 0, len(grid) - 1)]
-            elif name.endswith(".gm_id"):
+            elif name.endswith(".gm_id") or name in self.linear:
                 out[name] = X[:, j]
             else:
                 out[name] = np.exp(X[:, j])
@@ -163,7 +172,7 @@ class Problem:
             v = np.asarray(points[name], float)
             if name in self.grids:
                 cols.append(np.abs(self.grids[name][None, :] - v[:, None]).argmin(axis=1).astype(float))
-            elif name.endswith(".gm_id"):
+            elif name.endswith(".gm_id") or name in self.linear:
                 cols.append(v)
             else:
                 cols.append(np.log(v))

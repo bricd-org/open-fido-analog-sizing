@@ -34,7 +34,7 @@ from ..fsutil import write_text
 from ..units import unit_for
 from ..workflow import PROJECT_FILE, Design
 from .calibrate import Surrogate
-from .model import Evaluation, DesignSpace, ForwardModel
+from .model import WIDTH_LIMITS, Evaluation, DesignSpace, ForwardModel
 from .spice import SpiceBatch
 
 ABSOLUTE = ("_db", "_deg", "_v")      # key suffixes whose error is absolute; the rest relative
@@ -130,7 +130,9 @@ class ForwardFlow:
         self.log(f"forward model: {self.design.name}  ({self.design.cell}, "
                  f"testbenches {', '.join(self.design.testbenches)})")
         self.log("  building: decks, flicker exponents, width characterization (one SPICE sweep per device type)")
-        model = ForwardModel.build(self.design, self.out / "model", self.space, self.metrics)
+        model = ForwardModel.build(self.design, self.out / "model", self.space, self.metrics,
+                                   sat_margin=float(self.cfg.get("saturation_margin", 0.0)),
+                                   width_limits=tuple(float(w) for w in self.cfg.get("width_limits", WIDTH_LIMITS)))
         if not self.metrics:
             self.metrics = model.metrics
             self.kinds = {m: metric_kind(m, None) for m in self.metrics}
@@ -139,7 +141,8 @@ class ForwardFlow:
         self.log(f"  flicker exponents from the PDK: {model.flicker}")
 
         batch = SpiceBatch(self.out / "model", self.out / "spice", f"{self.design.cell}_sized",
-                           model.decks, model.bias_tb, self.design.container)
+                           model.decks, model.bias_tb, self.design.container,
+                           testbenches=set(model.testbench_of.values()))   # what the model measures
         baseline = self._baseline(model, batch)
         surrogate = Surrogate(model, self.kinds)
 
@@ -239,12 +242,14 @@ class ForwardFlow:
                 continue
             for plot in read_raw(raw):
                 if "ac" in resp and plot.plotname.lower().startswith("ac"):
-                    node = f"v({model.decks[tb].probe_node().lower()})"
-                    if node in plot:
+                    a, b = model.decks[tb].probe()
+                    node, ref = f"v({a.lower()})", (f"v({b.lower()})" if b else None)
+                    if node in plot and (ref is None or ref in plot):
+                        h = np.asarray(plot[node]) - (np.asarray(plot[ref]) if ref else 0.0)
                         out["curves"]["ac"] = {"f": resp["ac"][0].tolist(),
                                                "model": [resp["ac"][1].real.tolist(), resp["ac"][1].imag.tolist()],
                                                "spice_f": np.real(plot["frequency"]).tolist(),
-                                               "spice": [np.real(plot[node]).tolist(), np.imag(plot[node]).tolist()]}
+                                               "spice": [np.real(h).tolist(), np.imag(h).tolist()]}
                 if "noise" in resp and "inoise_spectrum" in plot:
                     out["curves"]["noise"] = {"f": resp["noise"][0].tolist(), "model": resp["noise"][1].tolist(),
                                               "spice_f": np.real(plot["frequency"]).tolist(),

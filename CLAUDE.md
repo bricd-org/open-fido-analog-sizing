@@ -178,12 +178,20 @@ added to `cs_amp`. Bound the operating point when a circuit can run away.
 ### The forward model reads the decks SPICE runs
 
 - The model parses the testbench decks `Design.build_deck` writes (kept in
-  `results/forward/model/`) — never a hand-written netlist — and reproduces each
-  testbench's `.control` measurements in `forward/measure.py`. A new MEAS key
-  needs a line there; a new element kind needs a stamp in `dc.py` and
-  `smallsignal.py`.
-- Design variables are gm/ID-domain (`design:` in `project.yaml`). Widths and
-  bias sources are **solved**; nothing circuit-specific belongs in the code.
+  `results/forward/model/`) — never a hand-written netlist. An op/ac
+  testbench's `.control` code is *executed* on the model by `forward/control.py`
+  (`let`, `meas ac find/when`, `echo MEAS`), so a new measurement needs no code;
+  a noise testbench is measured in `forward/measure.py`. A new element kind
+  needs a stamp in `dc.py` and `smallsignal.py`; a new analysis kind (`tran`,
+  `dc` sweeps) a solver.
+- Design variables are gm/ID-domain (`design:` in `project.yaml`): per group a
+  gm/ID and L, bias currents (`device` + `solve`), voltages (`source`, or a
+  `node` such as `MN9.d` held by `solve`). Widths and bias sources are
+  **solved**; nothing circuit-specific belongs in the code.
+- `dc.py`'s Jacobian is stamped per transistor (finite differences at its own
+  terminals, the bulk by invariance, all devices of one type in one table read).
+  Keep the residual and Jacobian in step: a new equation or unknown needs both.
+  `5t-ota`'s analyze() numbers below must not move when the solver changes.
 - Lengths are always the lookup table's own; never interpolate across L.
 - The tables hold flicker noise at 1 Hz only; the exponent `ef` comes from the
   PDK model card (`lut.flicker_exponents`). sky130 nfet_01v8 is 0.84, not 1.
@@ -241,7 +249,10 @@ Xschem passes it through verbatim.
 ## Conventions
 
 - `projects/5t-ota/` is the worked example and the regression anchor;
-  `projects/cs-amp/` shows a single-ended stage biased by a testbench servo loop.
+  `projects/cs-amp/` shows a single-ended stage biased by a testbench servo loop;
+  `projects/fdda-ina/` is a 23-transistor fully differential FDDA + CMFB imported
+  from a netlist by `source/make_drawings.py` (via `analog_sizing.drawing`) —
+  differential testbenches, node-voltage design variables, SPICE-only CMRR/PSRR.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
 - Do not edit a project's `topology/` or `testbenches/` without being asked:

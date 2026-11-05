@@ -10,7 +10,8 @@
    space, then differential evolution from its best points, minimising the
    objective (``inverse.objective``, power by default).
 3. **Check in SPICE** the best few *distinct* designs, on the project's own
-   testbenches.
+   testbenches -- every spec, including those on metrics the forward model does
+   not predict (``spice_only``: searched blind, checked here).
 4. **Re-anchor if none passes**: every spec SPICE missed gets its margin widened
    by the shortfall SPICE measured, and the search continues from where it was
    -- a local output space mapping, at most ``max_rounds`` times.
@@ -32,6 +33,7 @@ from ..connector import TopologyConfig
 from ..fsutil import write_text
 from ..workflow import PROJECT_FILE, Design
 from ..forward.flow import load_surrogate, metric_kind
+from ..forward.model import DERIVED, EXACT
 from ..forward.spice import SpiceBatch, supply_probe
 from .search import Objective, Problem, Spec, distinct_best, optimise, screen
 
@@ -53,12 +55,22 @@ class InverseFlow:
         self.forward = json.loads(forward.read_text(encoding="utf-8"))
         self.surrogate = load_surrogate(project)
         self.objective = Objective(str((self.cfg.get("objective") or {}).get("minimize", "power_uw")))
-        needed = list(specs) + ([] if self.objective.what == "area" else [self.objective.what])
-        self.surrogate.model.require(needed)
-        self.specs = [self._spec(m, b) for m, b in specs.items()]
+        model = self.surrogate.model
+        if self.objective.what != "area":
+            model.require([self.objective.what])
+        # a spec on a metric the forward flow modelled (or the model derives) is
+        # searched; one only a testbench reports is checked in SPICE alone
+        reported = set().union(*(set(c.reports) for c in model.decks.values()))
+        modelled = set(model.metrics) | set(DERIVED)
+        for m in specs:
+            if m not in modelled and m not in reported:
+                raise ValueError(f"spec {m!r}: no testbench reports it, and the model cannot derive it")
+        model.require([m for m in specs if m in modelled])
+        self.specs = [self._spec(m, b, spice_only=m not in modelled) for m, b in specs.items()]
+        self.searched = [s for s in self.specs if not s.spice_only]
         self.out = self.design.results_dir / "inverse"
 
-    def _spec(self, metric: str, bound: dict) -> Spec:
+    def _spec(self, metric: str, bound: dict, spice_only: bool = False) -> Spec:
         tol = (self.forward.get("tolerance") or {}).get(metric)
         kind = tol["kind"] if tol else metric_kind(metric, None)
         setting = self.cfg.get("margin", "tolerance")
@@ -68,10 +80,13 @@ class InverseFlow:
             kind = "rel" if text.endswith("%") else "abs"
         elif tol:
             margin = tol["value"] / 100 if kind == "rel" else tol["value"]
+        elif metric in EXACT:                  # geometry: the model has no error to allow for
+            margin = 0.0
         else:
             margin = DEFAULT_MARGIN[kind]
         scale = tol["value"] if (tol and kind == "abs") else 1.0
-        return Spec(metric, bound.get("min"), bound.get("max"), kind, margin, scale)
+        return Spec(metric, bound.get("min"), bound.get("max"), kind, 0.0 if spice_only else margin,
+                    scale, spice_only)
 
     # ------------------------------------------------------------------
     def run(self, *, screen_n=None, generations=None, candidates=None, rounds=None, jobs=None) -> Path:
@@ -92,9 +107,10 @@ class InverseFlow:
         for sp in self.specs:
             lo, hi = sp.target()
             tgt = " and ".join(([f"≥ {lo:.4g}"] if lo is not None else []) + ([f"≤ {hi:.4g}"] if hi is not None else []))
-            self.log(f"  {sp.metric:16s} spec {sp.describe():14s} designed to {tgt}")
+            self.log(f"  {sp.metric:16s} spec {sp.describe():14s} "
+                     + ("not modelled -- checked in SPICE only" if sp.spice_only else f"designed to {tgt}"))
 
-        problem = Problem(self.surrogate, self.specs, self.objective)
+        problem = Problem(self.surrogate, self.searched, self.objective)
         X0, f0 = screen(problem, screen_n, seed, self.log)
         optimise(problem, X0, f0, generations, seed, self.log)
 
@@ -138,12 +154,17 @@ class InverseFlow:
             if not feasible:
                 self.log("  the surrogate finds no design that meets every spec with its margin -- "
                          "the specs may be out of this design space's reach")
-                chosen = (ev, 0, sp)
+                chosen = (ev, self._closest(ev, sp), sp)
                 break
             # re-anchor: widen each missed spec's margin by what SPICE fell short
+            # (a SPICE-only spec has no margin to widen: the search cannot see it)
             for s in self.specs:
                 y = sp.get(s.metric, np.full(len(ev), np.nan))
                 miss = s.violation(y, with_margin=False)
+                if s.spice_only:
+                    if np.any(miss > 0):
+                        self.log(f"  {s.metric}: missed in SPICE, and not modelled -- nothing to re-anchor")
+                    continue
                 if np.any(miss > 0):
                     worst = float(np.nanmax(miss[np.isfinite(miss)])) if np.isfinite(miss).any() else 0.0
                     step = worst * (s.unit_scale if s.kind == "abs" else 0.01) + (
@@ -152,13 +173,11 @@ class InverseFlow:
                     self.log(f"  re-anchor: {s.metric} margin += {step:.4g} "
                              f"({'units' if s.kind == 'abs' else 'fraction'}) -> {s.margin:.4g}")
             X_all, obj, _, valid, _, seen = problem.history.arrays()
-            viol = np.sum([s.violation(seen[s.metric]) for s in self.specs], axis=0)   # new margins
+            viol = np.sum([s.violation(seen[s.metric]) for s in self.searched], axis=0)   # new margins
             optimise(problem, X_all, problem.fvalue(obj, viol, valid), max(10, generations // 2),
                      seed + r + 1, self.log)
         else:                                  # no round passed: the closest SPICE came
-            miss = np.sum([np.nan_to_num(s.violation(sp.get(s.metric, np.full(len(ev), np.nan)),
-                                                     with_margin=False), nan=1e9) for s in self.specs], axis=0)
-            chosen = (ev, int(np.argmin(miss)), sp)
+            chosen = (ev, self._closest(ev, sp), sp)
 
         ev, i, sp = chosen
         final = self._confirm(ev, i)
@@ -171,12 +190,20 @@ class InverseFlow:
         return self.out / "design.json"
 
     # ------------------------------------------------------------------
+    def _closest(self, ev, sp) -> int:
+        """The candidate SPICE put nearest to meeting every spec: the least total
+        shortfall, in units of each spec's tolerance (or 1 %)."""
+        miss = np.sum([np.nan_to_num(s.violation(sp.get(s.metric, np.full(len(ev), np.nan)),
+                                                 with_margin=False), nan=1e9, posinf=1e9)
+                       for s in self.specs], axis=0)
+        return int(np.argmin(miss))
+
     def _record(self, r, i, ev, sp, obj_pred, obj_spice, per_spec, passes, problem) -> dict:
         row = {"round": r, "candidate": i, "passes": bool(passes[i]),
                "objective_surrogate": float(obj_pred[i]), "objective_spice": float(obj_spice[i])}
         row.update({n: float(v[i]) for n, v in ev.points.items()})
         for s in self.specs:
-            row[f"surrogate.{s.metric}"] = float(ev.metrics[s.metric][i])
+            row[f"surrogate.{s.metric}"] = float(ev.metrics[s.metric][i]) if s.metric in ev.metrics else float("nan")
             row[f"spice.{s.metric}"] = float(sp.get(s.metric, np.full(len(ev), np.nan))[i])
             row[f"meets.{s.metric}"] = bool(per_spec[s.metric][i])
         for cell, p in ev.sizes.items():
@@ -190,6 +217,9 @@ class InverseFlow:
         d.reset_sizes()
         d.set_sizes(ev.sizes_of(i))
         measured = d.measure(check=False)
+        if any(s.metric == "area_um2" for s in self.specs):    # geometry: no testbench reports it
+            measured["area_um2"] = float(sum(p["W"] * p["L"] for p in ev.sizes_of(i).values()
+                                             if "W" in p and "L" in p))
         sized = d.save(self.out / f"{d.cell}_sized.sch")
         plots = []
         try:
@@ -227,8 +257,8 @@ class InverseFlow:
                           "spice": float(sp.get(self.objective.what, [np.nan] * len(ev))[i])
                           if self.objective.what != "area" else None},
             "specs": [{"metric": s.metric, "min": s.lo, "max": s.hi, "kind": s.kind,
-                       "margin": s.margin, "designed_to": s.target(),
-                       "surrogate": float(ev.metrics[s.metric][i]),
+                       "margin": s.margin, "designed_to": s.target(), "spice_only": s.spice_only,
+                       "surrogate": float(ev.metrics[s.metric][i]) if s.metric in ev.metrics else None,
                        "spice": float(sp.get(s.metric, [np.nan] * len(ev))[i]),
                        "confirmed": final["measurements"].get(s.metric),
                        "met": bool(s.met(np.array([sp.get(s.metric, [np.nan] * len(ev))[i]]))[0])}

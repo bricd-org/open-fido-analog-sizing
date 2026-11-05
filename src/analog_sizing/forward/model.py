@@ -27,7 +27,7 @@ from .characterize import DeviceTables, characterize
 from .circuit import Circuit, load_deck
 from .dc import Binding, Network, OperatingPoint
 from .lut import flicker_exponents, table
-from .measure import KNOWN, measure
+from .measure import NOISE_KEYS, measure
 
 def compact(data: dict) -> dict:
     """The characterization at the precision it means: shifts to 1 uV, factors and
@@ -45,9 +45,12 @@ def compact(data: dict) -> dict:
 
 #: Metrics the model can derive from the bias testbench's DC solution -- the
 #: supply source's current -- when no testbench reports them.
-DERIVED = ("isup_ua", "power_uw")
+DERIVED = ("isup_ua", "power_uw", "area_um2")
+#: derived exactly, with no model error: a spec on one needs no margin
+EXACT = ("area_um2",)
 
 SAT_MARGIN = 0.0           # V of VDS above VDSsat ~ 2/(gm/ID), required of every transistor
+RETRY_VGS = (0.15, -0.1, 0.3)   # V added to every starting VGS, for points that did not converge
 WIDTH_LIMITS = (0.42, 500.0)
 
 
@@ -60,16 +63,25 @@ class Group:
     devices: list[str]
     gm_id: tuple[float, float]
     L: tuple[float, float]
+    #: member -> its width over the first member's, as an expression of the bias
+    #: variables (a mirror whose ratio must track the currents); default: as drawn
+    ratios: dict = field(default_factory=dict)
 
 
 @dataclass
 class Current:
+    """A bias variable: a current (searched in log) or, with ``log=False``, a
+    voltage (searched linearly) -- a bias source's value, or a node's voltage
+    held by solving a bias source (a cascode's gate, so that the transistor
+    under it sits at a chosen VDS)."""
     name: str
     lo: float
     hi: float
     device: str | None = None     # its |ID| is the current ...
-    solve: str | None = None      # ... delivered by solving this source's value
-    source: str | None = None     # or: this source's value is the current
+    solve: str | None = None      # ... delivered (or the node held) by solving this source's value
+    source: str | None = None     # or: this source's value is the variable
+    log: bool = True              # False: a voltage
+    node: str | None = None       # a voltage at this terminal, "<device>.<d|g|s|b>"
 
 
 @dataclass
@@ -84,7 +96,8 @@ class DesignSpace:
         from .circuit import spice_number
 
         groups = [Group(name, [str(d) for d in g["devices"]],
-                        tuple(float(x) for x in g["gm_id"]), tuple(float(x) for x in g["L"]))
+                        tuple(float(x) for x in g["gm_id"]), tuple(float(x) for x in g["L"]),
+                        {str(k): str(v) for k, v in (g.get("ratios") or {}).items()})
                   for name, g in (data.get("groups") or {}).items()]
         currents = []
         for name, c in (data.get("currents") or {}).items():
@@ -92,16 +105,33 @@ class DesignSpace:
             currents.append(Current(name, lo, hi, c.get("device"), c.get("solve"), c.get("source")))
             if not (c.get("source") or (c.get("device") and c.get("solve"))):
                 raise ValueError(f"current {name}: give either 'source:' or both 'device:' and 'solve:'")
+        for name, v in (data.get("voltages") or {}).items():   # bias or node voltages
+            lo, hi = (spice_number(str(x)) for x in v["range"])
+            if v.get("node"):
+                if not v.get("solve") or not re.fullmatch(r"\w+\.[dgsb]", str(v["node"])):
+                    raise ValueError(f"voltage {name}: a node is '<device>.<d|g|s|b>', held by 'solve: <source>'")
+                currents.append(Current(name, lo, hi, solve=v["solve"], log=False, node=str(v["node"])))
+            elif v.get("source"):
+                currents.append(Current(name, lo, hi, source=v["source"], log=False))
+            else:
+                raise ValueError(f"voltage {name}: give the 'source:' it sets, or a 'node:' and the 'solve:' holding it")
         if not groups:
             raise ValueError("design: needs at least one group of transistors")
         return cls(groups, currents)
 
     def to_yaml(self) -> dict:
-        return {"groups": {g.name: {"devices": g.devices, "gm_id": list(g.gm_id), "L": list(g.L)}
-                           for g in self.groups},
-                "currents": {c.name: {k: v for k, v in (("range", [c.lo, c.hi]), ("device", c.device),
-                                                         ("solve", c.solve), ("source", c.source)) if v}
-                             for c in self.currents}}
+        out = {"groups": {g.name: {"devices": g.devices, "gm_id": list(g.gm_id), "L": list(g.L),
+                                   **({"ratios": g.ratios} if g.ratios else {})}
+                          for g in self.groups},
+               "currents": {c.name: {k: v for k, v in (("range", [c.lo, c.hi]), ("device", c.device),
+                                                        ("solve", c.solve), ("source", c.source)) if v}
+                            for c in self.currents if c.log}}
+        volts = {c.name: {"range": [c.lo, c.hi],
+                          **({"node": c.node, "solve": c.solve} if c.node else {"source": c.source})}
+                 for c in self.currents if not c.log}
+        if volts:
+            out["voltages"] = volts
+        return out
 
     @property
     def names(self) -> list[str]:
@@ -127,7 +157,11 @@ class DesignSpace:
             logl = np.log(g.L[0]) + u[:, col] * (np.log(g.L[1]) - np.log(g.L[0])); col += 1
             out[f"{g.name}.L"] = grid[np.abs(np.log(grid)[None, :] - logl[:, None]).argmin(axis=1)]
         for c in self.currents:
-            out[c.name] = np.exp(np.log(c.lo) + u[:, col] * (np.log(c.hi) - np.log(c.lo))); col += 1
+            if c.log:
+                out[c.name] = np.exp(np.log(c.lo) + u[:, col] * (np.log(c.hi) - np.log(c.lo)))
+            else:
+                out[c.name] = c.lo + u[:, col] * (c.hi - c.lo)
+            col += 1
         return out
 
     def features(self, points: dict[str, np.ndarray]) -> np.ndarray:
@@ -135,7 +169,7 @@ class DesignSpace:
         log L, log I -- each the axis the physics is smooth along."""
         cols = [points[f"{g.name}.gm_id"] for g in self.groups]
         cols += [np.log(points[f"{g.name}.L"]) for g in self.groups]
-        cols += [np.log(points[c.name]) for c in self.currents]
+        cols += [np.log(points[c.name]) if c.log else points[c.name] for c in self.currents]
         return np.column_stack(cols)
 
 
@@ -170,16 +204,30 @@ class Evaluation:
         return {cell: {k: float(v[i]) for k, v in p.items()} for cell, p in self.sizes.items()}
 
 
+def _merge(op: OperatingPoint, retry: OperatingPoint, rows: np.ndarray) -> None:
+    """Take a retry's solution for the rows it converged on."""
+    ok = retry.converged
+    for name, value in vars(op).items():
+        new = getattr(retry, name)
+        if isinstance(value, np.ndarray):
+            value[rows[ok]] = new[ok]
+        elif isinstance(value, list) and value:
+            for j in np.flatnonzero(ok):
+                value[rows[j]] = new[j]
+
+
 # ----------------------------------------------------------------------
 # the model
 # ----------------------------------------------------------------------
 class ForwardModel:
     def __init__(self, decks: dict[str, Circuit], space: DesignSpace, metrics: list[str],
-                 flicker: dict[str, float], width_limits=WIDTH_LIMITS):
+                 flicker: dict[str, float], width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN):
         self.decks = decks
         self.space = space
         self.flicker = flicker
         self.width_limits = tuple(width_limits)
+        #: V of VDS a transistor needs above 2/(gm/ID) to count as saturated
+        self.sat_margin = float(sat_margin)
         self.nets = {tb: Network(c) for tb, c in decks.items()}
         for net in self.nets.values():
             net.flicker_exponent = np.array([flicker.get(m.model, 1.0) for m in net.mos])
@@ -196,7 +244,7 @@ class ForwardModel:
     # -- construction --------------------------------------------------
     @classmethod
     def build(cls, design, out_dir: Path, space: DesignSpace, metrics: list[str],
-              width_limits=WIDTH_LIMITS) -> "ForwardModel":
+              width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN) -> "ForwardModel":
         """Build the decks through the framework (at the drawn sizes) and keep
         them, so the model can be reloaded without the container."""
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -209,7 +257,7 @@ class ForwardModel:
             decks[tb] = load_deck(keep, dut_subckt=f"{design.cell}_sized")
         models = {m.model for c in decks.values() for m in c.mosfets}
         flicker = flicker_exponents(models, design.container)
-        model = cls(decks, space, metrics, flicker, width_limits)
+        model = cls(decks, space, metrics, flicker, width_limits, sat_margin)
         (out_dir / "model.json").write_text(json.dumps(model.describe(design.cell), indent=2),
                                             encoding="utf-8", newline="\n")
         # level 0 at every width: one SPICE sweep per device type, at every length
@@ -234,7 +282,7 @@ class ForwardModel:
                 "bias_testbench": self.bias_tb, "metrics": self.metrics,
                 "testbench_of": self.testbench_of, "design": self.space.to_yaml(),
                 "flicker_exponent": self.flicker, "width_limits_um": list(self.width_limits),
-                "saturation_margin_v": SAT_MARGIN}
+                "saturation_margin_v": self.sat_margin}
 
     @classmethod
     def load(cls, model_dir: Path) -> "ForwardModel":
@@ -242,21 +290,22 @@ class ForwardModel:
         decks = {tb: load_deck(model_dir / f"{tb}.spice", dut_subckt=info["dut_subckt"])
                  for tb in info["testbenches"]}
         model = cls(decks, DesignSpace.from_yaml(info["design"]), info["metrics"],
-                    info["flicker_exponent"], info["width_limits_um"])
+                    info["flicker_exponent"], info["width_limits_um"],
+                    info.get("saturation_margin_v", SAT_MARGIN))
         if (model_dir / "devices.json").is_file():
             model.use_devices(DeviceTables.load(model_dir / "devices.json"))
         return model
 
     def require(self, metrics) -> None:
         """Add metrics to what the model measures: each from the testbench that
-        reports it, or -- supply current and power -- derived from the bias
-        testbench's own supply source when none does."""
+        reports it, or derived when none does -- supply current and power from the
+        bias testbench's own supply source, gate area from the sizes."""
         reports = {tb: set(c.reports) for tb, c in self.decks.items()}
         for m in metrics:
             if m in self.metrics:
                 continue
             tb = next((tb for tb, r in reports.items() if m in r), None)
-            if tb is not None and m in KNOWN:
+            if tb is not None and (not self.decks[tb].sweep("noise") or m in NOISE_KEYS):
                 self.testbench_of[m] = tb
             elif m in DERIVED:
                 self.derived.append(m)
@@ -297,8 +346,14 @@ class ForwardModel:
         for g in self.space.groups:
             cols.append(np.log(ev.sizes[g.devices[0]]["W"]))
         for c in self.space.currents:
-            value = ev.devices[c.device]["id"] if c.device else np.abs(ev.sizes[c.source]["value"])
-            cols.append(np.log(np.maximum(value, 1e-15)))
+            if c.device:
+                value = ev.devices[c.device]["id"]
+            elif c.node:
+                dev, term = c.node.split(".")
+                value = ev.devices[dev][f"v_{term}"]
+            else:
+                value = np.abs(ev.sizes[c.source]["value"])
+            cols.append(np.log(np.maximum(value, 1e-15)) if c.log else value)
         return np.column_stack(cols)
 
     # -- evaluation ----------------------------------------------------
@@ -322,29 +377,60 @@ class ForwardModel:
         W, Li, srcv = self._base(net, N)
         vgs_guess = np.full(W.shape, 0.7)
         groups, gm_id = [], np.zeros((N, len(self.space.groups)))
+        unreachable = np.full(N, "", dtype=object)     # a gm/ID no VGS gives at that L
+        env = {c.name: points[c.name] for c in self.space.currents}
         for gi, g in enumerate(self.space.groups):
             ks = [mos[d] for d in g.devices]
-            ratios = np.array([net.mos[k].W / net.mos[ks[0]].W for k in ks])
+            ratios = np.column_stack([
+                np.broadcast_to(np.asarray(eval(g.ratios[d], {"__builtins__": {}}, env), float), (N,))  # noqa: S307
+                if d in g.ratios else np.full(N, net.mos[k].W / net.mos[ks[0]].W)
+                for d, k in zip(g.devices, ks)])
             groups.append((ks, ratios))
             gm_id[:, gi] = points[f"{g.name}.gm_id"]
             li = net.tables[ks[0]].length_index(points[f"{g.name}.L"])
-            guess = net.tables[ks[0]].vgs_for_gm_id(li, gm_id[:, gi], net.vmax / 3, 0.0)
+            t = net.tables[ks[0]]
+            guess = t.vgs_for_gm_id(li, gm_id[:, gi], net.vmax / 3, 0.0)
+            peak = t.gm_id(li[:, None], t.vgs[None, :], net.vmax / 3, 0.0).max(axis=1)
+            unreachable[(gm_id[:, gi] > peak) & (unreachable == "")] = g.name
             for k in ks:
                 Li[:, k] = li
                 vgs_guess[:, k] = guess
-        solved, targets = [], []
+        solved, targets, pinned, pins = [], [], [], []
         for c in self.space.currents:
             if c.source:
                 srcv[:, src[c.source]] = points[c.name]
+            elif c.node:
+                dev, term = c.node.split(".")
+                col = net.term[mos[dev], "dgsb".index(term)]
+                if col >= net.n:
+                    raise ValueError(f"voltage {c.name}: {c.node} is ground")
+                pinned.append((int(col), src[c.solve]))
+                pins.append(points[c.name])
             else:
                 solved.append((mos[c.device], src[c.solve]))
                 targets.append(points[c.name])
-        iscale = (np.exp(np.mean([np.log(points[c.name]) for c in self.space.currents], axis=0))
-                  if self.space.currents else np.full(N, 1e-5))
-        op = net.solve(Li=Li, W=W, src=srcv, binding=Binding(groups, solved), gm_id=gm_id,
-                       targets=np.column_stack(targets) if targets else np.zeros((N, 0)),
-                       iscale=iscale, vgs_guess=vgs_guess)
-        return self._complete(op, iscale, points)
+        logs = [np.log(points[c.name]) for c in self.space.currents if c.log]
+        iscale = np.exp(np.mean(logs, axis=0)) if logs else np.full(N, 1e-5)
+        targets = np.column_stack(targets) if targets else np.zeros((N, 0))
+        pins = np.column_stack(pins) if pins else np.zeros((N, 0))
+
+        def solve(rows, offset):
+            sub = lambda a: a[rows] if a.ndim else a              # noqa: E731
+            b = Binding([(ks, sub(r)) for ks, r in groups], solved, pinned=pinned)
+            return net.solve(Li=Li[rows], W=W[rows], src=srcv[rows], binding=b, gm_id=gm_id[rows],
+                             targets=targets[rows], pins=pins[rows], iscale=iscale[rows],
+                             vgs_guess=vgs_guess[rows] + offset)
+
+        op = solve(np.arange(N), 0.0)
+        # gm/ID is not monotonic in VGS everywhere (sky130's pfet flattens near
+        # 17 S/A under body bias), so Newton can stall on the wrong side of a
+        # plateau: start the points that did not converge again, from other VGS
+        for offset in RETRY_VGS:
+            again = np.flatnonzero(~op.converged)
+            if again.size == 0:
+                break
+            _merge(op, solve(again, offset), again)
+        return self._complete(op, iscale, points, unreachable)
 
     def evaluate_sizes(self, sizes: dict[str, dict[str, np.ndarray]]) -> "Evaluation":
         """Analysis mode: the circuit at given sizes (``{cell: {"W","L"} or {"value"}}``,
@@ -364,7 +450,7 @@ class ForwardModel:
         op = net.solve(Li=Li, W=W, src=srcv, iscale=iscale)
         return self._complete(op, iscale, {})
 
-    def _complete(self, op: OperatingPoint, iscale, points) -> "Evaluation":
+    def _complete(self, op: OperatingPoint, iscale, points, unreachable=None) -> "Evaluation":
         """Every other testbench, the measurements, and the validity checks."""
         net, mos, src = self._index(self.bias_tb)
         N = op.W.shape[0]
@@ -376,8 +462,8 @@ class ForwardModel:
         for cell, i in src.items():
             sizes[cell] = {"value": op.src[:, i]}
 
-        for tb in self.decks:                       # the same circuit on every other bench
-            if tb == self.bias_tb:
+        for tb in self.decks:                       # the same circuit on every bench a metric needs
+            if tb == self.bias_tb or tb not in self.testbench_of.values():
                 continue
             n2, mos2, src2 = self._index(tb)
             W2, L2, s2 = self._base(n2, N)
@@ -398,7 +484,9 @@ class ForwardModel:
             wanted = [m for m in self.metrics if self.testbench_of.get(m) == tb]
             if wanted:
                 metrics.update(measure(self.nets[tb], ops[tb], c, wanted))
-        if self.derived:                          # from the supply source's DC current
+        if "area_um2" in self.derived:            # the gate area, sum of W*L over the circuit
+            metrics["area_um2"] = np.sum([sizes[c]["W"] * sizes[c]["L"] for c in mos], axis=0)
+        if {"isup_ua", "power_uw"} & set(self.derived):   # from the supply source's DC current
             b, _, pos = self.supply
             isup = np.abs(op.J[:, b])
             if "isup_ua" in self.derived:
@@ -413,9 +501,11 @@ class ForwardModel:
             vgs = op.vgs[:, k] - net.shift(k, op.W[:, k], op.Li[:, k], op.vgs[:, k], op.vds[:, k], op.vsb[:, k])
             g = t.gm_id(op.Li[:, k], vgs, np.maximum(op.vds[:, k], 1e-9), op.vsb[:, k])
             margin = op.vds[:, k] - 2.0 / np.maximum(g, 1e-3)
-            margin_ok &= margin >= SAT_MARGIN
+            margin_ok &= margin >= self.sat_margin
             devices[cell] = {"gm_id": g, "id": op.ids[:, k], "vgs": op.vgs[:, k],
-                             "vds": op.vds[:, k], "vsb": op.vsb[:, k], "vds_margin": margin}
+                             "vds": op.vds[:, k], "vsb": op.vsb[:, k], "vds_margin": margin,
+                             **{f"v_{t}": net._v(op.V, x) for t, x in
+                                zip("dgsb", (net.mos[k].d, net.mos[k].g, net.mos[k].s, net.mos[k].b))}}
 
         W_all = np.column_stack([sizes[c]["W"] for c in mos])
         widths_ok = (W_all >= self.width_limits[0]).all(axis=1) & (W_all <= self.width_limits[1]).all(axis=1)
@@ -424,8 +514,12 @@ class ForwardModel:
         valid = converged & margin_ok & widths_ok & finite
         reason = []
         for i in range(N):
-            if not converged[i]:
-                reason.append("no DC solution")
+            if not converged[i] and unreachable is not None and unreachable[i]:
+                reason.append(f"{unreachable[i]} gm/ID above its peak at this L")
+            elif not op.converged[i]:
+                reason.append(f"no DC solution: {self._unmet(op.worst[i])}")
+            elif not converged[i]:
+                reason.append("no DC solution on a testbench")
             elif not widths_ok[i]:
                 reason.append("width out of range")
             elif not margin_ok[i]:
@@ -438,6 +532,19 @@ class ForwardModel:
         if not points:
             points = {}
         return Evaluation(points, metrics, sizes, devices, valid, reason, ops=ops)
+
+    def _unmet(self, worst: str) -> str:
+        """A design-mode equation's name, in the project's terms."""
+        kind, _, what = worst.partition(" ")
+        net = self.nets[self.bias_tb]
+        if kind == "gm/ID":
+            return f"{self.space.groups[int(what)].name} gm/ID"
+        if kind == "current":
+            cell = net.mos[int(what)].cell
+            return next((f"{c.name}" for c in self.space.currents if c.device == cell), f"{cell} current")
+        if kind == "pin":
+            return next((c.name for c in self.space.currents if c.node), worst)
+        return worst
 
     def analyze(self, sizes: dict[str, dict[str, float]] | None = None) -> dict[str, float]:
         """One circuit (default: as drawn), analysis mode -- the baseline check."""
@@ -462,14 +569,20 @@ class ForwardModel:
                                   for c, p in sizes.items()})
         out = {"metrics": {k: float(v[0]) for k, v in ev.metrics.items()},
                "devices": {c: {k: float(v[0]) for k, v in d.items()} for c, d in ev.devices.items()}}
+        gain_tb = self.testbench_of.get("gain_db")
         for tb, c in self.decks.items():
+            if tb not in ev.ops:
+                continue
             n = self.nets[tb]
-            if c.sweep("ac"):
+            if c.sweep("ac") and (gain_tb is None or tb == gain_tb):
                 f = decade_grid(*c.sweep("ac"))
-                out["ac"] = (f, SmallSignal(n, ev.ops[tb]).ac(f, node_named(n, c.probe_node()))[0])
+                node, ref = c.probe()
+                probe = (node_named(n, node), node_named(n, ref) if ref else None)
+                out["ac"] = (f, SmallSignal(n, ev.ops[tb]).ac(f, probe)[0])
             if c.sweep("noise"):
                 f = decade_grid(*c.sweep("noise"))
-                node, src = c.noise_setup()
-                S, g = SmallSignal(n, ev.ops[tb]).noise(f, node_named(n, node), src, c.temp_c)
+                (node, ref), src = c.noise_setup()
+                probe = (node_named(n, node), node_named(n, ref) if ref else None)
+                S, g = SmallSignal(n, ev.ops[tb]).noise(f, probe, src, c.temp_c)
                 out["noise"] = (f, np.sqrt(S[0] / np.abs(g[0]) ** 2))
         return out

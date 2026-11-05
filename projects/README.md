@@ -11,7 +11,8 @@ projects/<name>/
     topology/<cell>.sch       the circuit — drawn in Xschem
     topology/<cell>.sym       its symbol: the port list testbenches connect to
     testbenches/*.sch         the measurement setups this project uses
-    testbenches/dut_amp.sym   the placeholder they instantiate as the device under test
+    testbenches/dut_<kind>.sym  the placeholder they instantiate as the device under test
+    source/                   optional: where the circuit came from, and the script that drew it
     results/
         sim/                  asz run / plot: the sized copy, decks, logs, measurements
         forward/              asz forward: the calibrated surrogate and its report
@@ -22,6 +23,13 @@ projects/<name>/
 | --- | --- | --- |
 | [5t-ota](5t-ota/) | 5-transistor OTA: NMOS pair, PMOS mirror load, NMOS tail biased by V1 | `diso_amp_AC`, `_OP`, `_NOISE` |
 | [cs-amp](cs-amp/) | common-source stage: NMOS with an ideal current-source load | `siso_amp_AC` (closes a DC servo loop) |
+| [fdda-ina](fdda-ina/) | fully differential difference amplifier with CMFB — the core of an FDDA-based instrumentation amplifier; imported from [SkillSurf/os-ina-pso-smacd_2026](https://github.com/SkillSurf/os-ina-pso-smacd_2026) | `dido_fdda_AC`, `_OP`, `_NOISE`, `_CMRR`, `_PSRR` |
+
+> **fdda-ina is drawn by a script.** `source/make_drawings.py` turns the study's
+> final netlist (`source/fdda_cmfb.spice`) into `topology/fdda_cmfb.sch` and the
+> testbenches, with [`analog_sizing.drawing`](../src/analog_sizing/drawing.py).
+> Run once; the drawings are then ordinary user content. At the drawn sizes it
+> reproduces the study's own SPICE results (37.79 µW).
 
 > **Known issue — cs-amp's `siso_amp_AC`.** Its DC servo (an XSPICE limiter of gain
 > 10⁶ behind a 4 GΩ / 4 GF loop) does not converge in ngspice for about half the
@@ -92,13 +100,16 @@ differential-in, single-ended-out, an amplifier, AC analysis. `project.yaml`'s
 | voltage | V | `_v` | `vout_v` |
 | voltage noise density | nV/√Hz | `_nv_rthz` | `vnoise_nv_rthz` |
 
-**The forward model reads the same testbench.** It parses each deck's `.control`
-block — its `ac` / `noise` sweep, its probe node, `fspot`, the MEAS keys it echoes —
-and reproduces each measurement on the model, so model and SPICE are always
-measured identically. It knows `gain_db`, `gbw_mhz`, `pm_deg`, `isup_ua`,
-`power_uw`, `vout_v`, `vnoise_nv_rthz` and `vnoise_rms_uv_rms`; a new MEAS key
-works in SPICE at once, and in the model once
-[`measure.py`](../src/analog_sizing/forward/measure.py) learns it.
+**The forward model reads the same testbench.** An `op` or `ac` testbench's
+`.control` code — its `let` expressions, `meas` statements and `echo MEAS` lines —
+is *run* on the model by [`control.py`](../src/analog_sizing/forward/control.py),
+so a new measurement written there (a differential gain `v(OP) - v(ON)`, a CMRR
+across two DUT copies) works in the model with no framework change. It supports
+`v(a)`, `v(a,b)`, `vdb()`, `i(src)`, `db`, `mag`, `ph`, `cph`, `real`, `imag`,
+arithmetic, and `meas ac ... find ... at=` / `when ...=` / `find ... when ...=`.
+A noise testbench's sweep, output (`v(OP,ON)` for a differential one), input
+source and `fspot` are read from it and measured in
+[`measure.py`](../src/analog_sizing/forward/measure.py).
 
 Measurement gotchas worth knowing:
 
@@ -141,25 +152,37 @@ design point is:
 design:
   groups:                  # matched transistors: one gm/ID and one L per group
     pair: {devices: [M1, M2], gm_id: [10, 22], L: [0.15, 1.0]}
+    load: {devices: [M13, M5], gm_id: [11, 17], L: [1, 3],
+           ratios: {M5: "I_casc / (I_tail + I_casc)"}}   # a ratio that must follow the currents
   currents:                # what sets the operating current, one of:
     I_tail: {range: [5u, 100u], device: M5, solve: V1}   # M5's |ID|, delivered by solving V1
     I_bias: {range: [10u, 500u], source: I0}             # I0's value, set directly
+  voltages:                # optional, one of:
+    V_fold: {range: [0.2, 0.45], node: MN9.d, solve: V3} # MN9's drain voltage, held by solving V3
+    V_cas:  {range: [0.8, 1.3], source: V4}              # V4's value, set directly
 ```
 
 | key | meaning |
 | --- | --- |
 | `design.groups.<g>.devices` | the matched transistors. The **first** is the one placed at the group's gm/ID; the others keep their drawn width ratio to it |
+| `design.groups.<g>.ratios` | optional: a member's width over the first's, as an expression of the currents — for a mirror whose ratio must track them (the FDDA's CMFB load) |
 | `design.groups.<g>.gm_id` | gm/ID range, S/A |
 | `design.groups.<g>.L` | length range, µm. Lengths are always the lookup table's own (0.15–0.2 in 0.01 steps, 0.3–1 in 0.1, then 2 and 3) |
 | `design.currents.<c>.range` | the current's range, A (SPICE suffixes allowed) |
 | `design.currents.<c>.device` + `.solve` | the current is `device`'s drain current, delivered by solving the bias source `solve` |
 | `design.currents.<c>.source` | the current is that bias source's value, set directly |
+| `design.voltages.<v>.range` | the voltage's range, V (searched linearly) |
+| `design.voltages.<v>.node` + `.solve` | the voltage at a transistor terminal, `<device>.<d\|g\|s\|b>`, held there by solving the bias source `solve` — a cascode's gate, so the transistor under it sits at a chosen VDS |
+| `design.voltages.<v>.source` | the voltage is that bias source's value, set directly |
 
-Transistors in no group keep their drawn size. Widths, bias voltages and node
-voltages are never inputs — the model solves them. The ranges bound where the
-model is calibrated, so they should cover every design the inverse step may want;
-points the model cannot realise (no DC solution, a transistor out of saturation,
-a width outside 0.42–500 µm) are skipped and replaced.
+Transistors in no group keep their drawn size. Widths and every bias source not
+declared as a variable are never inputs — the model solves them. Prefer a
+**node** voltage to a gate voltage where a transistor's headroom matters: it
+fixes that VDS whatever the gm/IDs are, where a gate voltage leaves it to chance.
+The ranges bound where the model is calibrated, so they should cover every
+design the inverse step may want; points the model cannot realise (no DC
+solution, a transistor out of saturation, a width out of range) are skipped and
+replaced — keep that share small by centring ranges on what the circuit can do.
 
 `forward:` sets how the model is built and calibrated:
 
@@ -171,6 +194,8 @@ a width outside 0.42–500 µm) are skipped and replaced.
 | `forward.samples.per_pass` | fresh SPICE points in each later pass |
 | `forward.max_passes` | stop after this many passes if not converged |
 | `forward.seed` | makes the sampling repeatable |
+| `forward.saturation_margin` | V of VDS a transistor needs above 2/(gm/ID) to count as saturated (default 0; negative accepts the edge of triode, as a tail with little headroom by design needs) |
+| `forward.width_limits` | `[min, max]` widths a transistor may take, µm (default `[0.42, 500]`) |
 
 ### The inverse flow — `asz inverse`
 
@@ -186,4 +211,8 @@ a width outside 0.42–500 µm) are skipped and replaced.
 | `inverse.seed` | makes the search repeatable |
 
 Every spec metric must be one a testbench reports, or supply current / power,
-which the model derives from the bias testbench's supply source.
+which the model derives from the bias testbench's supply source, and gate area
+`area_um2` (Σ W·L, exact, so designed to with no margin). A spec on a
+metric `forward.metrics` does not list — a CMRR that only mismatch makes finite,
+say — is **checked in SPICE only**: the search cannot see it, so it is met or
+missed by the designs the other specs pick.

@@ -29,6 +29,7 @@ flows use it to simulate; neither knows anything about docker.
 | `rawfile.py` | ngspice `.raw` reader (binary/ASCII, real/complex) |
 | `xschem.py` | headless netlisting and GUI launch |
 | `fsutil.py` | host-side writes that retry through the bind mount |
+| `drawing.py` | writes Xschem schematics and symbols from code — for importing a netlist as a project (`projects/fdda-ina/source/make_drawings.py`) |
 | `cli.py` | the `asz` command line tool |
 
 How these fit together, and the full Python API:
@@ -41,9 +42,10 @@ How these fit together, and the full Python API:
 | `circuit.py` | deck | flattens a testbench deck; reads its `.control` measurements |
 | `lut.py` | 0 · device | the gm/ID lookup tables; the PDK's flicker exponents |
 | `characterize.py` | 0 · device | tier 1: each device type measured in SPICE at every W/L bin — VGS shift, gds and capacitance factors |
-| `dc.py` | 1 · bias | the DC operating point, in design mode (gm/ID → widths) or analysis mode |
+| `dc.py` | 1 · bias | the DC operating point, in design mode (gm/ID → widths) or analysis mode; Newton with a stamped Jacobian |
 | `smallsignal.py` | 2 · small signal | MNA of the linearised network: AC and noise |
-| `measure.py` | 3 · metrics | each testbench's measurements, reproduced on the model |
+| `control.py` | 3 · metrics | runs an op/ac testbench's own `.control` code (`let`, `meas`, `echo MEAS`) on the model |
+| `measure.py` | 3 · metrics | routes each testbench to `control.py`, or measures its noise analysis |
 | `calibrate.py` | 4 · calibration | tier 2: per-metric residuals chosen by cross-validation; the `Surrogate` |
 | `model.py` | | `ForwardModel` and `DesignSpace`: the levels in order |
 | `spice.py` | | the reference: the same decks at a point's sizes, in parallel |

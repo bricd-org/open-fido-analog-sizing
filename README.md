@@ -79,8 +79,8 @@ Method, references and results: [src/analog_sizing/forward/README.md](src/analog
 | Flow | State |
 | --- | --- |
 | Simulation framework (`asz run`, `asz plot`) | working; `asz run 5t-ota` is the regression anchor |
-| Forward flow (`asz forward`) | converges on both projects — 5T OTA at pass 4 (gain 0.28 dB, GBW 2.5 %, PM 0.76°, current 0.8 %, Vout 2 mV, noise 2.4 % p90 on fresh points); see each project's `results/forward/report.md` |
-| Inverse flow (`asz inverse`) | working on both projects: searches the surrogate, checks the best designs in SPICE, writes the sized schematic — see each project's `results/inverse/report.md` and [the method](src/analog_sizing/inverse/README.md) |
+| Forward flow (`asz forward`) | converges on all three projects — 5T OTA at pass 4 (gain 0.28 dB, GBW 2.5 %, PM 0.76°, current 0.8 %, Vout 2 mV, noise 2.4 % p90 on fresh points), the 23-transistor FDDA at pass 1 (gain 0.28 dB, GBW 1.0 %, PM 0.74°, power 0.4 %, noise 2.0 %); see each project's `results/forward/report.md` |
+| Inverse flow (`asz inverse`) | working on all three projects: searches the surrogate, checks the best designs in SPICE, writes the sized schematic — see each project's `results/inverse/report.md` and [the method](src/analog_sizing/inverse/README.md). The FDDA meets every spec but noise (357 against ≤ 250 nV/√Hz; the study's design: 777) and misses PM by 1.1°; its search shows ~320 nV/√Hz is this design space's floor |
 
 ## Quick start
 
@@ -118,6 +118,8 @@ projects/                  one folder per circuit — start here
         results/forward/   asz forward output: surrogate.json, report.md, plots/
         results/inverse/   asz inverse output: the sized schematic, design.json, report.md
     cs-amp/                common-source stage, same structure
+    fdda-ina/              FDDA + CMFB of an instrumentation amplifier (23 transistors),
+        source/            imported from a published study: its netlist, and the script that drew it
 src/
     analog_sizing/         the package: the simulation framework (host ↔ container)
         forward/           the forward flow — model, calibration, report
