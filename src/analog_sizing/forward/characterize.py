@@ -202,14 +202,15 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
 class DeviceTables:
     """The characterization of every device type, as the model's corrections:
     ``dvth(model, W, L, vgs, vds, vsb)`` (V) and ``factor(model, q, ...)`` for
-    q in :data:`FACTORS`."""
+    q in :data:`FACTORS`. Vectorised: each point's width cell is found once and
+    every (VGS, VDS, VSB) column is gathered in one indexed read."""
 
     def __init__(self, data: dict[str, dict]):
         self.data = data
         self._prep = {}
         for model, d in data.items():
             widths = np.concatenate([np.asarray(b) for b in d["bins"]])
-            order = np.argsort(1.0 / widths)          # np.interp needs rising x = 1/W
+            order = np.argsort(1.0 / widths)          # interpolation needs rising x = 1/W
             vgs = np.asarray(d["vgs"])
             arrays = {"dvth": np.asarray(d["dvth"]),
                       **{q: np.asarray(f) for q, f in d.get("factors", {}).items()}}
@@ -219,28 +220,26 @@ class DeviceTables:
                 vgs = vgs[:, ::-1]
                 arrays = {k: v[:, :, ::-1] for k, v in arrays.items()}
             self._prep[model] = dict(
-                lengths=np.asarray(d["lengths"]), x=1.0 / widths[order], order=order,
-                vgs=vgs, vds=np.asarray(d["vds"]), vsb=np.asarray(d["vsb"]), **arrays)
+                lengths=np.asarray(d["lengths"]), x=1.0 / widths[order], vgs=vgs,
+                vds=np.asarray(d["vds"]), vsb=np.asarray(d["vsb"]),
+                **{k: np.ascontiguousarray(v[:, order]) for k, v in arrays.items()})
 
     def _interp(self, model, which, W, L, vgs, vds, vsb):
         p = self._prep.get(model)
         W = np.asarray(W, float)
         if p is None or which not in p:
             return np.zeros_like(W) if which == "dvth" else np.ones_like(W)
-        arr, x, order = p[which], p["x"], p["order"]
-        L, vgs, vds, vsb = (np.broadcast_to(np.asarray(q, float), W.shape) for q in (L, vgs, vds, vsb))
-        a = np.abs(p["lengths"][:, None] - L.ravel()[None, :]).argmin(axis=0).reshape(W.shape)
-        xw = 1.0 / np.clip(W, 1.0 / x.max(), 1.0 / x.min())     # outside the grid: its end
-        out = np.empty(W.shape)
-        for ai in np.unique(a):
-            m = a == ai
-            # widths first, within bins; then trilinear in (VGS, VDS, VSB)
-            sub = arr[ai][order]                                 # (W, k, j, s)
-            kj = sub.reshape(sub.shape[0], -1)
-            per = np.stack([np.interp(xw[m], x, kj[:, c]) for c in range(kj.shape[1])], axis=-1)
-            per = per.reshape(-1, *sub.shape[1:])                # (n, k, j, s)
-            out[m] = _trilinear(per, p["vgs"][ai], vgs[m], p["vds"], vds[m], p["vsb"], vsb[m])
-        return out
+        shape = W.shape
+        W = W.ravel()
+        L, vgs, vds, vsb = (np.broadcast_to(np.asarray(q, float), shape).ravel()
+                            for q in (L, vgs, vds, vsb))
+        x, arr = p["x"], p[which]                                   # arr: (L, W, k, j, s)
+        a = np.abs(p["lengths"][:, None] - L[None, :]).argmin(axis=0)
+        xw = 1.0 / np.clip(W, 1.0 / x.max(), 1.0 / x.min())      # outside the grid: its end
+        i = np.clip(np.searchsorted(x, xw) - 1, 0, x.size - 2)
+        tw = np.clip((xw - x[i]) / (x[i + 1] - x[i]), 0.0, 1.0)[:, None, None, None]
+        per = arr[a, i] * (1.0 - tw) + arr[a, i + 1] * tw            # (n, k, j, s): width done
+        return _trilinear(per, p["vgs"][a], vgs, p["vds"], vds, p["vsb"], vsb).reshape(shape)
 
     def dvth(self, model, W, L, vgs, vds, vsb):
         return self._interp(model, "dvth", W, L, vgs, vds, vsb)
@@ -259,16 +258,24 @@ class DeviceTables:
 
 
 def _weights(grid, q):
-    """Index and weight of q between grid points, clamped at the ends. ``grid``
-    must rise."""
-    if grid.size == 1:
+    """Index and weight of q between the points of a rising grid, clamped at the
+    ends. ``grid`` is 1-D, or 2-D with one row per point of ``q``."""
+    grid = np.asarray(grid, float)
+    if grid.shape[-1] == 1:
         return np.zeros(q.shape, int), np.zeros(q.shape)
-    i = np.clip(np.searchsorted(grid, q) - 1, 0, grid.size - 2)
-    return i, np.clip((q - grid[i]) / (grid[i + 1] - grid[i]), 0.0, 1.0)
+    if grid.ndim == 1:
+        i = np.clip(np.searchsorted(grid, q) - 1, 0, grid.size - 2)
+        lo, hi = grid[i], grid[i + 1]
+    else:
+        i = np.clip((q[:, None] >= grid[:, 1:-1]).sum(axis=1), 0, grid.shape[1] - 2)
+        r = np.arange(q.size)
+        lo, hi = grid[r, i], grid[r, i + 1]
+    return i, np.clip((q - lo) / (hi - lo), 0.0, 1.0)
 
 
 def _trilinear(per, g1, q1, g2, q2, g3, q3):
-    """per: (n, len g1, len g2, len g3) values; interpolate each row at (q1, q2, q3)."""
+    """per: (n, len g1, len g2, len g3) values; interpolate each row at (q1, q2, q3).
+    g1 may be per row (n, len g1)."""
     r = np.arange(per.shape[0])
     i1, t1 = _weights(g1, q1)
     i2, t2 = _weights(g2, q2)
