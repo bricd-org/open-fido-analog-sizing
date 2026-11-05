@@ -475,7 +475,10 @@ class Container:
 
     def _as_container_dir(self, path: str | Path) -> str:
         s = str(path)
-        if s.startswith("/") and not Path(s).drive:
+        # On a POSIX host, host paths start with "/" too: one under the shared
+        # directory is a host path to translate, any other is a container path.
+        if (s.startswith("/") and not Path(s).drive
+                and not self.mount.contains(Path(s).resolve())):
             return s
         return self.to_container(path)
 
