@@ -54,6 +54,8 @@ specs in, sizes out: search the surrogate, not SPICE`"]
 
 ## The approach
 
+![The forward flow at a glance: end to end, inside the model, inside one pass](docs/figures/forward-workflow.png)
+
 **The forward model is built from the netlist, not written by hand.** It reads the
 same testbench decks SPICE simulates, replaces each transistor with the gm/ID
 lookup tables (Jespers & Murmann), and solves the circuit level by level:

@@ -312,6 +312,11 @@ Layout rules worth knowing before fighting the renderer:
   sets the diagram's width as much as the text does. The one diagram that puts
   three boxes in a row wraps at 200; the stacked ones can afford 300.
 
+The one figure that is not Mermaid is `docs/figures/forward-workflow.png` (and
+`.svg`), the forward flow at a glance for the READMEs, drawn by
+`python docs/figures/forward_workflow.py` in the same colour roles. Change the
+script, not the image.
+
 There is no renderer in this repo. Check a changed diagram by rendering it —
 mermaid from a CDN in a scratch HTML page is enough. Assert, rather than
 eyeball: no `foreignObject` in the output, every source label line present in

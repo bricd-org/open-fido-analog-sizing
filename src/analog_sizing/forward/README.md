@@ -7,6 +7,8 @@ It is the first half of Murmann's suggested design flow — *baselining*: find a
 model that describes the key metrics with reasonable accuracy, and calibrate it
 against SPICE — and the thing the inverse step (sizing for specs) will search.
 
+![The forward flow at a glance](../../../docs/figures/forward-workflow.png)
+
 - [What the model is](#what-the-model-is)
 - [Level by level](#level-by-level)
 - [Calibration](#calibration)
