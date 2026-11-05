@@ -2,7 +2,7 @@
   "design": "cs-amp",
   "source": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/cs-amp/topology/cs_amp.sch",
   "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/cs-amp/results/sim/cs_amp_sized.sch",
-  "written": "2026-11-05T08:55:03",
+  "written": "2026-11-05T09:26:47",
   "original_sizes": {
     "M1": {
       "W": "1",

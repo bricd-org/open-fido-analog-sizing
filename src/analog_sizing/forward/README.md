@@ -226,42 +226,49 @@ or optimise over it freely and check only its final answer in SPICE.
 ## Measured on the 5T OTA
 
 `asz forward 5t-ota`: 7 design variables, 40 + 4 × 24 = 136 SPICE points × 3
-testbenches, ~20 minutes. The full run, pass by pass, with every figure:
+testbenches, ~30 minutes. **Converged at pass 4**: every metric inside its
+tolerance on points the surrogate had never seen. The full run, pass by pass,
+with every figure:
 [projects/5t-ota/results/forward/report.md](../../../projects/5t-ota/results/forward/report.md).
 
 **The drawn circuit**, before any metric calibration (tables + width
-characterization), against SPICE: gain −0.07 dB, GBW +0.66 %, PM +0.19°, supply
-current +0.43 %, Vout −1 mV, noise +0.12 %.
+characterization), against SPICE: gain −0.01 dB, GBW +0.33 %, PM +0.19°, supply
+current −0.02 %, Vout −0.2 mV, noise +0.14 %.
 
 **Across the design space**, the 90th percentile of |error| on fresh points in the
 last pass — what each layer buys:
 
 | metric | bare tables | + width characterization | + metric calibration | tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| gain | 1.63 dB | 0.72 dB | **0.50 dB** | 0.5 dB |
-| GBW | 11.1 % | 5.7 % | **2.7 %** | 3 % |
-| phase margin | 1.78° | 1.82° | **0.72°** | 1° |
-| supply current | 13.7 % | 4.5 % | **3.6 %** | 3 % |
-| Vout | 50 mV | 10 mV | **8 mV** | 15 mV |
-| noise at 1 kHz | 7.2 % | 6.3 % | **3.3 %** | 3 % |
+| gain | 1.60 dB | 0.54 dB | **0.28 dB** | 0.5 dB |
+| GBW | 11.2 % | 6.7 % | **2.5 %** | 3 % |
+| phase margin | 1.78° | 1.90° | **0.76°** | 1° |
+| supply current | 13.8 % | 0.83 % | **0.83 %** | 3 % |
+| Vout | 50 mV | 2 mV | **2 mV** | 15 mV |
+| noise at 1 kHz | 7.1 % | 6.4 % | **2.4 %** | 3 % |
 
-Four of six metrics end inside tolerance; supply current and noise sit just
-outside, so the run reports *not converged* rather than pretending. The width
-characterization does most of the work on the DC-driven metrics (gain, current,
-Vout); the metric calibration on the dynamic ones (GBW, PM) and on noise —
-consistent with what tier 1 does not yet measure (transcapacitances, flicker
-noise per bin; see below).
+The width characterization does the DC-driven metrics on its own — supply
+current and Vout need no fitting at all; the metric calibration does the rest.
+What it still has to correct says where the physics is incomplete: noise (6.4 %
+before it — flicker noise is binned and not yet characterized) and phase margin
+(1.9° — the transcapacitances the tables cannot hold). See *Limits* below.
 
-On the cs-amp, the same flow found that **ngspice itself does not converge** at
-about half the design points: its testbench biases the stage with a high-gain
-servo loop, and from a zero initial input the ideal current-source load drives
-the output to tens of volts. ngspice then runs AC on that operating point and
-prints numbers anyway. The flow detects this (the log's convergence failure, or a
-probed transistor whose SPICE current is far from the circuit's) and excludes
-those points; the testbench needs a `.nodeset` on its input to fix it at source.
-On the points SPICE did solve, the cs-amp surrogate **converged at pass 3** —
-gain 0.20 dB, GBW 0.65 %, PM 0.98° (p90 on fresh points) — from 1.0 dB, 4.7 % and
-10.7° for the bare tables: [projects/cs-amp/results/forward/report.md](../../../projects/cs-amp/results/forward/report.md).
+Two bugs the reports made visible on the way, both fixed: the characterization
+once interpolated along a falling VGS axis (device currents 5 % off at SPICE's own
+bias, 12 % for short tails), and the diode load's VDS sat above the top of the
+VDS grid. The device-level check that found them — the characterized table's
+current at SPICE's own terminal voltages, per transistor — now reads 2–3 % p90.
+
+**The cs-amp** converged at pass 3 — gain 0.06 dB, GBW 0.66 %, PM 0.995° (p90 on
+fresh points), from 1.0 dB, 4.7 % and 10.7° for the bare tables:
+[projects/cs-amp/results/forward/report.md](../../../projects/cs-amp/results/forward/report.md).
+On the way the flow found that **ngspice itself does not converge** at about half
+its points: the testbench biases the stage with a high-gain servo loop, and from a
+zero initial input the ideal current-source load drives the output to tens of
+volts — after which ngspice runs AC on that operating point and prints numbers
+anyway. The flow detects this (the log's convergence failure, or a probed
+transistor whose SPICE current is far from the circuit's) and excludes those
+points; the testbench needs a `.nodeset` on its input to fix it at source.
 
 ## Limits, and what comes next
 

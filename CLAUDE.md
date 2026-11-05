@@ -49,8 +49,8 @@ There is **no test suite**. Verify with:
 3. `asz run cs-amp` and `asz plot <project>` for the second circuit and the
    plotting path.
 4. For the forward model: `ForwardModel.load("projects/5t-ota/results/forward/model").analyze()`
-   on the drawn 5T OTA (tables + width characterization) gives 38.28 dB,
-   17.77 MHz, 88.06°, 13.10 µA, 0.595 V, 859.8 nV/√Hz — within 0.7 % of SPICE.
+   on the drawn 5T OTA (tables + width characterization) gives 38.34 dB,
+   17.71 MHz, 88.06°, 13.04 µA, 0.596 V, 860.0 nV/√Hz — within 0.35 % of SPICE.
    With `use_devices(None)` (bare tables): 37.96 dB, 17.88 MHz, 88.09°, 13.21 µA,
    0.590 V, 858.9 nV/√Hz. If either drifts, a model level broke.
 5. `characterize()` refuses to finish if the shift at the table's own width

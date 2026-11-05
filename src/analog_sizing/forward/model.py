@@ -28,6 +28,20 @@ from .dc import Binding, Network, OperatingPoint
 from .lut import flicker_exponents, table
 from .measure import KNOWN, measure
 
+def compact(data: dict) -> dict:
+    """The characterization at the precision it means: shifts to 1 uV, factors and
+    the rest to 6 significant digits. Halves devices.json and changes no result."""
+    def walk(x, key=""):
+        if isinstance(x, dict):
+            return {k: walk(v, k) for k, v in x.items()}
+        if isinstance(x, list):
+            return [walk(v, key) for v in x]
+        if isinstance(x, float):
+            return round(x, 6) if key == "dvth" else float(f"{x:.6g}")
+        return x
+    return walk(data)
+
+
 SAT_MARGIN = 0.0           # V of VDS above VDSsat ~ 2/(gm/ID), required of every transistor
 WIDTH_LIMITS = (0.42, 500.0)
 
@@ -211,7 +225,7 @@ class ForwardModel:
         data = {name: characterize(name, sorted(ls), design.container, out_dir / "characterize",
                                    str(conditions.get("corner", "tt")), float(conditions.get("temp", 27)))
                 for name, ls in lengths.items()}
-        (out_dir / "devices.json").write_text(json.dumps(data), encoding="utf-8", newline="\n")
+        (out_dir / "devices.json").write_text(json.dumps(compact(data)), encoding="utf-8", newline="\n")
         model.use_devices(DeviceTables(data))
         return model
 

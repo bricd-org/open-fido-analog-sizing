@@ -79,7 +79,7 @@ Method, references and results: [src/analog_sizing/forward/README.md](src/analog
 | Flow | State |
 | --- | --- |
 | Simulation framework (`asz run`, `asz plot`) | working; `asz run 5t-ota` is the regression anchor |
-| Forward flow (`asz forward`) | working on both projects — see each project's `results/forward/report.md` |
+| Forward flow (`asz forward`) | converges on both projects — 5T OTA at pass 4 (gain 0.28 dB, GBW 2.5 %, PM 0.76°, current 0.8 %, Vout 2 mV, noise 2.4 % p90 on fresh points); see each project's `results/forward/report.md` |
 | Inverse flow | next step — [contract](src/analog_sizing/inverse/README.md) |
 
 ## Quick start

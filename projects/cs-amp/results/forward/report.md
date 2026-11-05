@@ -1,6 +1,6 @@
 # Forward model — cs-amp
 
-Generated 2026-11-05 09:08 by `asz forward cs-amp`. Topology `cs_amp`; testbenches `siso_amp_AC`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
+Generated 2026-11-05 09:28 by `asz forward cs-amp`. Topology `cs_amp`; testbenches `siso_amp_AC`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
 
 > **Converged at pass 3.** Every metric's 90th-percentile error on fresh points is inside its tolerance.
 
@@ -65,9 +65,9 @@ The model (tables + width characterization, no metric calibration) against SPICE
 
 | metric | model | SPICE | error |
 | --- | ---: | ---: | ---: |
-| gain_db | 18.74 | 9.079 | +9.665 dB |
-| gbw_mhz | 78.6 | 112.3 | -30.007 % |
-| pm_deg | 96.62 | 110.6 | -13.929 deg |
+| gain_db | 18.89 | 9.079 | +9.813 dB |
+| gbw_mhz | 78.62 | 112.3 | -29.992 % |
+| pm_deg | 96.51 | 110.6 | -14.042 deg |
 
 Every transistor's operating point, model against SPICE:
 
@@ -83,7 +83,7 @@ sky130's model cards are binned by W and L; the tables describe W = 5 µm only. 
 
 | device | grid (W × L × VGS × VDS × VSB) | VGS shift [mV] | gds factor | cgs factor | cgd factor | cdd factor |
 | --- | --- | --- | --- | --- | --- | --- |
-| nfet_01v8 | 22 × 14 × 3 × 3 × 2 | -35.1 … +65.5 | 0.75 … 1.70 | 0.81 … 1.02 | 0.84 … 1.44 | 0.86 … 1.22 |
+| nfet_01v8 | 22 × 14 × 3 × 7 × 2 | -42.7 … +68.1 | 0.69 … 1.79 | 0.79 … 1.04 | 0.82 … 1.44 | 0.82 … 1.22 |
 
 ![What the width characterization measured](plots/devices.png)
 
@@ -93,10 +93,10 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
 | pass | points | gain_db (dB) | gbw_mhz (%) | pm_deg (deg) |
 | --- | ---: | ---: | ---: | ---: |
-| 0 | 30 | **0.338**<br><sub>tables 0.761 · widths 0.338</sub> | **3.045** ✗<br><sub>tables 3.147 · widths 3.045</sub> | **3.824** ✗<br><sub>tables 3.790 · widths 3.824</sub> |
-| 1 | 15 | **0.091**<br><sub>tables 1.087 · widths 0.337</sub> | **2.453**<br><sub>tables 1.709 · widths 1.670</sub> | **1.071** ✗<br><sub>tables 3.377 · widths 3.402</sub> |
-| 2 | 15 | **0.127**<br><sub>tables 1.003 · widths 0.385</sub> | **2.511**<br><sub>tables 7.858 · widths 7.860</sub> | **7.004** ✗<br><sub>tables 12.003 · widths 12.011</sub> |
-| 3 | 15 | **0.199**<br><sub>tables 1.034 · widths 0.371</sub> | **0.649**<br><sub>tables 4.668 · widths 4.547</sub> | **0.981**<br><sub>tables 10.740 · widths 10.751</sub> |
+| 0 | 30 | **0.273**<br><sub>tables 0.761 · widths 0.273</sub> | **3.019** ✗<br><sub>tables 3.147 · widths 3.019</sub> | **3.824** ✗<br><sub>tables 3.790 · widths 3.824</sub> |
+| 1 | 15 | **0.118**<br><sub>tables 1.087 · widths 0.190</sub> | **2.479**<br><sub>tables 1.709 · widths 1.633</sub> | **1.068** ✗<br><sub>tables 3.377 · widths 3.404</sub> |
+| 2 | 15 | **0.168**<br><sub>tables 1.003 · widths 0.248</sub> | **2.532**<br><sub>tables 7.858 · widths 7.860</sub> | **7.003** ✗<br><sub>tables 12.003 · widths 12.020</sub> |
+| 3 | 15 | **0.063**<br><sub>tables 1.034 · widths 0.242</sub> | **0.661**<br><sub>tables 4.668 · widths 4.450</sub> | **0.995**<br><sub>tables 10.740 · widths 10.765</sub> |
 | tolerance | | 0.500 | 3.000 | 1.000 |
 
 ![Error on fresh points, pass by pass](plots/convergence.png)
@@ -109,18 +109,18 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 0.761 | 0.338 | **0.338** ✓ | -0.161 | 0.401 | 0.500 |
-   | gbw_mhz (%) | 3.147 | 3.045 | **3.045** ✗ | -0.032 | 10.561 | 3.000 |
-   | pm_deg (deg) | 3.790 | 3.824 | **3.824** ✗ | 1.680 | 8.358 | 1.000 |
+   | gain_db (dB) | 0.761 | 0.273 | **0.273** ✓ | -0.109 | 0.313 | 0.500 |
+   | gbw_mhz (%) | 3.147 | 3.019 | **3.019** ✗ | -0.022 | 10.563 | 3.000 |
+   | pm_deg (deg) | 3.790 | 3.824 | **3.824** ✗ | 1.677 | 8.364 | 1.000 |
 
 4. **Refit tier 2** on all 15 SPICE points so far — the form cross-validation chose: `gain_db` linear, `gbw_mhz` linear, `pm_deg` linear.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | m1.gm_id | m1.L | I_bias | worst metric | error |
    | ---: | ---: | ---: | ---: | --- | ---: |
-   | 22 | 17.8 | 0.6 | 221 µ | pm_deg | +8.358 deg |
-   | 18 | 9.97 | 0.7 | 405 µ | pm_deg | +4.323 deg |
-   | 9 | 5.45 | 0.19 | 169 µ | gbw_mhz | +10.561 % |
+   | 22 | 17.8 | 0.6 | 221 µ | pm_deg | +8.364 deg |
+   | 18 | 9.97 | 0.7 | 405 µ | pm_deg | +4.325 deg |
+   | 9 | 5.45 | 0.19 | 169 µ | gbw_mhz | +10.563 % |
 
 ![Pass 0: error distributions](plots/pass-0.png)
 
@@ -132,18 +132,18 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 1.087 | 0.337 | **0.091** ✓ | 0.004 | 0.103 | 0.500 |
-   | gbw_mhz (%) | 1.709 | 1.670 | **2.453** ✓ | -0.220 | 2.664 | 3.000 |
-   | pm_deg (deg) | 3.377 | 3.402 | **1.071** ✗ | -0.370 | 1.196 | 1.000 |
+   | gain_db (dB) | 1.087 | 0.190 | **0.118** ✓ | -0.002 | 0.126 | 0.500 |
+   | gbw_mhz (%) | 1.709 | 1.633 | **2.479** ✓ | -0.218 | 2.706 | 3.000 |
+   | pm_deg (deg) | 3.377 | 3.404 | **1.068** ✗ | -0.365 | 1.192 | 1.000 |
 
 4. **Refit tier 2** on all 20 SPICE points so far — the form cross-validation chose: `gain_db` linear, `gbw_mhz` linear, `pm_deg` linear.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | m1.gm_id | m1.L | I_bias | worst metric | error |
    | ---: | ---: | ---: | ---: | --- | ---: |
-   | 4 | 11.1 | 0.5 | 310 µ | pm_deg | -1.196 deg |
-   | 6 | 17.6 | 0.8 | 60.6 µ | gbw_mhz | +2.664 % |
-   | 14 | 10.3 | 0.6 | 219 µ | pm_deg | -0.883 deg |
+   | 4 | 11.1 | 0.5 | 310 µ | pm_deg | -1.192 deg |
+   | 6 | 17.6 | 0.8 | 60.6 µ | gbw_mhz | +2.706 % |
+   | 14 | 10.3 | 0.6 | 219 µ | pm_deg | -0.882 deg |
 
 ![Pass 1: error distributions](plots/pass-1.png)
 
@@ -155,18 +155,18 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 1.003 | 0.385 | **0.127** ✓ | 0.058 | 0.235 | 0.500 |
-   | gbw_mhz (%) | 7.858 | 7.860 | **2.511** ✓ | -0.110 | 3.689 | 3.000 |
-   | pm_deg (deg) | 12.003 | 12.011 | **7.004** ✗ | 2.829 | 13.004 | 1.000 |
+   | gain_db (dB) | 1.003 | 0.248 | **0.168** ✓ | 0.074 | 0.313 | 0.500 |
+   | gbw_mhz (%) | 7.858 | 7.860 | **2.532** ✓ | -0.089 | 3.508 | 3.000 |
+   | pm_deg (deg) | 12.003 | 12.020 | **7.003** ✗ | 2.833 | 13.025 | 1.000 |
 
-4. **Refit tier 2** on all 31 SPICE points so far — the form cross-validation chose: `gain_db` linear, `gbw_mhz` linear, `pm_deg` quadratic.
+4. **Refit tier 2** on all 31 SPICE points so far — the form cross-validation chose: `gain_db` quadratic, `gbw_mhz` linear, `pm_deg` quadratic.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | m1.gm_id | m1.L | I_bias | worst metric | error |
    | ---: | ---: | ---: | ---: | --- | ---: |
-   | 14 | 17.5 | 0.9 | 254 µ | pm_deg | +13.004 deg |
-   | 9 | 14.3 | 0.9 | 304 µ | pm_deg | +7.004 deg |
-   | 2 | 12.7 | 0.8 | 450 µ | pm_deg | +5.338 deg |
+   | 14 | 17.5 | 0.9 | 254 µ | pm_deg | +13.025 deg |
+   | 9 | 14.3 | 0.9 | 304 µ | pm_deg | +7.003 deg |
+   | 2 | 12.7 | 0.8 | 450 µ | pm_deg | +5.335 deg |
 
 ![Pass 2: error distributions](plots/pass-2.png)
 
@@ -178,18 +178,18 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 1.034 | 0.371 | **0.199** ✓ | 0.015 | 0.312 | 0.500 |
-   | gbw_mhz (%) | 4.668 | 4.547 | **0.649** ✓ | 0.033 | 0.680 | 3.000 |
-   | pm_deg (deg) | 10.740 | 10.751 | **0.981** ✓ | -0.154 | 1.215 | 1.000 |
+   | gain_db (dB) | 1.034 | 0.242 | **0.063** ✓ | 0.005 | 0.094 | 0.500 |
+   | gbw_mhz (%) | 4.668 | 4.450 | **0.661** ✓ | 0.052 | 0.669 | 3.000 |
+   | pm_deg (deg) | 10.740 | 10.765 | **0.995** ✓ | -0.155 | 1.220 | 1.000 |
 
-4. **Refit tier 2** on all 38 SPICE points so far — the form cross-validation chose: `gain_db` linear, `gbw_mhz` linear, `pm_deg` quadratic.
+4. **Refit tier 2** on all 38 SPICE points so far — the form cross-validation chose: `gain_db` quadratic, `gbw_mhz` linear, `pm_deg` quadratic.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | m1.gm_id | m1.L | I_bias | worst metric | error |
    | ---: | ---: | ---: | ---: | --- | ---: |
-   | 7 | 10.9 | 0.7 | 10.4 µ | pm_deg | -1.215 deg |
-   | 10 | 18.2 | 0.8 | 180 µ | pm_deg | +0.825 deg |
-   | 12 | 14.4 | 0.4 | 193 µ | pm_deg | -0.500 deg |
+   | 7 | 10.9 | 0.7 | 10.4 µ | pm_deg | -1.220 deg |
+   | 10 | 18.2 | 0.8 | 180 µ | pm_deg | +0.845 deg |
+   | 12 | 14.4 | 0.4 | 193 µ | pm_deg | -0.505 deg |
 
 ![Pass 3: error distributions](plots/pass-3.png)
 
@@ -199,9 +199,9 @@ Tier 2 as it stands after the last pass, and the final surrogate on every SPICE 
 
 | metric | correction | CV rms | mean | p90 | max | n |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| gain_db (dB) | linear | 0.1094 | -0.000 | 0.156 | 0.244 | 38 |
-| gbw_mhz (%) | linear | 0.0131 (ln) | 0.006 | 1.887 | 2.904 | 38 |
-| pm_deg (deg) | quadratic | 1.6903 | -0.000 | 1.389 | 3.564 | 38 |
+| gain_db (dB) | quadratic | 0.0998 | 0.000 | 0.066 | 0.193 | 38 |
+| gbw_mhz (%) | linear | 0.0130 (ln) | 0.006 | 1.877 | 2.767 | 38 |
+| pm_deg (deg) | quadratic | 1.6978 | -0.000 | 1.393 | 3.580 | 38 |
 
 ![The final surrogate against SPICE, beside the bare tables](plots/parity.png)
 
@@ -211,9 +211,9 @@ What tier 2 has to correct is the error of the width-characterized model (levels
 
 | metric | model error follows most | r | p90 before tier 2 | p90 after (last pass) | inside tolerance |
 | --- | --- | ---: | ---: | ---: | --- |
-| gain_db (dB) | M1.W | -0.82 | 0.371 | 0.199 | yes |
-| gbw_mhz (%) | M1.W | -0.84 | 4.547 | 0.649 | yes |
-| pm_deg (deg) | M1.W | +0.81 | 10.751 | 0.981 | yes |
+| gain_db (dB) | M1.W | -0.73 | 0.242 | 0.063 | yes |
+| gbw_mhz (%) | M1.W | -0.84 | 4.450 | 0.661 | yes |
+| pm_deg (deg) | M1.W | +0.81 | 10.765 | 0.995 | yes |
 
 ![What tier 2 corrects, against the variable it follows most](plots/residuals.png)
 
