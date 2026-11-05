@@ -15,12 +15,12 @@ Using SPARSE 1.3 as Direct Linear Solver
 Note: vin: has no value, DC 0 assumed
 
 No. of Data Rows : 401
-gain_db             =  9.07877e+00
-gbw_hz              =  1.12301e+08
+gain_db             =  4.48426e+01
+gbw_hz              =  1.00710e+08
 ph_dc               =  1.80000e+02
-ph_ugb              =  1.10553e+02
-MEAS gain_db 9.07877
-MEAS gbw_mhz 112.301
-MEAS pm_deg 110.553
+ph_ugb              =  8.48929e+01
+MEAS gain_db 44.8426
+MEAS gbw_mhz 100.71
+MEAS pm_deg 84.893
 binary raw file "/foss/designs/projects/cs-amp/results/sim/siso_amp_AC.raw"
 ngspice-47 done

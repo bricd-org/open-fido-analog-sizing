@@ -2,7 +2,7 @@
   "design": "cs-amp",
   "source": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/cs-amp/topology/cs_amp.sch",
   "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/cs-amp/results/sim/cs_amp_sized.sch",
-  "written": "2026-11-05T09:26:47",
+  "written": "2026-11-05T12:33:52",
   "original_sizes": {
     "M1": {
       "W": "1",
@@ -11,11 +11,19 @@
       "mult": "1"
     }
   },
-  "applied_sizes": {},
+  "applied_sizes": {
+    "M1": {
+      "W": "69.5533",
+      "L": "0.8"
+    },
+    "I0": {
+      "value": "3.25974e-05"
+    }
+  },
   "final_sizes": {
     "M1": {
-      "W": "1",
-      "L": "0.15",
+      "W": "69.5533",
+      "L": "0.8",
       "nf": "1",
       "mult": "1"
     }

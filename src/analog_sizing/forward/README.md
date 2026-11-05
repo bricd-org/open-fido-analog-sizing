@@ -5,7 +5,7 @@ model that takes a design point in the gm/ID domain and returns, in milliseconds
 the transistor sizes that realise it and the metrics SPICE would measure on them.
 It is the first half of Murmann's suggested design flow — *baselining*: find a
 model that describes the key metrics with reasonable accuracy, and calibrate it
-against SPICE — and the thing the inverse step (sizing for specs) will search.
+against SPICE — and the thing the inverse step ([sizing for specs](../inverse/README.md)) searches.
 
 ![The forward flow at a glance](../../../docs/figures/forward-workflow.png)
 
@@ -299,8 +299,8 @@ What each one would buy is visible in the report's per-pass tables and its
   closed-form expressions. Symbolic forms (dominant poles, A0 = gm/Σgds) can be
   derived from the same network for insight, or proposed by an LLM [5, 6] and
   checked against this model rather than against SPICE.
-- **Next: the inverse step** — specs in, sizes out — searching this surrogate and
-  verifying only the answer in SPICE.
+- **The inverse step** — specs in, sizes out — searches this surrogate and verifies
+  only its answers in SPICE: [../inverse/README.md](../inverse/README.md).
 
 ## References
 

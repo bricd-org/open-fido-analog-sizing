@@ -1,0 +1,209 @@
+{
+  "project": "5t-ota",
+  "topology": "ota_5t",
+  "objective": {
+    "minimize": "power_uw",
+    "surrogate": 21.322823317386494,
+    "spice": 21.3187
+  },
+  "specs": [
+    {
+      "metric": "gain_db",
+      "min": 30,
+      "max": null,
+      "kind": "abs",
+      "margin": 0.5,
+      "designed_to": [
+        30.5,
+        null
+      ],
+      "surrogate": 38.48123755535211,
+      "spice": 38.2094,
+      "confirmed": 38.2094,
+      "met": true
+    },
+    {
+      "metric": "gbw_mhz",
+      "min": 20,
+      "max": null,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        20.6,
+        null
+      ],
+      "surrogate": 20.632055615404603,
+      "spice": 20.3374,
+      "confirmed": 20.3374,
+      "met": true
+    },
+    {
+      "metric": "pm_deg",
+      "min": 60,
+      "max": null,
+      "kind": "abs",
+      "margin": 1.0,
+      "designed_to": [
+        61.0,
+        null
+      ],
+      "surrogate": 86.47118165157367,
+      "spice": 86.9613,
+      "confirmed": 86.9613,
+      "met": true
+    },
+    {
+      "metric": "power_uw",
+      "min": null,
+      "max": 1000,
+      "kind": "rel",
+      "margin": 0.02,
+      "designed_to": [
+        null,
+        980.0
+      ],
+      "surrogate": 21.322823317386494,
+      "spice": 21.3187,
+      "confirmed": 21.3187,
+      "met": true
+    },
+    {
+      "metric": "vnoise_nv_rthz",
+      "min": null,
+      "max": 400,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        null,
+        388.0
+      ],
+      "surrogate": 350.936930595159,
+      "spice": 357.919,
+      "confirmed": 357.919,
+      "met": true
+    }
+  ],
+  "design_point": {
+    "pair.gm_id": 21.973726917063633,
+    "load.gm_id": 11.96220170369592,
+    "tail.gm_id": 15.33550054718569,
+    "pair.L": 0.7,
+    "load.L": 0.5,
+    "tail.L": 0.7999999999999999,
+    "I_tail": 1.1846012954103606e-05
+  },
+  "sizes": {
+    "M3": {
+      "W": 4.351691214681375,
+      "L": 0.5
+    },
+    "M4": {
+      "W": 4.351691214681375,
+      "L": 0.5
+    },
+    "M1": {
+      "W": 23.933757661732667,
+      "L": 0.7
+    },
+    "M2": {
+      "W": 23.933757661732667,
+      "L": 0.7
+    },
+    "M5": {
+      "W": 7.044596800953849,
+      "L": 0.7999999999999999
+    },
+    "V1": {
+      "value": 0.6835908956635192
+    }
+  },
+  "devices": {
+    "M3": {
+      "gm_id": 11.962201703695914,
+      "id": 5.923006477051708e-06,
+      "vgs": 1.0850974186587186,
+      "vds": 1.0850974186587186,
+      "vsb": -0.0,
+      "vds_margin": 0.9179041168284988
+    },
+    "M4": {
+      "gm_id": 11.962201703695914,
+      "id": 5.923006477051708e-06,
+      "vgs": 1.0850974186587186,
+      "vds": 1.0850974186587194,
+      "vsb": -0.0,
+      "vds_margin": 0.9179041168284997
+    },
+    "M1": {
+      "gm_id": 21.973726917063626,
+      "id": 5.923006477052004e-06,
+      "vgs": 0.6365936520847337,
+      "vds": 0.4514962334260152,
+      "vsb": 0.2634063479152663,
+      "vds_margin": 0.36047844625005343
+    },
+    "M2": {
+      "gm_id": 21.973726917063626,
+      "id": 5.923006477052003e-06,
+      "vgs": 0.6365936520847337,
+      "vds": 0.4514962334260143,
+      "vsb": 0.2634063479152663,
+      "vds_margin": 0.36047844625005254
+    },
+    "M5": {
+      "gm_id": 15.335500547185688,
+      "id": 1.1846012954103596e-05,
+      "vgs": 0.6835908956635192,
+      "vds": 0.2634063479152663,
+      "vsb": 0.0,
+      "vds_margin": 0.1329899983578316
+    }
+  },
+  "search": {
+    "screen": 2000,
+    "optimise": 3444,
+    "realisable": 4218,
+    "feasible": 1381,
+    "seconds": 87.9
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "candidates": 4,
+      "feasible_on_surrogate": true,
+      "passed_in_spice": 4,
+      "margins": {
+        "gain_db": 0.5,
+        "gbw_mhz": 0.03,
+        "pm_deg": 1.0,
+        "power_uw": 0.02,
+        "vnoise_nv_rthz": 0.03
+      }
+    }
+  ],
+  "confirmed": {
+    "schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/5t-ota/results/inverse/ota_5t_sized.sch",
+    "measurements": {
+      "gain_db": 38.2094,
+      "gbw_mhz": 20.3374,
+      "pm_deg": 86.9613,
+      "isup_ua": 11.8437,
+      "power_uw": 21.3187,
+      "vout_v": 0.715014,
+      "vnoise_nv_rthz": 357.919,
+      "vnoise_rms_uv_rms": 900.637
+    },
+    "plots": [
+      "diso_amp_AC.png",
+      "diso_amp_NOISE.png"
+    ],
+    "specs_met": {
+      "gain_db": true,
+      "gbw_mhz": true,
+      "pm_deg": true,
+      "power_uw": true,
+      "vnoise_nv_rthz": true
+    }
+  },
+  "all_specs_met": true
+}

@@ -22,6 +22,7 @@ topology and its testbenches; everything after the drawing is headless:
   plot      simulate and write annotated measurement plots
   open      open a project's sized schematic in the GUI at the end
   forward   build the calibrated forward (analytical) model of a project
+  inverse   size a project for its specs on that model, confirmed in SPICE
 """
 
 from __future__ import annotations
@@ -304,6 +305,14 @@ def cmd_forward(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_inverse(args: argparse.Namespace) -> int:
+    from .inverse import InverseFlow
+
+    InverseFlow(args.design).run(screen_n=args.screen, generations=args.generations,
+                                 candidates=args.candidates, rounds=args.rounds, jobs=args.jobs)
+    return 0
+
+
 def cmd_open(args: argparse.Namespace) -> int:
     design = Design(args.design)
     target = design.open(source=args.source)
@@ -413,6 +422,16 @@ def build_parser() -> argparse.ArgumentParser:
     fw.add_argument("--report-only", action="store_true",
                     help="rebuild report.md and its figures from the saved results; no SPICE")
     fw.set_defaults(func=cmd_forward)
+
+    iv = sub.add_parser(
+        "inverse", help="size a project for its specs: search the forward model, confirm in SPICE")
+    iv.add_argument("design", metavar="project")
+    iv.add_argument("--screen", type=int, help="designs in the first, global look (default: project.yaml)")
+    iv.add_argument("--generations", type=int, help="differential-evolution generations")
+    iv.add_argument("--candidates", type=int, help="distinct designs checked in SPICE per round")
+    iv.add_argument("--rounds", type=int, help="most SPICE re-anchoring rounds")
+    iv.add_argument("--jobs", type=int, help="parallel ngspice runs (default: the container's CPUs)")
+    iv.set_defaults(func=cmd_inverse)
 
     op = sub.add_parser("open", help="open a design's sized schematic in the GUI")
     op.add_argument("design", metavar="project")

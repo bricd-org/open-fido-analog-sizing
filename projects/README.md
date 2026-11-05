@@ -15,7 +15,7 @@ projects/<name>/
     results/
         sim/                  asz run / plot: the sized copy, decks, logs, measurements
         forward/              asz forward: the calibrated surrogate and its report
-        inverse/              (next step) sized designs that meet the specs
+        inverse/              asz inverse: the sized schematic that meets the specs, and its report
 ```
 
 | Project | Circuit | Testbenches |
@@ -172,10 +172,18 @@ a width outside 0.42–500 µm) are skipped and replaced.
 | `forward.max_passes` | stop after this many passes if not converged |
 | `forward.seed` | makes the sampling repeatable |
 
-### The inverse flow — next step
+### The inverse flow — `asz inverse`
 
 | key | meaning |
 | --- | --- |
-| `specs.<metric>.min` / `.max` | what the sized circuit must achieve, in the metric's unit |
+| `specs.<metric>.min` / `.max` | what the sized circuit must achieve, in the metric's unit. `asz run` checks a simulated circuit against them; `asz inverse` sizes for them |
+| `inverse.objective.minimize` | what the search minimises among designs meeting every spec: a metric (default `power_uw`) or `area` (Σ W·L) |
+| `inverse.margin` | how far inside each spec to design: `tolerance` (the forward flow's, default), or per metric — a number in its unit or `"x%"` |
+| `inverse.screen` | surrogate designs in the first, global look over the design space |
+| `inverse.generations` | differential-evolution generations after the screen |
+| `inverse.candidates` | best distinct designs checked in SPICE per round |
+| `inverse.max_rounds` | most rounds that widen a missed spec's margin by SPICE's shortfall and search again |
+| `inverse.seed` | makes the search repeatable |
 
-`asz run` already checks the simulated circuit against them.
+Every spec metric must be one a testbench reports, or supply current / power,
+which the model derives from the bias testbench's supply source.

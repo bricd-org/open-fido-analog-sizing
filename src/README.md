@@ -4,7 +4,7 @@
 | --- | --- |
 | [`analog_sizing/`](analog_sizing/) | the package, installed editable into the `gmid` conda env |
 | [`analog_sizing/forward/`](analog_sizing/forward/README.md) | the forward flow: the gm/ID-domain model and its calibration against SPICE |
-| [`analog_sizing/inverse/`](analog_sizing/inverse/README.md) | the inverse flow (next step): specs in, sizes out |
+| [`analog_sizing/inverse/`](analog_sizing/inverse/README.md) | the inverse flow: specs in, sizes out, on the forward model, confirmed in SPICE |
 | [`wrappers/`](wrappers/README.md) | shell wrappers for environment setup and the `asz` CLI |
 
 Editing anything here needs no reinstall; changing `pyproject.toml` dependencies
@@ -50,3 +50,13 @@ How these fit together, and the full Python API:
 | `flow.py`, `report.py` | | the calibration loop and its report |
 
 The method and its references: [analog_sizing/forward/README.md](analog_sizing/forward/README.md).
+
+## `analog_sizing/inverse/` — sizing for specs
+
+| Module | Purpose |
+| --- | --- |
+| `search.py` | the design vector, the score (objective + spec violations past their margins), the screen, differential evolution, distinct candidates |
+| `flow.py` | specs and margins, the SPICE check, re-anchoring, the framework confirmation, `design.json` |
+| `report.py` | the report and its figures |
+
+The method: [analog_sizing/inverse/README.md](analog_sizing/inverse/README.md).

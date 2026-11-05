@@ -17,6 +17,7 @@ and each testbench's own measurements.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -41,6 +42,10 @@ def compact(data: dict) -> dict:
         return x
     return walk(data)
 
+
+#: Metrics the model can derive from the bias testbench's DC solution -- the
+#: supply source's current -- when no testbench reports them.
+DERIVED = ("isup_ua", "power_uw")
 
 SAT_MARGIN = 0.0           # V of VDS above VDSsat ~ 2/(gm/ID), required of every transistor
 WIDTH_LIMITS = (0.42, 500.0)
@@ -173,22 +178,17 @@ class ForwardModel:
                  flicker: dict[str, float], width_limits=WIDTH_LIMITS):
         self.decks = decks
         self.space = space
-        self.metrics = [m for m in metrics if m in KNOWN]
         self.flicker = flicker
         self.width_limits = tuple(width_limits)
         self.nets = {tb: Network(c) for tb, c in decks.items()}
         for net in self.nets.values():
             net.flicker_exponent = np.array([flicker.get(m.model, 1.0) for m in net.mos])
         reports = {tb: set(c.reports) for tb, c in decks.items()}
-        self.testbench_of = {m: next(tb for tb, r in reports.items() if m in r)
-                             for m in self.metrics if any(m in r for r in reports.values())}
-        missing = [m for m in metrics if m not in self.testbench_of]
-        if missing:
-            raise ValueError(f"no testbench reports {missing} (they report "
-                             f"{sorted(set().union(*reports.values()))})")
         # design mode runs on the testbench that reports the operating point
         self.bias_tb = next((tb for tb, r in reports.items() if "isup_ua" in r or "vout_v" in r),
                             next(iter(decks)))
+        self.metrics, self.testbench_of, self.derived = [], {}, []
+        self.require(metrics)
         self.cells = [m.cell for m in decks[self.bias_tb].mosfets if m.cell]
         self.devices = None
         self.models = {m.cell: m.model for m in decks[self.bias_tb].mosfets if m.cell}
@@ -246,6 +246,36 @@ class ForwardModel:
         if (model_dir / "devices.json").is_file():
             model.use_devices(DeviceTables.load(model_dir / "devices.json"))
         return model
+
+    def require(self, metrics) -> None:
+        """Add metrics to what the model measures: each from the testbench that
+        reports it, or -- supply current and power -- derived from the bias
+        testbench's own supply source when none does."""
+        reports = {tb: set(c.reports) for tb, c in self.decks.items()}
+        for m in metrics:
+            if m in self.metrics:
+                continue
+            tb = next((tb for tb, r in reports.items() if m in r), None)
+            if tb is not None and m in KNOWN:
+                self.testbench_of[m] = tb
+            elif m in DERIVED:
+                self.derived.append(m)
+            else:
+                raise ValueError(f"no testbench reports {m!r}, and the model cannot derive it "
+                                 f"(testbenches report {sorted(set().union(*reports.values()))})")
+            self.metrics.append(m)
+
+    @property
+    def supply(self) -> tuple[int, str, str]:
+        """The bias testbench's supply: (branch index, source name, positive node) --
+        the source its control block measures, else the highest-voltage one."""
+        net, c = self.nets[self.bias_tb], self.decks[self.bias_tb]
+        names = [c.sources[si].name.lower() for si in net.vsrc]
+        m = re.search(r"i\((\w+)\)", c.control, re.I)
+        b = names.index(m.group(1).lower()) if m and m.group(1).lower() in names else int(
+            np.argmax([abs(c.sources[si].dc) for si in net.vsrc]))
+        s = c.sources[net.vsrc[b]]
+        return b, s.name, s.pos
 
     # -- level 0 refinement --------------------------------------------
     def use_devices(self, tables) -> None:
@@ -368,6 +398,13 @@ class ForwardModel:
             wanted = [m for m in self.metrics if self.testbench_of.get(m) == tb]
             if wanted:
                 metrics.update(measure(self.nets[tb], ops[tb], c, wanted))
+        if self.derived:                          # from the supply source's DC current
+            b, _, pos = self.supply
+            isup = np.abs(op.J[:, b])
+            if "isup_ua" in self.derived:
+                metrics["isup_ua"] = isup * 1e6
+            if "power_uw" in self.derived:
+                metrics["power_uw"] = isup * net._v(op.V, pos) * 1e6
 
         devices: dict[str, dict[str, np.ndarray]] = {}
         margin_ok = np.ones(N, dtype=bool)

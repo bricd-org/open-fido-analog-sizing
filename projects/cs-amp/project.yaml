@@ -55,9 +55,21 @@ forward:
   seed: 1
 
 # ---------------------------------------------------------------------------
-# Inverse flow (next step): what the sized circuit must achieve
+# What the sized circuit must achieve -- checked by asz run, sized for by asz inverse
 # ---------------------------------------------------------------------------
 specs:
   gain_db: {min: 30}
   gbw_mhz: {min: 100}
   power_uw: {max: 360}
+
+# ---------------------------------------------------------------------------
+# Inverse flow: specs in, sizes out (asz inverse) -- needs asz forward first
+# ---------------------------------------------------------------------------
+inverse:
+  objective: {minimize: power_uw}   # a metric, or area (the sum of W*L)
+  margin: tolerance                 # design inside each spec by the forward tolerance
+  screen: 2000                      # surrogate designs in the first, global look
+  generations: 40                   # differential-evolution generations after it
+  candidates: 4                     # best distinct designs checked in SPICE per round
+  max_rounds: 3                     # re-search with SPICE's shortfall as margin, at most
+  seed: 1

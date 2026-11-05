@@ -39,10 +39,23 @@ def _device_line(name, nodes, model, L, W) -> str:
             f"pd={perim:.6g} ps={perim:.6g} nrd={sq:.6g} nrs={sq:.6g} sa=0 sb=0 sd=0 mult=1 m=1")
 
 
+def supply_probe(source: str, node: str, metrics) -> list[str]:
+    """Control lines that report the supply's DC current and power as MEAS keys,
+    for a testbench that does not measure them itself."""
+    lines = ["  op", f"  let probe_isup = abs(i({source}))"]
+    if "isup_ua" in metrics:
+        lines += ["  let probe_isup_ua = probe_isup * 1e6", "  echo MEAS isup_ua $&probe_isup_ua"]
+    if "power_uw" in metrics:
+        lines += [f"  let probe_power_uw = probe_isup * v({node}) * 1e6",
+                  "  echo MEAS power_uw $&probe_power_uw"]
+    return lines
+
+
 def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
-                 probes: list[tuple[str, str, str]] = ()) -> str:
+                 probes: list[tuple[str, str, str]] = (), inject: list[str] = ()) -> str:
     """The deck with the DUT's devices and bias sources at ``sizes``, no raw
-    file written, and optional ``MEAS dev_<cell>_<param>`` probes."""
+    file written, optional ``MEAS dev_<cell>_<param>`` probes, and ``inject``
+    lines run first in its control block."""
     lines = text.splitlines()
     joined: list[str] = []
     for line in lines:                       # join continuations, so a device is one line
@@ -70,6 +83,10 @@ def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
                     line = f"{name} {tok[1]} {tok[2]} {s['value']:.9g}"
         if low == "write" or low.startswith("write ") or low == "set appendwrite":
             continue
+        if inject and low == ".control":
+            out.append(line)
+            out.extend(inject)
+            continue
         if probes and low.startswith("quit"):
             for cell, flat, model in probes:
                 for p in PROBES:
@@ -93,6 +110,8 @@ class SpiceBatch:
         self.container = container or Container()
         self.texts = {tb: (model_dir / f"{tb}.spice").read_text(encoding="utf-8") for tb in decks}
         self.probes = [(m.cell, m.name, m.model) for m in decks[bias_tb].mosfets if m.cell]
+        #: control lines to run first in a testbench (e.g. a supply probe), per testbench
+        self.inject: dict[str, list[str]] = {}
 
     def run(self, ev: Evaluation, label: str, jobs: int | None = None) -> dict[str, np.ndarray]:
         """Every testbench at every point of ``ev``. Returns ``{key: (N,)}`` with
@@ -110,8 +129,9 @@ class SpiceBatch:
             sizes = ev.sizes_of(i)
             for tb, text in self.texts.items():
                 probes = self.probes if tb == self.bias_tb else ()
-                (point / f"{tb}.spice").write_text(rewrite_deck(text, self.dut, sizes, probes),
-                                                   encoding="utf-8", newline="\n")
+                (point / f"{tb}.spice").write_text(
+                    rewrite_deck(text, self.dut, sizes, probes, self.inject.get(tb, ())),
+                    encoding="utf-8", newline="\n")
         c = self.container
         if jobs is None:
             res = c.run_script("nproc", check=False)

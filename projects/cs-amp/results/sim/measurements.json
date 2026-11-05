@@ -9,9 +9,9 @@
   },
   "measurements": {
     "siso_amp_AC": {
-      "gain_db": 9.07877,
-      "gbw_mhz": 112.301,
-      "pm_deg": 110.553
+      "gain_db": 44.8426,
+      "gbw_mhz": 100.71,
+      "pm_deg": 84.893
     }
   },
   "specs": {
@@ -26,7 +26,7 @@
     }
   },
   "specs_met": {
-    "gain_db": false,
+    "gain_db": true,
     "gbw_mhz": true
   },
   "units": {

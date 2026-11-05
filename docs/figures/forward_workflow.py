@@ -105,7 +105,7 @@ def main(out: Path) -> None:
     b5 = box(ax, 14.4, yA, 2.75, h, "5 · Outputs",
              "results/forward/\n• surrogate.json\n• samples.csv\n• report.md + figures\n• model/ (decks,\n   devices.json)", "out")
     b6 = box(ax, 17.5, yA, 2.15, h, "6 · Inverse",
-             "next step:\nspecs in →\nsizes out,\nverified once\nin SPICE", "plain")
+             "asz inverse:\nspecs in →\nsearch the\nsurrogate →\nsized .sch,\nchecked in SPICE", "work")
     for a, b in ((b1, b2), (b2, b3), (b3, b4), (b4, b5), (b5, b6)):
         arrow(ax, right(a), left(b))
     sp = box(ax, 3.75, 7.35, 10.25, 0.42, "", "", "spice")

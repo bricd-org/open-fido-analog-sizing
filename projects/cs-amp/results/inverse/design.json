@@ -1,0 +1,116 @@
+{
+  "project": "cs-amp",
+  "topology": "cs_amp",
+  "objective": {
+    "minimize": "power_uw",
+    "surrogate": 58.675257993649865,
+    "spice": 58.6753
+  },
+  "specs": [
+    {
+      "metric": "gain_db",
+      "min": 30,
+      "max": null,
+      "kind": "abs",
+      "margin": 0.5,
+      "designed_to": [
+        30.5,
+        null
+      ],
+      "surrogate": 44.88363278168784,
+      "spice": 44.8426,
+      "confirmed": 44.8426,
+      "met": true
+    },
+    {
+      "metric": "gbw_mhz",
+      "min": 100,
+      "max": null,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        103.0,
+        null
+      ],
+      "surrogate": 103.08628896017058,
+      "spice": 100.71,
+      "confirmed": 100.71,
+      "met": true
+    },
+    {
+      "metric": "power_uw",
+      "min": null,
+      "max": 360,
+      "kind": "rel",
+      "margin": 0.02,
+      "designed_to": [
+        null,
+        352.8
+      ],
+      "surrogate": 58.675257993649865,
+      "spice": 58.6753,
+      "confirmed": null,
+      "met": true
+    }
+  ],
+  "design_point": {
+    "m1.gm_id": 19.9737654778071,
+    "m1.L": 0.7999999999999999,
+    "I_bias": 3.25973655520277e-05
+  },
+  "sizes": {
+    "M1": {
+      "W": 69.55331844958074,
+      "L": 0.7999999999999999
+    },
+    "I0": {
+      "value": 3.25973655520277e-05
+    }
+  },
+  "devices": {
+    "M1": {
+      "gm_id": 19.973765477807103,
+      "id": 3.25973655520294e-05,
+      "vgs": 0.6071134734099689,
+      "vds": 0.900000596062986,
+      "vsb": 0.0,
+      "vds_margin": 0.7998692511634875
+    }
+  },
+  "search": {
+    "screen": 2000,
+    "optimise": 1476,
+    "realisable": 3431,
+    "feasible": 1120,
+    "seconds": 24.2
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "candidates": 4,
+      "feasible_on_surrogate": true,
+      "passed_in_spice": 3,
+      "margins": {
+        "gain_db": 0.5,
+        "gbw_mhz": 0.03,
+        "power_uw": 0.02
+      }
+    }
+  ],
+  "confirmed": {
+    "schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/cs-amp/results/inverse/cs_amp_sized.sch",
+    "measurements": {
+      "gain_db": 44.8426,
+      "gbw_mhz": 100.71,
+      "pm_deg": 84.893
+    },
+    "plots": [
+      "siso_amp_AC.png"
+    ],
+    "specs_met": {
+      "gain_db": true,
+      "gbw_mhz": true
+    }
+  },
+  "all_specs_met": true
+}

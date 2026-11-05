@@ -1,0 +1,248 @@
+"""The inverse flow: specs in, transistor sizes out.
+
+    asz inverse 5t-ota
+
+1. **Specs and margins.** ``project.yaml``'s ``specs:``, each moved inside by a
+   margin -- by default the forward flow's tolerance for that metric, the error
+   the surrogate keeps on fresh points -- so a design that meets the moved spec
+   on the surrogate meets the real one in SPICE.
+2. **Search the surrogate** (:mod:`.search`): a screen over the whole design
+   space, then differential evolution from its best points, minimising the
+   objective (``inverse.objective``, power by default).
+3. **Check in SPICE** the best few *distinct* designs, on the project's own
+   testbenches.
+4. **Re-anchor if none passes**: every spec SPICE missed gets its margin widened
+   by the shortfall SPICE measured, and the search continues from where it was
+   -- a local output space mapping, at most ``max_rounds`` times.
+5. **Confirm** the chosen design through the framework -- the sized schematic,
+   every testbench, the plots -- into ``results/inverse/``.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import shutil
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ..connector import TopologyConfig
+from ..fsutil import write_text
+from ..workflow import PROJECT_FILE, Design
+from ..forward.flow import load_surrogate, metric_kind
+from ..forward.spice import SpiceBatch, supply_probe
+from .search import Objective, Problem, Spec, distinct_best, optimise, screen
+
+DEFAULT_MARGIN = {"abs": 0.0, "rel": 0.02}     # for a metric the forward flow has no tolerance for
+
+
+class InverseFlow:
+    def __init__(self, project: str, *, log=print):
+        self.design = Design(project)
+        self.log = log
+        raw = TopologyConfig.raw(self.design.folder / PROJECT_FILE)
+        self.cfg = dict(raw.get("inverse") or {})
+        specs = raw.get("specs") or {}
+        if not specs:
+            raise ValueError(f"{PROJECT_FILE} has no 'specs:' -- nothing to size for")
+        forward = self.design.results_dir / "forward" / "surrogate.json"
+        if not forward.is_file():
+            raise ValueError(f"no forward model for {project} yet -- run `asz forward {project}` first")
+        self.forward = json.loads(forward.read_text(encoding="utf-8"))
+        self.surrogate = load_surrogate(project)
+        self.objective = Objective(str((self.cfg.get("objective") or {}).get("minimize", "power_uw")))
+        needed = list(specs) + ([] if self.objective.what == "area" else [self.objective.what])
+        self.surrogate.model.require(needed)
+        self.specs = [self._spec(m, b) for m, b in specs.items()]
+        self.out = self.design.results_dir / "inverse"
+
+    def _spec(self, metric: str, bound: dict) -> Spec:
+        tol = (self.forward.get("tolerance") or {}).get(metric)
+        kind = tol["kind"] if tol else metric_kind(metric, None)
+        setting = self.cfg.get("margin", "tolerance")
+        if isinstance(setting, dict) and metric in setting:
+            text = str(setting[metric]).strip()
+            margin = float(text.rstrip("% ")) / 100 if text.endswith("%") else float(text)
+            kind = "rel" if text.endswith("%") else "abs"
+        elif tol:
+            margin = tol["value"] / 100 if kind == "rel" else tol["value"]
+        else:
+            margin = DEFAULT_MARGIN[kind]
+        scale = tol["value"] if (tol and kind == "abs") else 1.0
+        return Spec(metric, bound.get("min"), bound.get("max"), kind, margin, scale)
+
+    # ------------------------------------------------------------------
+    def run(self, *, screen_n=None, generations=None, candidates=None, rounds=None, jobs=None) -> Path:
+        cfg = self.cfg
+        screen_n = screen_n or int(cfg.get("screen", 2000))
+        generations = generations or int(cfg.get("generations", 40))
+        k = candidates or int(cfg.get("candidates", 4))
+        rounds = rounds or int(cfg.get("max_rounds", 3))
+        seed = int(cfg.get("seed", 1))
+        if self.out.exists():
+            shutil.rmtree(self.out)
+        self.out.mkdir(parents=True)
+        model = self.surrogate.model
+        t0 = time.time()
+
+        self.log(f"inverse design: {self.design.name}  ({self.design.cell}) -- minimise "
+                 f"{self.objective.what}")
+        for sp in self.specs:
+            lo, hi = sp.target()
+            tgt = " and ".join(([f"≥ {lo:.4g}"] if lo is not None else []) + ([f"≤ {hi:.4g}"] if hi is not None else []))
+            self.log(f"  {sp.metric:16s} spec {sp.describe():14s} designed to {tgt}")
+
+        problem = Problem(self.surrogate, self.specs, self.objective)
+        X0, f0 = screen(problem, screen_n, seed, self.log)
+        optimise(problem, X0, f0, generations, seed, self.log)
+
+        batch = SpiceBatch(self.design.results_dir / "forward" / "model", self.out / "spice",
+                           f"{self.design.cell}_sized", model.decks, model.bias_tb, self.design.container)
+        if model.derived:
+            _, name, node = model.supply
+            batch.inject = {model.bias_tb: supply_probe(name, node, model.derived)}
+
+        log_rounds, checked, chosen = [], [], None
+        for r in range(rounds):
+            idx, feasible = distinct_best(problem, k)
+            X = problem.history.arrays()[0][idx]
+            ev = self.surrogate.predict(problem.decode(X))
+            sp = batch.run(ev, f"round-{r}", jobs)
+            ok_spice = sp.get("spice_status", np.zeros(len(ev), int)) == 0
+            passes = np.ones(len(ev), bool) & ok_spice
+            per_spec = {}
+            for s in self.specs:
+                y = sp.get(s.metric, np.full(len(ev), np.nan))
+                per_spec[s.metric] = s.met(y)
+                passes &= per_spec[s.metric]
+            obj_pred = self.objective(ev, model)
+            obj_spice = (np.asarray(sp.get(self.objective.what, obj_pred), float)
+                         if self.objective.what != "area" else obj_pred)
+            for i in range(len(ev)):
+                checked.append(self._record(r, i, ev, sp, obj_pred, obj_spice, per_spec, passes, problem))
+            entry = {"round": r, "candidates": int(len(ev)), "feasible_on_surrogate": feasible,
+                     "passed_in_spice": int(passes.sum()),
+                     "margins": {s.metric: s.margin for s in self.specs}}
+            log_rounds.append(entry)
+            self.log(f"\nround {r}: {len(ev)} distinct designs checked in SPICE -- {int(passes.sum())} meet every spec")
+            for i in range(len(ev)):
+                misses = [s.metric for s in self.specs if not per_spec[s.metric][i]]
+                self.log(f"  #{i}: {self.objective.what} {obj_spice[i]:.4g}  "
+                         + ("meets all" if passes[i] else "misses " + ", ".join(misses)))
+            if passes.any():
+                best = np.flatnonzero(passes)[np.argmin(obj_spice[passes])]
+                chosen = (ev, int(best), sp)
+                break
+            if not feasible:
+                self.log("  the surrogate finds no design that meets every spec with its margin -- "
+                         "the specs may be out of this design space's reach")
+                chosen = (ev, 0, sp)
+                break
+            # re-anchor: widen each missed spec's margin by what SPICE fell short
+            for s in self.specs:
+                y = sp.get(s.metric, np.full(len(ev), np.nan))
+                miss = s.violation(y, with_margin=False)
+                if np.any(miss > 0):
+                    worst = float(np.nanmax(miss[np.isfinite(miss)])) if np.isfinite(miss).any() else 0.0
+                    step = worst * (s.unit_scale if s.kind == "abs" else 0.01) + (
+                        0.25 * s.unit_scale if s.kind == "abs" else 0.005)
+                    s.margin += step
+                    self.log(f"  re-anchor: {s.metric} margin += {step:.4g} "
+                             f"({'units' if s.kind == 'abs' else 'fraction'}) -> {s.margin:.4g}")
+            X_all, obj, _, valid, _, seen = problem.history.arrays()
+            viol = np.sum([s.violation(seen[s.metric]) for s in self.specs], axis=0)   # new margins
+            optimise(problem, X_all, problem.fvalue(obj, viol, valid), max(10, generations // 2),
+                     seed + r + 1, self.log)
+        else:                                  # no round passed: the closest SPICE came
+            miss = np.sum([np.nan_to_num(s.violation(sp.get(s.metric, np.full(len(ev), np.nan)),
+                                                     with_margin=False), nan=1e9) for s in self.specs], axis=0)
+            chosen = (ev, int(np.argmin(miss)), sp)
+
+        ev, i, sp = chosen
+        final = self._confirm(ev, i)
+        doc = self._save(problem, ev, i, sp, final, log_rounds, checked, time.time() - t0)
+        from .report import write_report
+        write_report(self, problem, doc)
+        self.log(f"\ndesign  : {self.out / 'design.json'}")
+        self.log(f"schematic: {final['schematic']}")
+        self.log(f"report  : {self.out / 'report.md'}")
+        return self.out / "design.json"
+
+    # ------------------------------------------------------------------
+    def _record(self, r, i, ev, sp, obj_pred, obj_spice, per_spec, passes, problem) -> dict:
+        row = {"round": r, "candidate": i, "passes": bool(passes[i]),
+               "objective_surrogate": float(obj_pred[i]), "objective_spice": float(obj_spice[i])}
+        row.update({n: float(v[i]) for n, v in ev.points.items()})
+        for s in self.specs:
+            row[f"surrogate.{s.metric}"] = float(ev.metrics[s.metric][i])
+            row[f"spice.{s.metric}"] = float(sp.get(s.metric, np.full(len(ev), np.nan))[i])
+            row[f"meets.{s.metric}"] = bool(per_spec[s.metric][i])
+        for cell, p in ev.sizes.items():
+            for param, v in p.items():
+                row[f"{cell}.{param}"] = float(v[i])
+        return row
+
+    def _confirm(self, ev, i) -> dict:
+        """The chosen design through the framework: sized schematic, every testbench, plots."""
+        d = self.design
+        d.reset_sizes()
+        d.set_sizes(ev.sizes_of(i))
+        measured = d.measure(check=False)
+        sized = d.save(self.out / f"{d.cell}_sized.sch")
+        plots = []
+        try:
+            for p in d.plot():
+                target = self.out / "plots" / p.name
+                target.parent.mkdir(exist_ok=True)
+                shutil.copyfile(p, target)
+                plots.append(target.name)
+        except Exception as exc:  # noqa: BLE001 - a plot is a convenience
+            self.log(f"  (plots skipped: {exc})")
+        self.log("\nconfirmed through the project's testbenches:")
+        for k, v in measured.items():
+            self.log(f"  {k:18s} {v:.6g}")
+        return {"schematic": str(sized), "measurements": measured, "plots": plots,
+                "specs_met": d.topology.check_specs(measured)}
+
+    def _save(self, problem, ev, i, sp, final, rounds, checked, seconds) -> dict:
+        X, obj, viol, valid, stage, metrics = problem.history.arrays()
+        with open(self.out / "candidates.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(checked[0]))
+            w.writeheader()
+            w.writerows(checked)
+        names = problem.names
+        pts = problem.decode(X)
+        with open(self.out / "search.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["stage", "realisable", "violation", "objective", *names, *metrics])
+            for j in range(len(obj)):
+                w.writerow([stage[j], bool(valid[j]), f"{viol[j]:.6g}", f"{obj[j]:.6g}",
+                            *[f"{pts[n][j]:.6g}" for n in names], *[f"{metrics[m][j]:.6g}" for m in metrics]])
+        doc = {
+            "project": self.design.name, "topology": self.design.cell,
+            "objective": {"minimize": self.objective.what,
+                          "surrogate": float(self.objective(ev, self.surrogate.model)[i]),
+                          "spice": float(sp.get(self.objective.what, [np.nan] * len(ev))[i])
+                          if self.objective.what != "area" else None},
+            "specs": [{"metric": s.metric, "min": s.lo, "max": s.hi, "kind": s.kind,
+                       "margin": s.margin, "designed_to": s.target(),
+                       "surrogate": float(ev.metrics[s.metric][i]),
+                       "spice": float(sp.get(s.metric, [np.nan] * len(ev))[i]),
+                       "confirmed": final["measurements"].get(s.metric),
+                       "met": bool(s.met(np.array([sp.get(s.metric, [np.nan] * len(ev))[i]]))[0])}
+                      for s in self.specs],
+            "design_point": {n: float(v[i]) for n, v in ev.points.items()},
+            "sizes": ev.sizes_of(i),
+            "devices": {c: {k: float(v[i]) for k, v in d.items()} for c, d in ev.devices.items()},
+            "search": {"screen": int(np.sum(stage == "screen")), "optimise": int(np.sum(stage == "optimise")),
+                       "realisable": int(valid.sum()), "feasible": int(np.sum(valid & (viol == 0))),
+                       "seconds": round(seconds, 1)},
+            "rounds": rounds,
+            "confirmed": final,
+            "all_specs_met": bool(all(s.met(np.array([sp.get(s.metric, [np.nan] * len(ev))[i]]))[0]
+                                      for s in self.specs)),
+        }
+        write_text(self.out / "design.json", json.dumps(doc, indent=2, default=float))
+        return doc

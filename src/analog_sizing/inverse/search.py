@@ -1,0 +1,241 @@
+"""The search: specs and an objective in, the best designs the surrogate knows out.
+
+A design is a vector -- each group's gm/ID (continuous), the index of its L
+among the lookup table's lengths (an integer), and each current (searched in
+log). Every candidate is scored by the calibrated surrogate:
+
+    f = objective / reference  +  PENALTY * sum of spec violations
+
+where a violation is measured against the spec *moved inside by its margin*,
+in units a designer reads -- the metric's tolerance for an absolute metric
+(dB, deg, V), one percent for a relative one. A design the surrogate cannot
+realise (no DC solution, a transistor out of saturation, a width out of range)
+scores INVALID. Feasibility therefore dominates, and among feasible designs the
+objective decides.
+
+Two stages, both on the surrogate only:
+
+1. **screen** -- a Latin hypercube over the whole design space: the map of
+   what is feasible, and what it costs (Murmann's "forward evaluation");
+2. **optimise** -- differential evolution (scipy), started from the screen's
+   best points, L handled as an integer.
+
+Every point either stage evaluates is kept, so the report can draw the
+tradeoffs and the flow can pick several *distinct* good designs to check in
+SPICE.
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+
+import numpy as np
+
+PENALTY = 100.0
+INVALID = 1e6
+
+
+@dataclass
+class Spec:
+    """One line of ``specs:``, with the margin the design keeps inside it."""
+
+    metric: str
+    lo: float | None
+    hi: float | None
+    kind: str             # "abs": margin in the metric's unit; "rel": a fraction
+    margin: float         # abs: units; rel: fraction (0.03 = 3 %)
+    unit_scale: float     # what one unit of violation is: the tolerance, or 1 %
+
+    def target(self) -> tuple[float | None, float | None]:
+        """The bounds the search must meet: the spec, moved inside by the margin."""
+        if self.kind == "abs":
+            return (None if self.lo is None else self.lo + self.margin,
+                    None if self.hi is None else self.hi - self.margin)
+        return (None if self.lo is None else self.lo * (1 + self.margin),
+                None if self.hi is None else self.hi * (1 - self.margin))
+
+    def violation(self, y, *, with_margin=True) -> np.ndarray:
+        """How far outside, in units of ``unit_scale``; 0 inside."""
+        lo, hi = self.target() if with_margin else (self.lo, self.hi)
+        y = np.asarray(y, float)
+        v = np.zeros_like(y)
+        if lo is not None:
+            v = v + np.maximum(0.0, lo - y) / (self.unit_scale if self.kind == "abs" else 0.01 * abs(lo))
+        if hi is not None:
+            v = v + np.maximum(0.0, y - hi) / (self.unit_scale if self.kind == "abs" else 0.01 * abs(hi))
+        return np.where(np.isfinite(y), v, np.inf)
+
+    def met(self, y, *, with_margin=False) -> np.ndarray:
+        return self.violation(y, with_margin=with_margin) == 0
+
+    def describe(self) -> str:
+        parts = ([f"≥ {self.lo:g}"] if self.lo is not None else []) + \
+                ([f"≤ {self.hi:g}"] if self.hi is not None else [])
+        return " and ".join(parts)
+
+
+@dataclass
+class Objective:
+    """``minimize: <metric>`` or ``minimize: area`` (the sum of W·L)."""
+
+    what: str = "power_uw"
+
+    def __call__(self, ev, model) -> np.ndarray:
+        if self.what == "area":
+            return np.sum([ev.sizes[c]["W"] * ev.sizes[c]["L"] for c in model.cells], axis=0)
+        return np.asarray(ev.metrics[self.what], float)
+
+    @property
+    def unit(self) -> str:
+        return "µm²" if self.what == "area" else self.what
+
+
+@dataclass
+class History:
+    """Every design the search evaluated, in evaluation order."""
+
+    X: list = field(default_factory=list)
+    obj: list = field(default_factory=list)
+    viol: list = field(default_factory=list)
+    valid: list = field(default_factory=list)
+    stage: list = field(default_factory=list)
+    metrics: dict = field(default_factory=dict)
+
+    def add(self, X, obj, viol, valid, stage, metrics):
+        self.X.append(X); self.obj.append(obj); self.viol.append(viol)
+        self.valid.append(valid); self.stage.extend([stage] * len(obj))
+        for k, v in metrics.items():
+            self.metrics.setdefault(k, []).append(v)
+
+    def arrays(self):
+        cat = lambda xs: np.concatenate(xs) if xs else np.zeros(0)     # noqa: E731
+        return (np.vstack(self.X), cat(self.obj), cat(self.viol), cat(self.valid).astype(bool),
+                np.array(self.stage), {k: cat(v) for k, v in self.metrics.items()})
+
+
+class Problem:
+    """The design vector, its bounds, and its score on the surrogate."""
+
+    def __init__(self, surrogate, specs: list[Spec], objective: Objective):
+        self.s = surrogate
+        self.model = surrogate.model
+        self.space = self.model.space
+        self.specs = specs
+        self.objective = objective
+        self.names, self.lo, self.hi, self.integer, self.grids = [], [], [], [], {}
+        for g in self.space.groups:
+            self.names.append(f"{g.name}.gm_id"); self.lo.append(g.gm_id[0]); self.hi.append(g.gm_id[1])
+            self.integer.append(False)
+        for g in self.space.groups:
+            grid = self.space.lengths(g, self.model.models[g.devices[0]])
+            self.grids[f"{g.name}.L"] = grid
+            self.names.append(f"{g.name}.L"); self.lo.append(0); self.hi.append(len(grid) - 1)
+            self.integer.append(True)
+        for c in self.space.currents:
+            self.names.append(c.name); self.lo.append(np.log(c.lo)); self.hi.append(np.log(c.hi))
+            self.integer.append(False)
+        self.lo, self.hi = np.array(self.lo, float), np.array(self.hi, float)
+        self.integer = np.array(self.integer)
+        self.reference = 1.0
+        self.history = History()
+
+    @property
+    def dim(self) -> int:
+        return len(self.names)
+
+    def decode(self, X) -> dict[str, np.ndarray]:
+        X = np.atleast_2d(X)
+        out = {}
+        for j, name in enumerate(self.names):
+            if name in self.grids:
+                grid = self.grids[name]
+                out[name] = grid[np.clip(np.rint(X[:, j]).astype(int), 0, len(grid) - 1)]
+            elif name.endswith(".gm_id"):
+                out[name] = X[:, j]
+            else:
+                out[name] = np.exp(X[:, j])
+        return out
+
+    def encode(self, points) -> np.ndarray:
+        cols = []
+        for name in self.names:
+            v = np.asarray(points[name], float)
+            if name in self.grids:
+                cols.append(np.abs(self.grids[name][None, :] - v[:, None]).argmin(axis=1).astype(float))
+            elif name.endswith(".gm_id"):
+                cols.append(v)
+            else:
+                cols.append(np.log(v))
+        return np.column_stack(cols)
+
+    def fvalue(self, obj, viol, valid):
+        """The score: objective over its reference, plus the penalty."""
+        return np.where(valid, obj / self.reference + PENALTY * np.where(np.isfinite(viol), viol, 0),
+                        INVALID)
+
+    def score(self, X, stage: str):
+        """Evaluate designs on the surrogate; returns (f, Evaluation)."""
+        X = np.atleast_2d(np.asarray(X, float))
+        ev = self.s.predict(self.decode(X))
+        obj = self.objective(ev, self.model)
+        viol = np.sum([sp.violation(ev.metrics[sp.metric]) for sp in self.specs], axis=0)
+        ok = ev.valid & np.isfinite(obj) & np.isfinite(viol)
+        self.history.add(X, obj, viol, ok, stage, ev.metrics)
+        return self.fvalue(obj, viol, ok), ev
+
+
+def screen(problem: Problem, n: int, seed: int, log=print):
+    """Stage 1: a Latin hypercube over the design space."""
+    t = time.time()
+    X = problem.encode(problem.space.sample(n, seed, problem.model.models))
+    for i in range(0, len(X), 500):
+        problem.score(X[i:i + 500], "screen")
+    _, obj, viol, valid, _, _ = problem.history.arrays()
+    if valid.any():                          # the objective's scale: its median over the space
+        problem.reference = float(np.median(obj[valid])) or 1.0
+    f = problem.fvalue(obj, viol, valid)
+    feasible = valid & (viol == 0)
+    log(f"  screen: {n} designs in {time.time() - t:.0f} s -- {int(valid.sum())} realisable, "
+        f"{int(feasible.sum())} meet every spec with its margin")
+    return X, f
+
+
+def optimise(problem: Problem, X0, f0, generations: int, seed: int, log=print):
+    """Stage 2: differential evolution, started from the best designs so far."""
+    from scipy.optimize import differential_evolution
+
+    t = time.time()
+    size = max(5, min(len(X0), 12 * problem.dim))
+    init = X0[np.argsort(f0)[:size]].copy()
+    init = np.clip(init, problem.lo, problem.hi)
+
+    def func(Xt):                      # vectorised: Xt is (dim, population)
+        return problem.score(Xt.T, "optimise")[0]
+
+    res = differential_evolution(func, list(zip(problem.lo, problem.hi)), init=init,
+                                 integrality=problem.integer, vectorized=True, updating="deferred",
+                                 maxiter=generations, tol=0, atol=0, seed=seed, polish=False,
+                                 mutation=(0.5, 1.0), recombination=0.7)
+    designs = int(np.sum(problem.history.arrays()[4] == "optimise"))
+    log(f"  optimise: {res.nit} generations of {len(init)}, {designs} designs so far in "
+        f"{time.time() - t:.0f} s -- best score {res.fun:.4g}")
+    return res
+
+
+def distinct_best(problem: Problem, k: int, min_distance: float = 0.08):
+    """Up to k feasible designs, best objective first, no two closer than
+    ``min_distance`` in the unit cube -- so SPICE checks alternatives, not
+    one design k times. Falls back to the least-violating if none is feasible."""
+    X, obj, viol, valid, stage, metrics = problem.history.arrays()
+    unit = (X - problem.lo) / np.where(problem.hi > problem.lo, problem.hi - problem.lo, 1)
+    feasible = valid & (viol == 0)
+    order = np.flatnonzero(feasible)[np.argsort(obj[feasible])] if feasible.any() else \
+        np.flatnonzero(valid)[np.argsort(viol[valid])]
+    chosen = []
+    for i in order:
+        if all(np.linalg.norm(unit[i] - unit[j]) > min_distance for j in chosen):
+            chosen.append(i)
+        if len(chosen) == k:
+            break
+    return np.array(chosen, int), bool(feasible.any())
