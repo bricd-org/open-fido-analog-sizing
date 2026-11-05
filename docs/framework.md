@@ -90,6 +90,12 @@ plumbing the host supports — WSLg on Windows, the X socket on Linux, XQuartz o
 macOS. If that plumbing is unavailable it retries headless: the automation never
 needs a display, only `asz open` does.
 
+The container starts with the image's UI skipped (`--skip sleep infinity`), so
+it stays up whether or not a display is reachable. Left to its default, the
+image runs a terminal on the host's display and exits when that does — seconds
+after every start on a Mac without XQuartz running. The display settings are
+still passed, for `asz open`.
+
 ---
 
 ## The round trip: netlist → simulate → measure → back

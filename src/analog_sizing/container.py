@@ -231,16 +231,24 @@ class Container:
         )
         base = [
             "run", "-d",
+            "--init",
             "--name", self.name,
             "-u", "1000:1000",
             "-v", f"{host_dir}:{dest}",
         ]
-        res = self._docker([*base, *self._gui_args(), self.cfg.docker.image])
+        # Skip the image's own UI. By default it starts a terminal on the
+        # host's display (VNC if DISPLAY is unset) and lives only as long as
+        # that does: with no X server listening, as on a Mac without XQuartz,
+        # the container exits seconds after every start. Nothing here needs
+        # it -- `asz open` runs Xschem with `docker exec` and DISPLAY -- so
+        # the container just idles; --init lets `docker stop` end it at once.
+        command = ["--skip", "sleep", "infinity"]
+        res = self._docker([*base, *self._gui_args(), self.cfg.docker.image, *command])
         if not res.ok:
             # Retry without the display plumbing: on a host without it, those
             # mounts/devices are what fails, and headless is all we need.
             self._docker(["rm", "-f", self.name])
-            res = self._docker([*base, self.cfg.docker.image])
+            res = self._docker([*base, self.cfg.docker.image, *command])
         res.check()
         self._mount = Mount(host=host_dir, container=dest)
 
