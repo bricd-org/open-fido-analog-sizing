@@ -36,7 +36,7 @@ import numpy as np
 from ..container import Container
 from .lut import PDK_PREFIX, table
 
-VDS = (0.2, 0.5, 1.0)        # V, |VDS| points (saturation edge, typical, high)
+VDS = (0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.7)   # V, |VDS| points: dense where tails sit, up to a diode at VDD
 VSB = (0.0, 0.3)             # V, |VSB| points
 VGS_AT = 0.5                 # V, the |VDS| at which the inversion levels' VGS are set
 FACTORS = ("GDS", "CGS", "CGD", "CGB", "CDD", "CSS")
@@ -210,11 +210,17 @@ class DeviceTables:
         for model, d in data.items():
             widths = np.concatenate([np.asarray(b) for b in d["bins"]])
             order = np.argsort(1.0 / widths)          # np.interp needs rising x = 1/W
+            vgs = np.asarray(d["vgs"])
+            arrays = {"dvth": np.asarray(d["dvth"]),
+                      **{q: np.asarray(f) for q, f in d.get("factors", {}).items()}}
+            # The levels rise in gm/ID, so VGS *falls* along them; interpolation needs
+            # a rising grid, so flip that axis (axis 2 of (L, W, level, VDS, VSB)).
+            if vgs[0, 0] > vgs[0, -1]:
+                vgs = vgs[:, ::-1]
+                arrays = {k: v[:, :, ::-1] for k, v in arrays.items()}
             self._prep[model] = dict(
                 lengths=np.asarray(d["lengths"]), x=1.0 / widths[order], order=order,
-                vgs=np.asarray(d["vgs"]), vds=np.asarray(d["vds"]), vsb=np.asarray(d["vsb"]),
-                dvth=np.asarray(d["dvth"]),
-                **{q: np.asarray(f) for q, f in d.get("factors", {}).items()})
+                vgs=vgs, vds=np.asarray(d["vds"]), vsb=np.asarray(d["vsb"]), **arrays)
 
     def _interp(self, model, which, W, L, vgs, vds, vsb):
         p = self._prep.get(model)
@@ -253,7 +259,8 @@ class DeviceTables:
 
 
 def _weights(grid, q):
-    """Index and weight of q between grid points, clamped at the ends."""
+    """Index and weight of q between grid points, clamped at the ends. ``grid``
+    must rise."""
     if grid.size == 1:
         return np.zeros(q.shape, int), np.zeros(q.shape)
     i = np.clip(np.searchsorted(grid, q) - 1, 0, grid.size - 2)
