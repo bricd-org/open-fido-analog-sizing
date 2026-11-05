@@ -1,0 +1,311 @@
+# The forward model
+
+`asz forward <project>` turns a drawn topology into a **calibrated surrogate**: a
+model that takes a design point in the gm/ID domain and returns, in milliseconds,
+the transistor sizes that realise it and the metrics SPICE would measure on them.
+It is the first half of Murmann's suggested design flow — *baselining*: find a
+model that describes the key metrics with reasonable accuracy, and calibrate it
+against SPICE — and the thing the inverse step (sizing for specs) will search.
+
+- [What the model is](#what-the-model-is)
+- [Level by level](#level-by-level)
+- [Calibration](#calibration)
+- [The loop](#the-loop)
+- [What it produces, and how to use it](#what-it-produces-and-how-to-use-it)
+- [Measured on the 5T OTA](#measured-on-the-5t-ota)
+- [Limits, and what comes next](#limits-and-what-comes-next)
+- [References](#references)
+
+## What the model is
+
+Textbook design equations are written per topology, by hand, and are often
+quietly wrong in modern processes — Murmann's two-stage example predicts 83.6°
+of phase margin with the first-order equations against 76.4° in SPICE [1]. Two
+things make hand equations inaccurate: the transistor model, and the circuit
+approximations. This model removes both by construction, for any topology:
+
+- **the transistor** is the lookup table — every small-signal quantity tabulated
+  by ngspice from the PDK's own BSIM models, used as ratios to the drain current
+  (gm/ID, gds/ID, Cgg/ID, ...) [2];
+- **the circuit** is not approximated at all: the model reads *the same deck SPICE
+  simulates* — testbench and topology together — and solves its DC operating
+  point and its small-signal network exactly, with the tables standing in for BSIM.
+
+What remains between the model and SPICE is what the tables do not know — chiefly
+that they were swept at one width (5 µm), while sky130's model cards are binned by
+width and length. Calibration closes that in two tiers: the first measures it, the
+second fits whatever is left.
+
+The model's **inputs are the gm/ID-domain design variables** declared in
+`project.yaml` — one gm/ID and one L per group of matched transistors, and the
+bias currents — the knobs of Jespers & Murmann's sizing method [2] and of the
+"forward evaluation" in [1]. Widths, bias voltages and every node voltage are
+solved, not chosen.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
+flowchart TB
+    subgraph PAGE[" "]
+    direction TB
+        IN["`**design point**
+gm/ID and L per group · bias currents`"]
+        L0["`**level 0 · device** — lut.py, characterize.py
+lookup tables, shifted to each transistor's W`"]
+        L1["`**level 1 · bias** — dc.py
+DC solve: widths, bias sources, node voltages`"]
+        L2["`**level 2 · small signal** — smallsignal.py
+gm, gds, C, noise of every device → AC, noise`"]
+        L3["`**level 3 · metrics** — measure.py
+each testbench's own measurement`"]
+        L4["`**level 4 · calibration** — calibrate.py
+per-metric residual, refitted every pass`"]
+        OUT["`**sizes + metrics**
+W, L, bias values · gain, GBW, PM, ...`"]
+        IN --> L1
+        L0 --> L1
+        L1 --> L2 --> L3 --> L4 --> OUT
+    end
+    style PAGE fill:#ffffff,stroke:#ffffff
+    classDef input fill:#dcfce7,stroke:#15803d,stroke-width:1.5px,color:#000000
+    classDef work fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+    classDef out fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
+    class IN input
+    class L0,L1,L2,L3,L4 work
+    class OUT out
+```
+
+## Level by level
+
+| Level | Module | What it does |
+| --- | --- | --- |
+| deck | [circuit.py](circuit.py) | Flattens a testbench deck — PDK transistors, V/I sources, R, C, L, the XSPICE `limit` servo — with every DUT element keeping its schematic name (`XM1` → `M1`). Also reads the deck's `.control` block: sweeps, probe node, `fspot`, MEAS keys |
+| 0 · device | [lut.py](lut.py) | The tables (`lookup_tables/sky130_lookup/*.mat`, W = 5 µm). Current density as `exp` of a bilinear interpolation of log(ID/W) in (VGS, VSB), linear in VDS; every ratio trilinear. Lengths are never interpolated — a design's L is one of the table's own. Also reads each model card's flicker exponent `ef` from the PDK |
+| 0 · device, at its width | [characterize.py](characterize.py) | Tier 1 of the calibration, below: the measured VGS shift, gds factor and capacitance factors of every transistor at its own W, L, VDS and VSB |
+| 1 · bias | [dc.py](dc.py) | Newton on KCL with table currents, vectorised over design points. **Design mode**: unknowns are node voltages, one width per group and every solved bias source; equations add "the group's first transistor is at its gm/ID" and "each solved current is met". **Analysis mode**: widths and sources given (the drawn circuit, or a SPICE point) |
+| 2 · small signal | [smallsignal.py](smallsignal.py) | At the operating point, every transistor's gm, gmb, gds, Cgs, Cgd, Cgb, Cdb, Csb and noise (Sth + Sfl/f^ef) from the tables; the rest of the deck stamped as SPICE would. One complex MNA solve per frequency for AC; one adjoint solve per frequency for noise |
+| 3 · metrics | [measure.py](measure.py) | Each MEAS key exactly as its testbench computes it — gain at 1 Hz, GBW at the 0 dB crossing interpolated linearly on the same `dec` grid, PM relative to the low-frequency phase, noise at `fspot` and integrated as a power law between points |
+| 4 · calibration | [calibrate.py](calibrate.py) | Tier 2, below: the per-metric residual, and the `Surrogate` |
+| | [model.py](model.py) | `ForwardModel`: the levels in order, design and analysis mode, validity checks |
+| | [spice.py](spice.py) | The reference: the same decks at a point's sizes, run in parallel in the container, with every transistor's SPICE operating point probed |
+| | [flow.py](flow.py) · [report.py](report.py) | The loop, `surrogate.json`, `samples.csv`, `report.md` and its plots |
+
+Two details that matter more than they look:
+
+- **The flicker exponent.** The tables hold flicker noise at 1 Hz only. sky130's
+  `nfet_01v8` has `ef = 0.84`, not 1, so scaling it as 1/f puts the 1 kHz noise
+  density 40 % low on the drawn 5T OTA. Read from the PDK, the model lands within
+  0.02 % of SPICE.
+- **Validity.** A point is kept only if the DC solve converges, every transistor
+  has VDS ≥ 2/(gm/ID), every width is within 0.42–500 µm and every metric is
+  defined. The others are reported with the reason (`M5 not saturated`, ...) and
+  replaced by fresh draws.
+
+## Calibration
+
+The model plays the *coarse* model and SPICE the *fine* one, and the gap is
+closed by **space mapping** [3, 4] — in two tiers, each where its error arises.
+
+**Tier 1 — the device, measured** ([characterize.py](characterize.py)). sky130's
+model cards are binned: six width bins (edges 0.42, 0.55, 1, 3, 5, 7 µm, read from
+the PDK) by eight length bins, each with its own parameters, interpolated in 1/W
+and 1/L inside the bin and discontinuous at its edges. A transistor of another
+width is not the table's: on the 5T OTA, nfets lose up to 20 % of their current
+below 1 µm, pfets gain up to 100 % (the reverse narrow-width effect), and the
+output conductance moves by ±20 %. No smooth law in W follows the bin edges — a
+fitted ΔVth(W, L) plateaued at ~3 mV rms, which is ~8 % of current at p90.
+
+So the flow *measures* it, once per device type, when the model is built: one
+ngspice operating-point run places a transistor at every width of a grid that
+samples **each bin separately** (lower edge, interior, just below the upper
+edge), at every length the design space uses, three inversion levels, three VDS
+and two VSB. Against the table at the same terminal voltages, each one gives
+
+```
+ΔVth      the VGS shift that makes the table carry SPICE's current      (bisection)
+factor_q  SPICE's q over the table's, for q = gds, Cgs, Cgd, Cgb, Cdd, Css
+```
+
+with the capacitances composed exactly as the tables compose them
+(intrinsic + overlap, + junction for Cdd and Css — checked against the table at
+5 µm). The model shifts every table lookup by ΔVth and scales gds and every
+capacitance by its factor, interpolating in 1/W **within** a bin — never across
+an edge — linearly in VGS, VDS and VSB, and exactly in L. The capacitance factors
+turn out to be ≈ 1 (the tables' capacitance per amp hardly depends on W); the
+VGS shift and the gds factor are what matter.
+
+**Tier 2 — the metrics, fitted** ([calibrate.py](calibrate.py), *output space
+mapping*). What remains is fitted per metric as a residual of the tier-1 model,
+in the coordinates the physics is smooth in — each group's gm/ID, log L and log W,
+and each current's log:
+
+```
+absolute metrics (dB, °, V):         y = y_model + r(x)
+relative metrics (MHz, µA, nV/√Hz):  y = y_model · exp(r(x))
+```
+
+`r` is chosen by 5-fold cross-validation among *none*, *offset*, *linear* and
+*quadratic* (ridge-regularised); a more complex form must beat a simpler one by
+5 %, and never uses more terms than half the data, so a metric the model already
+gets right is left alone. It is refitted on every SPICE point after every pass.
+
+This is the same structure as the recent LLM-for-sizing work — a deterministic
+calibration from operating-point simulations plus a prediction-error feedback
+loop [5], equations repaired against SPICE until each metric is inside a
+tolerance across the design range [6] — with the equations generated from the
+netlist rather than by an LLM, and the device calibration measured rather than
+inferred.
+
+## The loop
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
+flowchart TB
+    subgraph PAGE[" "]
+    direction TB
+        B["`**build** — the decks; tier 1: characterize every device type`"]
+        BL["`**baseline** — the drawn circuit: model vs SPICE`"]
+        D["`**draw** fresh design points (Latin hypercube)
+size them with the current surrogate`"]
+        S["`**SPICE** — the same decks at those sizes`"]
+        E["`**score** — p90 error on these unseen points`"]
+        R["`**refit** tier 2 on every SPICE run so far`"]
+        Q["`**inside every tolerance?**
+or max_passes reached`"]
+        O["`**save** surrogate.json · samples.csv · report.md`"]
+        B --> BL --> D --> S --> E --> R --> Q
+        Q -->|"no: next pass"| D
+        Q -->|"yes"| O
+    end
+    style PAGE fill:#ffffff,stroke:#ffffff
+    classDef work fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+    classDef cont fill:#fef3c7,stroke:#b45309,stroke-width:1.5px,color:#000000
+    classDef out fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
+    class B,BL,D,E,R,Q work
+    class S cont
+    class O out
+```
+
+Each pass is scored **before** its points are used for fitting, so the reported
+error is always on points the surrogate had never seen — the number the inverse
+step can rely on. The tolerance is checked against the 90th percentile of |error|.
+
+## What it produces, and how to use it
+
+`asz forward <project>` runs it all; `--passes`, `--initial`, `--per-pass` override
+`project.yaml` for one run, and `--report-only` rebuilds the report and its figures
+from a finished run's saved results without touching SPICE.
+
+`projects/<name>/results/forward/`:
+
+| File | Holds |
+| --- | --- |
+| `report.md` | the workflow; the drawn circuit through every level against SPICE; what tier 1 measured; every pass — what was drawn and rejected, each model version's error, what tier 2 chose, the worst points; and where the error is left |
+| `surrogate.json` | the calibration (both tiers), the design space, tolerances, every pass's statistics |
+| `model/` | the testbench decks the model reads, `model.json`, and `devices.json` (tier 1) — so the surrogate loads without the container |
+| `samples.csv` | every SPICE point: design variables, sizes, SPICE, surrogate and uncalibrated values |
+| `plots/` | `anatomy.png`, `devices.png`, `coverage.png`, `pass-<k>.png`, `convergence.png`, `parity.png`, `residuals.png` |
+| `baseline_curves.json` | the drawn circuit's AC and noise curves, model and SPICE |
+| `spice/` | every SPICE deck and log (git-ignored, regenerated) |
+
+```python
+from analog_sizing.forward import load_surrogate
+
+s = load_surrogate("5t-ota")
+ev = s.predict({"pair.gm_id": [16], "load.gm_id": [9], "tail.gm_id": [14],
+                "pair.L": [0.5], "load.L": [0.5], "tail.L": [0.5], "I_tail": [20e-6]})
+ev.metrics      # {'gain_db': array([...]), 'gbw_mhz': ..., ...}  calibrated
+ev.sizes        # {'M1': {'W': ..., 'L': ...}, ..., 'V1': {'value': ...}}
+ev.valid        # realisable (DC solution, saturation, widths)
+```
+
+Thousands of points evaluate in seconds, vectorised — the inverse step can sweep
+or optimise over it freely and check only its final answer in SPICE.
+
+## Measured on the 5T OTA
+
+`asz forward 5t-ota`: 7 design variables, 40 + 4 × 24 = 136 SPICE points × 3
+testbenches, ~20 minutes. The full run, pass by pass, with every figure:
+[projects/5t-ota/results/forward/report.md](../../../projects/5t-ota/results/forward/report.md).
+
+**The drawn circuit**, before any metric calibration (tables + width
+characterization), against SPICE: gain −0.07 dB, GBW +0.66 %, PM +0.19°, supply
+current +0.43 %, Vout −1 mV, noise +0.12 %.
+
+**Across the design space**, the 90th percentile of |error| on fresh points in the
+last pass — what each layer buys:
+
+| metric | bare tables | + width characterization | + metric calibration | tolerance |
+| --- | ---: | ---: | ---: | ---: |
+| gain | 1.63 dB | 0.72 dB | **0.50 dB** | 0.5 dB |
+| GBW | 11.1 % | 5.7 % | **2.7 %** | 3 % |
+| phase margin | 1.78° | 1.82° | **0.72°** | 1° |
+| supply current | 13.7 % | 4.5 % | **3.6 %** | 3 % |
+| Vout | 50 mV | 10 mV | **8 mV** | 15 mV |
+| noise at 1 kHz | 7.2 % | 6.3 % | **3.3 %** | 3 % |
+
+Four of six metrics end inside tolerance; supply current and noise sit just
+outside, so the run reports *not converged* rather than pretending. The width
+characterization does most of the work on the DC-driven metrics (gain, current,
+Vout); the metric calibration on the dynamic ones (GBW, PM) and on noise —
+consistent with what tier 1 does not yet measure (transcapacitances, flicker
+noise per bin; see below).
+
+On the cs-amp, the same flow found that **ngspice itself does not converge** at
+about half the design points: its testbench biases the stage with a high-gain
+servo loop, and from a zero initial input the ideal current-source load drives
+the output to tens of volts. ngspice then runs AC on that operating point and
+prints numbers anyway. The flow detects this (the log's convergence failure, or a
+probed transistor whose SPICE current is far from the circuit's) and excludes
+those points; the testbench needs a `.nodeset` on its input to fix it at source.
+On the points SPICE did solve, the cs-amp surrogate **converged at pass 3** —
+gain 0.20 dB, GBW 0.65 %, PM 0.98° (p90 on fresh points) — from 1.0 dB, 4.7 % and
+10.7° for the bare tables: [projects/cs-amp/results/forward/report.md](../../../projects/cs-amp/results/forward/report.md).
+
+## Limits, and what comes next
+
+What each one would buy is visible in the report's per-pass tables and its
+*Where the error is left* section.
+
+- **Transcapacitances.** The tables store the five reciprocal capacitances; BSIM's
+  intrinsic charge model is non-reciprocal (Cdg ≠ Cgd, a few fF here). The
+  drawn 5T OTA's phase leaves SPICE's above ~100 MHz — 6× its unity-gain
+  frequency, but within reach of fast designs, where it costs a degree or two of
+  phase margin. Characterizing Cdg (and Cds) beside the other factors and
+  stamping them would remove it.
+- **Flicker noise is not characterized per bin.** The flicker coefficient is
+  binned like everything else; tier 2 absorbs it today. A noise sweep in the
+  characterization (one `.noise` per bias point) would measure it.
+- **The characterization grid.** VDS is sampled at 0.2, 0.5 and 1.0 V and VSB at
+  0 and 0.3 V; a transistor far outside (VSB > 0.3 V, deep triode) extrapolates.
+  Points the model rejects (VDS < 2/(gm/ID)) never reach SPICE.
+- **Supported elements** are those the shipped testbenches use. A new element kind
+  (E, G, F, H sources, other XSPICE blocks) needs a stamp in `dc.py` and
+  `smallsignal.py`; a new MEAS key, a line in `measure.py`.
+- **Design mode needs a well-posed bias.** Every solved current needs a source to
+  solve, and every group's gm/ID needs a free width. A multi-stage amplifier whose
+  output DC level the testbench leaves floating (open loop) has no unique
+  solution — in SPICE either; its testbench should close a DC loop, as
+  `siso_amp_AC` does.
+- **Interpretable equations.** The model is exact for its network but not a set of
+  closed-form expressions. Symbolic forms (dominant poles, A0 = gm/Σgds) can be
+  derived from the same network for insight, or proposed by an LLM [5, 6] and
+  checked against this model rather than against SPICE.
+- **Next: the inverse step** — specs in, sizes out — searching this surrogate and
+  verifying only the answer in SPICE.
+
+## References
+
+1. B. Murmann, "Practical Aspects of Script-Based Analog Design Using Precomputed
+   Lookup Tables," *ISCAS*, 2024. doi:10.1109/ISCAS58744.2024.10558027
+2. P. G. A. Jespers and B. Murmann, *Systematic Design of Analog CMOS Circuits
+   Using Pre-Computed Lookup Tables*. Cambridge University Press, 2017.
+3. J. W. Bandler et al., "Space mapping: the state of the art," *IEEE Trans.
+   Microwave Theory Tech.*, 2004.
+4. S. Koziel, J. W. Bandler, K. Madsen, "A space-mapping framework for engineering
+   optimization: theory and implementation," *IEEE Trans. MTT*, 2006.
+5. A. J. Bujana, A. I. Karsilayan, "A Self-Calibrating Framework for Analog Circuit
+   Sizing Using LLM-Derived Analytical Equations," arXiv:2604.07387, 2026.
+6. S. Ghosh, R. Harjani, S. S. Sapatnekar, "NEMESIS: NEtlist-Driven Modeling and
+   Equation Synthesis with Inversion-Aware SPICE Anchoring," arXiv:2607.05657, 2026.
+7. A. A. Youssef, B. Murmann, H. Omran, "Analog IC Design Using Precomputed Lookup
+   Tables: Challenges and Solutions," *IEEE Access*, 2020.

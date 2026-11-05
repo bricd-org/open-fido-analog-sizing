@@ -1,0 +1,26 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * cs-amp on siso_amp_ac
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Reducing trtol to 1 for xspice 'A' devices
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: vin: has no value, DC 0 assumed
+
+No. of Data Rows : 401
+gain_db             =  9.07877e+00
+gbw_hz              =  1.12301e+08
+ph_dc               =  1.80000e+02
+ph_ugb              =  1.10553e+02
+MEAS gain_db 9.07877
+MEAS gbw_mhz 112.301
+MEAS pm_deg 110.553
+binary raw file "/foss/designs/projects/cs-amp/results/sim/siso_amp_AC.raw"
+ngspice-47 done

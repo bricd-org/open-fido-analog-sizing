@@ -47,17 +47,13 @@ xschem = "xschem"
 
 [sim]
 # Fallback output directory for raw-netlist runs (asz ngspice <file>) that are
-# not attached to a design. Relative to the repo root.
-workdir = "results"
+# not attached to a project. Relative to the repo root; git-ignored.
+workdir = "scratch"
 
 [workflow]
-# Where the user drops circuit topologies drawn in the Xschem GUI. One folder
-# per topology, each holding <name>.sch, <name>.sym and config.yaml.
-input_dir = "topologies"
-# Standard, reusable measurement setups.
-testbench_dir = "testbenches"
-# Where each design's run directory (sized .sch, netlist, raw, log) is created.
-output_dir = "results"
+# One folder per project: project.yaml, topology/ (the circuit), testbenches/
+# (its measurement setups) and results/ (everything the flows generate).
+projects_dir = "projects"
 # Appended to the sized schematic's file name.
 sized_suffix = "_sized"
 # Extra directories added to XSCHEM_USER_LIBRARY_PATH, for designs that use

@@ -12,15 +12,16 @@ Commands
   xschem    open the Xschem GUI
   raw       inspect a .raw file
 
-Design workflow -- the user draws a schematic in the Xschem GUI and drops it in
-the input directory; everything after that is headless:
+Projects -- one folder per circuit under projects/, holding project.yaml, the
+topology and its testbenches; everything after the drawing is headless:
 
-  designs   list the schematics waiting in the input directory
-  devices   show a design's sizable devices and their current sizes
+  projects  list the projects
+  devices   show a project's interface, devices, bias sources and specs
   size      apply sizes and write the sized schematic
-  run       netlist + simulate a design
+  run       netlist + simulate a project's testbenches
   plot      simulate and write annotated measurement plots
-  open      open a design's sized schematic in the GUI at the end
+  open      open a project's sized schematic in the GUI at the end
+  forward   build the calibrated forward (analytical) model of a project
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ from .rawfile import read_raw
 from .schematic import SchematicError
 from .units import format_value, unit_for
 from .connector import ConnectorError
-from .workflow import Design, DesignError, list_designs
+from .workflow import PROJECT_FILE, Design, DesignError, list_projects
 from .xschem import Xschem, XschemError
 
 
@@ -192,26 +193,25 @@ def _parse_assignments(assignments: list[str]) -> dict[str, dict[str, str]]:
     return sizes
 
 
-def cmd_designs(args: argparse.Namespace) -> int:
+def cmd_projects(args: argparse.Namespace) -> int:
     cfg = get_config()
-    designs = list_designs(cfg)
-    if not designs:
-        print(f"no topologies in {cfg.input_dir}")
-        print("Each topology is a folder holding <name>.sch, <name>.sym and config.yaml.")
+    projects = list_projects(cfg)
+    if not projects:
+        print(f"no projects in {cfg.projects_dir}")
+        print(f"Each project is a folder holding {PROJECT_FILE}, topology/ and testbenches/.")
         return 0
-    print(f"topologies : {cfg.input_dir}")
-    print(f"testbenches: {cfg.testbench_dir}")
-    print(f"results    : {cfg.output_dir}")
+    print(f"projects: {cfg.projects_dir}")
     print()
-    for folder in designs:
-        sized = cfg.output_dir / folder.name / f"{folder.name}{cfg.workflow.sized_suffix}.sch"
-        missing = [
-            f for f in (f"{folder.name}.sym", "config.yaml")
-            if not (folder / f).is_file()
-        ]
-        note = f"INCOMPLETE (missing {', '.join(missing)})" if missing else (
-            "sized" if sized.is_file() else "-")
-        print(f"  {folder.name:<24} {note}")
+    for folder in projects:
+        try:
+            design = Design(folder)
+        except (DesignError, ConnectorError) as exc:
+            print(f"  {folder.name:<16} INCOMPLETE ({str(exc).splitlines()[0]})")
+            continue
+        forward = folder / "results" / "forward" / "surrogate.json"
+        notes = [f"topology {design.cell}", f"{len(design.testbenches)} testbenches",
+                 "forward model built" if forward.is_file() else "no forward model yet"]
+        print(f"  {folder.name:<16} {', '.join(notes)}")
     return 0
 
 
@@ -260,7 +260,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         design.set_sizes(_parse_assignments(args.set))
     testbenches = args.testbench or design.testbenches
     if not testbenches:
-        print(f"error: {design.name}'s config.yaml selects no analyses",
+        print(f"error: {design.name}'s project.yaml selects no analyses",
               file=sys.stderr)
         return 1
     runs = {tb: design.run(tb, check=not args.no_check) for tb in testbenches}
@@ -290,6 +290,17 @@ def cmd_plot(args: argparse.Namespace) -> int:
     print(f"plots  : {design.plot_dir}")
     for path in written:
         print(f"         {path.name}")
+    return 0
+
+
+def cmd_forward(args: argparse.Namespace) -> int:
+    from .forward.flow import ForwardFlow
+
+    flow = ForwardFlow(args.design)
+    if args.report_only:
+        print(f"report: {flow.report()}")
+        return 0
+    flow.run(passes=args.passes, initial=args.initial, per_pass=args.per_pass, jobs=args.jobs)
     return 0
 
 
@@ -350,20 +361,18 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("rawfile")
     r.set_defaults(func=cmd_raw)
 
-    # -- design workflow (schematic in, sized schematic out) ---------------
-    sub.add_parser(
-        "designs", help="list the topologies available in the input directory"
-    ).set_defaults(func=cmd_designs)
+    # -- projects (schematic in, sized schematic out) ----------------------
+    sub.add_parser("projects", help="list the projects").set_defaults(func=cmd_projects)
 
-    dv = sub.add_parser("devices", help="show a topology: interface, devices, specs")
-    dv.add_argument("design", help="design name, or path to a .sch")
+    dv = sub.add_parser("devices", help="show a project: interface, devices, specs")
+    dv.add_argument("design", metavar="project", help="project name, e.g. 5t-ota")
     dv.set_defaults(func=cmd_devices)
 
     sz = sub.add_parser(
         "size",
         help="apply sizes to a topology and write the sized circuit",
     )
-    sz.add_argument("design")
+    sz.add_argument("design", metavar="project")
     sz.add_argument(
         "-s", "--set", action="append", metavar="INST.PARAM=VALUE",
         help="e.g. -s M1.W=12 -s M1.L=0.5 (repeatable)",
@@ -371,14 +380,14 @@ def build_parser() -> argparse.ArgumentParser:
     sz.set_defaults(func=cmd_size)
 
     rn = sub.add_parser("run", help="connect a topology to its testbenches and simulate")
-    rn.add_argument("design")
+    rn.add_argument("design", metavar="project")
     rn.add_argument(
         "-s", "--set", action="append", metavar="INST.PARAM=VALUE",
         help="sizes to apply before running (repeatable)",
     )
     rn.add_argument(
         "-t", "--testbench", action="append",
-        help="run only this testbench (default: those config.yaml selects)",
+        help="run only this testbench (default: those project.yaml selects)",
     )
     rn.add_argument("-v", "--verbose", action="store_true")
     rn.add_argument("--no-check", action="store_true")
@@ -386,16 +395,27 @@ def build_parser() -> argparse.ArgumentParser:
 
     pl = sub.add_parser(
         "plot", help="simulate a design and write annotated measurement plots")
-    pl.add_argument("design")
+    pl.add_argument("design", metavar="project")
     pl.add_argument(
         "-t", "--testbench", action="append",
-        help="plot only this testbench (default: those config.yaml selects)")
+        help="plot only this testbench (default: those project.yaml selects)")
     pl.add_argument("--dpi", type=int, default=200)
     pl.add_argument("--no-check", action="store_true")
     pl.set_defaults(func=cmd_plot)
 
+    fw = sub.add_parser(
+        "forward", help="build a project's forward model and calibrate it against SPICE")
+    fw.add_argument("design", metavar="project")
+    fw.add_argument("--passes", type=int, help="most calibration passes (default: project.yaml)")
+    fw.add_argument("--initial", type=int, help="SPICE points in the first pass")
+    fw.add_argument("--per-pass", type=int, help="fresh SPICE points in each later pass")
+    fw.add_argument("--jobs", type=int, help="parallel ngspice runs (default: the container's CPUs)")
+    fw.add_argument("--report-only", action="store_true",
+                    help="rebuild report.md and its figures from the saved results; no SPICE")
+    fw.set_defaults(func=cmd_forward)
+
     op = sub.add_parser("open", help="open a design's sized schematic in the GUI")
-    op.add_argument("design")
+    op.add_argument("design", metavar="project")
     op.add_argument(
         "--source", action="store_true", help="open the original drawing instead"
     )
@@ -416,6 +436,7 @@ def main(argv: list[str] | None = None) -> int:
         DesignError,
         ConnectorError,
         ReadOnlyPathError,
+        ValueError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

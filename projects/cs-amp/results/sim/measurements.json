@@ -1,0 +1,37 @@
+{
+  "design": "cs-amp",
+  "conditions": {
+    "VDD_V": 1.8,
+    "VCM_V": 0.9,
+    "CL_F": "1p",
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "siso_amp_AC": {
+      "gain_db": 9.07877,
+      "gbw_mhz": 112.301,
+      "pm_deg": 110.553
+    }
+  },
+  "specs": {
+    "gain_db": {
+      "min": 30
+    },
+    "gbw_mhz": {
+      "min": 100
+    },
+    "power_uw": {
+      "max": 360
+    }
+  },
+  "specs_met": {
+    "gain_db": false,
+    "gbw_mhz": true
+  },
+  "units": {
+    "gain_db": "dB",
+    "gbw_mhz": "MHz",
+    "pm_deg": "deg"
+  }
+}

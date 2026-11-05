@@ -1,14 +1,135 @@
 # LLM-Analog-Sizing
 
-LLM-assisted analog circuit sizing optimization.
+From a drawn analog circuit to transistor sizes that meet a specification —
+through a calibrated analytical model rather than SPICE in the loop.
 
-You draw a circuit in Xschem. The framework sizes it, connects it to standard
-testbenches, simulates it, measures it, checks it against your specifications and
-plots the result — headless, from the command line or from Python.
+## The problem
+
+Sizing an analog circuit means choosing every transistor's width and length, and
+every bias, so that the circuit meets its specs — gain, bandwidth, phase margin,
+noise, power. SPICE answers the *forward* question (these sizes give this
+performance) accurately but slowly. Design needs the *inverse* (this performance
+needs these sizes), and searching for it with SPICE in the loop costs thousands of
+simulations per design.
+
+Hand analysis is fast but unreliable: textbook equations routinely miss SPICE by
+degrees of phase margin and dB of gain in modern processes. The method this
+repository follows (Murmann, *ISSCC 2026 Circuit Insights*; [ISCAS 2024](https://doi.org/10.1109/ISCAS58744.2024.10558027))
+splits the work in two:
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
+flowchart TB
+    subgraph PAGE[" "]
+    direction TB
+        T["`**the topology** — drawn in Xschem, not sized for specs
+projects/&lt;name&gt;/topology · testbenches · project.yaml`"]
+        F["`**1 · forward flow — baselining** (asz forward)
+an analytical model of the circuit from gm/ID lookup tables,
+calibrated against SPICE pass by pass until it agrees`"]
+        M["`**the calibrated surrogate**
+gm/ID-domain design point → sizes + metrics, in milliseconds`"]
+        I["`**2 · inverse flow — sizing for specs** (next step)
+specs in, sizes out: search the surrogate, not SPICE`"]
+        V["`**SPICE** — confirms the sized circuit`"]
+        T --> F --> M --> I --> V
+    end
+    style PAGE fill:#ffffff,stroke:#ffffff
+    classDef input fill:#dcfce7,stroke:#15803d,stroke-width:1.5px,color:#000000
+    classDef work fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
+    classDef cont fill:#fef3c7,stroke:#b45309,stroke-width:1.5px,color:#000000
+    classDef out fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
+    class T input
+    class F,I work
+    class M out
+    class V cont
+```
+
+1. **Forward — baselining.** Find a model that describes the circuit's key
+   metrics with reasonable accuracy, and *calibrate* it: compare it with SPICE,
+   correct it, repeat until the error is inside a tolerance. No specs are needed
+   yet — the result is a surrogate of the topology.
+2. **Inverse — sizing for specs.** Given the specs, search the surrogate for the
+   sizes that meet them, and confirm only the answer in SPICE.
+
+## The approach
+
+**The forward model is built from the netlist, not written by hand.** It reads the
+same testbench decks SPICE simulates, replaces each transistor with the gm/ID
+lookup tables (Jespers & Murmann), and solves the circuit level by level:
+
+| Level | What it is |
+| --- | --- |
+| 0 · device | the lookup tables: every transistor quantity as a ratio to its drain current — shifted to each transistor's own width by a one-time SPICE characterization of the PDK's W/L bins |
+| 1 · bias | the DC operating point, solved in the gm/ID domain: one gm/ID and L per matched group and the bias currents in; widths, bias voltages and node voltages out |
+| 2 · small signal | every transistor's gm, gds, capacitances and noise at that point; the network's AC and noise response |
+| 3 · metrics | each testbench's own measurements, reproduced exactly |
+| 4 · calibration | space mapping against SPICE: tier 1 is the width characterization above (measured once); tier 2 a per-metric residual, refitted after every pass |
+
+Calibration stops once every metric's error **on fresh points the surrogate has
+never seen** is inside its tolerance. Because nothing is topology-specific, a new
+circuit needs only its drawing and a `design:` section in its `project.yaml`.
+
+Method, references and results: [src/analog_sizing/forward/README.md](src/analog_sizing/forward/README.md).
+
+## Status
+
+| Flow | State |
+| --- | --- |
+| Simulation framework (`asz run`, `asz plot`) | working; `asz run 5t-ota` is the regression anchor |
+| Forward flow (`asz forward`) | working on both projects — see each project's `results/forward/report.md` |
+| Inverse flow | next step — [contract](src/analog_sizing/inverse/README.md) |
+
+## Quick start
+
+```bash
+./src/wrappers/setup_env.sh          # one-time: install into the gmid conda env, run asz doctor
+```
+```bash
+conda activate gmid
+asz doctor                           # nine end-to-end checks
+asz projects                         # the projects, and which have a forward model
+asz run 5t-ota                       # simulate the drawn circuit on its testbenches
+asz forward 5t-ota                   # build and calibrate its forward model (~10 min)
+```
+
+```python
+from analog_sizing.forward import load_surrogate
+
+s = load_surrogate("5t-ota")
+ev = s.predict({"pair.gm_id": [16], "load.gm_id": [9], "tail.gm_id": [14],
+                "pair.L": [0.5], "load.L": [0.5], "tail.L": [0.5], "I_tail": [20e-6]})
+ev.metrics, ev.sizes                 # calibrated metrics, and the W/L/V1 that realise them
+```
+
+## Layout
+
+```
+projects/                  one folder per circuit — start here
+    README.md              a project's files, drawing rules, every project.yaml key
+    5t-ota/                5-transistor OTA
+        project.yaml       interface, conditions, design variables, tolerances, specs
+        topology/          ota_5t.sch, ota_5t.sym — the circuit
+        testbenches/       diso_amp_AC/OP/NOISE.sch, dut_amp.sym — its measurements
+        results/sim/       asz run / plot output
+        results/forward/   asz forward output: surrogate.json, report.md, plots/
+    cs-amp/                common-source stage, same structure
+src/
+    analog_sizing/         the package: the simulation framework (host ↔ container)
+        forward/           the forward flow — model, calibration, report
+        inverse/           the inverse flow (next step)
+    wrappers/              environment setup and asz wrappers
+lookup_tables/             read-only gm/ID tables (sky130), generated by ngspice
+docs/framework.md          the simulation framework in depth
+config.toml                machine-neutral settings; overrides in config.local.toml
+```
+
+## How it runs
 
 Python runs on the host in a conda environment (`gmid`); ngspice, Xschem and the
-PDKs run inside the IIC-OSIC-TOOLS docker container. The `analog_sizing` package
-connects the two.
+PDK run inside the IIC-OSIC-TOOLS docker container. Where the repository is, how
+the container shares it and where the PDK lives are discovered at runtime, so a
+fresh clone needs no configuration (`asz status` shows what was found).
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
@@ -18,7 +139,7 @@ flowchart LR
         subgraph HOST["host — conda env (gmid)"]
         direction TB
             PY["`**analog_sizing**
-Design · Ngspice · Xschem`"]
+forward model · Design · Ngspice · Xschem`"]
             REPO["`**the repository**
 wherever it is checked out`"]
         end
@@ -39,156 +160,19 @@ wherever they are mounted`"]
     class TOOLS,MNT cont
 ```
 
-The repository works from any location on any machine — where it is checked out,
-how the container shares it, and where the PDKs live are all discovered at
-runtime, so a fresh clone needs no configuration. Run `asz status` to see what
-was found.
-
-## The flow
-
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
-flowchart TB
-    subgraph PAGE[" "]
-    direction TB
-        subgraph DRAW["1 · draw in the Xschem GUI"]
-            TOPO["`**topologies/&lt;name&gt;/**
-&lt;name&gt;.sch · &lt;name&gt;.sym · config.yaml`"]
-            TBS["`**testbenches/&lt;tb&gt;.sch**
-standard, circuit-agnostic`"]
-        end
-        A0["`**2 · automate** — headless, no GUI`"]
-        A1["`size · connect · netlist`"]
-        A2["`simulate · measure`"]
-        A3["`check against specs · plot`"]
-        R0["`**3 · review in the Xschem GUI**
-results/&lt;name&gt;/ — &lt;name&gt;_sized.sch
-measurements.json · plots/*.png`"]
-        TOPO --> A0
-        TBS --> A0
-        A0 --> A1 --> A2 --> A3 --> R0
-    end
-    style PAGE fill:#ffffff,stroke:#ffffff
-    classDef input fill:#dcfce7,stroke:#15803d,stroke-width:1.5px,color:#000000
-    classDef work fill:#dbeafe,stroke:#1d4ed8,stroke-width:1.5px,color:#000000
-    classDef out fill:#ede9fe,stroke:#6d28d9,stroke-width:1.5px,color:#000000
-    class TOPO,TBS input
-    class A0,A1,A2,A3 work
-    class R0 out
-```
-
-A **topology** is the circuit as you would hand it to a colleague: its devices,
-its default sizes and its own biasing. Only signal I/O and supply rails come out
-as ports. A **testbench** is a standard measurement setup that knows nothing
-about any particular circuit — it supplies the stimulus, the rails and the load.
-The framework binds the two at netlist time using the port map in `config.yaml`,
-so one circuit can be measured by every applicable testbench and one testbench
-serves every circuit.
-
-Because biasing lives in the circuit, a bias source is tunable exactly like a
-device size: a sizing config names `INSTANCE.PARAM` targets, so the loop searches
-the operating point alongside the geometry and the value drawn in the `.sch` is
-only a default.
-
-Your drawings are never modified: sized copies go to their own run directory
-alongside the decks, logs, measurements and a record of what changed.
-
-## Quick start
-
-```powershell
-powershell -ExecutionPolicy Bypass -File src\wrappers\setup_env.ps1   # Windows
-```
-```bash
-./src/wrappers/setup_env.sh                                           # Linux/macOS
-```
-```powershell
-conda activate gmid
-asz status                      # repo, mount and PDK as discovered here
-asz doctor                      # nine end-to-end checks
-asz designs                     # topologies waiting in topologies/
-asz devices example_ota_5t      # interface, ports, devices, bias, specs
-asz run example_ota_5t          # connect to its testbenches and simulate
-asz plot example_ota_5t         # simulate and write annotated plots
-asz open example_ota_5t         # look at the sized circuit in Xschem
-```
-
-```python
-from analog_sizing import Design
-
-d = Design("example_ota_5t")
-d.set_sizes({"M1": {"W": 16, "L": 0.5}, "M2": {"W": 16, "L": 0.5}})
-m = d.measure()                 # {'gain_db': 35.6, 'gbw_mhz': 49.5, ...}
-if d.meets_specs():
-    sized = d.save()            # results/example_ota_5t/example_ota_5t_sized.sch
-    pngs = d.plot()             # results/example_ota_5t/plots/*.png
-```
-
-Two scripts are the whole search end to end. Both take a sizing config, so the
-same code sizes any topology:
-
-```powershell
-python src/example_sizing_loop.py                         # example_ota_5t
-python src/example_plot_best.py
-
-python src/example_sizing_loop.py src/cs_amp_sizing.yaml  # cs_amp
-python src/example_plot_best.py src/cs_amp_sizing.yaml
-```
-
-**New here? Read [docs/workflow.md](docs/workflow.md)** — the same flow, step by
-step, with pointers into the detail for each stage.
-
-## Units
-
-Every measurement carries its unit in its own name, and testbenches report the
-number already in that unit — so the ngspice log, `measurements.json`, a
-`config.yaml` spec and a plot axis all show the same number. Nothing is rescaled
-anywhere.
-
-| quantity | unit | example key |
-| --- | --- | --- |
-| gain, CMRR, PSRR | dB | `gain_db` |
-| gain-bandwidth product | MHz | `gbw_mhz` |
-| power | microwatt | `power_uw` |
-| voltage noise density | nV/sqrt(Hz) | `vnoise_nv_rthz` |
-| current noise density | pA/sqrt(Hz) | `inoise_pa_rthz` |
-
-## Layout
-
-| Directory | Role |
-| --- | --- |
-| `topologies/<name>/` | **user content** — one circuit: `.sch`, `.sym`, `config.yaml` |
-| `testbenches/` | **user content** — standard measurement setups and DUT placeholder symbols |
-| `results/<name>/` | generated: sized circuit, decks, logs, measurements, `plots/` |
-| `src/analog_sizing/` | the framework package |
-| `src/example_sizing_loop.py` | the sizing loop; `*_sizing.yaml` holds what to sweep |
-| `src/run.py` | samples the gm/ID feasible region and checks the estimates against ngspice; `config.yaml` holds its parameters |
-| `src/example_plot_best.py` | re-simulates the chosen design and plots the measurements |
-| `src/wrappers/` | shell wrappers: one-time env setup, and `asz` without activating |
-| `src/stage1_hierarchy/` | stage 1: a hierarchy of small-signal models over a circuit's primitives, its equations, the gain, GBW and PM equations of its amplifiers, and their check in ngspice |
-| `src/stage2_feasible-region/` | stage 2: from the specs and stage 1's equations, every element's feasible range at every level, every transistor's gm/ID, L and drain current, and a few feasible designs checked in ngspice |
-| `primitives/` | the primitive library — each primitive's circuit and abstract model, filed by role — and the transistor and amplifier small-signal templates |
-| `gmid_scripts/` | gm/ID screening: reads the lookup tables, narrows the search space before any simulation |
-| `lookup_tables/` | **read-only** curated sweep data; the framework never writes here |
-| `docs/` | documentation |
-
-Files and folders named `example_*` are the shipped demonstration — a
-5-transistor OTA, its testbenches and the scripts that size it. Copy one as the
-starting point for a real design.
+The forward model itself runs entirely on the host — the container is needed only
+to build it (netlisting) and for the SPICE runs that calibrate it.
 
 ## Documentation
 
 | Document | Covers |
 | --- | --- |
-| [docs/workflow.md](docs/workflow.md) | **start here** — setup, draw, configure, run, review, search |
-| [docs/framework.md](docs/framework.md) | the host ↔ container bridge, the round trip, the Python package, the CLI, units, portability, sky130 netlist rules |
-| [topologies/README.md](topologies/README.md) | drawing a circuit, its symbol, and every `config.yaml` key |
-| [testbenches/README.md](testbenches/README.md) | drawing a measurement setup, the DUT placeholder, the `MEAS` contract |
-| [results/README.md](results/README.md) | what a run produces and what git tracks |
-| [src/README.md](src/README.md) | the package source, writing a sizing config, and checking the gm/ID estimates |
-| [gmid_scripts/README.md](gmid_scripts/README.md) | gm/ID screening: the spec floors, reading the tables with PyGMID, and the feasible ranges it returns |
+| [projects/README.md](projects/README.md) | a project's files, drawing a circuit and its testbenches, every `project.yaml` key |
+| [src/analog_sizing/forward/README.md](src/analog_sizing/forward/README.md) | the forward model level by level, calibration, the loop, results, references |
+| [src/analog_sizing/inverse/README.md](src/analog_sizing/inverse/README.md) | the inverse flow's contract (next step) |
+| [docs/framework.md](docs/framework.md) | the host ↔ container bridge, the `analog_sizing` API, the `asz` CLI, units, sky130 netlist rules |
+| [src/README.md](src/README.md) | the source tree, module by module |
 | [src/wrappers/README.md](src/wrappers/README.md) | the environment wrappers |
-| [src/stage1_hierarchy/README.md](src/stage1_hierarchy/README.md) | stage 1: building the hierarchy, deriving each block's equations and each amplifier's gain, GBW and PM, and verifying them |
-| [src/stage2_feasible-region/README.md](src/stage2_feasible-region/README.md) | stage 2: the design space, the feasible range of every level's elements and every transistor's gm/ID, L and current, and their check in ngspice |
 
 ## License
 

@@ -1,0 +1,164 @@
+"""Level 4 -- calibration against SPICE.
+
+The analytical model is the *coarse* model and SPICE the *fine* one; the gap
+is closed by space mapping (Bandler et al.; Koziel, Bandler & Madsen) in two
+tiers, each where its error arises:
+
+**Tier 1 -- the device** (:mod:`.characterize`, part of level 0). The tables
+describe one width; sky130 is binned by width and length. A one-time SPICE
+sweep per device type measures the VGS shift and gds factor at every width
+and length the design space reaches, so every lookup -- DC, gm/ID, small
+signal, noise -- describes the transistor actually drawn.
+
+**Tier 2 -- the metrics (output space mapping), here.** What remains is fitted
+per metric as a residual of the model, in the coordinates the physics is
+smooth in (each group's gm/ID, log L and log W; each current's log):
+
+    abs metrics (dB, deg, V):     y = y_model + r(x)
+    rel metrics (MHz, uA, ...):   y = y_model * exp(r(x))
+
+with r chosen by k-fold cross-validation among none / offset / linear /
+quadratic (ridge-regularised), so a metric the model already gets right is
+left alone. It is refitted on every SPICE point after every pass.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from .model import Evaluation, ForwardModel
+
+FOLDS = 5
+RIDGE = (1e-6, 1e-4, 1e-2, 1e-1, 1.0)
+
+
+def _ridge(X, y, lam):
+    """Least squares with a ridge penalty on every column but the first."""
+    P = lam * np.eye(X.shape[1])
+    P[0, 0] = 0.0
+    return np.linalg.solve(X.T @ X + P, X.T @ y)
+
+
+def _cv_rmse(X, y, lam, folds=FOLDS, seed=0):
+    n = y.size
+    if n < folds * 2:
+        return np.inf
+    idx = np.random.default_rng(seed).permutation(n)
+    err = np.empty(n)
+    for f in range(folds):
+        test = idx[f::folds]
+        train = np.setdiff1d(idx, test)
+        err[test] = X[test] @ _ridge(X[train], y[train], lam) - y[test]
+    return float(np.sqrt(np.mean(err ** 2)))
+
+
+class MetricCorrection:
+    """The residual model of one metric."""
+
+    def __init__(self, kind: str, form: str = "none", coef=None, mean=None, std=None,
+                 ridge=0.0, cv_rmse=None, n=0):
+        self.kind, self.form = kind, form
+        self.coef = None if coef is None else np.asarray(coef, float)
+        self.mean = None if mean is None else np.asarray(mean, float)
+        self.std = None if std is None else np.asarray(std, float)
+        self.ridge, self.cv_rmse, self.n = ridge, cv_rmse, n
+
+    @staticmethod
+    def design(form, Z):
+        n = Z.shape[0]
+        if form == "offset":
+            return np.ones((n, 1))
+        if form == "linear":
+            return np.column_stack([np.ones(n), Z])
+        if form == "quadratic":
+            iu = np.triu_indices(Z.shape[1])
+            return np.column_stack([np.ones(n), Z, (Z[:, :, None] * Z[:, None, :])[:, iu[0], iu[1]]])
+        raise ValueError(form)
+
+    def residual(self, y_model, y_spice):
+        return y_spice - y_model if self.kind == "abs" else np.log(y_spice / y_model)
+
+    def apply(self, X, y_model):
+        if self.form == "none":
+            return y_model
+        r = self.design(self.form, (X - self.mean) / self.std) @ self.coef
+        return y_model + r if self.kind == "abs" else y_model * np.exp(r)
+
+    @classmethod
+    def fit(cls, kind, X, y_model, y_spice) -> "MetricCorrection":
+        r = cls(kind).residual(y_model, y_spice)
+        ok = np.isfinite(r) & np.all(np.isfinite(X), axis=1)
+        X, r = X[ok], r[ok]
+        mean, std = X.mean(axis=0), X.std(axis=0)
+        std[std == 0] = 1.0
+        Z = (X - mean) / std
+        best = (float(np.sqrt(np.mean(r ** 2))) if r.size else np.inf, "none", 0.0)   # no correction
+        for form in ("offset", "linear", "quadratic"):
+            D = cls.design(form, Z)
+            if D.shape[1] * 2 > r.size:            # never more terms than half the data
+                continue
+            for lam in RIDGE:
+                score = _cv_rmse(D, r, lam)
+                if score < best[0] * 0.95:          # a more complex form must earn its keep
+                    best = (score, form, lam)
+        score, form, lam = best
+        if form == "none":
+            return cls(kind, "none", cv_rmse=score, n=int(r.size))
+        coef = _ridge(cls.design(form, Z), r, lam)
+        return cls(kind, form, coef, mean, std, lam, score, int(r.size))
+
+    def to_json(self) -> dict:
+        d = {"kind": self.kind, "form": self.form, "cv_rmse": self.cv_rmse, "n": self.n}
+        if self.form != "none":
+            d.update(coef=self.coef.tolist(), mean=self.mean.tolist(), std=self.std.tolist(),
+                     ridge=self.ridge)
+        return d
+
+    @classmethod
+    def from_json(cls, d) -> "MetricCorrection":
+        return cls(d["kind"], d["form"], d.get("coef"), d.get("mean"), d.get("std"),
+                   d.get("ridge", 0.0), d.get("cv_rmse"), d.get("n", 0))
+
+
+class Surrogate:
+    """The calibrated forward model -- what the inverse step will size with."""
+
+    def __init__(self, model: ForwardModel, kinds: dict[str, str],
+                 metric: dict[str, MetricCorrection] | None = None):
+        self.model = model
+        self.kinds = kinds
+        self.metric = metric or {}
+
+    def _calibrate(self, ev: Evaluation) -> Evaluation:
+        ev.raw_metrics = dict(ev.metrics)
+        if self.metric:
+            X = self.model.features(ev)
+            ev.metrics = {k: (self.metric[k].apply(X, v) if k in self.metric else v)
+                          for k, v in ev.metrics.items()}
+        return ev
+
+    def predict(self, points: dict[str, np.ndarray]) -> Evaluation:
+        """Design point(s) -> sizes and calibrated metrics (``raw_metrics``: before tier 2)."""
+        return self._calibrate(self.model.evaluate(points))
+
+    def predict_sizes(self, sizes) -> Evaluation:
+        """Sized circuit(s) -> calibrated metrics."""
+        return self._calibrate(self.model.evaluate_sizes(sizes))
+
+    def refit(self, sized: dict[str, dict[str, np.ndarray]], spice: dict[str, np.ndarray]) -> None:
+        """Tier 2 from every SPICE run so far: the model's residuals at the simulated sizes."""
+        ev = self.model.evaluate_sizes(sized)
+        X = self.model.features(ev)
+        self.metric = {}
+        for k in self.model.metrics:
+            if k in spice and k in ev.metrics:
+                ok = ev.valid & np.isfinite(spice[k])
+                self.metric[k] = MetricCorrection.fit(self.kinds[k], X[ok], ev.metrics[k][ok],
+                                                      spice[k][ok])
+
+    def to_json(self) -> dict:
+        return {"metrics": {k: m.to_json() for k, m in self.metric.items()}, "kinds": self.kinds}
+
+    @classmethod
+    def from_json(cls, model: ForwardModel, d: dict) -> "Surrogate":
+        return cls(model, d["kinds"], {k: MetricCorrection.from_json(m) for k, m in d["metrics"].items()})

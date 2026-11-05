@@ -1,8 +1,0 @@
-.subckt abs GND Iref Iout
-C1 GND Iref
-C2 GND Iout
-C12 Iout Iref
-G12 Iout GND Iref GND
-R1 GND Iref
-R2 GND Iout
-.ends abs

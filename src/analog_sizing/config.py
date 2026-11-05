@@ -30,9 +30,7 @@ ENV_OVERRIDES: dict[str, tuple[str, str]] = {
     "ANALOG_SIZING_CONTAINER_MOUNT": ("docker", "container_mount"),
     "ANALOG_SIZING_PDK_ROOT": ("pdk", "root"),
     "ANALOG_SIZING_PDK": ("pdk", "name"),
-    "ANALOG_SIZING_INPUT_DIR": ("workflow", "input_dir"),
-    "ANALOG_SIZING_TESTBENCH_DIR": ("workflow", "testbench_dir"),
-    "ANALOG_SIZING_OUTPUT_DIR": ("workflow", "output_dir"),
+    "ANALOG_SIZING_PROJECTS_DIR": ("workflow", "projects_dir"),
 }
 
 
@@ -117,7 +115,7 @@ class ToolsConfig:
 class SimConfig:
     """Fallback output directory for raw-netlist runs that name no design."""
 
-    workdir: str = "results"
+    workdir: str = "scratch"
 
 
 class ReadOnlyPathError(RuntimeError):
@@ -126,11 +124,10 @@ class ReadOnlyPathError(RuntimeError):
 
 @dataclass(frozen=True)
 class WorkflowConfig:
-    """Where hand-drawn schematics come in and sized ones go out."""
+    """Where the projects live, and how a sized copy of a topology is named."""
 
-    input_dir: str = "topologies"
-    testbench_dir: str = "testbenches"
-    output_dir: str = "results"
+    #: One folder per project: project.yaml, topology/, testbenches/, results/.
+    projects_dir: str = "projects"
     sized_suffix: str = "_sized"
     #: Directories the framework must never write into. Relative to the repo
     #: root. Enforced by :meth:`Config.check_writable`.
@@ -185,16 +182,8 @@ class Config:
         return self.check_writable(self.sim.workdir)
 
     @property
-    def input_dir(self) -> Path:
-        return self.resolve(self.workflow.input_dir)
-
-    @property
-    def testbench_dir(self) -> Path:
-        return self.resolve(self.workflow.testbench_dir)
-
-    @property
-    def output_dir(self) -> Path:
-        return self.check_writable(self.workflow.output_dir)
+    def projects_dir(self) -> Path:
+        return self.resolve(self.workflow.projects_dir)
 
     def with_pdk_root(self, root: str) -> "Config":
         """Copy with the PDK root filled in (used after container discovery)."""

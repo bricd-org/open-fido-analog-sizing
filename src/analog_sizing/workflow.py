@@ -1,32 +1,30 @@
-"""The automation loop: drawn topology in, sized topology out.
+"""The simulation loop for one project: sizes in, SPICE measurements out.
 
-A topology is a folder of user-drawn content::
+A project is a folder of user content and generated results::
 
-    topologies/example_ota_5t/
-        example_ota_5t.sch     the circuit alone -- ports, devices, default sizes
-        example_ota_5t.sym     its symbol, the port list testbenches connect to
-        config.yaml            interface, conditions and specifications
+    projects/5t-ota/
+        project.yaml           interface, conditions, specs, design variables
+        topology/ota_5t.sch    the circuit alone -- ports, devices, default sizes
+        topology/ota_5t.sym    its symbol, the port list testbenches connect to
+        testbenches/*.sch      the measurement setups this project uses
+        results/               everything generated (sim/, forward/, inverse/)
 
-Standard testbenches live separately in ``testbenches/`` and know nothing about
-any particular circuit; :mod:`analog_sizing.connector` binds the two at netlist
-level using ``config.yaml``.
+Testbenches know nothing about the circuit; :mod:`analog_sizing.connector`
+binds the two at netlist level using ``project.yaml``'s interface.
 
 Everything after the drawing is headless::
 
     from analog_sizing import Design
 
-    d = Design("example_ota_5t")
-    for trial in candidates:
-        d.set_sizes(trial)              # {"M1": {"W": 16, "L": 0.5}, ...}
-        m = d.measure()                 # {"gain_db": 36.0, "gbw_hz": 6.3e7, ...}
-        score(m)
-    sized = d.save()                    # results/example_ota_5t/..._sized.sch
+    d = Design("5t-ota")
+    d.set_sizes({"M1": {"W": 16, "L": 0.5}})
+    m = d.measure()                     # {"gain_db": 36.0, "gbw_mhz": 63.1, ...}
+    sized = d.save()                    # projects/5t-ota/results/sim/ota_5t_sized.sch
 
-Every artifact of a run lands in one directory::
+Every artifact of a simulation run lands in one directory::
 
-    results/example_ota_5t/
-        example_ota_5t_sized.sch      the circuit with current sizes (open this)
-        example_ota_5t_sized.sym      its symbol, copied so it opens standalone
+    projects/5t-ota/results/sim/
+        ota_5t_sized.sch / .sym       the circuit with current sizes (open this)
         diso_amp_AC.spice             the combined deck actually simulated
         diso_amp_AC.log / .raw        ngspice output
         sizes.json                    sizes applied, and the ones they replaced
@@ -58,21 +56,24 @@ from .schematic import Instance, Schematic, SchematicError, format_value
 from .units import unit_for
 from .xschem import Xschem
 
-__all__ = ["Design", "DesignError", "TestbenchRun", "list_designs"]
+__all__ = ["Design", "DesignError", "TestbenchRun", "list_projects", "PROJECT_FILE"]
+
+#: The one file every project folder carries.
+PROJECT_FILE = "project.yaml"
 
 
 class DesignError(RuntimeError):
-    """Raised when a topology folder is missing, incomplete or unusable."""
+    """Raised when a project folder is missing, incomplete or unusable."""
 
 
-def list_designs(config: Config | None = None) -> list[Path]:
-    """Every topology folder under the input directory."""
+def list_projects(config: Config | None = None) -> list[Path]:
+    """Every project folder (one holding a project.yaml) under projects/."""
     cfg = config or get_config()
-    if not cfg.input_dir.is_dir():
+    if not cfg.projects_dir.is_dir():
         return []
     return sorted(
-        p for p in cfg.input_dir.iterdir()
-        if p.is_dir() and (p / f"{p.name}.sch").is_file()
+        p for p in cfg.projects_dir.iterdir()
+        if p.is_dir() and (p / PROJECT_FILE).is_file()
     )
 
 
@@ -94,11 +95,14 @@ class TestbenchRun:
 
 
 class Design:
-    """A topology under automation.
+    """A project's circuit under simulation.
 
-    The files in ``topologies/<name>/`` are **never modified**. Sizes are applied
-    to a working copy in the run directory, and that copy is what gets netlisted,
-    simulated, and handed back to the user to open.
+    The drawings in ``projects/<name>/topology/`` are **never modified**. Sizes
+    are applied to a working copy in ``results/sim/``, and that copy is what
+    gets netlisted, simulated, and handed back to the user to open.
+
+    ``name`` is the project (``5t-ota``); ``cell`` is the topology's file stem
+    (``ota_5t``), which names its netlist subcircuit and the sized copy.
     """
 
     def __init__(
@@ -111,20 +115,24 @@ class Design:
         self.cfg = config or get_config()
         self.folder = self._find_folder(name)
         self.name = self.folder.name
-        self.source = self.folder / f"{self.name}.sch"
-        self.symbol = self.folder / f"{self.name}.sym"
-        if not self.source.is_file():
-            raise DesignError(f"{self.folder} has no {self.name}.sch")
+        self.topology = TopologyConfig.load(self.folder / PROJECT_FILE)
+        self.topology_dir = self.folder / "topology"
+        self.testbench_dir = self.folder / "testbenches"
+        self.source = self._find_schematic()
+        self.cell = self.source.stem
+        self.symbol = self.source.with_suffix(".sym")
         if not self.symbol.is_file():
             raise DesignError(
-                f"{self.folder} has no {self.name}.sym -- a topology needs its "
-                "symbol, that is the port list testbenches connect to."
+                f"{self.topology_dir} has no {self.cell}.sym -- a topology needs "
+                "its symbol, that is the port list testbenches connect to."
             )
-        self.topology = TopologyConfig.load(self.folder / "config.yaml")
         self.ports = symbol_pins(self.symbol)
 
         self.container = container or Container(self.cfg)
-        self.xschem = Xschem(self.container, self.cfg)
+        self.xschem = Xschem(
+            self.container, self.cfg,
+            library_dirs=(self.topology_dir, self.testbench_dir, self.folder),
+        )
         self.ngspice = Ngspice(self.container, self.cfg)
 
         self.schematic = Schematic(self.source)
@@ -134,49 +142,72 @@ class Design:
 
     def _find_folder(self, name: str | Path) -> Path:
         ref = Path(name)
-        for candidate in (ref, self.cfg.repo_root / ref, self.cfg.input_dir / ref):
-            if candidate.is_dir():
+        for candidate in (self.cfg.projects_dir / ref, self.cfg.repo_root / ref, ref):
+            if (candidate / PROJECT_FILE).is_file():
                 return candidate.resolve()
-        available = ", ".join(p.name for p in list_designs(self.cfg)) or "none"
+        available = ", ".join(p.name for p in list_projects(self.cfg)) or "none"
         raise DesignError(
-            f"no topology folder matching {name!r}.\n"
-            f"Looked under {self.cfg.input_dir}. Available: {available}"
+            f"no project matching {name!r} (a folder holding {PROJECT_FILE}).\n"
+            f"Looked under {self.cfg.projects_dir}. Available: {available}"
         )
+
+    def _find_schematic(self) -> Path:
+        """``topology/<cell>.sch``: the file project.yaml names, or the only one."""
+        raw = TopologyConfig.raw(self.folder / PROJECT_FILE)
+        named = raw.get("topology")
+        if named:
+            path = self.topology_dir / f"{Path(str(named)).stem}.sch"
+            if not path.is_file():
+                raise DesignError(f"project.yaml names topology {named!r}: no {path}")
+            return path
+        found = sorted(self.topology_dir.glob("*.sch"))
+        if len(found) != 1:
+            raise DesignError(
+                f"{self.topology_dir} must hold exactly one .sch, or project.yaml "
+                f"must name it under 'topology:'; found {[p.name for p in found]}"
+            )
+        return found[0]
 
     # ------------------------------------------------------------------
     # locations
     # ------------------------------------------------------------------
     @property
+    def results_dir(self) -> Path:
+        """Everything this project generates: results/sim, forward, inverse."""
+        return self.cfg.check_writable(self.folder / "results")
+
+    @property
     def workdir(self) -> Path:
-        """Run directory holding every artifact for this design."""
-        return self.cfg.output_dir / self.name
+        """Run directory of the simulation loop: decks, logs, the sized copy."""
+        return self.results_dir / "sim"
 
     @property
     def plot_dir(self) -> Path:
-        """Where measurement plots for this design are written."""
+        """Where measurement plots for this project are written."""
         return self.cfg.check_writable(self.workdir / "plots")
 
     @property
     def sized_path(self) -> Path:
         """Where the sized circuit is written -- the file the user opens."""
-        return self.workdir / f"{self.name}{self.cfg.workflow.sized_suffix}.sch"
+        return self.workdir / f"{self.cell}{self.cfg.workflow.sized_suffix}.sch"
 
     def testbench_path(self, testbench: str) -> Path:
-        path = self.cfg.testbench_dir / f"{testbench}.sch"
+        path = self.testbench_dir / f"{testbench}.sch"
         if not path.is_file():
             available = ", ".join(
-                sorted(p.stem for p in self.cfg.testbench_dir.glob("*.sch"))
+                sorted(p.stem for p in self.testbench_dir.glob("*.sch"))
             ) or "none"
             raise DesignError(
-                f"no testbench {testbench!r} in {self.cfg.testbench_dir}.\n"
-                f"config.yaml asks for it via interface/analyses. Available: {available}"
+                f"no testbench {testbench!r} in {self.testbench_dir}.\n"
+                f"project.yaml asks for it via interface/analyses. Available: {available}"
             )
         return path
 
     @property
     def testbenches(self) -> list[str]:
-        """Testbench names this design's config.yaml selects."""
+        """Testbench names this project's project.yaml selects."""
         return self.topology.testbench_names()
+
 
     # ------------------------------------------------------------------
     # inspection
@@ -393,7 +424,7 @@ class Design:
         return run
 
     def run_all(self, *, check: bool = True) -> dict[str, TestbenchRun]:
-        """Run every testbench config.yaml selects."""
+        """Run every testbench project.yaml selects."""
         runs = {tb: self.run(tb, check=check) for tb in self.testbenches}
         self._write_records()
         return runs

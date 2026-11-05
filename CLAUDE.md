@@ -4,11 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-LLM-assisted analog circuit sizing. Python runs on the **host** in a conda
-environment (`gmid`); ngspice, Xschem and the PDKs run inside the
-**IIC-OSIC-TOOLS docker container**. The `analog_sizing` package is the bridge.
-The flow is headless — the Xschem GUI is used only by a human, to draw the
-inputs and to review the sized output.
+Analog circuit sizing through a calibrated analytical model. Two flows over one
+project per circuit (`projects/<name>/`): the **forward** flow (`asz forward`)
+builds a gm/ID-domain model of the drawn topology from lookup tables and
+calibrates it against SPICE; the **inverse** flow (next step) sizes for specs on
+that surrogate. Python runs on the **host** in a conda environment (`gmid`);
+ngspice, Xschem and the PDKs run inside the **IIC-OSIC-TOOLS docker container**.
+The `analog_sizing` package is the bridge. Everything is headless — the Xschem
+GUI is used only by a human, to draw the inputs and to review the sized output.
 
 ## Commands
 
@@ -21,16 +24,14 @@ conda activate gmid   # or prefix everything: conda run -n gmid --no-capture-out
 
 asz status                 # repo / mount / PDK as discovered on THIS machine
 asz doctor                 # 9 end-to-end checks; must print "all checks passed"
-asz designs                # topologies, flagging incomplete ones
-asz devices <design>       # interface, ports, devices, bias, specs
-asz run <design>           # connect to its testbenches and simulate
-asz run <design> -t diso_amp_AC -s M1.W=16 -s V1.value=0.8   # one tb, with values
-asz plot <design>          # simulate and write plots to results/<design>/plots/
-asz open <design>          # the ONLY command that opens a GUI window
+asz projects               # projects, flagging incomplete ones
+asz devices <project>      # interface, ports, devices, bias, specs
+asz run <project>          # connect to its testbenches and simulate
+asz run <project> -t diso_amp_AC -s M1.W=16 -s V1.value=0.8   # one tb, with values
+asz plot <project>         # simulate and write plots to results/sim/plots/
+asz forward <project>      # build + calibrate the forward model (results/forward/)
+asz open <project>         # the ONLY command that opens a GUI window
 asz exec -- <cmd>          # run anything inside the container
-
-python src/example_sizing_loop.py [config.yaml]   # search; default is the OTA
-python src/example_plot_best.py   [config.yaml]   # re-simulate the winner, plot
 ```
 
 Editing `src/` needs no reinstall (editable install); changing `pyproject.toml`
@@ -41,16 +42,27 @@ dependencies means re-running `setup_env`.
 There is **no test suite**. Verify with:
 
 1. `asz doctor` — "all checks passed".
-2. `asz run example_ota_5t` — at the drawn default sizes this is a stable
-   regression anchor: **38.35 dB gain, 17.66 MHz GBW, 87.87° PM, Vout 0.596 V,
+2. `asz run 5t-ota` — at the drawn default sizes this is a stable regression
+   anchor: **38.35 dB gain, 17.66 MHz GBW, 87.87° PM, Vout 0.596 V,
    859 nV/√Hz**. These numbers have survived every refactor so far; if they move,
    something broke.
-3. `asz run cs_amp` and `asz plot <design>` for the second circuit and the
+3. `asz run cs-amp` and `asz plot <project>` for the second circuit and the
    plotting path.
+4. For the forward model: `ForwardModel.load("projects/5t-ota/results/forward/model").analyze()`
+   on the drawn 5T OTA (tables + width characterization) gives 38.28 dB,
+   17.77 MHz, 88.06°, 13.10 µA, 0.595 V, 859.8 nV/√Hz — within 0.7 % of SPICE.
+   With `use_devices(None)` (bare tables): 37.96 dB, 17.88 MHz, 88.09°, 13.21 µA,
+   0.590 V, 858.9 nV/√Hz. If either drifts, a model level broke.
+5. `characterize()` refuses to finish if the shift at the table's own width
+   exceeds 3 mV — it must reproduce the table there.
+6. SPICE can fail silently: ngspice may run AC on an operating point that did
+   not converge and print numbers. `SpiceBatch` flags such points
+   (`spice_status`); never score or fit on them.
 
-A full sizing search is slow (tens of candidates × 3 testbenches, ~10 min) and
-its output buffers badly through `conda run` when redirected — run it with
-`python -u` in a terminal, not as a captured subprocess.
+`asz forward` is slow (~100 SPICE points × 3 testbenches, ~10 min) and its
+output buffers badly through `conda run` when redirected — run it with
+`python -u -m analog_sizing forward ...` in a terminal, not as a captured
+subprocess.
 
 ## Architecture
 
@@ -93,16 +105,21 @@ plotting.py — annotated plots`"]
 
 ## Contracts that are easy to break
 
-### Topologies and testbenches never reference each other
+### A project is one folder; its topology and testbenches never reference each other
 
-- `topologies/<name>/` is **one circuit**: `<name>.sch` (devices, default sizes
-  **and its own biasing**), `<name>.sym` (the port list), `config.yaml`
-  (interface, port map, conditions, specs).
-- `testbenches/<tb>.sch` are **standard, circuit-agnostic** measurement setups.
-  They instantiate a placeholder symbol (`dut_amp.sym`) as the DUT and supply
-  the stimulus, the rails and the load.
+- `projects/<name>/` holds `project.yaml`, `topology/<cell>.sch` + `.sym`,
+  `testbenches/*.sch` + `dut_amp.sym`, and `results/` (`sim/`, `forward/`, ...).
+  The project name may be anything (`5t-ota`); the **cell** (`ota_5t`) is the
+  `.sch` stem and names the netlist subcircuit `<cell>_sized`, so it must be a
+  valid SPICE name.
+- The topology carries its devices, default sizes **and its own biasing**.
+  Testbenches are **circuit-agnostic** measurement setups that instantiate the
+  placeholder `dut_amp.sym` and supply the stimulus, the rails and the load.
 - Do not fix a connection problem by making a testbench mention a circuit, or
-  vice versa. The binding is `config.yaml`'s job.
+  vice versa. The binding is `project.yaml`'s `interface:`.
+- `project.yaml` sections: `interface`/`analyses`/`conditions` (every flow),
+  `design`/`forward` (the forward model), `specs` (the inverse step).
+  `TopologyConfig.load` reads only the first group; `TopologyConfig.raw` the rest.
 
 ### Ports are signal I/O and supply rails only
 
@@ -111,7 +128,7 @@ A bias voltage or current is part of the circuit and lives inside it as a
 
 Bias instances are tunable exactly like device sizes, because they are just
 instances with a `value` parameter: `set_sizes({"V1": {"value": 0.75}})`,
-`asz run cs_amp -s I0.value=30u`. `Design.bias` lists them; `asz devices` shows
+`asz run cs-amp -s I0.value=30u`. `Design.bias` lists them; `asz devices` shows
 them under *bias*. A search should sweep them alongside geometry — the value
 drawn in the `.sch` is only a default.
 
@@ -157,12 +174,29 @@ A spec that can pass for the wrong reason is worse than one that fails — an
 operating point outside the rails passed everything until `vout_v` bounds were
 added to `cs_amp`. Bound the operating point when a circuit can run away.
 
-### Sizing configs are data-driven
+### The forward model reads the decks SPICE runs
 
-`src/*_sizing.yaml` carries `sweep` plus an `apply` map naming `INSTANCE.PARAM`
-targets, so one variable can drive a matched pair and a bias source is reached
-like a dimension. Nothing circuit-specific belongs in the loop script; both
-scripts take the config path as `argv[1]`.
+- The model parses the testbench decks `Design.build_deck` writes (kept in
+  `results/forward/model/`) — never a hand-written netlist — and reproduces each
+  testbench's `.control` measurements in `forward/measure.py`. A new MEAS key
+  needs a line there; a new element kind needs a stamp in `dc.py` and
+  `smallsignal.py`.
+- Design variables are gm/ID-domain (`design:` in `project.yaml`). Widths and
+  bias sources are **solved**; nothing circuit-specific belongs in the code.
+- Lengths are always the lookup table's own; never interpolate across L.
+- The tables hold flicker noise at 1 Hz only; the exponent `ef` comes from the
+  PDK model card (`lut.flicker_exponents`). sky130 nfet_01v8 is 0.84, not 1.
+- sky130 models are binned by W and L (W edges 0.42, 0.55, 1, 3, 5, 7 µm); the
+  tables are at W = 5 µm. `characterize.py` measures every device type at every
+  bin when the model is built (a VGS shift, gds and capacitance factors);
+  interpolate within a bin, never across an edge. A smooth fit in W cannot do it.
+- The table's capacitances are compositions of BSIM4 op values
+  (`Cgs = -cgs + cgso`, `Cdd = cdd + cgdo + capbd`, ... — `COMPOSITION` in
+  `characterize.py`). A bare `@m[cgd]` is the intrinsic part only (~0 in saturation).
+- ngspice gets quadratically slow with many `let @m...[]` probes in one deck;
+  keep characterization decks to a few hundred devices and run them in parallel.
+- The calibration loop scores each pass on fresh points **before** fitting on
+  them. Keep it that way — it is the only honest error estimate.
 
 ### Nothing about one machine may be hardcoded
 
@@ -195,20 +229,21 @@ Xschem passes it through verbatim.
   `OSError: [Errno 22]` on a valid path — enough to kill a long search.
 - **`lookup_tables/` is read-only.** Every write goes through
   `Config.check_writable()`. New write sites must be routed through it too.
-- **`results/` is committed** — sized circuits, decks, logs, JSON, plots; only
-  `*.raw` is ignored. `sizes.json` / `measurements.json` describe *the last run*
-  and any `asz run`/`asz plot` overwrites them; a search result that must
-  survive goes in its own file (`best_sizes.json`, written only by the loop).
+- **`projects/*/results/` is committed** — sized circuits, decks, logs, JSON,
+  plots, the forward surrogate and report; `*.raw` and
+  `results/forward/spice/` (one deck and log per SPICE point) are ignored.
+  `results/sim/` describes *the last* `asz run`/`asz plot`; `results/forward/`
+  is rewritten by every `asz forward`.
 - **The PDK lives only in the container.** There is no host-side copy in the
   repo; everything resolves through the container's `$PDK_ROOT`.
 
 ## Conventions
 
-- `example_*` files are the shipped demonstration (`topologies/example_ota_5t/`,
-  `src/example_sizing_loop.py`, `src/example_plot_best.py`). Keep it to one.
+- `projects/5t-ota/` is the worked example and the regression anchor;
+  `projects/cs-amp/` shows a single-ended stage biased by a testbench servo loop.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
-- Do not edit files under `topologies/` or `testbenches/` without being asked:
+- Do not edit a project's `topology/` or `testbenches/` without being asked:
   they are user-drawn content. Report circuit problems rather than "fixing" them.
 
 ### Block diagrams in `.md` files are Mermaid
@@ -327,17 +362,17 @@ content it describes**. Put a change where it belongs rather than growing
 
 | File | Owns |
 | --- | --- |
-| `README.md` | the summary: what this is, both block diagrams, quick start, layout, doc index |
-| `docs/workflow.md` | the flow end to end — setup, draw, configure, run, review, search. Summarises and links; does not duplicate |
+| `README.md` | the problem, the two flows, the approach, status, quick start, layout, doc index |
+| `projects/README.md` | a project's files, drawing a circuit and its testbenches, the `MEAS` contract and its gotchas, every `project.yaml` key |
+| `src/analog_sizing/forward/README.md` | the forward model level by level, the two calibration tiers, the loop, its outputs and API, results, limits, references |
+| `src/analog_sizing/inverse/README.md` | the inverse flow's contract (next step) |
 | `docs/framework.md` | the host ↔ container bridge, the round trip, the `analog_sizing` package and API, `asz` CLI, units, plots, portability, config, sky130 netlist rules |
-| `topologies/README.md` | drawing a circuit, its `.sym` port order, every `config.yaml` key |
-| `testbenches/README.md` | drawing a measurement setup, the DUT placeholder `.sym`, the `MEAS` contract, measurement gotchas |
-| `results/README.md` | what a run produces, which files a later run overwrites |
-| `src/README.md` | the package modules, writing a sizing config, and `run.py`'s check of the gm/ID estimates against ngspice |
-| `gmid_scripts/README.md` | gm/ID screening before simulation: the spec floors, reading the PyGMID tables, discrete L and the bias slice, the feasible ranges returned |
+| `src/README.md` | the source tree, module by module |
 | `src/wrappers/README.md` | the shell wrappers for env setup and the CLI |
-| `src/stage1_hierarchy/README.md` | stage 1: grouping a circuit's primitives into a hierarchy of small-signal models, deriving each block's equations with `mna-solve.py` and each amplifier's transfer function, gain, GBW and PM with `tf-solve.py`, and checking them in ngspice |
-| `src/stage2_feasible-region/README.md` | stage 2: `<design>.yaml`, the DC walk and the sampled design space, the small-signal elements read off the lookup tables, each level's feasible ranges, every transistor's gm/ID, L and ID, the margins and the fT rule, and the ngspice check of designs sized with PyGMID |
+| `projects/<name>/results/forward/report.md` | generated: one run of the forward flow — baseline, errors pass by pass, what calibration learned |
+
+The previous hierarchical pipeline (stage 1 / stage 2, `gmid_scripts/`,
+`primitives/`) lives on the `hierarchical-optimization-test` branch.
 
 `src/wrappers/` was `scripts/` at the repo root. Both `setup_env` variants
 resolve the repo root **two levels up** from their own location, so moving that

@@ -1,0 +1,26 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * 5t-ota on diso_amp_ac
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 361
+gain_db             =  3.83526e+01
+gbw_hz              =  1.76559e+07
+ph_dc               =  -2.67977e-04
+ph_ugb              =  -9.21324e+01
+MEAS gain_db 38.3527
+MEAS gbw_mhz 17.6559
+MEAS pm_deg 87.8678
+binary raw file "/foss/designs/projects/5t-ota/results/sim/diso_amp_AC.raw"
+ngspice-47 done

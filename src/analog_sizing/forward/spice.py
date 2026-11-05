@@ -1,0 +1,155 @@
+"""The reference: SPICE on the same decks, at the sizes the model chose.
+
+For a batch of design points, each testbench deck the model reads is copied
+with the topology's devices and bias sources rewritten to the point's sizes
+-- drain/source areas and perimeters recomputed exactly as Xschem (and the
+lookup-table sweep) compute them -- and all decks run in the container in
+parallel. The bias testbench also reports every transistor's SPICE operating
+point (gm, gds, ID, VDSsat, Vth), so a model error can be traced to a device.
+
+Nothing here touches the drawings: the decks are copies under
+``results/forward/spice/``.
+"""
+
+from __future__ import annotations
+
+import re
+import shlex
+from pathlib import Path
+
+import numpy as np
+
+from ..connector import parse_measurements
+from ..container import Container
+from .circuit import Circuit
+from .model import Evaluation
+
+PROBES = ("id", "gm", "gds", "gmbs", "vdsat", "vth", "vgs", "vds", "vbs")
+#: ngspice's own words for "the operating point did not converge" -- after which it
+#: may still run the AC analysis on a meaningless bias and print numbers
+NO_CONVERGENCE = re.compile(r"source stepping failed|timestep too small|singular matrix|"
+                            r"no convergence|iteration limit reached", re.I)
+SANE_ID_RATIO = 3.0   # a probed |ID| this far from the model's means SPICE's bias is not the circuit's
+
+
+def _device_line(name, nodes, model, L, W) -> str:
+    """A PDK transistor line, with Xschem's (and the tables') geometry rules for nf=1."""
+    area, perim, sq = 0.29 * W, 2 * (W + 0.29), 0.29 / W
+    return (f"{name} {' '.join(nodes)} {model} L={L:.6g} W={W:.6g} nf=1 ad={area:.6g} as={area:.6g} "
+            f"pd={perim:.6g} ps={perim:.6g} nrd={sq:.6g} nrs={sq:.6g} sa=0 sb=0 sd=0 mult=1 m=1")
+
+
+def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
+                 probes: list[tuple[str, str, str]] = ()) -> str:
+    """The deck with the DUT's devices and bias sources at ``sizes``, no raw
+    file written, and optional ``MEAS dev_<cell>_<param>`` probes."""
+    lines = text.splitlines()
+    joined: list[str] = []
+    for line in lines:                       # join continuations, so a device is one line
+        if line.startswith("+") and joined:
+            joined[-1] += " " + line[1:].strip()
+        else:
+            joined.append(line)
+    out: list[str] = []
+    in_dut = False
+    for line in joined:
+        low = line.strip().lower()
+        if low.startswith(".subckt") and line.split()[1].lower() == dut_subckt.lower():
+            in_dut = True
+        elif low.startswith(".ends"):
+            in_dut = False
+        elif in_dut and line.strip() and not line.startswith("*"):
+            tok = line.split()
+            name = tok[0]
+            cell = name[1:] if name[:2].upper() == "XM" else name
+            if cell in sizes:
+                s = sizes[cell]
+                if name[0].upper() == "X":
+                    line = _device_line(name, tok[1:5], tok[5], s["L"], s["W"])
+                elif name[0].upper() in "VI":
+                    line = f"{name} {tok[1]} {tok[2]} {s['value']:.9g}"
+        if low == "write" or low.startswith("write ") or low == "set appendwrite":
+            continue
+        if probes and low.startswith("quit"):
+            for cell, flat, model in probes:
+                for p in PROBES:
+                    var = f"dev_{cell}_{p}".lower()
+                    out.append(f"  let {var} = @m.{flat}.m{model}[{p}]")
+                    out.append(f"  echo MEAS {var} $&{var}")
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+class SpiceBatch:
+    """Runs a model evaluation's points through SPICE."""
+
+    def __init__(self, model_dir: Path, work_dir: Path, dut_subckt: str,
+                 decks: dict[str, Circuit], bias_tb: str, container: Container | None = None):
+        self.model_dir = model_dir
+        self.work_dir = work_dir
+        self.dut = dut_subckt
+        self.decks = decks
+        self.bias_tb = bias_tb
+        self.container = container or Container()
+        self.texts = {tb: (model_dir / f"{tb}.spice").read_text(encoding="utf-8") for tb in decks}
+        self.probes = [(m.cell, m.name, m.model) for m in decks[bias_tb].mosfets if m.cell]
+
+    def run(self, ev: Evaluation, label: str, jobs: int | None = None) -> dict[str, np.ndarray]:
+        """Every testbench at every point of ``ev``. Returns ``{key: (N,)}`` with
+        NaN where SPICE reported nothing, the device probes as ``dev_<cell>_<p>``,
+        and ``spice_status`` (0 ok, 1 no DC convergence, 2 a bias SPICE cannot have
+        meant). A point that is not ok has every measurement set to NaN."""
+        run_dir = self.work_dir / label
+        run_dir.mkdir(parents=True, exist_ok=True)
+        for old in run_dir.glob("p*/*"):
+            old.unlink()
+        N = len(ev)
+        for i in range(N):
+            point = run_dir / f"p{i:04d}"
+            point.mkdir(exist_ok=True)
+            sizes = ev.sizes_of(i)
+            for tb, text in self.texts.items():
+                probes = self.probes if tb == self.bias_tb else ()
+                (point / f"{tb}.spice").write_text(rewrite_deck(text, self.dut, sizes, probes),
+                                                   encoding="utf-8", newline="\n")
+        c = self.container
+        if jobs is None:
+            res = c.run_script("nproc", check=False)
+            jobs = max(1, int(res.stdout.strip() or 4))
+        script = (f"ls p*/*.spice | xargs -P {jobs} -I{{}} sh -c "
+                  f"{shlex.quote('ngspice -b {} > {}.out 2>&1')}")
+        c.run_script(script, workdir=run_dir, check=False)
+        out: dict[str, np.ndarray] = {}
+        status = np.zeros(N, dtype=int)
+        for i in range(N):
+            for tb in self.texts:
+                log = run_dir / f"p{i:04d}" / f"{tb}.spice.out"
+                text = log.read_text(errors="replace") if log.is_file() else ""
+                if NO_CONVERGENCE.search(text):
+                    status[i] = 1
+                for k, v in parse_measurements(text).items():
+                    out.setdefault(k, np.full(N, np.nan))[i] = v
+        for cell, d in ev.devices.items():               # the silent failure: a bias SPICE settled on wrongly
+            sid = out.get(f"dev_{cell}_id".lower())
+            if sid is not None:
+                with np.errstate(all="ignore"):
+                    ratio = np.abs(sid) / np.maximum(d["id"], 1e-18)
+                bad = np.isfinite(ratio) & ((ratio > SANE_ID_RATIO) | (ratio < 1 / SANE_ID_RATIO))
+                status[(status == 0) & bad] = 2
+        for k in out:
+            out[k] = np.where(status == 0, out[k], np.nan)
+        out["spice_status"] = status
+        return out
+
+
+def device_errors(ev: Evaluation, spice: dict[str, np.ndarray]) -> dict[str, dict[str, np.ndarray]]:
+    """Per transistor, the model's |ID| and gm/ID against SPICE's, relative."""
+    out = {}
+    for cell, d in ev.devices.items():
+        sid, sgm = spice.get(f"dev_{cell}_id".lower()), spice.get(f"dev_{cell}_gm".lower())
+        if sid is None or sgm is None:
+            continue
+        with np.errstate(all="ignore"):
+            out[cell] = {"id": d["id"] / np.abs(sid) - 1,
+                         "gm_id": d["gm_id"] / (sgm / np.abs(sid)) - 1}
+    return out

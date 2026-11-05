@@ -17,7 +17,7 @@ subcircuit::
     .ends
 
 The connector fills that wrapper in, mapping the testbench's standard port
-names onto the topology's own port names using ``config.yaml``::
+names onto the topology's own port names using ``project.yaml``::
 
     .subckt dut_amp INP INN OUTN VDD VSS OUTP
     XDUT VDD OUTP INP INN VSS example_ota_5t
@@ -27,7 +27,7 @@ names onto the topology's own port names using ``config.yaml``::
     .ends
 
 Because the binding happens on the netlist, neither drawing has to match the
-other's pin geometry or naming -- only ``config.yaml`` has to say which port is
+other's pin geometry or naming -- only ``project.yaml`` has to say which port is
 which.
 
 A standard port the circuit does not have is mapped to ``NC``. It stays a port
@@ -53,7 +53,6 @@ __all__ = [
     "NC",
     "ConnectorError",
     "Interface",
-    "Target",
     "TopologyConfig",
     "symbol_pins",
     "build_deck",
@@ -143,50 +142,13 @@ class Interface:
 
 
 @dataclass(frozen=True)
-class Target:
-    """One ``INSTANCE.PARAM`` an optimization variable drives.
-
-    The same form the sizing configs' ``apply`` maps use, so a variable reaches
-    a device dimension (``M1.W``) and a bias source (``I0.value``) alike.
-    """
-
-    instance: str
-    parameter: str
-
-    @classmethod
-    def parse(cls, text: object) -> "Target":
-        instance, dot, parameter = str(text).strip().partition(".")
-        if not (dot and instance and parameter):
-            raise ConnectorError(
-                f"target {str(text)!r} must be INSTANCE.PARAM, e.g. M1.W, "
-                "M1.gmid or I0.value"
-            )
-        return cls(instance, parameter)
-
-    def __str__(self) -> str:  # pragma: no cover - cosmetic
-        return f"{self.instance}.{self.parameter}"
-
-
-def _parse_vars(data: object, path: Path) -> dict[str, tuple[Target, ...]]:
-    """``{l1: [M1.L]}`` -> ``{"l1": (Target("M1", "L"),)}``."""
-    variables: dict[str, tuple[Target, ...]] = {}
-    for name, targets in dict(data or {}).items():
-        listed = targets if isinstance(targets, (list, tuple)) else [targets]
-        if not listed:
-            raise ConnectorError(
-                f"{path}: var {str(name)!r} names no target; it must list the "
-                "instance parameters it drives, e.g. [M1.L]"
-            )
-        try:
-            variables[str(name)] = tuple(Target.parse(t) for t in listed)
-        except ConnectorError as exc:
-            raise ConnectorError(f"{path}: var {str(name)!r}: {exc}") from None
-    return variables
-
-
-@dataclass(frozen=True)
 class TopologyConfig:
-    """Contents of a topology's ``config.yaml``."""
+    """The simulation-side contents of a project's ``project.yaml``.
+
+    Only the keys the simulation loop needs: what the block is, how it meets
+    its testbenches, the conditions and the specs. The forward and inverse
+    flows read their own sections of the same file.
+    """
 
     name: str
     description: str = ""
@@ -194,21 +156,22 @@ class TopologyConfig:
     analyses: tuple[str, ...] = ()
     conditions: Mapping[str, object] = field(default_factory=dict)
     specs: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
-    #: Optimization variables: the knobs a search may turn, each naming the
-    #: ``INSTANCE.PARAM`` targets it drives. One variable can drive several, so
-    #: a matched pair moves together. What the ``.sch`` carries is only the
-    #: starting point.
-    vars: Mapping[str, tuple[Target, ...]] = field(default_factory=dict)
     path: Path | None = None
 
-    @classmethod
-    def load(cls, path: str | Path) -> "TopologyConfig":
+    @staticmethod
+    def raw(path: str | Path) -> dict:
+        """The whole file as a dict, for the sections other flows own."""
         import yaml  # imported lazily so the rest of the package needs no yaml
 
         path = Path(path)
         if not path.is_file():
-            raise ConnectorError(f"no config.yaml for this topology: {path}")
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            raise ConnectorError(f"no project.yaml here: {path}")
+        return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+    @classmethod
+    def load(cls, path: str | Path) -> "TopologyConfig":
+        path = Path(path)
+        data = cls.raw(path)
         iface = dict(data.get("interface") or {})
         ports = dict(iface.pop("ports", {}) or {})
         unknown = set(iface) - {"input", "output", "kind", "dut_symbol"}
@@ -223,31 +186,11 @@ class TopologyConfig:
             analyses=tuple(data.get("analyses") or ()),
             conditions=dict(data.get("conditions") or {}),
             specs=dict(data.get("specs") or {}),
-            vars=_parse_vars(data.get("vars"), path),
             path=path,
         )
 
     def testbench_names(self) -> list[str]:
         return [self.interface.testbench_name(a) for a in self.analyses]
-
-    def targets(self) -> list[Target]:
-        """Every ``INSTANCE.PARAM`` the variables reach, in declaration order."""
-        return [target for targets in self.vars.values() for target in targets]
-
-    def vars_driving(self, parameter: str) -> dict[str, str]:
-        """``{instance: variable}`` for every var that turns *parameter*.
-
-        ``vars_driving("gmid")`` picks out the devices a gm/ID search sweeps;
-        ``vars_driving("L")`` the ones whose length moves. The parameter is
-        matched case-insensitively, as Xschem's own instance attributes are.
-        """
-        wanted = parameter.strip().lower()
-        return {
-            target.instance: name
-            for name, targets in self.vars.items()
-            for target in targets
-            if target.parameter.lower() == wanted
-        }
 
     def check_specs(self, measured: Mapping[str, float]) -> dict[str, bool]:
         """``{spec: met?}`` for every spec that has a corresponding measurement."""
@@ -337,7 +280,7 @@ def build_deck(
         raise ConnectorError(
             f"the testbench netlist contains no '.subckt {wrapper}' wrapper.\n"
             f"Its schematic must instantiate {wrapper}.sym as the device under "
-            f"test (interface.dut_symbol in config.yaml)."
+            f"test (interface.dut_symbol in project.yaml)."
         )
     end = next((i for i in range(start + 1, len(lines))
                 if lines[i].strip().startswith(".ends")), None)
@@ -350,7 +293,7 @@ def build_deck(
     missing = [p for p in connected.values() if p not in topology_pins]
     if missing:
         raise ConnectorError(
-            f"config.yaml maps ports {missing} that {subckt_name}'s symbol does "
+            f"project.yaml maps ports {missing} that {subckt_name}'s symbol does "
             f"not have; its pins are {topology_pins}. "
             f"Use {NC} for a testbench port this topology lacks."
         )
@@ -358,7 +301,7 @@ def build_deck(
     doubled = [p for p in set(connected.values()) if list(connected.values()).count(p) > 1]
     if doubled:
         raise ConnectorError(
-            f"config.yaml maps more than one testbench port onto {doubled} of "
+            f"project.yaml maps more than one testbench port onto {doubled} of "
             f"{subckt_name}; each topology port takes exactly one."
         )
 
@@ -369,12 +312,12 @@ def build_deck(
         standard = reverse.get(pin)
         if standard is None:
             raise ConnectorError(
-                f"topology port {pin!r} is not mapped in config.yaml "
+                f"topology port {pin!r} is not mapped in project.yaml "
                 f"(interface.ports); the testbench offers {standard_ports}"
             )
         if standard not in standard_ports:
             raise ConnectorError(
-                f"config.yaml maps {pin!r} to {standard!r}, which the testbench "
+                f"project.yaml maps {pin!r} to {standard!r}, which the testbench "
                 f"wrapper does not provide; it has {standard_ports}"
             )
         call_nets.append(standard)

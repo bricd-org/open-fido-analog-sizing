@@ -6,7 +6,7 @@ while every EDA tool — ngspice, Xschem, the PDKs — lives inside the
 
 This document is about that bridge and the Python package that implements it.
 For the design flow it supports — draw a circuit, configure it, run it, size it
-— see [workflow.md](workflow.md).
+— see the [README](../README.md).
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
@@ -63,7 +63,7 @@ c = Container()
 c.ensure_running()                       # create and start it if necessary
 c.run(["ngspice", "--version"])          # -> ExecResult(returncode, stdout, stderr)
 c.run_script("echo $PDK_ROOT")           # a shell line instead of an argv
-c.to_container("results/x/deck.spice")   # host path -> the container's view of it
+c.to_container("projects/5t-ota/results/sim/deck.spice")   # host path -> the container's view of it
 ```
 
 ### Commands use `bash -c`, never `bash -l`
@@ -115,14 +115,14 @@ and the testbench, headless`"]
         S3["`**connector.build_deck()** — fill the empty DUT
 socket, prepend .lib · .param · .temp`"]
         S4["`**fsutil.write_text()** — the deck into
-results/&lt;design&gt;/, on the shared mount`"]
+projects/&lt;name&gt;/results/sim/, on the shared mount`"]
         S5["`**ngspice -b** — the same file, the container's path
 writes &lt;tb&gt;.raw and &lt;tb&gt;.log beside it`"]
         S6["`**read_raw()**
 → SimResult`"]
         S7["`**parse_measurements()**
 MEAS lines → dict`"]
-        S8["`**check_specs()** — verdict against config.yaml`"]
+        S8["`**check_specs()** — verdict against project.yaml`"]
         S1 --> S2 --> S3 --> S4 --> S5
         S5 --> S6
         S5 --> S7
@@ -158,21 +158,21 @@ x1 INP INN net1 VDD 0 OUT dut_amp
 ```
 
 `connector.build_deck()` fills it in, using the `interface.ports` map from the
-topology's `config.yaml` to line the standard port names up with the circuit's
+project's `project.yaml` to line the standard port names up with the circuit's
 own, then appends the topology subcircuit:
 
 ```spice
 .subckt dut_amp INP INN OUTN VDD VSS OUTP
-XDUT VDD OUTP INP INN VSS example_ota_5t_sized
+XDUT VDD OUTP INP INN VSS ota_5t_sized
 .ends
-.subckt example_ota_5t_sized VDD OUTP INP INN VSS
+.subckt ota_5t_sized VDD OUTP INP INN VSS
 ...
 .ends
 ```
 
 The port **order** comes from the topology's `.sym` file, because that is what
 Xschem's `@pinlist` expands to. Since the binding happens on the netlist, neither
-drawing has to match the other's pin geometry or naming — only `config.yaml` has
+drawing has to match the other's pin geometry or naming — only `project.yaml` has
 to say which port is which.
 
 A port a circuit does not have is mapped to `NC`. `NC` ports stay ports of the
@@ -301,7 +301,7 @@ plotting.py — annotated plots`"]
 ```python
 from analog_sizing import Design
 
-d = Design("example_ota_5t")     # topologies/example_ota_5t/
+d = Design("5t-ota")             # projects/5t-ota/
 print(d.describe())              # interface, ports, devices, bias, specs
 print(d.testbenches)             # ['diso_amp_AC', 'diso_amp_OP', 'diso_amp_NOISE']
 
@@ -311,8 +311,8 @@ for sizes in candidates:         # an optimizer, a sweep, an LLM...
     if d.meets_specs():
         keep(sizes, m)
 
-sized = d.save()                 # results/example_ota_5t/..._sized.sch
-pngs  = d.plot()                 # results/example_ota_5t/plots/*.png
+sized = d.save()                 # projects/5t-ota/results/sim/ota_5t_sized.sch
+pngs  = d.plot()                 # projects/5t-ota/results/sim/plots/*.png
 ```
 
 | Member | What it gives |
@@ -343,15 +343,15 @@ vg  = res["v(v-sweep)"]                               # numpy array
 gm  = res["@m.xm1.msky130_fd_pr__nfet_01v8[gm]"]
 res = sim.run_source(netlist_text, name="iter_017")   # generated netlist
 
-sch = Schematic("topologies/example_ota_5t/example_ota_5t.sch")   # read/write
+sch = Schematic("projects/5t-ota/topology/ota_5t.sch")   # read/write
 sch.set_sizes({"M1": {"W": 12, "L": 0.5}})
-sch.save("results/scratch/example_ota_5t_sized.sch")
+sch.save("scratch/ota_5t_sized.sch")
 
 xs = Xschem()
-xs.netlist("testbenches/diso_amp_AC.sch", outdir="results/scratch")   # headless
-xs.open("topologies/example_ota_5t/example_ota_5t.sch")               # GUI
+xs.netlist("projects/5t-ota/testbenches/diso_amp_AC.sch", outdir="scratch")   # headless
+xs.open("projects/5t-ota/topology/ota_5t.sch")                       # GUI
 
-symbol_pins("topologies/example_ota_5t/example_ota_5t.sym")   # port order
+symbol_pins("projects/5t-ota/topology/ota_5t.sym")   # port order
 Container().run(["magic", "-dnull", "-noconsole", "-T", "sky130A"])
 ```
 
@@ -373,12 +373,13 @@ opens without complaint.
 | `asz up` / `asz down` | start / stop the container, creating it if needed |
 | `asz shell` | interactive shell inside the container, at the repo root |
 | `asz exec -- <cmd>` | run any command in the container |
-| `asz designs` | list the topologies, flagging incomplete ones |
-| `asz devices <design>` | show a topology: interface, ports, devices, bias, specs |
-| `asz size <design> -s M1.W=12` | apply sizes, write the sized circuit |
-| `asz run <design> [-s ...] [-t tb]` | connect to its testbenches and simulate |
-| `asz plot <design>` | simulate and write annotated measurement plots |
-| `asz open <design> [--source]` | open the sized circuit — or the original — in the GUI |
+| `asz projects` | list the projects, flagging incomplete ones and whether a forward model exists |
+| `asz devices <project>` | show a project: interface, ports, devices, bias, specs |
+| `asz size <project> -s M1.W=12` | apply sizes, write the sized circuit |
+| `asz run <project> [-s ...] [-t tb]` | connect to its testbenches and simulate |
+| `asz plot <project>` | simulate and write annotated measurement plots |
+| `asz forward <project>` | build the forward model and calibrate it against SPICE — see [src/analog_sizing/forward/README.md](../src/analog_sizing/forward/README.md) |
+| `asz open <project> [--source]` | open the sized circuit — or the original — in the GUI |
 | `asz ngspice <netlist>` | batch simulation of a raw `.spice` file |
 | `asz netlist <sch>` | headless Xschem netlisting of any schematic |
 | `asz xschem [sch]` | open the Xschem GUI on any path |
@@ -392,7 +393,7 @@ opens without complaint.
 
 Every measurement carries its unit **in its own name**, and a testbench echoes
 the number already in that unit. The value in the ngspice log, in
-`measurements.json`, in a `config.yaml` spec and on a plot axis is therefore the
+`measurements.json`, in a `project.yaml` spec and on a plot axis is therefore the
 same number — nothing is silently rescaled anywhere.
 
 | quantity | unit | key suffix | example key |
@@ -515,12 +516,10 @@ model_library = "combined/sky130.lib.spice" # the connector's .lib line
 path = "/foss/tools/bin:/foss/tools/sak"
 
 [sim]
-workdir = "results"         # fallback for raw-netlist runs (asz ngspice <file>)
+workdir = "scratch"         # fallback for raw-netlist runs (asz ngspice <file>)
 
 [workflow]
-input_dir     = "topologies"   # one folder per circuit
-testbench_dir = "testbenches"  # standard measurement setups
-output_dir    = "results"      # where run directories are created
+projects_dir  = "projects"     # one folder per circuit: project.yaml, topology/, testbenches/, results/
 sized_suffix  = "_sized"
 library_paths = []             # extra symbol/sub-schematic directories
 read_only_dirs = ["lookup_tables"]
@@ -576,16 +575,15 @@ The container's `~/.spiceinit` already sets `ngbehavior=hsa` and
 `ng_nomodcheck`, which sky130 requires — nothing to do on your side.
 
 More testbench-side detail, including phase margin:
-[../testbenches/README.md](../testbenches/README.md).
+[../projects/README.md](../projects/README.md).
 
 ---
 
 ## See also
 
-* [workflow.md](workflow.md) — the design flow this framework supports.
-* [../topologies/README.md](../topologies/README.md) — drawing a circuit and
-  writing its `config.yaml`.
-* [../testbenches/README.md](../testbenches/README.md) — drawing a standard
-  measurement setup.
-* [../src/README.md](../src/README.md) — the package source and the sizing
-  scripts.
+* [../README.md](../README.md) — the problem, the two flows, and the layout.
+* [../projects/README.md](../projects/README.md) — a project's files, drawing a
+  circuit and its testbenches, and every `project.yaml` key.
+* [../src/analog_sizing/forward/README.md](../src/analog_sizing/forward/README.md)
+  — the forward model and its calibration.
+* [../src/README.md](../src/README.md) — the package source.

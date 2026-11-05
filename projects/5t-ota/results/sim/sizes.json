@@ -1,0 +1,71 @@
+{
+  "design": "5t-ota",
+  "source": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/5t-ota/topology/ota_5t.sch",
+  "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/5t-ota/results/sim/ota_5t_sized.sch",
+  "written": "2026-11-05T08:58:30",
+  "original_sizes": {
+    "M3": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M4": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M1": {
+      "W": "4",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M2": {
+      "W": "4",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M5": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    }
+  },
+  "applied_sizes": {},
+  "final_sizes": {
+    "M3": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M4": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M1": {
+      "W": "4",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M2": {
+      "W": "4",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M5": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    }
+  }
+}

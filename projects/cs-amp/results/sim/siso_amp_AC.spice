@@ -1,0 +1,60 @@
+* cs-amp on siso_amp_AC
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=1.8 VCM_V=0.9 CL_F=1p
+.temp 27
+
+** sch_path: /foss/designs/projects/cs-amp/testbenches/siso_amp_AC.sch
+**.subckt siso_amp_AC
+x1 IN net2 OUT VDD 0 net1 dut_amp
+Vsup VDD 0 'VDD_V'
+Vin IN net4 ac 1
+Cload OUT 0 'CL_F'
+* noconn #net1
+* noconn #net2
+C1 net3 0 4G
+alimit1 %vd( net3 net5 ) %vd( net4 0 ) alimit1
+.model alimit1 limit ( gain=1e6 out_lower_limit=0 out_upper_limit=1.8 )
+Vcm net5 0 'VCM_V'
+R1 net3 OUT 4G
+**** begin user architecture code
+
+.control
+  save all
+  ac dec 40 1 10G
+
+  * open-loop gain [dB], gain-bandwidth product [MHz], phase margin [deg].
+  * Phase is measured RELATIVE to its low-frequency value, so an inverting
+  * stage -- whose phase starts at 180 deg -- reports the same margin as a
+  * non-inverting one. cph is the unwrapped phase, so a sweep that crosses
+  * +/-180 deg does not jump.
+  let gph_deg = 180/pi * cph(v(OUT))
+  meas ac gain_db find vdb(OUT) at=1
+  meas ac gbw_hz  when vdb(OUT)=0
+  meas ac ph_dc   find gph_deg at=1
+  meas ac ph_ugb  find gph_deg when vdb(OUT)=0
+  let gbw_mhz = gbw_hz / 1e6
+  let pm_deg  = 180 + (ph_ugb - ph_dc)
+
+  echo MEAS gain_db $&gain_db
+  echo MEAS gbw_mhz $&gbw_mhz
+  echo MEAS pm_deg $&pm_deg
+
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_amp.sym # of pins=6
+** sym_path: /foss/designs/projects/cs-amp/testbenches/dut_amp.sym
+** sch_path: /foss/designs/projects/cs-amp/testbenches/dut_amp.sch
+.subckt dut_amp INP INN OUTN VDD VSS OUTP
+XDUT VDD OUTN INP VSS cs_amp_sized
+.ends
+
+.subckt cs_amp_sized VDD OUT IN VSS
+XM1 OUT IN VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0 mult=1
+I0 VDD OUT 1m
+.ends
+.end

@@ -1,0 +1,51 @@
+{
+  "dut_subckt": "cs_amp_sized",
+  "testbenches": [
+    "siso_amp_AC"
+  ],
+  "bias_testbench": "siso_amp_AC",
+  "metrics": [
+    "gain_db",
+    "gbw_mhz",
+    "pm_deg"
+  ],
+  "testbench_of": {
+    "gain_db": "siso_amp_AC",
+    "gbw_mhz": "siso_amp_AC",
+    "pm_deg": "siso_amp_AC"
+  },
+  "design": {
+    "groups": {
+      "m1": {
+        "devices": [
+          "M1"
+        ],
+        "gm_id": [
+          5.0,
+          20.0
+        ],
+        "L": [
+          0.15,
+          1.0
+        ]
+      }
+    },
+    "currents": {
+      "I_bias": {
+        "range": [
+          9.999999999999999e-06,
+          0.0005
+        ],
+        "source": "I0"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_01v8": 0.84
+  },
+  "width_limits_um": [
+    0.42,
+    500.0
+  ],
+  "saturation_margin_v": 0.0
+}

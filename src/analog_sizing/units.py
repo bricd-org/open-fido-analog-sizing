@@ -2,7 +2,7 @@
 
 Every measurement carries its unit **in its own name** -- `gbw_mhz`, `power_uw`,
 `vnoise_nv_rthz`. A testbench echoes the number already in that unit, so the
-value in the ngspice log, in `measurements.json`, in a `config.yaml` spec and on
+value in the ngspice log, in `measurements.json`, in a `project.yaml` spec and on
 a plot axis are all the same number. Nothing is silently rescaled anywhere.
 
 This module is the registry that says what those names mean: the symbol to print,

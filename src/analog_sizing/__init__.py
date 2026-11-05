@@ -4,10 +4,10 @@ Headless automation around a schematic the user drew in the Xschem GUI::
 
     from analog_sizing import Design
 
-    d = Design("example_ota_5t")                  # topologies/example_ota_5t.sch
+    d = Design("5t-ota")                  # projects/5t-ota/
     d.set_sizes({"M1": {"W": 12, "L": 0.5}})
-    result = d.simulate()                 # netlist + ngspice, no GUI
-    sized = d.save()                      # results/example_ota_5t/example_ota_5t_sized.sch
+    m = d.measure()                       # netlist + ngspice, no GUI
+    sized = d.save()                      # projects/5t-ota/results/sim/ota_5t_sized.sch
 
 Or drive the tools directly::
 
@@ -25,12 +25,11 @@ from .schematic import Instance, Schematic, SchematicError
 from .connector import (
     ConnectorError,
     Interface,
-    Target,
     TopologyConfig,
     parse_measurements,
     symbol_pins,
 )
-from .workflow import Design, DesignError, TestbenchRun, list_designs
+from .workflow import PROJECT_FILE, Design, DesignError, TestbenchRun, list_projects
 from .plotting import PLOTTERS, plot_design
 from .units import UNITS, Unit, axis_label, format_value, unit_for
 from .xschem import Xschem, XschemError
@@ -54,10 +53,10 @@ __all__ = [
     "Design",
     "DesignError",
     "TestbenchRun",
-    "list_designs",
+    "list_projects",
+    "PROJECT_FILE",
     "ConnectorError",
     "Interface",
-    "Target",
     "TopologyConfig",
     "parse_measurements",
     "symbol_pins",

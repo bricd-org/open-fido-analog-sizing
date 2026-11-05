@@ -27,9 +27,13 @@ class Xschem:
         self,
         container: Container | None = None,
         config: Config | None = None,
+        library_dirs: Sequence[str | Path] = (),
     ) -> None:
         self.cfg = config or get_config()
         self.container = container or Container(self.cfg)
+        #: Searched for symbols on every netlist: a project's topology/ and
+        #: testbenches/ folders, and the project folder itself.
+        self.library_dirs = tuple(library_dirs)
 
     # ------------------------------------------------------------------
     @property
@@ -38,14 +42,14 @@ class Xschem:
         return f"{self.container.pdk_path}/libs.tech/xschem/xschemrc"
 
     def library_env(self, *extra: str | Path) -> dict[str, str]:
-        """``XSCHEM_USER_LIBRARY_PATH`` covering the design directories.
+        """``XSCHEM_USER_LIBRARY_PATH`` covering the project's directories.
 
         The PDK's xschemrc appends this variable to the symbol search path, so
-        a schematic copied into the output directory still finds the symbols and
-        sub-schematics that live next to the original.
+        a schematic copied into the results directory still finds the symbols
+        and sub-schematics that live next to the original.
         """
         dirs: list[str] = []
-        for item in (*extra, self.cfg.input_dir, *self.cfg.workflow.library_paths):
+        for item in (*extra, *self.library_dirs, *self.cfg.workflow.library_paths):
             if not item:
                 continue
             path = Path(item)

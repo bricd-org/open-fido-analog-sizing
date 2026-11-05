@@ -1,0 +1,63 @@
+# Common-source amplifier -- everything the flows need to know about this circuit.
+# Reference for every key: projects/README.md.
+
+name: cs-amp
+description: >
+  Common-source amplifier: NMOS M1 with an ideal current-source load I0.
+  The AC testbench biases it with a DC feedback loop (a 4 GH inductor from
+  OUT to the input), so the input sits wherever M1 needs it.
+topology: cs_amp                  # topology/cs_amp.sch and .sym
+
+# ---------------------------------------------------------------------------
+# How the circuit meets its testbenches
+# ---------------------------------------------------------------------------
+interface:
+  input: single_ended             # -> "si"
+  output: single_ended            # -> "so": testbenches are siso_amp_<analysis>
+  kind: amp
+  dut_symbol: dut_amp
+  ports:
+    INP: IN
+    INN: NC
+    OUTP: NC
+    OUTN: OUT                     # an inverting stage drives the socket's OUTN
+    VDD: VDD
+    VSS: VSS
+
+# Only the AC testbench closes the DC loop; the OP and NOISE ones drive the
+# input at VCM_V, which an ideal current-source load cannot bias.
+analyses: [AC]
+
+conditions:
+  VDD_V: 1.8
+  VCM_V: 0.9
+  CL_F: 1p
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the design variables of the analytical model
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    m1: {devices: [M1], gm_id: [5, 20], L: [0.15, 1.0]}
+  currents:
+    I_bias: {range: [10u, 500u], source: I0}   # I0's value, set directly
+
+forward:
+  metrics: [gain_db, gbw_mhz, pm_deg]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+  samples: {initial: 30, per_pass: 15}
+  max_passes: 4
+  seed: 1
+
+# ---------------------------------------------------------------------------
+# Inverse flow (next step): what the sized circuit must achieve
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 30}
+  gbw_mhz: {min: 100}
+  power_uw: {max: 360}

@@ -1,0 +1,74 @@
+# 5T OTA -- everything the flows need to know about this circuit.
+# Reference for every key: projects/README.md.
+
+name: 5t-ota
+description: >
+  Five-transistor OTA: NMOS differential pair M1/M2, PMOS current-mirror load
+  M3/M4 (M3 the diode), NMOS tail source M5 biased by the voltage source V1.
+topology: ota_5t                  # topology/ota_5t.sch and .sym
+
+# ---------------------------------------------------------------------------
+# How the circuit meets its testbenches
+# ---------------------------------------------------------------------------
+interface:
+  input: differential             # -> "di"
+  output: single_ended            # -> "so": testbenches are diso_amp_<analysis>
+  kind: amp
+  dut_symbol: dut_amp             # the placeholder the testbenches instantiate
+  ports:                          # testbench port -> this topology's port (or NC)
+    INP: INP
+    INN: INN
+    OUTP: OUTP
+    OUTN: NC
+    VDD: VDD
+    VSS: VSS
+
+analyses: [AC, OP, NOISE]         # testbenches/diso_amp_AC.sch, _OP.sch, _NOISE.sch
+
+conditions:                       # emitted as .param; testbenches use 'VDD_V' etc.
+  VDD_V: 1.8
+  VCM_V: 0.9
+  CL_F: 1p
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the design variables of the analytical model
+# ---------------------------------------------------------------------------
+# A design point is one gm/ID and one L per group, and one value per current.
+# Everything else -- every width, the bias voltage V1, every node voltage --
+# is solved for by the model. Ranges bound where the model is built and
+# calibrated, so they should cover every design the inverse step may want.
+design:
+  groups:                         # matched transistors; gm/ID is the first device's
+    pair: {devices: [M1, M2], gm_id: [10, 22], L: [0.15, 1.0]}
+    load: {devices: [M3, M4], gm_id: [5, 12], L: [0.15, 1.0]}    # pfet: see lookup_tables README
+    tail: {devices: [M5],     gm_id: [10, 20], L: [0.15, 1.0]}   # VCM - VGS1 leaves it ~0.2 V
+  currents:
+    I_tail: {range: [5u, 100u], device: M5, solve: V1}   # M5's drain current; V1 is solved
+
+forward:
+  # The metrics to model, as the testbenches report them.
+  metrics: [gain_db, gbw_mhz, pm_deg, isup_ua, vout_v, vnoise_nv_rthz]
+  # Calibration stops once every metric's error on fresh points is inside this.
+  # A bare number is absolute, in the metric's unit; "x%" is relative.
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    isup_ua: 3%
+    vout_v: 0.015
+    vnoise_nv_rthz: 3%
+  samples: {initial: 40, per_pass: 24}   # SPICE runs: first pass, then each later one
+  max_passes: 5
+  seed: 1
+
+# ---------------------------------------------------------------------------
+# Inverse flow (next step): what the sized circuit must achieve
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 30}
+  gbw_mhz: {min: 20}
+  pm_deg: {min: 60}
+  power_uw: {max: 1000}
+  vnoise_nv_rthz: {max: 400}
