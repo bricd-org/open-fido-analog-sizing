@@ -16,6 +16,8 @@ smooth in (each group's gm/ID, log L and log W; each current's log):
 
     abs metrics (dB, deg, V):     y = y_model + r(x)
     rel metrics (MHz, uA, ...):   y = y_model * exp(r(x))
+    mix metrics (tolerance "5% + 1"):  y + c = (y_model + c) * exp(r(x)),
+        c = 1 / 5 % = 20 -- absolute below c, relative above it
 
 with r chosen by k-fold cross-validation among none / offset / linear /
 quadratic (ridge-regularised), so a metric the model already gets right is
@@ -56,8 +58,9 @@ class MetricCorrection:
     """The residual model of one metric."""
 
     def __init__(self, kind: str, form: str = "none", coef=None, mean=None, std=None,
-                 ridge=0.0, cv_rmse=None, n=0):
+                 ridge=0.0, cv_rmse=None, n=0, c=None):
         self.kind, self.form = kind, form
+        self.c = c                       # a mixed metric's crossover
         self.coef = None if coef is None else np.asarray(coef, float)
         self.mean = None if mean is None else np.asarray(mean, float)
         self.std = None if std is None else np.asarray(std, float)
@@ -76,17 +79,25 @@ class MetricCorrection:
         raise ValueError(form)
 
     def residual(self, y_model, y_spice):
-        return y_spice - y_model if self.kind == "abs" else np.log(y_spice / y_model)
+        if self.kind == "abs":
+            return y_spice - y_model
+        if self.kind == "mix":
+            return np.log((y_spice + self.c) / (y_model + self.c))
+        return np.log(y_spice / y_model)
 
     def apply(self, X, y_model):
         if self.form == "none":
             return y_model
         r = self.design(self.form, (X - self.mean) / self.std) @ self.coef
-        return y_model + r if self.kind == "abs" else y_model * np.exp(r)
+        if self.kind == "abs":
+            return y_model + r
+        if self.kind == "mix":
+            return (y_model + self.c) * np.exp(r) - self.c
+        return y_model * np.exp(r)
 
     @classmethod
-    def fit(cls, kind, X, y_model, y_spice) -> "MetricCorrection":
-        r = cls(kind).residual(y_model, y_spice)
+    def fit(cls, kind, X, y_model, y_spice, c=None) -> "MetricCorrection":
+        r = cls(kind, c=c).residual(y_model, y_spice)
         ok = np.isfinite(r) & np.all(np.isfinite(X), axis=1)
         X, r = X[ok], r[ok]
         mean, std = X.mean(axis=0), X.std(axis=0)
@@ -103,12 +114,13 @@ class MetricCorrection:
                     best = (score, form, lam)
         score, form, lam = best
         if form == "none":
-            return cls(kind, "none", cv_rmse=score, n=int(r.size))
+            return cls(kind, "none", cv_rmse=score, n=int(r.size), c=c)
         coef = _ridge(cls.design(form, Z), r, lam)
-        return cls(kind, form, coef, mean, std, lam, score, int(r.size))
+        return cls(kind, form, coef, mean, std, lam, score, int(r.size), c)
 
     def to_json(self) -> dict:
-        d = {"kind": self.kind, "form": self.form, "cv_rmse": self.cv_rmse, "n": self.n}
+        d = {"kind": self.kind, "form": self.form, "cv_rmse": self.cv_rmse, "n": self.n,
+             **({"c": self.c} if self.c else {})}
         if self.form != "none":
             d.update(coef=self.coef.tolist(), mean=self.mean.tolist(), std=self.std.tolist(),
                      ridge=self.ridge)
@@ -117,17 +129,18 @@ class MetricCorrection:
     @classmethod
     def from_json(cls, d) -> "MetricCorrection":
         return cls(d["kind"], d["form"], d.get("coef"), d.get("mean"), d.get("std"),
-                   d.get("ridge", 0.0), d.get("cv_rmse"), d.get("n", 0))
+                   d.get("ridge", 0.0), d.get("cv_rmse"), d.get("n", 0), d.get("c"))
 
 
 class Surrogate:
     """The calibrated forward model -- what the inverse step will size with."""
 
     def __init__(self, model: ForwardModel, kinds: dict[str, str],
-                 metric: dict[str, MetricCorrection] | None = None):
+                 metric: dict[str, MetricCorrection] | None = None, crossover: dict | None = None):
         self.model = model
         self.kinds = kinds
         self.metric = metric or {}
+        self.crossover = crossover or {}
 
     def _calibrate(self, ev: Evaluation) -> Evaluation:
         ev.raw_metrics = dict(ev.metrics)
@@ -154,7 +167,7 @@ class Surrogate:
             if k in spice and k in ev.metrics:
                 ok = ev.valid & np.isfinite(spice[k])
                 self.metric[k] = MetricCorrection.fit(self.kinds[k], X[ok], ev.metrics[k][ok],
-                                                      spice[k][ok])
+                                                      spice[k][ok], c=self.crossover.get(k))
 
     def to_json(self) -> dict:
         return {"metrics": {k: m.to_json() for k, m in self.metric.items()}, "kinds": self.kinds}

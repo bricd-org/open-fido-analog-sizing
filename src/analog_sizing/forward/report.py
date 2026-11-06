@@ -63,8 +63,8 @@ def _legend(fig, ax, ncol, top=1.0):
 
 
 def _err(flow, m, pred, ref):
-    pred, ref = np.asarray(pred, float), np.asarray(ref, float)
-    return pred - ref if flow.kinds[m] == "abs" else 100.0 * (pred / ref - 1.0)
+    from .flow import error
+    return error(flow.kinds[m], pred, ref, flow.crossover.get(m))
 
 
 # ----------------------------------------------------------------------

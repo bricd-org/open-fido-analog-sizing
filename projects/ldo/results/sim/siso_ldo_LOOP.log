@@ -15,19 +15,19 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 221
-lg_heavy_db         =  5.49028e+01
-ugfh                =  2.68434e+05
+lg_heavy_db         =  4.80015e+01
+ugfh                =  3.32175e+05
 phh_dc              =  -1.79931e+02
-phh_u               =  -3.00186e+02
-MEAS lg_heavy_db 54.9028
-MEAS ugf_heavy_khz 268.434
-MEAS pm_heavy_deg 59.7451
-lg_light_db         =  5.23841e+01
-ugfl                =  1.11450e+03
-phl_dc              =  -1.79876e+02
-phl_u               =  -2.70138e+02
-MEAS lg_light_db 52.3841
-MEAS ugf_light_khz 1.1145
-MEAS pm_light_deg 89.7387
+phh_u               =  -2.79834e+02
+MEAS lg_heavy_db 48.0015
+MEAS ugf_heavy_khz 332.175
+MEAS pm_heavy_deg 80.0972
+lg_light_db         =  4.39475e+01
+ugfl                =  5.13826e+02
+phl_dc              =  -1.79886e+02
+phl_u               =  -2.69624e+02
+MEAS lg_light_db 43.9475
+MEAS ugf_light_khz 0.513826
+MEAS pm_light_deg 90.2622
 binary raw file "/foss/designs/projects/ldo/results/sim/siso_ldo_LOOP.raw"
 ngspice-47 done

@@ -28,6 +28,7 @@ PINS = {
     "nmos": {"D": (20, -30), "G": (-20, 0), "S": (20, 30), "B": (20, 0)},
     "pmos": {"D": (20, 30), "G": (-20, 0), "S": (20, -30), "B": (20, 0)},
     "two": {"p": (0, -30), "m": (0, 30)},
+    "pnp": {"C": (20, 30), "B": (-20, 0), "E": (20, -30)},      # sky130_fd_pr/pnp_05v5.sym
 }
 TWO_TERMINAL = {"vsource": "vsource.sym", "isource": "isource.sym", "res": "res.sym",
                 "capa": "capa.sym", "ind": "ind.sym"}
@@ -88,6 +89,13 @@ class Drawing:
                  f"spiceprefix=X")
         return self.instance(f"sky130_fd_pr/{model}.sym", attrs, PINS[kind],
                              {"D": d, "G": g, "S": s, "B": b}, at, flip, label)
+
+    def bjt(self, name: str, model: str, *, c: str, b: str, e: str, m: int = 1, at=None,
+            flip: bool = False, label: set | None = None) -> dict[str, tuple[float, float]]:
+        """A sky130 bipolar transistor -- ``model`` e.g. ``pnp_05v5_W3p40L3p40``, ``m`` in parallel."""
+        attrs = f"name={name}\nmodel={model}\nm={m}\nspiceprefix=X"
+        return self.instance("sky130_fd_pr/pnp_05v5.sym", attrs, PINS["pnp"], {"C": c, "B": b, "E": e},
+                             at, flip, label)
 
     def stack(self, x: float, y: float, devices: list[dict], nets: list[str], pitch: float = 140,
               flip: bool = False) -> list[dict]:

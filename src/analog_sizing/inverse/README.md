@@ -189,7 +189,9 @@ above its figure on random points (gain 0.30 against 0.28 dB, GBW 1.4 against
 1.0 %, phase margin 0.81 against 0.73°, noise 2.3 against 2.0 %).
 
 **LDO, test campaign** ([report](../../../projects/ldo/results/campaign/report.md)) —
-23 spec sets: 8 hand-written, 3 impossible, 12 generated. **19 of 20 achievable
+run on the LDO's *first* surrogate, before the rebuild with mixed tolerances
+(the [forward README](../forward/README.md) has both); 23 spec sets: 8
+hand-written, 3 impossible, 12 generated. **19 of 20 achievable
 met in SPICE in the first round; all 3 impossible flagged**; all 12 anchors
 matched or beaten. The miss is the spec sheet as written: its load-step
 undershoot is SPICE-only, and the candidate SPICE put closest undershot by

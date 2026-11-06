@@ -256,7 +256,9 @@ Xschem passes it through verbatim.
   from a netlist by `source/make_drawings.py` (via `analog_sizing.drawing`) —
   differential testbenches, node-voltage design variables, SPICE-only CMRR/PSRR;
   `projects/ldo/` is a textbook PMOS LDO, also drawn by script — multi-copy
-  testbenches (regulation), a loop broken at FB, a SPICE-only transient.
+  testbenches (regulation), a loop broken at FB, a SPICE-only transient;
+  `projects/bgr/` is a proposal only (a Banba bandgap: topology and DESIGN.md) —
+  the model has no BJT or temperature support yet, so no flow runs on it.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
 - Do not edit a project's `topology/` or `testbenches/` without being asked:

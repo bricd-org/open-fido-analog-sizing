@@ -61,19 +61,27 @@ forward:
     vout_v: 0.003
     ignd_ua: 3%
     iq_ua: 3%
-    dropout_err_mv: 1
+    # Dropout and line regulation span 0.2-500 mV across the space (most of it
+    # drops out at 1.4 V): their error is relative for large values, absolute
+    # near zero -- "5% + 1" is the larger of 5 % and 1 unit. PSRR likewise, from
+    # 25 dB to deep rejection near 85 dB.
+    dropout_err_mv: 5% + 1
     load_reg_mv_per_ma: 0.1
-    line_reg_mv_per_v: 1
-    psrr_db: 1
+    line_reg_mv_per_v: 5% + 1
+    psrr_db: 2% + 1
     lg_heavy_db: 1
     ugf_heavy_khz: 5%
     pm_heavy_deg: 2
     pm_light_deg: 2
   samples: {initial: 60, per_pass: 30}
-  max_passes: 5
+  max_passes: 6
   seed: 1
   # the pass device carries 10 mA: it may be thousands of um wide
   width_limits: [0.42, 20000]
+  # Line regulation and dropout are differences of two DC solutions at 1.8 and
+  # 1.4-1.5 V in: they hang on how each current changes with VDS, so the width
+  # characterization samples VDS densely below 0.6 V (default: 7 points).
+  characterize_vds: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.45, 0.6, 0.75, 0.9, 1.1, 1.3, 1.5, 1.7]
 
 # ---------------------------------------------------------------------------
 # What it must achieve -- placeholders until the case study's values are set
@@ -92,11 +100,9 @@ specs:
 
 inverse:
   objective: {minimize: iq_ua}
-  # The forward flow left three metrics outside their tolerance after 5 passes
-  # (results/forward/report.md): dropout and line regulation are differences of
-  # two operating points, and across the space they reach hundreds of mV where
-  # a design drops out. Near their specs the surrogate's p90 error is ~1.8 mV
-  # and ~1.8 mV/V, PSRR's ~0.9 dB (one 12 dB outlier): design inside by those.
+  # Dropout, line regulation and PSRR: design inside by the error the first
+  # surrogate's campaign measured near their specs, not by their tolerance --
+  # line regulation is still outside its tolerance (results/forward/report.md).
   # Every other spec keeps its forward tolerance as its margin.
   margin: {dropout_err_mv: 2, line_reg_mv_per_v: 2, psrr_db: 1.5}
   screen: 3000

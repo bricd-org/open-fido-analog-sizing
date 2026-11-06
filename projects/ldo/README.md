@@ -28,10 +28,10 @@ Every transistor as drawn. W is per instance; ×m parallel instances. *Group*: t
 
 | device | model | W [µm] | L [µm] | ×m | drain | gate | source | bulk | group |
 | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | --- |
-| M1 | `nfet_01v8_lvt` | 1.8 | 0.5 | 1 | N1 | FB | TAIL | VSS | pair |
-| M2 | `nfet_01v8_lvt` | 1.8 | 0.5 | 1 | GATE | VREF | TAIL | VSS | pair |
 | M3 | `pfet_01v8` | 1.4 | 0.3 | 1 | N1 | N1 | VIN | VIN | load |
+| M1 | `nfet_01v8_lvt` | 1.8 | 0.5 | 1 | N1 | FB | TAIL | VSS | pair |
 | M4 | `pfet_01v8` | 1.4 | 0.3 | 1 | GATE | N1 | VIN | VIN | load |
+| M2 | `nfet_01v8_lvt` | 1.8 | 0.5 | 1 | GATE | VREF | TAIL | VSS | pair |
 | M5 | `nfet_01v8` | 2.4 | 1 | 1 | TAIL | VB | VSS | VSS | tail |
 | MP | `pfet_01v8` | 558 | 0.15 | 2 | VOUT | GATE | VIN | VIN | pass |
 
@@ -70,26 +70,26 @@ SPICE on the project's testbenches at the drawn sizes, beside the analytical mod
 
 | metric | SPICE | model | error |
 | --- | ---: | ---: | ---: |
-| vout_v | 1.203 V | 1.203 | +2.75e-06 V |
-| ignd_ua | 9.677 µA | 9.614 | -0.654 % |
-| iq_ua | 9.709 µA | 9.647 | -0.64 % |
-| dropout_err_mv | 4.024 mV | 3.531 | -0.493 mV |
-| load_reg_mv_per_ma | 1.626 mV/mA | 1.655 | +0.0292 mV/mA |
-| line_reg_mv_per_v | 0.8243 mV/V | 1.08 | +0.256 mV/V |
-| psrr_db | 51.61 dB | 51.62 | +0.00184 dB |
-| lg_heavy_db | 48 dB | 48 | -0.00581 dB |
-| ugf_heavy_khz | 332.2 kHz | 342.8 | +3.21 % |
-| pm_heavy_deg | 80.1 deg | 79.97 | -0.128 deg |
-| pm_light_deg | 90.26 deg | 90.27 | +0.00843 deg |
+| vout_v | 1.203 V | 1.203 | +5.35e-06 V |
+| ignd_ua | 9.677 µA | 9.634 | -0.449 % |
+| iq_ua | 9.709 µA | 9.667 | -0.432 % |
+| dropout_err_mv | 4.024 mV | 3.679 | -1.72 % |
+| load_reg_mv_per_ma | 1.626 mV/mA | 1.655 | +0.0288 mV/mA |
+| line_reg_mv_per_v | 0.8243 mV/V | 1.044 | +1.1 % |
+| psrr_db | 51.61 dB | 51.55 | -0.133 % |
+| lg_heavy_db | 48 dB | 48 | -0.00638 dB |
+| ugf_heavy_khz | 332.2 kHz | 343.1 | +3.3 % |
+| pm_heavy_deg | 80.1 deg | 80.01 | -0.0871 deg |
+| pm_light_deg | 90.26 deg | 90.27 | +0.00769 deg |
 
 Every transistor's operating point in SPICE:
 
 | device | \|ID\| [µA] | gm/ID [S/A] | \|VGS\| [V] | \|VDS\| [V] |
 | --- | ---: | ---: | ---: | ---: |
-| M1 | 4.878 | 15.8 | 0.6469 | 0.4958 |
-| M2 | 4.8 | 15.89 | 0.6447 | 0.5986 |
 | M3 | 4.878 | 9.761 | 1.047 | 1.045 |
+| M1 | 4.878 | 15.8 | 0.6469 | 0.4958 |
 | M4 | 4.8 | 9.792 | 1.047 | 0.9422 |
+| M2 | 4.8 | 15.89 | 0.6447 | 0.5986 |
 | M5 | 9.677 | 9.883 | 0.7694 | 0.2538 |
 | MP | 1.001e+04 | 8.063 | 0.9418 | 0.5892 |
 
@@ -219,8 +219,8 @@ The surrogate is **not a black box fitted to SPICE**. It is this circuit's own n
 | --- | ---: | --- |
 | [`model/model.json`](results/forward/model/model.json) | 2 kB | the design space, the metrics and which testbench measures each, flicker exponents, validity limits |
 | `model/*.spice` (5) | 13 kB | the testbench decks as SPICE runs them, the circuit inside — parsed into the model's networks |
-| `model/devices.json` | 2.3 MB | tier 1: every device type measured in SPICE at every width bin and length — the VGS shift and gds/capacitance factors |
-| [`surrogate.json`](results/forward/surrogate.json) | 67 kB | tier 2: one residual correction per metric, plus the calibration history |
+| `model/devices.json` | 4.8 MB | tier 1: every device type measured in SPICE at every width bin and length — the VGS shift and gds/capacitance factors |
+| [`surrogate.json`](results/forward/surrogate.json) | 87 kB | tier 2: one residual correction per metric, plus the calibration history |
 | `lookup_tables/sky130_lookup/*.mat` | shared | level 0: the gm/ID tables (W = 5 µm), shared by every project |
 
 ### What goes in
@@ -248,15 +248,15 @@ A design point is 9 numbers — per group of matched transistors a gm/ID and an 
 5. **Tier 2** — each metric corrected by its residual model (below).
 6. **Validity** — DC converged, every transistor saturated (VDS ≥ 2/(gm/ID)), widths within 0.42–20000 µm.
 
-Speed: about **31 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
+Speed: about **29 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
 
 ### Tier 1 — the device, at every width
 
 | device type | lengths | width points (bins) | VGS × VDS × VSB per point | measured |
 | --- | --- | --- | --- | --- |
-| `nfet_01v8_lvt` | 8 (0.4–2 µm) | 19 (5 bins) | 3 × 7 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
-| `pfet_01v8` | 15 (0.15–2 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
-| `nfet_01v8` | 10 (0.3–3 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
+| `nfet_01v8_lvt` | 8 (0.4–2 µm) | 19 (5 bins) | 3 × 15 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
+| `pfet_01v8` | 15 (0.15–2 µm) | 22 (6 bins) | 3 × 15 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
+| `nfet_01v8` | 10 (0.3–3 µm) | 22 (6 bins) | 3 × 15 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
 
 ### Tier 2 — the metric corrections
 
@@ -272,35 +272,35 @@ where z holds 13 standardised features of the solved design — every group's gm
 
 | metric | kind | form | terms | CV rms | fitted on |
 | --- | --- | --- | ---: | ---: | ---: |
-| vout_v | abs | none | 0 | 0.000139 | 180 SPICE points |
-| ignd_ua | rel | linear | 14 | 0.00244 (ln) | 180 SPICE points |
-| iq_ua | rel | linear | 14 | 0.00239 (ln) | 180 SPICE points |
-| dropout_err_mv | abs | linear | 14 | 0.891 | 180 SPICE points |
-| load_reg_mv_per_ma | abs | none | 0 | 0.0275 | 180 SPICE points |
-| line_reg_mv_per_v | abs | linear | 14 | 3.76 | 180 SPICE points |
-| psrr_db | abs | none | 0 | 1.07 | 180 SPICE points |
-| lg_heavy_db | abs | linear | 14 | 0.121 | 180 SPICE points |
-| ugf_heavy_khz | rel | linear | 14 | 0.0129 (ln) | 180 SPICE points |
-| pm_heavy_deg | abs | linear | 14 | 0.263 | 180 SPICE points |
-| pm_light_deg | abs | none | 0 | 0.127 | 180 SPICE points |
+| vout_v | abs | none | 0 | 0.000136 | 210 SPICE points |
+| ignd_ua | rel | linear | 14 | 0.0022 (ln) | 210 SPICE points |
+| iq_ua | rel | linear | 14 | 0.00217 (ln) | 210 SPICE points |
+| dropout_err_mv | mix | none | 0 | 0.011 | 210 SPICE points |
+| load_reg_mv_per_ma | abs | linear | 14 | 0.0257 | 210 SPICE points |
+| line_reg_mv_per_v | mix | offset | 1 | 0.0253 | 210 SPICE points |
+| psrr_db | mix | none | 0 | 0.00723 | 210 SPICE points |
+| lg_heavy_db | abs | quadratic | 105 | 0.0755 | 210 SPICE points |
+| ugf_heavy_khz | rel | quadratic | 105 | 0.00856 (ln) | 210 SPICE points |
+| pm_heavy_deg | abs | quadratic | 105 | 0.228 | 210 SPICE points |
+| pm_light_deg | abs | linear | 14 | 0.115 | 210 SPICE points |
 
 ### How good it is
 
-**Not converged** after 5 passes — the 90th percentile of |error| on fresh points, before they were used for fitting:
+**Not converged** after 6 passes — the 90th percentile of |error| on fresh points, before they were used for fitting:
 
 | metric | bare tables | + tier 1 | + tier 2 (the surrogate) | tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| vout_v | 0.00283 V | 0.00016 V | **0.00016 V** | 0.003 V |
-| ignd_ua | 16.1% | 0.654% | **0.428%** | 3% |
-| iq_ua | 16.2% | 0.611% | **0.417%** | 3% |
-| dropout_err_mv | 81.5 mV | 1.28 mV | **1.35 mV** ✗ | 1 mV |
-| load_reg_mv_per_ma | 0.21 mV/mA | 0.0328 mV/mA | **0.0322 mV/mA** | 0.1 mV/mA |
-| line_reg_mv_per_v | 252 mV/V | 4.35 mV/V | **4.35 mV/V** ✗ | 1 mV/V |
-| psrr_db | 15.3 dB | 1.25 dB | **1.25 dB** ✗ | 1 dB |
-| lg_heavy_db | 2.87 dB | 0.313 dB | **0.183 dB** | 1 dB |
-| ugf_heavy_khz | 9.01% | 2.38% | **1.49%** | 5% |
-| pm_heavy_deg | 3.79 deg | 0.36 deg | **0.303 deg** | 2 deg |
-| pm_light_deg | 0.138 deg | 0.0289 deg | **0.108 deg** | 2 deg |
+| vout_v | 0.00277 V | 0.000216 V | **0.000216 V** | 0.003 V |
+| ignd_ua | 16.1% | 0.39% | **0.34%** | 3% |
+| iq_ua | 16.9% | 0.384% | **0.318%** | 3% |
+| dropout_err_mv | 196% | 2.16% | **2.16%** | 5% or 1 mV |
+| load_reg_mv_per_ma | 0.269 mV/mA | 0.0413 mV/mA | **0.0413 mV/mA** | 0.1 mV/mA |
+| line_reg_mv_per_v | 544% | 8.08% | **6.76%** ✗ | 5% or 1 mV/V |
+| psrr_db | 22% | 0.866% | **0.866%** | 2% or 1 dB |
+| lg_heavy_db | 3.36 dB | 0.314 dB | **0.197 dB** | 1 dB |
+| ugf_heavy_khz | 8.97% | 3.2% | **1.7%** | 5% |
+| pm_heavy_deg | 3.21 deg | 0.46 deg | **0.249 deg** | 2 deg |
+| pm_light_deg | 0.505 deg | 0.0644 deg | **0.0644 deg** | 2 deg |
 
 ### Using it
 

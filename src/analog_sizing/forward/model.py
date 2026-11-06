@@ -248,7 +248,7 @@ class ForwardModel:
     # -- construction --------------------------------------------------
     @classmethod
     def build(cls, design, out_dir: Path, space: DesignSpace, metrics: list[str],
-              width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN) -> "ForwardModel":
+              width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN, vds=None) -> "ForwardModel":
         """Build the decks through the framework (at the drawn sizes) and keep
         them, so the model can be reloaded without the container."""
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -275,7 +275,7 @@ class ForwardModel:
             lengths.setdefault(name, set()).add(float(table(name).lengths[table(name).length_index(drawn)]))
         conditions = dict(design.topology.conditions)
         data = {name: characterize(name, sorted(ls), design.container, out_dir / "characterize",
-                                   str(conditions.get("corner", "tt")), float(conditions.get("temp", 27)))
+                                   str(conditions.get("corner", "tt")), float(conditions.get("temp", 27)), vds)
                 for name, ls in lengths.items()}
         (out_dir / "devices.json").write_text(json.dumps(compact(data)), encoding="utf-8", newline="\n")
         model.use_devices(DeviceTables(data))

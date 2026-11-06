@@ -15,9 +15,9 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 1
-MEAS load_reg_mv_per_ma 0.864859
-MEAS line_reg_mv_per_v 3.13201
-MEAS dropout_err_mv 3.4543
-MEAS iq_ua 5.358
+MEAS load_reg_mv_per_ma 1.62602
+MEAS line_reg_mv_per_v 0.824263
+MEAS dropout_err_mv 4.02351
+MEAS iq_ua 9.70888
 binary raw file "/foss/designs/projects/ldo/results/sim/siso_ldo_REG.raw"
 ngspice-47 done

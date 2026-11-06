@@ -79,6 +79,8 @@ class Campaign:
         tol = (self.forward.get("tolerance") or {}).get(metric)
         if not tol:
             return 0.02 * abs(value) if metric_kind(metric, None) == "rel" else 0.0
+        if tol["kind"] == "mix":
+            return max(tol["value"] / 100 * abs(value), tol.get("floor") or 0.0)
         return tol["value"] / 100 * abs(value) if tol["kind"] == "rel" else tol["value"]
 
     def generated(self, cache: dict) -> list[dict]:

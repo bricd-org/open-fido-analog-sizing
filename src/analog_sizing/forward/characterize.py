@@ -89,8 +89,11 @@ def _device(name, d, g, model, L, W):
 
 
 def characterize(model: str, lengths, container: Container, workdir: Path,
-                 corner: str = "tt", temp_c: float = 27.0) -> dict:
-    """Run the sweep for one device type; return its correction tables."""
+                 corner: str = "tt", temp_c: float = 27.0, vds=None) -> dict:
+    """Run the sweep for one device type; return its correction tables.
+    ``vds``: the |VDS| points (default :data:`VDS`) -- denser for a circuit whose
+    metrics hang on how current changes with VDS (a regulator's line regulation)."""
+    VDS_ = tuple(vds) if vds else VDS
     model = model if model.startswith(PDK_PREFIX) else PDK_PREFIX + model
     t = table(model)
     pfet = "pfet" in model
@@ -111,7 +114,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     index = []
     decks = []
     for a, L in enumerate(lengths):
-        for j, vd in enumerate(VDS):
+        for j, vd in enumerate(VDS_):
             lines = [f"* {model}: width characterization at L = {L:g} um, |VDS| = {vd:g} V",
                      f".lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice {corner}",
                      f".temp {temp_c:g}", f"Vd d 0 {sign * vd:.6g}"]
@@ -157,7 +160,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     li = np.array(lis)[idx[:, 0]]
     W = widths[idx[:, 1]]
     v = vgs[idx[:, 0], idx[:, 2]]
-    vds = np.array(VDS)[idx[:, 3]]
+    vds = np.array(VDS_)[idx[:, 3]]
     vsb = np.array(VSB)[idx[:, 4]]
     js = np.abs(i_s) / W
     ok = np.isfinite(js) & (js > 0)
@@ -177,7 +180,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
             factors[q] = np.where(ok & np.isfinite(f) & (f > 0), f, np.nan)
     if np.isnan(dv).mean() > 0.2:
         raise RuntimeError(f"width characterization of {model} failed; see {workdir}/{stem}_L*.spice.out")
-    shape = (len(lengths), widths.size, len(levels), len(VDS), len(VSB))
+    shape = (len(lengths), widths.size, len(levels), len(VDS_), len(VSB))
     where = tuple(idx.T)          # each value to its (L, W, level, VDS, VSB) cell -- decks are not in that order
 
     def place(values, fill):
@@ -186,7 +189,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
         return grid.tolist()
 
     result = {"model": model, "lengths": lengths, "gm_id_levels": list(levels), "vgs": vgs.tolist(),
-              "vds": list(VDS), "vsb": list(VSB), "bins": [g.tolist() for g in bins],
+              "vds": list(VDS_), "vsb": list(VSB), "bins": [g.tolist() for g in bins],
               "dvth": place(dv, 0.0), "factors": {q: place(f, 1.0) for q, f in factors.items()}}
     # Self-check: at the table's own width the transistor *is* the table's, so the
     # shift must vanish there (VSB = 0; small residue is VGS interpolation).

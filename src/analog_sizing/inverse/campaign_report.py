@@ -31,6 +31,8 @@ def _unit(doc, metric, bound):
     tol = (doc.get("tolerance") or {}).get(metric)
     if tol and tol["kind"] == "abs":
         return tol["value"], tol["value"]
+    if tol and tol["kind"] == "mix":
+        return max(tol["value"] / 100 * abs(bound), tol.get("floor") or 0.0), tol["value"]
     pct = tol["value"] if tol else 1.0
     return pct / 100 * abs(bound), pct
 
@@ -57,6 +59,8 @@ def _error(doc, metric, pred, ref):
     with np.errstate(all="ignore"):
         if tol["kind"] == "abs":
             return (pred - ref) / tol["value"]
+        if tol["kind"] == "mix":
+            return (pred - ref) / np.maximum(tol["value"] / 100 * np.abs(ref), tol.get("floor") or 0.0)
         return (pred / ref - 1) * 100 / tol["value"]
 
 
@@ -279,7 +283,7 @@ def write_report(campaign, doc, checked) -> None:
             tol = doc["tolerance"][m]
             e = _error(doc, m, _col(checked, f"surrogate.{m}"), _col(checked, f"spice.{m}"))
             e = np.abs(e[np.isfinite(e)]) * tol["value"]
-            unit = "%" if tol["kind"] == "rel" else ""
+            unit = "%" if tol["kind"] in ("rel", "mix") else ""
             fp = (fwd.get(m) or {}).get("surrogate", {}).get("p90")
             w(f"| {m} | {tol['value']:g}{unit} | {_f(fp)}{unit if fp is not None else ''} | "
               f"{_f(np.percentile(e, 50))}{unit} | **{_f(np.percentile(e, 90))}{unit}** | "

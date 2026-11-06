@@ -33,6 +33,7 @@ drawings and results; edit those, not it.
 | [5t-ota](5t-ota/) | 5-transistor OTA: NMOS pair, PMOS mirror load, NMOS tail biased by V1 | `diso_amp_AC`, `_OP`, `_NOISE` |
 | [cs-amp](cs-amp/) | common-source stage: NMOS with an ideal current-source load | `siso_amp_AC` (closes a DC servo loop) |
 | [ldo](ldo/) | PMOS low-dropout regulator, 1.8 V → 1.2 V, 0–10 mA, 1 µF: 5T-OTA error amplifier, external divider on the FB pin; drawn by `source/make_drawings.py` | `siso_ldo_OP`, `_REG` (four copies: load, line, dropout, Iq), `_LOOP` (loop broken at FB, heavy and light load), `_PSRR`, `_TRAN` (load step) |
+| [bgr](bgr/) | **proposal**: current-mode (Banba) bandgap, ~0.6 V out, for a low-voltage low-noise reference — topology drawn, not simulated; [DESIGN.md](bgr/DESIGN.md) | none yet |
 | [fdda-ina](fdda-ina/) | fully differential difference amplifier with CMFB — the core of an FDDA-based instrumentation amplifier; imported from [SkillSurf/os-ina-pso-smacd_2026](https://github.com/SkillSurf/os-ina-pso-smacd_2026) | `dido_fdda_AC`, `_OP`, `_NOISE`, `_CMRR`, `_PSRR` |
 
 > **A testbench may hold several copies of the circuit** — `siso_ldo_REG` puts four
@@ -205,13 +206,14 @@ replaced — keep that share small by centring ranges on what the circuit can do
 | key | meaning |
 | --- | --- |
 | `forward.metrics` | the metrics to model, as the testbenches report them |
-| `forward.tolerance.<metric>` | the error allowed on fresh points: a number (absolute, in the metric's unit) or `"x%"` (relative). Checked against the 90th percentile |
+| `forward.tolerance.<metric>` | the error allowed on fresh points: a number (absolute, in the metric's unit), `"x%"` (relative), or `"x% + y"` (the larger of x % and y units — for a metric that spans orders of magnitude, absolute near zero and relative above). Checked against the 90th percentile |
 | `forward.samples.initial` | SPICE points in the first pass |
 | `forward.samples.per_pass` | fresh SPICE points in each later pass |
 | `forward.max_passes` | stop after this many passes if not converged |
 | `forward.seed` | makes the sampling repeatable |
 | `forward.saturation_margin` | V of VDS a transistor needs above 2/(gm/ID) to count as saturated (default 0; negative accepts the edge of triode, as a tail with little headroom by design needs) |
 | `forward.width_limits` | `[min, max]` widths a transistor may take, µm (default `[0.42, 500]`) |
+| `forward.characterize_vds` | the \|VDS\| points of the width characterization (default 7, from 0.1 to 1.7 V) — denser for metrics that hang on how current changes with VDS |
 
 ### The inverse flow — `asz inverse`
 

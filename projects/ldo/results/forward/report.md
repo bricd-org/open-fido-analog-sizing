@@ -1,8 +1,8 @@
 # Forward model — ldo
 
-Generated 2026-11-05 18:01 by `asz forward ldo`. Topology `ldo_pmos`; testbenches `siso_ldo_OP`, `siso_ldo_REG`, `siso_ldo_LOOP`, `siso_ldo_PSRR`, `siso_ldo_TRAN`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
+Generated 2026-11-06 00:19 by `asz forward ldo`. Topology `ldo_pmos`; testbenches `siso_ldo_OP`, `siso_ldo_REG`, `siso_ldo_LOOP`, `siso_ldo_PSRR`, `siso_ldo_TRAN`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
 
-> **Not converged after 5 passes.** Inside tolerance on fresh points: vout_v, ignd_ua, iq_ua, load_reg_mv_per_ma, lg_heavy_db, ugf_heavy_khz, pm_heavy_deg, pm_light_deg. Still outside: dropout_err_mv, line_reg_mv_per_v, psrr_db — see [where the error is left](#7--where-the-error-is-left).
+> **Not converged after 6 passes.** Inside tolerance on fresh points: vout_v, ignd_ua, iq_ua, dropout_err_mv, load_reg_mv_per_ma, psrr_db, lg_heavy_db, ugf_heavy_khz, pm_heavy_deg, pm_light_deg. Still outside: line_reg_mv_per_v — see [where the error is left](#7--where-the-error-is-left).
 
 **Contents** — [1 · Workflow](#1--workflow) · [2 · Design space](#2--design-space) · [3 · Baseline](#3--baseline--the-circuit-as-drawn) · [4 · Tier 1](#4--tier-1--the-width-characterization) · [5 · Passes](#5--the-passes) · [6 · Final surrogate](#6--the-final-surrogate) · [7 · What is left](#7--where-the-error-is-left)
 
@@ -67,26 +67,26 @@ The model (tables + width characterization, no metric calibration) against SPICE
 | metric | model | SPICE | error |
 | --- | ---: | ---: | ---: |
 | vout_v | 1.203 | 1.203 | +0.000 V |
-| ignd_ua | 9.614 | 9.677 | -0.654 % |
-| iq_ua | 9.647 | 9.709 | -0.640 % |
-| dropout_err_mv | 3.531 | 4.024 | -0.493 mV |
+| ignd_ua | 9.634 | 9.677 | -0.449 % |
+| iq_ua | 9.667 | 9.709 | -0.432 % |
+| dropout_err_mv | 3.679 | 4.024 | -1.725 % |
 | load_reg_mv_per_ma | 1.655 | 1.626 | +0.029 mV/mA |
-| line_reg_mv_per_v | 1.08 | 0.8243 | +0.256 mV/V |
-| psrr_db | 51.62 | 51.61 | +0.002 dB |
+| line_reg_mv_per_v | 1.044 | 0.8243 | +1.100 % |
+| psrr_db | 51.55 | 51.61 | -0.133 % |
 | lg_heavy_db | 48 | 48 | -0.006 dB |
-| ugf_heavy_khz | 342.8 | 332.2 | +3.209 % |
-| pm_heavy_deg | 79.97 | 80.1 | -0.128 deg |
+| ugf_heavy_khz | 343.1 | 332.2 | +3.298 % |
+| pm_heavy_deg | 80.01 | 80.1 | -0.087 deg |
 | pm_light_deg | 90.27 | 90.26 | +0.008 deg |
 
 Every transistor's operating point, model against SPICE:
 
 | device | \|ID\| model | \|ID\| SPICE | gm/ID model | gm/ID SPICE | VGS model | VGS SPICE | VDS model | VDS SPICE |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| M1 | 4.847 µA | 4.878 µA | 16.08 | 15.80 | 0.6472 | 0.6469 | 0.4972 | 0.4958 |
-| M2 | 4.767 µA | 4.800 µA | 16.17 | 15.89 | 0.6449 | 0.6447 | 0.5993 | 0.5986 |
-| M3 | 4.847 µA | 4.878 µA | 10.15 | 9.76 | 1.0477 | 1.0466 | 1.0477 | 1.0449 |
-| M4 | 4.767 µA | 4.800 µA | 10.18 | 9.79 | 1.0477 | 1.0467 | 0.9456 | 0.9422 |
-| M5 | 9.614 µA | 9.677 µA | 10.14 | 9.88 | 0.7700 | 0.7694 | 0.2551 | 0.2538 |
+| M3 | 4.857 µA | 4.878 µA | 10.14 | 9.76 | 1.0479 | 1.0466 | 1.0479 | 1.0449 |
+| M1 | 4.857 µA | 4.878 µA | 16.07 | 15.80 | 0.6473 | 0.6469 | 0.4971 | 0.4958 |
+| M4 | 4.777 µA | 4.800 µA | 10.17 | 9.79 | 1.0479 | 1.0467 | 0.9456 | 0.9422 |
+| M2 | 4.777 µA | 4.800 µA | 16.16 | 15.89 | 0.6450 | 0.6447 | 0.5994 | 0.5986 |
+| M5 | 9.634 µA | 9.677 µA | 10.13 | 9.88 | 0.7700 | 0.7694 | 0.2550 | 0.2538 |
 | MP | 10007.519 µA | 10007.500 µA | 8.00 | 8.06 | 0.9456 | 0.9418 | 0.5970 | 0.5892 |
 
 ![The drawn circuit through every level, against SPICE](plots/anatomy.png)
@@ -97,9 +97,9 @@ sky130's model cards are binned by W and L; the tables describe W = 5 µm only. 
 
 | device | grid (W × L × VGS × VDS × VSB) | VGS shift [mV] | gds factor | cgs factor | cgd factor | cdd factor |
 | --- | --- | --- | --- | --- | --- | --- |
-| nfet_01v8 | 22 × 10 × 3 × 7 × 2 | -40.8 … +47.1 | 0.80 … 2.59 | 0.82 … 1.03 | 0.79 … 1.44 | 0.80 … 1.23 |
-| nfet_01v8_lvt | 19 × 8 × 3 × 7 × 2 | -13.5 … +49.3 | 0.76 … 1.38 | 0.80 … 1.04 | 0.80 … 1.11 | 0.87 … 1.07 |
-| pfet_01v8 | 22 × 15 × 3 × 7 × 2 | -132.5 … +44.7 | 0.39 … 4.09 | 0.88 … 1.06 | 0.01 … 13.44 | 0.89 … 1.32 |
+| nfet_01v8 | 22 × 10 × 3 × 15 × 2 | -40.8 … +51.6 | 0.80 … 2.59 | 0.82 … 1.03 | 0.79 … 1.53 | 0.80 … 1.27 |
+| nfet_01v8_lvt | 19 × 8 × 3 × 15 × 2 | -13.5 … +55.0 | 0.76 … 1.46 | 0.80 … 1.04 | 0.80 … 1.15 | 0.85 … 1.09 |
+| pfet_01v8 | 22 × 15 × 3 × 15 × 2 | -132.9 … +44.7 | 0.39 … 4.09 | 0.87 … 1.07 | 0.01 … 13.44 | 0.89 … 1.34 |
 
 ![What the width characterization measured](plots/devices.png)
 
@@ -107,45 +107,46 @@ sky130's model cards are binned by W and L; the tables describe W = 5 µm only. 
 
 The 90th percentile of |error| on each pass's fresh points — in the metric's unit, or percent — for the three versions. **Bold**: the surrogate; ✗: outside tolerance.
 
-| pass | points | vout_v (V) | ignd_ua (%) | iq_ua (%) | dropout_err_mv (mV) | load_reg_mv_per_ma (mV/mA) | line_reg_mv_per_v (mV/V) | psrr_db (dB) | lg_heavy_db (dB) | ugf_heavy_khz (%) | pm_heavy_deg (deg) | pm_light_deg (deg) |
+| pass | points | vout_v (V) | ignd_ua (%) | iq_ua (%) | dropout_err_mv (%) | load_reg_mv_per_ma (mV/mA) | line_reg_mv_per_v (%) | psrr_db (%) | lg_heavy_db (dB) | ugf_heavy_khz (%) | pm_heavy_deg (deg) | pm_light_deg (deg) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 60 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.505**<br><sub>tables 16.215 · widths 0.505</sub> | **0.448**<br><sub>tables 16.661 · widths 0.448</sub> | **2.072** ✗<br><sub>tables 61.835 · widths 2.072</sub> | **0.041**<br><sub>tables 0.257 · widths 0.041</sub> | **4.318** ✗<br><sub>tables 269.390 · widths 4.318</sub> | **0.944**<br><sub>tables 13.108 · widths 0.944</sub> | **0.377**<br><sub>tables 2.642 · widths 0.377</sub> | **3.177**<br><sub>tables 8.652 · widths 3.177</sub> | **0.578**<br><sub>tables 3.633 · widths 0.578</sub> | **0.104**<br><sub>tables 0.524 · widths 0.104</sub> |
-| 1 | 30 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.437**<br><sub>tables 16.969 · widths 0.554</sub> | **0.439**<br><sub>tables 16.972 · widths 0.518</sub> | **1.310** ✗<br><sub>tables 35.077 · widths 1.144</sub> | **0.047**<br><sub>tables 0.354 · widths 0.042</sub> | **5.542** ✗<br><sub>tables 288.836 · widths 5.542</sub> | **0.650**<br><sub>tables 6.995 · widths 0.650</sub> | **0.209**<br><sub>tables 3.036 · widths 0.374</sub> | **1.661**<br><sub>tables 10.118 · widths 3.951</sub> | **0.446**<br><sub>tables 3.450 · widths 0.567</sub> | **0.111**<br><sub>tables 0.733 · widths 0.059</sub> |
-| 2 | 30 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.369**<br><sub>tables 15.004 · widths 0.485</sub> | **0.373**<br><sub>tables 15.025 · widths 0.488</sub> | **1.244** ✗<br><sub>tables 40.102 · widths 1.128</sub> | **0.052**<br><sub>tables 0.183 · widths 0.052</sub> | **2.989** ✗<br><sub>tables 517.529 · widths 2.989</sub> | **0.646**<br><sub>tables 10.646 · widths 0.646</sub> | **0.214**<br><sub>tables 2.715 · widths 0.393</sub> | **1.941**<br><sub>tables 9.530 · widths 3.084</sub> | **0.552**<br><sub>tables 3.336 · widths 0.564</sub> | **0.124**<br><sub>tables 0.243 · widths 0.071</sub> |
-| 3 | 30 | **0.000**<br><sub>tables 0.002 · widths 0.000</sub> | **0.273**<br><sub>tables 17.937 · widths 0.412</sub> | **0.278**<br><sub>tables 18.006 · widths 0.408</sub> | **1.165** ✗<br><sub>tables 68.532 · widths 1.509</sub> | **0.048**<br><sub>tables 0.275 · widths 0.048</sub> | **4.482** ✗<br><sub>tables 237.351 · widths 4.482</sub> | **0.732**<br><sub>tables 13.247 · widths 0.732</sub> | **0.189**<br><sub>tables 2.372 · widths 0.312</sub> | **1.276**<br><sub>tables 7.475 · widths 2.141</sub> | **0.482**<br><sub>tables 3.865 · widths 0.450</sub> | **0.060**<br><sub>tables 0.339 · widths 0.060</sub> |
-| 4 | 30 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.428**<br><sub>tables 16.084 · widths 0.654</sub> | **0.417**<br><sub>tables 16.175 · widths 0.611</sub> | **1.347** ✗<br><sub>tables 81.469 · widths 1.284</sub> | **0.032**<br><sub>tables 0.210 · widths 0.033</sub> | **4.349** ✗<br><sub>tables 252.045 · widths 4.349</sub> | **1.254** ✗<br><sub>tables 15.292 · widths 1.254</sub> | **0.183**<br><sub>tables 2.871 · widths 0.313</sub> | **1.493**<br><sub>tables 9.005 · widths 2.383</sub> | **0.303**<br><sub>tables 3.793 · widths 0.360</sub> | **0.108**<br><sub>tables 0.138 · widths 0.029</sub> |
-| tolerance | | 0.003 | 3.000 | 3.000 | 1.000 | 0.100 | 1.000 | 1.000 | 1.000 | 5.000 | 2.000 | 2.000 |
+| 0 | 60 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.375**<br><sub>tables 16.211 · widths 0.375</sub> | **0.357**<br><sub>tables 16.646 · widths 0.357</sub> | **2.719**<br><sub>tables 108.069 · widths 2.719</sub> | **0.041**<br><sub>tables 0.257 · widths 0.041</sub> | **6.247** ✗<br><sub>tables 218.915 · widths 6.247</sub> | **1.086**<br><sub>tables 21.257 · widths 1.086</sub> | **0.402**<br><sub>tables 2.642 · widths 0.402</sub> | **3.248**<br><sub>tables 8.646 · widths 3.248</sub> | **0.581**<br><sub>tables 3.633 · widths 0.581</sub> | **0.098**<br><sub>tables 0.524 · widths 0.098</sub> |
+| 1 | 30 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.349**<br><sub>tables 16.967 · widths 0.349</sub> | **0.342**<br><sub>tables 16.970 · widths 0.342</sub> | **2.381**<br><sub>tables 57.341 · widths 2.381</sub> | **0.042**<br><sub>tables 0.354 · widths 0.042</sub> | **6.313** ✗<br><sub>tables 120.314 · widths 6.313</sub> | **1.051**<br><sub>tables 11.907 · widths 0.568</sub> | **0.177**<br><sub>tables 3.036 · widths 0.370</sub> | **1.509**<br><sub>tables 10.117 · widths 3.775</sub> | **0.469**<br><sub>tables 3.450 · widths 0.476</sub> | **0.066**<br><sub>tables 0.734 · widths 0.066</sub> |
+| 2 | 30 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.320**<br><sub>tables 15.022 · widths 0.390</sub> | **0.376**<br><sub>tables 15.219 · widths 0.376</sub> | **1.505**<br><sub>tables 78.329 · widths 1.505</sub> | **0.055**<br><sub>tables 0.346 · widths 0.055</sub> | **7.554** ✗<br><sub>tables 484.118 · widths 7.554</sub> | **0.768**<br><sub>tables 20.023 · widths 0.947</sub> | **0.212**<br><sub>tables 2.715 · widths 0.370</sub> | **1.901**<br><sub>tables 9.532 · widths 3.145</sub> | **0.490**<br><sub>tables 3.336 · widths 0.502</sub> | **0.064**<br><sub>tables 0.243 · widths 0.064</sub> |
+| 3 | 30 | **0.000**<br><sub>tables 0.002 · widths 0.000</sub> | **0.257**<br><sub>tables 17.941 · widths 0.338</sub> | **0.271**<br><sub>tables 18.011 · widths 0.320</sub> | **1.103**<br><sub>tables 67.921 · widths 1.103</sub> | **0.048**<br><sub>tables 0.275 · widths 0.048</sub> | **8.629** ✗<br><sub>tables 96.388 · widths 9.889</sub> | **0.911**<br><sub>tables 19.498 · widths 0.984</sub> | **0.174**<br><sub>tables 2.154 · widths 0.299</sub> | **1.243**<br><sub>tables 7.482 · widths 2.188</sub> | **0.441**<br><sub>tables 3.865 · widths 0.438</sub> | **0.116**<br><sub>tables 0.270 · widths 0.050</sub> |
+| 4 | 30 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.421**<br><sub>tables 16.092 · widths 0.427</sub> | **0.408**<br><sub>tables 16.183 · widths 0.402</sub> | **3.022**<br><sub>tables 214.095 · widths 3.022</sub> | **0.031**<br><sub>tables 0.210 · widths 0.031</sub> | **5.262** ✗<br><sub>tables 1076.987 · widths 5.649</sub> | **1.325**<br><sub>tables 22.431 · widths 1.325</sub> | **0.133**<br><sub>tables 2.871 · widths 0.304</sub> | **1.441**<br><sub>tables 9.006 · widths 2.485</sub> | **0.303**<br><sub>tables 3.793 · widths 0.312</sub> | **0.102**<br><sub>tables 0.138 · widths 0.028</sub> |
+| 5 | 30 | **0.000**<br><sub>tables 0.003 · widths 0.000</sub> | **0.340**<br><sub>tables 16.125 · widths 0.390</sub> | **0.318**<br><sub>tables 16.855 · widths 0.384</sub> | **2.164**<br><sub>tables 196.175 · widths 2.164</sub> | **0.041**<br><sub>tables 0.269 · widths 0.041</sub> | **6.755** ✗<br><sub>tables 543.553 · widths 8.075</sub> | **0.866**<br><sub>tables 21.992 · widths 0.866</sub> | **0.197**<br><sub>tables 3.365 · widths 0.314</sub> | **1.704**<br><sub>tables 8.970 · widths 3.199</sub> | **0.249**<br><sub>tables 3.213 · widths 0.460</sub> | **0.064**<br><sub>tables 0.505 · widths 0.064</sub> |
+| tolerance | | 0.003 | 3.000 | 3.000 | 5.000 | 0.100 | 5.000 | 2.000 | 1.000 | 5.000 | 2.000 | 2.000 |
 
 ![Error on fresh points, pass by pass](plots/convergence.png)
 
 ### Pass 0
 
-1. **Draw.** 60 fresh points from a Latin hypercube, sized by the uncalibrated model (tables + widths). Of 180 candidates, 121 were realisable; rejected — width out of range: 33, M5 not saturated: 23, no DC solution on a testbench: 3.
+1. **Draw.** 60 fresh points from a Latin hypercube, sized by the uncalibrated model (tables + widths). Of 180 candidates, 119 were realisable; rejected — width out of range: 33, M5 not saturated: 23, no DC solution on a testbench: 5.
 2. **Simulate.** 60 points × 4 testbenches in SPICE.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
    | vout_v (V) | 0.003 | 0.000 | **0.000** ✓ | 0.000 | 0.000 | 0.003 |
-   | ignd_ua (%) | 16.215 | 0.505 | **0.505** ✓ | -0.143 | 1.181 | 3.000 |
-   | iq_ua (%) | 16.661 | 0.448 | **0.448** ✓ | -0.128 | 1.138 | 3.000 |
-   | dropout_err_mv (mV) | 61.835 | 2.072 | **2.072** ✗ | -0.318 | 5.487 | 1.000 |
-   | load_reg_mv_per_ma (mV/mA) | 0.257 | 0.041 | **0.041** ✓ | 0.010 | 0.082 | 0.100 |
-   | line_reg_mv_per_v (mV/V) | 269.390 | 4.318 | **4.318** ✗ | 0.050 | 12.989 | 1.000 |
-   | psrr_db (dB) | 13.108 | 0.944 | **0.944** ✓ | -0.090 | 1.532 | 1.000 |
-   | lg_heavy_db (dB) | 2.642 | 0.377 | **0.377** ✓ | -0.111 | 0.666 | 1.000 |
-   | ugf_heavy_khz (%) | 8.652 | 3.177 | **3.177** ✓ | 0.710 | 5.487 | 5.000 |
-   | pm_heavy_deg (deg) | 3.633 | 0.578 | **0.578** ✓ | 0.011 | 1.337 | 2.000 |
-   | pm_light_deg (deg) | 0.524 | 0.104 | **0.104** ✓ | -0.017 | 0.454 | 2.000 |
+   | ignd_ua (%) | 16.211 | 0.375 | **0.375** ✓ | -0.077 | 0.836 | 3.000 |
+   | iq_ua (%) | 16.646 | 0.357 | **0.357** ✓ | -0.069 | 0.815 | 3.000 |
+   | dropout_err_mv (%) | 108.069 | 2.719 | **2.719** ✓ | -0.057 | 6.578 | 5.000 |
+   | load_reg_mv_per_ma (mV/mA) | 0.257 | 0.041 | **0.041** ✓ | 0.009 | 0.081 | 0.100 |
+   | line_reg_mv_per_v (%) | 218.915 | 6.247 | **6.247** ✗ | 1.192 | 13.714 | 5.000 |
+   | psrr_db (%) | 21.257 | 1.086 | **1.086** ✓ | -0.165 | 1.716 | 2.000 |
+   | lg_heavy_db (dB) | 2.642 | 0.402 | **0.402** ✓ | -0.110 | 0.546 | 1.000 |
+   | ugf_heavy_khz (%) | 8.646 | 3.248 | **3.248** ✓ | 0.750 | 5.516 | 5.000 |
+   | pm_heavy_deg (deg) | 3.633 | 0.581 | **0.581** ✓ | 0.032 | 0.862 | 2.000 |
+   | pm_light_deg (deg) | 0.524 | 0.098 | **0.098** ✓ | -0.016 | 0.453 | 2.000 |
 
-4. **Refit tier 2** on all 60 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` offset, `iq_ua` offset, `dropout_err_mv` linear, `load_reg_mv_per_ma` offset, `line_reg_mv_per_v` none, `psrr_db` none, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` linear.
+4. **Refit tier 2** on all 60 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` none, `iq_ua` none, `dropout_err_mv` none, `load_reg_mv_per_ma` none, `line_reg_mv_per_v` none, `psrr_db` linear, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` none.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | load.gm_id | tail.gm_id | pass.gm_id | pair.L | load.L | tail.L | pass.L | I_tail | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 51 | 19.7 | 10.5 | 12.9 | 9.98 | 0.6 | 1 | 2 | 0.19 | 8.87 µ | line_reg_mv_per_v | +12.989 mV/V |
-   | 25 | 16 | 8.11 | 10.7 | 8.9 | 0.6 | 2 | 1 | 0.4 | 2.46 µ | line_reg_mv_per_v | -12.381 mV/V |
-   | 54 | 15.9 | 9.39 | 9.63 | 10.1 | 1 | 0.6 | 2 | 0.2 | 30.4 µ | line_reg_mv_per_v | +7.941 mV/V |
+   | 48 | 20 | 12.9 | 6.17 | 5.67 | 1 | 2 | 2 | 0.15 | 2.63 µ | line_reg_mv_per_v | +13.714 % |
+   | 5 | 12.7 | 13.2 | 11.6 | 10.7 | 0.5 | 2 | 0.6 | 0.2 | 5.38 µ | line_reg_mv_per_v | +12.003 % |
+   | 32 | 19.8 | 11.6 | 7.73 | 8.96 | 0.9 | 0.5 | 0.8 | 0.15 | 21.1 µ | line_reg_mv_per_v | +11.219 % |
 
 ![Pass 0: error distributions](plots/pass-0.png)
 
@@ -158,25 +159,25 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
    | vout_v (V) | 0.003 | 0.000 | **0.000** ✓ | 0.000 | 0.000 | 0.003 |
-   | ignd_ua (%) | 16.969 | 0.554 | **0.437** ✓ | -0.039 | 0.515 | 3.000 |
-   | iq_ua (%) | 16.972 | 0.518 | **0.439** ✓ | -0.041 | 0.502 | 3.000 |
-   | dropout_err_mv (mV) | 35.077 | 1.144 | **1.310** ✗ | 0.031 | 1.916 | 1.000 |
-   | load_reg_mv_per_ma (mV/mA) | 0.354 | 0.042 | **0.047** ✓ | -0.008 | 0.083 | 0.100 |
-   | line_reg_mv_per_v (mV/V) | 288.836 | 5.542 | **5.542** ✗ | -0.462 | 18.580 | 1.000 |
-   | psrr_db (dB) | 6.995 | 0.650 | **0.650** ✓ | -0.087 | 1.068 | 1.000 |
-   | lg_heavy_db (dB) | 3.036 | 0.374 | **0.209** ✓ | -0.007 | 0.267 | 1.000 |
-   | ugf_heavy_khz (%) | 10.118 | 3.951 | **1.661** ✓ | 0.253 | 4.400 | 5.000 |
-   | pm_heavy_deg (deg) | 3.450 | 0.567 | **0.446** ✓ | 0.008 | 1.181 | 2.000 |
-   | pm_light_deg (deg) | 0.733 | 0.059 | **0.111** ✓ | -0.026 | 1.324 | 2.000 |
+   | ignd_ua (%) | 16.967 | 0.349 | **0.349** ✓ | -0.123 | 0.554 | 3.000 |
+   | iq_ua (%) | 16.970 | 0.342 | **0.342** ✓ | -0.114 | 0.521 | 3.000 |
+   | dropout_err_mv (%) | 57.341 | 2.381 | **2.381** ✓ | -0.226 | 3.951 | 5.000 |
+   | load_reg_mv_per_ma (mV/mA) | 0.354 | 0.042 | **0.042** ✓ | 0.003 | 0.073 | 0.100 |
+   | line_reg_mv_per_v (%) | 120.314 | 6.313 | **6.313** ✗ | 1.466 | 14.215 | 5.000 |
+   | psrr_db (%) | 11.907 | 0.568 | **1.051** ✓ | -0.057 | 1.242 | 2.000 |
+   | lg_heavy_db (dB) | 3.036 | 0.370 | **0.177** ✓ | -0.007 | 0.263 | 1.000 |
+   | ugf_heavy_khz (%) | 10.117 | 3.775 | **1.509** ✓ | 0.228 | 4.200 | 5.000 |
+   | pm_heavy_deg (deg) | 3.450 | 0.476 | **0.469** ✓ | -0.003 | 1.138 | 2.000 |
+   | pm_light_deg (deg) | 0.734 | 0.066 | **0.066** ✓ | -0.051 | 1.499 | 2.000 |
 
-4. **Refit tier 2** on all 90 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` linear, `iq_ua` linear, `dropout_err_mv` linear, `load_reg_mv_per_ma` none, `line_reg_mv_per_v` none, `psrr_db` none, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` linear.
+4. **Refit tier 2** on all 90 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` offset, `iq_ua` none, `dropout_err_mv` none, `load_reg_mv_per_ma` none, `line_reg_mv_per_v` none, `psrr_db` linear, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` none.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | load.gm_id | tail.gm_id | pass.gm_id | pair.L | load.L | tail.L | pass.L | I_tail | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 14 | 13 | 6.38 | 10.3 | 8.84 | 0.9 | 0.9 | 3 | 0.15 | 4.22 µ | line_reg_mv_per_v | -18.580 mV/V |
-   | 27 | 18.5 | 10.5 | 11.1 | 8.32 | 0.7 | 1 | 0.4 | 0.19 | 11.1 µ | line_reg_mv_per_v | +11.570 mV/V |
-   | 8 | 14.8 | 9.8 | 11.9 | 13.7 | 0.9 | 2 | 2 | 0.4 | 2.14 µ | line_reg_mv_per_v | -8.616 mV/V |
+   | 11 | 13.4 | 12 | 11.4 | 12.2 | 0.5 | 0.3 | 0.8 | 0.5 | 9.13 µ | line_reg_mv_per_v | +14.215 % |
+   | 15 | 14.5 | 13 | 9.14 | 10.7 | 0.6 | 0.5 | 2 | 0.3 | 5.51 µ | line_reg_mv_per_v | +6.727 % |
+   | 27 | 18.5 | 10.5 | 11.1 | 8.32 | 0.7 | 1 | 0.4 | 0.19 | 11.1 µ | line_reg_mv_per_v | +6.394 % |
 
 ![Pass 1: error distributions](plots/pass-1.png)
 
@@ -189,56 +190,56 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
    | vout_v (V) | 0.003 | 0.000 | **0.000** ✓ | 0.000 | 0.001 | 0.003 |
-   | ignd_ua (%) | 15.004 | 0.485 | **0.369** ✓ | -0.010 | 0.805 | 3.000 |
-   | iq_ua (%) | 15.025 | 0.488 | **0.373** ✓ | -0.012 | 0.762 | 3.000 |
-   | dropout_err_mv (mV) | 40.102 | 1.128 | **1.244** ✗ | 0.098 | 1.399 | 1.000 |
-   | load_reg_mv_per_ma (mV/mA) | 0.183 | 0.052 | **0.052** ✓ | 0.011 | 0.078 | 0.100 |
-   | line_reg_mv_per_v (mV/V) | 517.529 | 2.989 | **2.989** ✗ | 1.009 | 4.444 | 1.000 |
-   | psrr_db (dB) | 10.646 | 0.646 | **0.646** ✓ | -0.101 | 1.633 | 1.000 |
-   | lg_heavy_db (dB) | 2.715 | 0.393 | **0.214** ✓ | -0.014 | 0.471 | 1.000 |
-   | ugf_heavy_khz (%) | 9.530 | 3.084 | **1.941** ✓ | -0.059 | 4.010 | 5.000 |
-   | pm_heavy_deg (deg) | 3.336 | 0.564 | **0.552** ✓ | -0.031 | 0.975 | 2.000 |
-   | pm_light_deg (deg) | 0.243 | 0.071 | **0.124** ✓ | 0.015 | 0.249 | 2.000 |
+   | ignd_ua (%) | 15.022 | 0.390 | **0.320** ✓ | -0.019 | 0.820 | 3.000 |
+   | iq_ua (%) | 15.219 | 0.376 | **0.376** ✓ | -0.104 | 0.838 | 3.000 |
+   | dropout_err_mv (%) | 78.329 | 1.505 | **1.505** ✓ | -0.222 | 2.574 | 5.000 |
+   | load_reg_mv_per_ma (mV/mA) | 0.346 | 0.055 | **0.055** ✓ | 0.011 | 0.075 | 0.100 |
+   | line_reg_mv_per_v (%) | 484.118 | 7.554 | **7.554** ✗ | 2.634 | 17.110 | 5.000 |
+   | psrr_db (%) | 20.023 | 0.947 | **0.768** ✓ | -0.097 | 2.126 | 2.000 |
+   | lg_heavy_db (dB) | 2.715 | 0.370 | **0.212** ✓ | -0.011 | 0.409 | 1.000 |
+   | ugf_heavy_khz (%) | 9.532 | 3.145 | **1.901** ✓ | -0.062 | 4.100 | 5.000 |
+   | pm_heavy_deg (deg) | 3.336 | 0.502 | **0.490** ✓ | -0.040 | 1.064 | 2.000 |
+   | pm_light_deg (deg) | 0.243 | 0.064 | **0.064** ✓ | -0.009 | 0.234 | 2.000 |
 
-4. **Refit tier 2** on all 120 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` linear, `iq_ua` linear, `dropout_err_mv` linear, `load_reg_mv_per_ma` none, `line_reg_mv_per_v` none, `psrr_db` none, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` none.
+4. **Refit tier 2** on all 120 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` offset, `iq_ua` offset, `dropout_err_mv` none, `load_reg_mv_per_ma` none, `line_reg_mv_per_v` offset, `psrr_db` linear, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` linear.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | load.gm_id | tail.gm_id | pass.gm_id | pair.L | load.L | tail.L | pass.L | I_tail | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 17 | 16.5 | 7.75 | 13.7 | 12.9 | 1 | 1 | 3 | 0.2 | 3.45 µ | line_reg_mv_per_v | +4.444 mV/V |
-   | 15 | 13.6 | 11.5 | 12.3 | 7.78 | 2 | 1 | 1 | 0.16 | 2.72 µ | line_reg_mv_per_v | +4.299 mV/V |
-   | 2 | 19.1 | 9.58 | 13.6 | 6.35 | 2 | 0.5 | 2 | 0.2 | 10.8 µ | line_reg_mv_per_v | +3.371 mV/V |
+   | 15 | 13.6 | 11.5 | 12.3 | 7.78 | 2 | 1 | 1 | 0.16 | 2.72 µ | line_reg_mv_per_v | +17.110 % |
+   | 0 | 17.1 | 6.45 | 10.3 | 6.89 | 0.6 | 0.4 | 0.7 | 0.19 | 7.32 µ | line_reg_mv_per_v | +8.262 % |
+   | 14 | 18.9 | 13.3 | 7.73 | 10.9 | 0.6 | 1 | 0.4 | 0.4 | 12.9 µ | line_reg_mv_per_v | +8.091 % |
 
 ![Pass 2: error distributions](plots/pass-2.png)
 
 ### Pass 3
 
-1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 2. Of 90 candidates, 62 were realisable; rejected — width out of range: 15, M5 not saturated: 12, no DC solution on a testbench: 1.
+1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 2. Of 90 candidates, 61 were realisable; rejected — width out of range: 15, M5 not saturated: 12, no DC solution on a testbench: 2.
 2. **Simulate.** 30 points × 4 testbenches in SPICE.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | vout_v (V) | 0.002 | 0.000 | **0.000** ✓ | -0.000 | 0.000 | 0.003 |
-   | ignd_ua (%) | 17.937 | 0.412 | **0.273** ✓ | 0.040 | 0.428 | 3.000 |
-   | iq_ua (%) | 18.006 | 0.408 | **0.278** ✓ | 0.040 | 0.459 | 3.000 |
-   | dropout_err_mv (mV) | 68.532 | 1.509 | **1.165** ✗ | -0.104 | 1.457 | 1.000 |
-   | load_reg_mv_per_ma (mV/mA) | 0.275 | 0.048 | **0.048** ✓ | 0.012 | 0.055 | 0.100 |
-   | line_reg_mv_per_v (mV/V) | 237.351 | 4.482 | **4.482** ✗ | -0.153 | 6.526 | 1.000 |
-   | psrr_db (dB) | 13.247 | 0.732 | **0.732** ✓ | 0.294 | 12.057 | 1.000 |
-   | lg_heavy_db (dB) | 2.372 | 0.312 | **0.189** ✓ | -0.005 | 0.361 | 1.000 |
-   | ugf_heavy_khz (%) | 7.475 | 2.141 | **1.276** ✓ | 0.025 | 7.561 | 5.000 |
-   | pm_heavy_deg (deg) | 3.865 | 0.450 | **0.482** ✓ | -0.047 | 0.644 | 2.000 |
-   | pm_light_deg (deg) | 0.339 | 0.060 | **0.060** ✓ | 0.007 | 0.080 | 2.000 |
+   | vout_v (V) | 0.002 | 0.000 | **0.000** ✓ | 0.000 | 0.000 | 0.003 |
+   | ignd_ua (%) | 17.941 | 0.338 | **0.257** ✓ | 0.032 | 0.516 | 3.000 |
+   | iq_ua (%) | 18.011 | 0.320 | **0.271** ✓ | 0.034 | 0.563 | 3.000 |
+   | dropout_err_mv (%) | 67.921 | 1.103 | **1.103** ✓ | -0.016 | 2.399 | 5.000 |
+   | load_reg_mv_per_ma (mV/mA) | 0.275 | 0.048 | **0.048** ✓ | 0.011 | 0.055 | 0.100 |
+   | line_reg_mv_per_v (%) | 96.388 | 9.889 | **8.629** ✗ | 0.063 | 11.525 | 5.000 |
+   | psrr_db (%) | 19.498 | 0.984 | **0.911** ✓ | 0.438 | 13.761 | 2.000 |
+   | lg_heavy_db (dB) | 2.154 | 0.299 | **0.174** ✓ | 0.001 | 0.325 | 1.000 |
+   | ugf_heavy_khz (%) | 7.482 | 2.188 | **1.243** ✓ | -0.013 | 6.419 | 5.000 |
+   | pm_heavy_deg (deg) | 3.865 | 0.438 | **0.441** ✓ | -0.062 | 0.565 | 2.000 |
+   | pm_light_deg (deg) | 0.270 | 0.050 | **0.116** ✓ | 0.032 | 0.246 | 2.000 |
 
-4. **Refit tier 2** on all 150 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` linear, `iq_ua` linear, `dropout_err_mv` linear, `load_reg_mv_per_ma` offset, `line_reg_mv_per_v` none, `psrr_db` none, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` linear.
+4. **Refit tier 2** on all 150 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` offset, `iq_ua` offset, `dropout_err_mv` none, `load_reg_mv_per_ma` none, `line_reg_mv_per_v` offset, `psrr_db` none, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` linear.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | load.gm_id | tail.gm_id | pass.gm_id | pair.L | load.L | tail.L | pass.L | I_tail | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 23 | 12 | 6.86 | 9.72 | 8 | 0.6 | 0.3 | 2 | 0.3 | 46.4 µ | psrr_db | +12.057 dB |
-   | 28 | 14.7 | 11.4 | 11.8 | 13.8 | 2 | 1 | 0.9 | 0.5 | 21.4 µ | line_reg_mv_per_v | +6.526 mV/V |
-   | 27 | 12.9 | 10.6 | 11.6 | 13 | 2 | 2 | 1 | 0.15 | 14.3 µ | line_reg_mv_per_v | -6.290 mV/V |
+   | 22 | 12 | 6.86 | 9.72 | 8 | 0.6 | 0.3 | 2 | 0.3 | 46.4 µ | psrr_db | +13.761 % |
+   | 4 | 18.6 | 8.61 | 9.11 | 6.25 | 1 | 1 | 2 | 0.19 | 3.73 µ | line_reg_mv_per_v | -11.525 % |
+   | 0 | 19.5 | 7.97 | 12.3 | 11.5 | 1 | 0.17 | 0.4 | 0.4 | 11.4 µ | line_reg_mv_per_v | +9.130 % |
 
 ![Pass 3: error distributions](plots/pass-3.png)
 
@@ -251,27 +252,58 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
    | vout_v (V) | 0.003 | 0.000 | **0.000** ✓ | 0.000 | 0.000 | 0.003 |
-   | ignd_ua (%) | 16.084 | 0.654 | **0.428** ✓ | -0.049 | 0.573 | 3.000 |
-   | iq_ua (%) | 16.175 | 0.611 | **0.417** ✓ | -0.049 | 0.568 | 3.000 |
-   | dropout_err_mv (mV) | 81.469 | 1.284 | **1.347** ✗ | 0.269 | 3.271 | 1.000 |
-   | load_reg_mv_per_ma (mV/mA) | 0.210 | 0.033 | **0.032** ✓ | -0.001 | 0.048 | 0.100 |
-   | line_reg_mv_per_v (mV/V) | 252.045 | 4.349 | **4.349** ✗ | -1.259 | 29.762 | 1.000 |
-   | psrr_db (dB) | 15.292 | 1.254 | **1.254** ✗ | -0.049 | 2.359 | 1.000 |
-   | lg_heavy_db (dB) | 2.871 | 0.313 | **0.183** ✓ | -0.008 | 0.222 | 1.000 |
-   | ugf_heavy_khz (%) | 9.005 | 2.383 | **1.493** ✓ | -0.081 | 3.804 | 5.000 |
-   | pm_heavy_deg (deg) | 3.793 | 0.360 | **0.303** ✓ | -0.002 | 0.435 | 2.000 |
-   | pm_light_deg (deg) | 0.138 | 0.029 | **0.108** ✓ | 0.001 | 0.122 | 2.000 |
+   | ignd_ua (%) | 16.092 | 0.427 | **0.421** ✓ | 0.015 | 0.587 | 3.000 |
+   | iq_ua (%) | 16.183 | 0.402 | **0.408** ✓ | 0.014 | 0.578 | 3.000 |
+   | dropout_err_mv (%) | 214.095 | 3.022 | **3.022** ✓ | 0.694 | 11.711 | 5.000 |
+   | load_reg_mv_per_ma (mV/mA) | 0.210 | 0.031 | **0.031** ✓ | 0.008 | 0.046 | 0.100 |
+   | line_reg_mv_per_v (%) | 1076.987 | 5.649 | **5.262** ✗ | -0.722 | 11.591 | 5.000 |
+   | psrr_db (%) | 22.431 | 1.325 | **1.325** ✓ | -0.116 | 6.799 | 2.000 |
+   | lg_heavy_db (dB) | 2.871 | 0.304 | **0.133** ✓ | -0.018 | 0.244 | 1.000 |
+   | ugf_heavy_khz (%) | 9.006 | 2.485 | **1.441** ✓ | -0.087 | 3.449 | 5.000 |
+   | pm_heavy_deg (deg) | 3.793 | 0.312 | **0.303** ✓ | 0.015 | 0.413 | 2.000 |
+   | pm_light_deg (deg) | 0.138 | 0.028 | **0.102** ✓ | -0.000 | 0.121 | 2.000 |
 
-4. **Refit tier 2** on all 180 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` linear, `iq_ua` linear, `dropout_err_mv` linear, `load_reg_mv_per_ma` none, `line_reg_mv_per_v` linear, `psrr_db` none, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` none.
+4. **Refit tier 2** on all 180 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` offset, `iq_ua` offset, `dropout_err_mv` none, `load_reg_mv_per_ma` none, `line_reg_mv_per_v` offset, `psrr_db` none, `lg_heavy_db` linear, `ugf_heavy_khz` linear, `pm_heavy_deg` linear, `pm_light_deg` none.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | load.gm_id | tail.gm_id | pass.gm_id | pair.L | load.L | tail.L | pass.L | I_tail | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 4 | 12.7 | 6.6 | 10.1 | 10.7 | 1 | 0.5 | 0.5 | 0.3 | 15.4 µ | line_reg_mv_per_v | -29.762 mV/V |
-   | 2 | 19.6 | 10.4 | 10.2 | 6.96 | 0.7 | 2 | 0.6 | 0.17 | 3.27 µ | line_reg_mv_per_v | -13.832 mV/V |
-   | 1 | 14.7 | 7.65 | 9.94 | 8.59 | 1 | 0.8 | 1 | 0.3 | 3.76 µ | line_reg_mv_per_v | -4.466 mV/V |
+   | 18 | 16.3 | 11.9 | 8.35 | 12.7 | 0.7 | 0.4 | 1 | 0.16 | 26.6 µ | psrr_db | +6.799 % |
+   | 1 | 14.7 | 7.65 | 9.94 | 8.59 | 1 | 0.8 | 1 | 0.3 | 3.76 µ | dropout_err_mv | +11.711 % |
+   | 21 | 19.7 | 12.5 | 11.9 | 11.3 | 0.4 | 1 | 2 | 0.18 | 8.25 µ | line_reg_mv_per_v | +6.817 % |
 
 ![Pass 4: error distributions](plots/pass-4.png)
+
+### Pass 5
+
+1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 4. Of 90 candidates, 64 were realisable; rejected — width out of range: 17, M5 not saturated: 9.
+2. **Simulate.** 30 points × 4 testbenches in SPICE.
+3. **Score** — on these points, before any fitting on them:
+
+   | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
+   | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+   | vout_v (V) | 0.003 | 0.000 | **0.000** ✓ | 0.000 | 0.000 | 0.003 |
+   | ignd_ua (%) | 16.125 | 0.390 | **0.340** ✓ | 0.032 | 0.393 | 3.000 |
+   | iq_ua (%) | 16.855 | 0.384 | **0.318** ✓ | 0.029 | 0.386 | 3.000 |
+   | dropout_err_mv (%) | 196.175 | 2.164 | **2.164** ✓ | -0.275 | 4.515 | 5.000 |
+   | load_reg_mv_per_ma (mV/mA) | 0.269 | 0.041 | **0.041** ✓ | 0.003 | 0.054 | 0.100 |
+   | line_reg_mv_per_v (%) | 543.553 | 8.075 | **6.755** ✗ | 0.813 | 11.348 | 5.000 |
+   | psrr_db (%) | 21.992 | 0.866 | **0.866** ✓ | -0.113 | 3.051 | 2.000 |
+   | lg_heavy_db (dB) | 3.365 | 0.314 | **0.197** ✓ | 0.016 | 0.273 | 1.000 |
+   | ugf_heavy_khz (%) | 8.970 | 3.199 | **1.704** ✓ | 0.054 | 2.169 | 5.000 |
+   | pm_heavy_deg (deg) | 3.213 | 0.460 | **0.249** ✓ | -0.003 | 0.541 | 2.000 |
+   | pm_light_deg (deg) | 0.505 | 0.064 | **0.064** ✓ | -0.016 | 0.378 | 2.000 |
+
+4. **Refit tier 2** on all 210 SPICE points so far — the form cross-validation chose: `vout_v` none, `ignd_ua` linear, `iq_ua` linear, `dropout_err_mv` none, `load_reg_mv_per_ma` linear, `line_reg_mv_per_v` offset, `psrr_db` none, `lg_heavy_db` quadratic, `ugf_heavy_khz` quadratic, `pm_heavy_deg` quadratic, `pm_light_deg` linear.
+5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
+
+   | point | pair.gm_id | load.gm_id | tail.gm_id | pass.gm_id | pair.L | load.L | tail.L | pass.L | I_tail | worst metric | error |
+   | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+   | 29 | 17 | 8.94 | 8.92 | 11.8 | 1 | 0.4 | 2 | 0.2 | 8.69 µ | line_reg_mv_per_v | +11.348 % |
+   | 16 | 14.7 | 10.5 | 12 | 8.15 | 2 | 1 | 0.6 | 0.3 | 6.83 µ | line_reg_mv_per_v | -9.813 % |
+   | 18 | 14.7 | 8.01 | 11.6 | 9.71 | 0.9 | 0.3 | 0.4 | 0.17 | 6.52 µ | line_reg_mv_per_v | +7.892 % |
+
+![Pass 5: error distributions](plots/pass-5.png)
 
 ## 6 · The final surrogate
 
@@ -279,17 +311,17 @@ Tier 2 as it stands after the last pass, and the final surrogate on every SPICE 
 
 | metric | correction | CV rms | mean | p90 | max | n |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| vout_v (V) | none | 0.0001 | 0.000 | 0.000 | 0.001 | 180 |
-| ignd_ua (%) | linear | 0.0024 (ln) | 0.000 | 0.355 | 0.946 | 180 |
-| iq_ua (%) | linear | 0.0024 (ln) | 0.000 | 0.374 | 0.950 | 180 |
-| dropout_err_mv (mV) | linear | 0.8905 | 0.000 | 1.168 | 3.593 | 180 |
-| load_reg_mv_per_ma (mV/mA) | none | 0.0275 | 0.009 | 0.045 | 0.082 | 180 |
-| line_reg_mv_per_v (mV/V) | linear | 3.7636 | 0.000 | 4.102 | 27.350 | 180 |
-| psrr_db (dB) | none | 1.0666 | -0.020 | 0.944 | 12.057 | 180 |
-| lg_heavy_db (dB) | linear | 0.1211 | 0.000 | 0.176 | 0.449 | 180 |
-| ugf_heavy_khz (%) | linear | 0.0129 (ln) | 0.007 | 1.423 | 6.889 | 180 |
-| pm_heavy_deg (deg) | linear | 0.2627 | 0.000 | 0.346 | 1.013 | 180 |
-| pm_light_deg (deg) | none | 0.1273 | -0.014 | 0.069 | 1.492 | 180 |
+| vout_v (V) | none | 0.0001 | 0.000 | 0.000 | 0.001 | 210 |
+| ignd_ua (%) | linear | 0.0022 (ln) | 0.000 | 0.315 | 0.953 | 210 |
+| iq_ua (%) | linear | 0.0022 (ln) | 0.000 | 0.312 | 0.926 | 210 |
+| dropout_err_mv (%) | none | 0.0110 (ln) | -0.023 | 2.248 | 11.711 | 210 |
+| load_reg_mv_per_ma (mV/mA) | linear | 0.0257 | 0.000 | 0.038 | 0.088 | 210 |
+| line_reg_mv_per_v (%) | offset | 0.0253 (ln) | 0.236 | 5.820 | 15.131 | 210 |
+| psrr_db (%) | none | 0.0072 (ln) | -0.107 | 1.073 | 12.960 | 210 |
+| lg_heavy_db (dB) | quadratic | 0.0755 | 0.000 | 0.060 | 0.190 | 210 |
+| ugf_heavy_khz (%) | quadratic | 0.0086 (ln) | 0.001 | 0.663 | 2.451 | 210 |
+| pm_heavy_deg (deg) | quadratic | 0.2277 | -0.000 | 0.180 | 0.666 | 210 |
+| pm_light_deg (deg) | linear | 0.1154 | 0.000 | 0.099 | 1.251 | 210 |
 
 ![The final surrogate against SPICE, beside the bare tables](plots/parity.png)
 
@@ -299,17 +331,17 @@ What tier 2 has to correct is the error of the width-characterized model (levels
 
 | metric | model error follows most | r | p90 before tier 2 | p90 after (last pass) | inside tolerance |
 | --- | --- | ---: | ---: | ---: | --- |
-| vout_v (V) | pass.gm_id | +0.15 | 0.000 | 0.000 | yes |
-| ignd_ua (%) | M5.W | +0.58 | 0.654 | 0.428 | yes |
-| iq_ua (%) | M5.W | +0.57 | 0.611 | 0.417 | yes |
-| dropout_err_mv (mV) | M1.W | +0.37 | 1.284 | 1.347 | no |
-| load_reg_mv_per_ma (mV/mA) | pair.L | -0.16 | 0.033 | 0.032 | yes |
-| line_reg_mv_per_v (mV/V) | load.gm_id | +0.27 | 4.349 | 4.349 | no |
-| psrr_db (dB) | pair.gm_id | -0.13 | 1.254 | 1.254 | no |
-| lg_heavy_db (dB) | M1.W | -0.74 | 0.313 | 0.183 | yes |
-| ugf_heavy_khz (%) | M1.W | -0.55 | 2.383 | 1.493 | yes |
-| pm_heavy_deg (deg) | MP.W | +0.48 | 0.360 | 0.303 | yes |
-| pm_light_deg (deg) | M1.W | +0.35 | 0.029 | 0.108 | yes |
+| vout_v (V) | M3.W | -0.13 | 0.000 | 0.000 | yes |
+| ignd_ua (%) | M5.W | +0.46 | 0.390 | 0.340 | yes |
+| iq_ua (%) | M5.W | +0.45 | 0.384 | 0.318 | yes |
+| dropout_err_mv (%) | load.L | -0.23 | 2.164 | 2.164 | yes |
+| load_reg_mv_per_ma (mV/mA) | pass.L | -0.20 | 0.041 | 0.041 | yes |
+| line_reg_mv_per_v (%) | load.gm_id | +0.18 | 8.075 | 6.755 | no |
+| psrr_db (%) | pair.gm_id | -0.12 | 0.866 | 0.866 | yes |
+| lg_heavy_db (dB) | M1.W | -0.76 | 0.314 | 0.197 | yes |
+| ugf_heavy_khz (%) | M1.W | -0.59 | 3.199 | 1.704 | yes |
+| pm_heavy_deg (deg) | MP.W | +0.47 | 0.460 | 0.249 | yes |
+| pm_light_deg (deg) | M1.W | +0.37 | 0.064 | 0.064 | yes |
 
 ![What tier 2 corrects, against the variable it follows most](plots/residuals.png)
 

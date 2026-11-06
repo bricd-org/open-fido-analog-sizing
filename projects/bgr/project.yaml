@@ -1,0 +1,46 @@
+# Low-voltage, low-noise bandgap reference -- a proposal: topology drawn, not yet
+# simulated, no testbenches yet. The design and the plan: DESIGN.md.
+# Reference for every key: projects/README.md.
+
+name: bgr
+description: >
+  Current-mode (Banba) bandgap reference, about 0.6 V out: substrate PNPs Q1
+  (x1) and Q2 (x8), PMOS mirror M1-M3, PTAT resistor R0, CTAT resistors
+  R1A/R1B, output resistor R2, a five-transistor error amplifier (low-Vt PMOS
+  pair MA1/MA2) self-biased from the mirror, and a start-up (MS1-MS3).
+  Drawn by source/make_drawings.py. Not simulated yet.
+topology: bgr_banba                # topology/bgr_banba.sch and .sym
+
+# ---------------------------------------------------------------------------
+# How the circuit meets its testbenches -- the socket and benches are to come
+# (DESIGN.md, "Testbenches")
+# ---------------------------------------------------------------------------
+interface:
+  input: single_ended              # a reference has no signal input; the socket carries none
+  output: single_ended             # -> testbenches siso_ref_<analysis>
+  kind: ref
+  dut_symbol: dut_ref
+  ports:
+    OUT: VREF
+    VDD: VDD
+    VSS: VSS
+
+analyses: []                       # to come: OP, TEMP, LINE, PSRR, NOISE, START
+
+conditions:
+  VDD_V: 1.8
+  VDD_MIN_V: 1.3                   # the low-voltage target: VREF within 1 % down to here
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# What it should achieve -- placeholders until the case study's values are set
+# ---------------------------------------------------------------------------
+specs:
+  vref_v: {min: 0.58, max: 0.62}
+  tc_ppm_per_c: {max: 30}          # box method, -40 to 125 C
+  line_reg_pct_per_v: {max: 0.1}
+  vdd_min_v: {max: 1.3}
+  psrr_db: {min: 50}               # at 1 kHz
+  vnoise_uv_rms: {max: 30}         # output, 0.1 - 10 Hz
+  power_uw: {max: 60}

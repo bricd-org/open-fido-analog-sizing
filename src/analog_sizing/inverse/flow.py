@@ -85,6 +85,12 @@ class InverseFlow:
             text = str(setting[metric]).strip()
             margin = float(text.rstrip("% ")) / 100 if text.endswith("%") else float(text)
             kind = "rel" if text.endswith("%") else "abs"
+        elif tol and kind == "mix":            # the larger of value % of the bound and the floor
+            b = bound.get("min") if bound.get("min") is not None else bound.get("max")
+            margin = max(tol["value"] / 100 * abs(b or 0.0), tol.get("floor") or 0.0)
+            kind = "abs"
+            return Spec(metric, bound.get("min"), bound.get("max"), kind, 0.0 if spice_only else margin,
+                        margin or 1.0, spice_only)
         elif tol:
             margin = tol["value"] / 100 if kind == "rel" else tol["value"]
         elif metric in EXACT:                  # geometry: the model has no error to allow for

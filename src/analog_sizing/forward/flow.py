@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import json
 import shutil
 from collections import Counter
@@ -42,7 +43,30 @@ PERCENTILE = 90                       # the error statistic the tolerance is che
 VERSIONS = ("tables", "devices", "surrogate")
 
 
+def parse_tolerance(text) -> tuple[str | None, float | None, float | None]:
+    """``0.5`` (absolute), ``"3%"`` (relative) or ``"5% + 1"`` (mixed: the larger
+    of 5 % of the value and 1 unit) -> (kind, value, floor)."""
+    if text is None:
+        return None, None, None
+    s = str(text).replace(" ", "")
+    m = re.fullmatch(r"([0-9.eE+-]+)%\+([0-9.eE+-]+)|([0-9.eE+-]+)\+([0-9.eE+-]+)%", s)
+    if m:
+        pct, floor = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+        return "mix", float(pct), float(floor)
+    if s.endswith("%"):
+        return "rel", float(s[:-1]), None
+    return "abs", float(s), None
+
+
+def crossover(value: float | None, floor: float | None) -> float | None:
+    """Where a mixed tolerance turns from absolute to relative: floor / (value %)."""
+    return floor / (value / 100) if (value and floor) else None
+
+
 def metric_kind(key: str, tolerance: str | float | None) -> str:
+    kind = parse_tolerance(tolerance)[0] if isinstance(tolerance, str) else None
+    if kind:
+        return kind
     if isinstance(tolerance, str) and tolerance.strip().endswith("%"):
         return "rel"
     if tolerance is not None and not isinstance(tolerance, str):
@@ -50,10 +74,15 @@ def metric_kind(key: str, tolerance: str | float | None) -> str:
     return "abs" if key.endswith(ABSOLUTE) else "rel"
 
 
-def error(kind: str, pred, ref):
-    """abs: pred - ref, in the metric's unit. rel: percent."""
+def error(kind: str, pred, ref, c: float | None = None):
+    """abs: pred - ref, in the metric's unit. rel: percent. mix: percent of
+    max(|ref|, c) -- so a mixed tolerance checks as a relative one."""
     pred, ref = np.asarray(pred, float), np.asarray(ref, float)
-    return pred - ref if kind == "abs" else 100.0 * (pred / ref - 1.0)
+    if kind == "abs":
+        return pred - ref
+    if kind == "mix":
+        return 100.0 * (pred - ref) / np.maximum(np.abs(ref), c or 0.0)
+    return 100.0 * (pred / ref - 1.0)
 
 
 def stats(e) -> dict:
@@ -114,7 +143,11 @@ class ForwardFlow:
         tol = self.cfg.get("tolerance") or {}
         self.metrics = list(self.cfg.get("metrics") or [])
         self.kinds = {m: metric_kind(m, tol.get(m)) for m in self.metrics}
-        self.tolerance = {m: (float(str(tol[m]).rstrip("% ")) if m in tol else None) for m in self.metrics}
+        parsed = {m: parse_tolerance(tol.get(m)) for m in self.metrics}
+        self.tolerance = {m: parsed[m][1] for m in self.metrics}
+        self.floor = {m: parsed[m][2] for m in self.metrics}
+        #: a mixed tolerance's crossover, where it turns from absolute to relative
+        self.crossover = {m: crossover(parsed[m][1], parsed[m][2]) for m in self.metrics}
 
     # ------------------------------------------------------------------
     def run(self, *, passes=None, initial=None, per_pass=None, jobs=None) -> Path:
@@ -130,13 +163,17 @@ class ForwardFlow:
         self.log(f"forward model: {self.design.name}  ({self.design.cell}, "
                  f"testbenches {', '.join(self.design.testbenches)})")
         self.log("  building: decks, flicker exponents, width characterization (one SPICE sweep per device type)")
+        vds = self.cfg.get("characterize_vds")
         model = ForwardModel.build(self.design, self.out / "model", self.space, self.metrics,
                                    sat_margin=float(self.cfg.get("saturation_margin", 0.0)),
-                                   width_limits=tuple(float(w) for w in self.cfg.get("width_limits", WIDTH_LIMITS)))
+                                   width_limits=tuple(float(w) for w in self.cfg.get("width_limits", WIDTH_LIMITS)),
+                                   vds=tuple(float(v) for v in vds) if vds else None)
         if not self.metrics:
             self.metrics = model.metrics
             self.kinds = {m: metric_kind(m, None) for m in self.metrics}
             self.tolerance = {m: None for m in self.metrics}
+            self.floor = {m: None for m in self.metrics}
+            self.crossover = {m: None for m in self.metrics}
         self.log(f"  design variables: {', '.join(self.space.names)}")
         self.log(f"  flicker exponents from the PDK: {model.flicker}")
 
@@ -144,7 +181,7 @@ class ForwardFlow:
                            model.decks, model.bias_tb, self.design.container,
                            testbenches=set(model.testbench_of.values()))   # what the model measures
         baseline = self._baseline(model, batch)
-        surrogate = Surrogate(model, self.kinds)
+        surrogate = Surrogate(model, self.kinds, crossover=self.crossover)
 
         data_sizes, data_spice = {}, {}
         history, rows = [], []
@@ -176,9 +213,9 @@ class ForwardFlow:
             for m in self.metrics:
                 ref = sp.get(m, np.full(len(ev), np.nan))
                 entry["metrics"][m] = {
-                    "tables": stats(error(self.kinds[m], bare.metrics[m], ref)),
-                    "devices": stats(error(self.kinds[m], ev.raw_metrics[m], ref)),
-                    "surrogate": stats(error(self.kinds[m], ev.metrics[m], ref))}
+                    "tables": stats(error(self.kinds[m], bare.metrics[m], ref, self.crossover[m])),
+                    "devices": stats(error(self.kinds[m], ev.raw_metrics[m], ref, self.crossover[m])),
+                    "surrogate": stats(error(self.kinds[m], ev.metrics[m], ref, self.crossover[m]))}
             entry["within_tolerance"] = self._within(entry)
             self._log_pass(entry)
             for i in range(len(ev)):
@@ -223,7 +260,7 @@ class ForwardFlow:
         for m in self.metrics:
             if m in resp["metrics"] and m in spice:
                 mod = resp["metrics"][m]
-                e = float(error(self.kinds[m], mod, spice[m]))
+                e = float(error(self.kinds[m], mod, spice[m], self.crossover.get(m)))
                 out["metrics"][m] = {"model": mod, "spice": spice[m], "error": e}
                 self.log(f"  {m:18s} model {mod:11.4g}  spice {spice[m]:11.4g}  error {e:+8.3f} {self._unit(m)}")
         for cell, d in resp["devices"].items():
@@ -264,7 +301,7 @@ class ForwardFlow:
         return sizes
 
     def _unit(self, m):
-        if self.kinds[m] == "rel":
+        if self.kinds[m] in ("rel", "mix"):
             return "%"
         u = unit_for(m)
         return u.symbol if u else ""
@@ -306,7 +343,7 @@ class ForwardFlow:
 
     def _final(self, s: Surrogate, sizes, spice) -> dict:
         ev = s.predict_sizes(sizes)
-        return {m: stats(error(self.kinds[m], ev.metrics[m], spice[m])) for m in self.metrics}
+        return {m: stats(error(self.kinds[m], ev.metrics[m], spice[m], self.crossover.get(m))) for m in self.metrics}
 
     def _save(self, surrogate, baseline, history, rows, final, converged_at) -> Path:
         with open(self.out / "samples.csv", "w", newline="") as f:
@@ -320,7 +357,9 @@ class ForwardFlow:
             "model": "model/model.json",
             "design": self.space.to_yaml(),
             "metrics": self.metrics,
-            "tolerance": {m: {"value": t, "kind": self.kinds[m]} for m, t in self.tolerance.items()},
+            "tolerance": {m: {"value": t, "kind": self.kinds[m],
+                              **({"floor": self.floor[m]} if self.floor.get(m) else {})}
+                          for m, t in self.tolerance.items()},
             "error_statistic": f"p{PERCENTILE} of |error| on fresh points",
             "converged_at_pass": converged_at,
             "baseline": {k: v for k, v in baseline.items() if k != "curves"},
