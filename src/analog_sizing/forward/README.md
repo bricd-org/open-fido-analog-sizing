@@ -104,10 +104,16 @@ Two details that matter more than they look:
   The others are reported with the reason and replaced by fresh draws. A DC
   failure names the equation left unmet (`no DC solution: pcasc gm/ID`), and a
   gm/ID above what the device reaches at that L is caught before the solve.
-- **gm/ID is not monotonic in VGS everywhere.** Under body bias, sky130's
-  `pfet_01v8` at L = 0.3 µm flattens near 17 S/A for VSG 0.85–1.0 V, and
-  Newton can stall on the wrong side of the plateau. Points that do not
-  converge are started again from shifted VGS (`RETRY_VGS`).
+- **Where Newton starts.** A point that does not converge is started again:
+  first from the drawn circuit's own operating point (a regulator's pass device
+  carries the load, not a bias current — the generic guess sizes it a thousand
+  times too small and the loop runs away); then from shifted VGS (`RETRY_VGS`),
+  as gm/ID is not monotonic in VGS everywhere — under body bias sky130's
+  `pfet_01v8` at L = 0.3 µm flattens near 17 S/A for VSG 0.85–1.0 V, and Newton
+  can stall on the wrong side of the plateau; last with damped
+  (Levenberg–Marquardt) steps. Every other bench starts from the bias bench's
+  solution, terminal by terminal — in each copy it holds — under its own
+  supplies, then from its own DC walk.
 
 ## Calibration
 
@@ -290,6 +296,24 @@ the tables' 5 µm; the width characterization alone brings them to 0.94 dB,
 within 4 %. What it took to get there is in the solver: a design space where a
 third of the points has no headroom for the tail, node-voltage design
 variables, and a stamped Jacobian (~40 ms a point, from ~1 s).
+
+**The LDO** (`ldo`: PMOS pass device carrying 10 mA, a 5T-OTA error amplifier,
+nine design variables; benches with four and two copies of the circuit):
+[projects/ldo/results/forward/report.md](../../../projects/ldo/results/forward/report.md).
+At the drawn sizes the model is within 0.5 mV of SPICE on output, 0.65 % on
+ground current, 0.006 dB on loop gain, 0.13° on phase margin and 0.002 dB on
+PSRR. Across the space eight of eleven metrics are inside tolerance from pass 1
+(loop gain 0.18 dB, UGF 1.5 %, phase margin 0.30°, Iq 0.42 %, load regulation
+0.03 mV/mA p90). Three are **not** after five passes: dropout (1.3 mV against
+1 mV), line regulation (4.3 against 1 mV/V) and PSRR (1.25 against 1 dB).
+The first two are differences between two operating points, and where a
+sampled design drops out at 1.5 V they reach hundreds of mV — there the error
+is a few percent; near the specs it is ~1.8 mV and ~1.8 mV/V. The inverse
+flow designs inside by those measured errors instead
+(`inverse.margin` in `projects/ldo/project.yaml`). What made the LDO solvable
+at all: design mode now restarts a failed point from the drawn circuit's own
+operating point, and every multi-copy bench starts from the bias bench's
+solution, copy by copy.
 
 ## Limits, and what comes next
 

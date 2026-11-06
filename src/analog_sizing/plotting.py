@@ -169,10 +169,92 @@ def plot_noise(run, measured: Mapping[str, float], title: str):
     return fig
 
 
+def plot_loop(run, measured: Mapping[str, float], title: str):
+    """Loop gain of a regulator, broken at its feedback pin: one curve per load
+    (the testbench's ``lg<x>`` vectors), unity gain and phase margin marked."""
+    import matplotlib.pyplot as plt
+
+    ac = run.result.by_name("AC")
+    freq = np.abs(np.real(ac["frequency"]))
+    tags = {"h": "heavy", "l": "light"}
+    fig, (top, bot) = plt.subplots(2, 1, sharex=True, figsize=(6.2, 4.6),
+                                   gridspec_kw=dict(height_ratios=[2, 1.3], hspace=0.12))
+    for k, (s, tag) in enumerate(tags.items()):
+        if f"lg{s}" not in ac:
+            continue
+        lg = ac[f"lg{s}"]
+        mag = 20 * np.log10(np.abs(lg))
+        ph = np.degrees(np.unwrap(np.angle(lg)))
+        ph = ph - ph[0]                       # relative to the low-frequency phase
+        top.semilogx(freq, mag, linewidth=1.4, color=f"C{k}", label=f"{tag} load")
+        bot.semilogx(freq, ph, linewidth=1.4, color=f"C{k}")
+        ugf, pm = measured.get(f"ugf_{tag}_khz"), measured.get(f"pm_{tag}_deg")
+        if ugf is not None and np.isfinite(ugf) and pm is not None and np.isfinite(pm):
+            f0 = ugf * 1e3
+            top.plot([f0], [0.0], "o", markersize=4, color=f"C{k}", zorder=3)
+            p0 = float(np.interp(np.log10(f0), np.log10(freq), ph))
+            bot.plot([f0], [p0], "o", markersize=4, color=f"C{k}", zorder=3)
+            _annotate(bot, f"PM {tag} = {format_value('pm_deg', pm)}", xy=(f0, p0),
+                      xytext=((20, 34), (-150, -30))[k % 2])
+    top.axhline(0.0, **_CURSOR)
+    bot.axhline(-180.0, **_CURSOR)
+    top.set_ylabel("loop gain (dB)")
+    top.set_title(title, fontsize=9)
+    top.legend(fontsize=7, loc="upper right")
+    bot.set_ylabel("phase (deg)")
+    bot.set_xlabel("frequency (Hz)")
+    top.set_xlim(freq[0], freq[-1])
+    return fig
+
+
+def plot_psrr(run, measured: Mapping[str, float], title: str):
+    """Supply rejection against frequency (the testbench's ``psr`` vector, in dB)."""
+    import matplotlib.pyplot as plt
+
+    ac = run.result.by_name("AC")
+    freq = np.abs(np.real(ac["frequency"]))
+    psr = np.real(ac["psr"])
+    fig, ax = plt.subplots(figsize=(6.2, 3.6))
+    ax.semilogx(freq, psr, linewidth=1.4, color="C2")
+    spot = measured.get("psrr_db")
+    if spot is not None and np.isfinite(spot):
+        ax.plot([1e3], [spot], "o", markersize=4, color="C2", zorder=3)
+        _annotate(ax, f"{format_value('psrr_db', spot)} at 1 kHz", xy=(1e3, spot), xytext=(30, -30))
+    ax.set_xlabel("frequency (Hz)")
+    ax.set_ylabel(axis_label("psrr_db"))
+    ax.set_title(title, fontsize=9)
+    ax.set_xlim(freq[0], freq[-1])
+    return fig
+
+
+def plot_tran(run, measured: Mapping[str, float], title: str):
+    """The output through a load step, with the undershoot and overshoot marked."""
+    import matplotlib.pyplot as plt
+
+    tr = run.result.by_name("Transient")
+    time = np.real(tr["time"]) * 1e6
+    vout = np.real(tr["v(out)"])
+    fig, ax = plt.subplots(figsize=(6.2, 3.6))
+    ax.plot(time, vout * 1e3, linewidth=1.2, color="C0")
+    lines = [f"{k.replace('_mv', '')}: {format_value(k, measured[k])}"
+             for k in ("undershoot_mv", "overshoot_mv") if k in measured and np.isfinite(measured[k])]
+    if lines:
+        ax.text(0.98, 0.95, "\n".join(lines), transform=ax.transAxes, ha="right", va="top",
+                fontsize=7, bbox=_BOX)
+    ax.set_xlabel("time (us)")
+    ax.set_ylabel("output (mV)")
+    ax.set_title(title, fontsize=9)
+    ax.set_xlim(time[0], time[-1])
+    return fig
+
+
 #: analysis suffix -> plotter. The extension point for new testbenches.
 PLOTTERS: dict[str, Callable] = {
     "AC": plot_ac,
     "NOISE": plot_noise,
+    "LOOP": plot_loop,
+    "PSRR": plot_psrr,
+    "TRAN": plot_tran,
 }
 
 

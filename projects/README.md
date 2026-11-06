@@ -23,7 +23,14 @@ projects/<name>/
 | --- | --- | --- |
 | [5t-ota](5t-ota/) | 5-transistor OTA: NMOS pair, PMOS mirror load, NMOS tail biased by V1 | `diso_amp_AC`, `_OP`, `_NOISE` |
 | [cs-amp](cs-amp/) | common-source stage: NMOS with an ideal current-source load | `siso_amp_AC` (closes a DC servo loop) |
+| [ldo](ldo/) | PMOS low-dropout regulator, 1.8 V → 1.2 V, 0–10 mA, 1 µF: 5T-OTA error amplifier, external divider on the FB pin; drawn by `source/make_drawings.py` | `siso_ldo_OP`, `_REG` (four copies: load, line, dropout, Iq), `_LOOP` (loop broken at FB, heavy and light load), `_PSRR`, `_TRAN` (load step) |
 | [fdda-ina](fdda-ina/) | fully differential difference amplifier with CMFB — the core of an FDDA-based instrumentation amplifier; imported from [SkillSurf/os-ina-pso-smacd_2026](https://github.com/SkillSurf/os-ina-pso-smacd_2026) | `dido_fdda_AC`, `_OP`, `_NOISE`, `_CMRR`, `_PSRR` |
+
+> **A testbench may hold several copies of the circuit** — `siso_ldo_REG` puts four
+> side by side, each at its own load or supply, so load and line regulation are
+> differences between copies in one operating point. Every copy gets the same
+> sizes. Only the bias testbench (the one reporting `vout_v` or `isup_ua`) must
+> hold a single copy.
 
 > **fdda-ina is drawn by a script.** `source/make_drawings.py` turns the study's
 > final netlist (`source/fdda_cmfb.spice`) into `topology/fdda_cmfb.sch` and the

@@ -1,0 +1,350 @@
+{
+  "project": "ldo",
+  "topology": "ldo_pmos",
+  "objective": {
+    "minimize": "iq_ua",
+    "surrogate": 5.355807772122336,
+    "spice": 5.35803
+  },
+  "specs": [
+    {
+      "metric": "vout_v",
+      "min": 1.188,
+      "max": 1.212,
+      "kind": "abs",
+      "margin": 0.003,
+      "designed_to": [
+        1.1909999999999998,
+        1.209
+      ],
+      "spice_only": false,
+      "surrogate": 1.201198328247833,
+      "spice": 1.20116,
+      "confirmed": 1.20116,
+      "met": true
+    },
+    {
+      "metric": "dropout_err_mv",
+      "min": null,
+      "max": 12,
+      "kind": "abs",
+      "margin": 2.0,
+      "designed_to": [
+        null,
+        10.0
+      ],
+      "spice_only": false,
+      "surrogate": 4.898042809212632,
+      "spice": 3.45407,
+      "confirmed": 3.4543,
+      "met": true
+    },
+    {
+      "metric": "load_reg_mv_per_ma",
+      "min": null,
+      "max": 1,
+      "kind": "abs",
+      "margin": 0.1,
+      "designed_to": [
+        null,
+        0.9
+      ],
+      "spice_only": false,
+      "surrogate": 0.8991332458842871,
+      "spice": 0.86486,
+      "confirmed": 0.864859,
+      "met": true
+    },
+    {
+      "metric": "line_reg_mv_per_v",
+      "min": null,
+      "max": 10,
+      "kind": "abs",
+      "margin": 2.0,
+      "designed_to": [
+        null,
+        8.0
+      ],
+      "spice_only": false,
+      "surrogate": 3.3886135174977756,
+      "spice": 3.1321,
+      "confirmed": 3.13201,
+      "met": true
+    },
+    {
+      "metric": "psrr_db",
+      "min": 40,
+      "max": null,
+      "kind": "abs",
+      "margin": 1.5,
+      "designed_to": [
+        41.5,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 65.45907324177807,
+      "spice": 65.0748,
+      "confirmed": 65.0746,
+      "met": true
+    },
+    {
+      "metric": "pm_heavy_deg",
+      "min": 45,
+      "max": null,
+      "kind": "abs",
+      "margin": 2.0,
+      "designed_to": [
+        47.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 60.11738260864381,
+      "spice": 59.7452,
+      "confirmed": 59.7451,
+      "met": true
+    },
+    {
+      "metric": "pm_light_deg",
+      "min": 45,
+      "max": null,
+      "kind": "abs",
+      "margin": 2.0,
+      "designed_to": [
+        47.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 89.73519724140522,
+      "spice": 89.7387,
+      "confirmed": 89.7387,
+      "met": true
+    },
+    {
+      "metric": "iq_ua",
+      "min": null,
+      "max": 50,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        null,
+        48.5
+      ],
+      "spice_only": false,
+      "surrogate": 5.355807772122336,
+      "spice": 5.35803,
+      "confirmed": 5.358,
+      "met": true
+    },
+    {
+      "metric": "undershoot_mv",
+      "min": null,
+      "max": 5,
+      "kind": "rel",
+      "margin": 0.0,
+      "designed_to": [
+        null,
+        5
+      ],
+      "spice_only": true,
+      "surrogate": null,
+      "spice": 6.515,
+      "confirmed": 6.515,
+      "met": false
+    },
+    {
+      "metric": "overshoot_mv",
+      "min": null,
+      "max": 5,
+      "kind": "rel",
+      "margin": 0.0,
+      "designed_to": [
+        null,
+        5
+      ],
+      "spice_only": true,
+      "surrogate": null,
+      "spice": -0.577,
+      "confirmed": -0.577,
+      "met": true
+    }
+  ],
+  "design_point": {
+    "pair.gm_id": 16.432096205221676,
+    "load.gm_id": 13.218829807413233,
+    "tail.gm_id": 13.374336121669877,
+    "pass.gm_id": 6.8903998913421916,
+    "pair.L": 0.5,
+    "load.L": 1.0,
+    "tail.L": 0.39999999999999997,
+    "pass.L": 0.16,
+    "I_tail": 5.329753180079482e-06
+  },
+  "sizes": {
+    "M1": {
+      "W": 1.0748335369837163,
+      "L": 0.5
+    },
+    "M2": {
+      "W": 1.0748335369837163,
+      "L": 0.5
+    },
+    "M3": {
+      "W": 5.423791113462387,
+      "L": 1.0
+    },
+    "M4": {
+      "W": 5.423791113462387,
+      "L": 1.0
+    },
+    "M5": {
+      "W": 1.0957430812708642,
+      "L": 0.39999999999999997
+    },
+    "MP": {
+      "W": 804.3697431683491,
+      "L": 0.16
+    },
+    "V1": {
+      "value": 0.7626164066204882
+    }
+  },
+  "devices": {
+    "M1": {
+      "gm_id": 16.43209620522169,
+      "id": 2.6672339297579532e-06,
+      "vgs": 0.6474622429855368,
+      "vds": 0.4465673589183475,
+      "vsb": 0.2534365032003379,
+      "vds_margin": 0.32485434220874154,
+      "v_d": 0.7000038621186854,
+      "v_g": 0.9008987461858746,
+      "v_s": 0.2534365032003379,
+      "v_b": -2.2106587314323542e-20
+    },
+    "M2": {
+      "gm_id": 16.46107017066319,
+      "id": 2.6625192503217743e-06,
+      "vgs": 0.6465634967996621,
+      "vds": 0.5124790689864944,
+      "vsb": 0.2534365032003379,
+      "vds_margin": 0.3909802855377496,
+      "v_d": 0.7659155721868324,
+      "v_g": 0.9,
+      "v_s": 0.2534365032003379,
+      "v_b": -2.2106587314323542e-20
+    },
+    "M3": {
+      "gm_id": 13.21882980741324,
+      "id": 2.667233929757808e-06,
+      "vgs": 1.0999961378813148,
+      "vds": 1.0999961378813148,
+      "vsb": -0.0,
+      "vds_margin": 0.9486968149353168,
+      "v_d": 0.7000038621186854,
+      "v_g": 0.7000038621186854,
+      "v_s": 1.8,
+      "v_b": 1.8
+    },
+    "M4": {
+      "gm_id": 13.224039023992969,
+      "id": 2.6625192503216693e-06,
+      "vgs": 1.0999961378813148,
+      "vds": 1.0340844278131676,
+      "vsb": -0.0,
+      "vds_margin": 0.8828447047322457,
+      "v_d": 0.7659155721868324,
+      "v_g": 0.7000038621186854,
+      "v_s": 1.8,
+      "v_b": 1.8
+    },
+    "M5": {
+      "gm_id": 13.37433612167096,
+      "id": 5.329753180061601e-06,
+      "vgs": 0.7626164066204882,
+      "vds": 0.2534365032003379,
+      "vsb": 0.0,
+      "vds_margin": 0.1038963703813846,
+      "v_d": 0.2534365032003379,
+      "v_g": 0.7626164066204882,
+      "v_s": -2.2106587314323542e-20,
+      "v_b": -2.2106587314323542e-20
+    },
+    "MP": {
+      "gm_id": 6.890399891342194,
+      "id": 0.010007507489551523,
+      "vgs": 1.0340844278131676,
+      "vds": 0.5988016717521671,
+      "vsb": -0.0,
+      "vds_margin": 0.3085427562263781,
+      "v_d": 1.201198328247833,
+      "v_g": 0.7659155721868324,
+      "v_s": 1.8,
+      "v_b": 1.8
+    }
+  },
+  "search": {
+    "screen": 3000,
+    "optimise": 4428,
+    "realisable": 5601,
+    "feasible": 13,
+    "seconds": 666.9
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "candidates": 4,
+      "feasible_on_surrogate": true,
+      "passed_in_spice": 0,
+      "margins": {
+        "vout_v": 0.003,
+        "dropout_err_mv": 2.0,
+        "load_reg_mv_per_ma": 0.1,
+        "line_reg_mv_per_v": 2.0,
+        "psrr_db": 1.5,
+        "pm_heavy_deg": 2.0,
+        "pm_light_deg": 2.0,
+        "iq_ua": 0.03,
+        "undershoot_mv": 0.0,
+        "overshoot_mv": 0.0
+      }
+    }
+  ],
+  "confirmed": {
+    "schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/ldo/results/inverse/ldo_pmos_sized.sch",
+    "measurements": {
+      "vout_v": 1.20116,
+      "ignd_ua": 5.3466,
+      "load_reg_mv_per_ma": 0.864859,
+      "line_reg_mv_per_v": 3.13201,
+      "dropout_err_mv": 3.4543,
+      "iq_ua": 5.358,
+      "lg_heavy_db": 54.9028,
+      "ugf_heavy_khz": 268.434,
+      "pm_heavy_deg": 59.7451,
+      "lg_light_db": 52.3841,
+      "ugf_light_khz": 1.1145,
+      "pm_light_deg": 89.7387,
+      "psrr_db": 65.0746,
+      "undershoot_mv": 6.515,
+      "overshoot_mv": -0.577
+    },
+    "plots": [
+      "siso_ldo_LOOP.png",
+      "siso_ldo_PSRR.png",
+      "siso_ldo_TRAN.png"
+    ],
+    "specs_met": {
+      "vout_v": true,
+      "dropout_err_mv": true,
+      "load_reg_mv_per_ma": true,
+      "line_reg_mv_per_v": true,
+      "psrr_db": true,
+      "pm_heavy_deg": true,
+      "pm_light_deg": true,
+      "iq_ua": true,
+      "undershoot_mv": false,
+      "overshoot_mv": true
+    }
+  },
+  "all_specs_met": false
+}

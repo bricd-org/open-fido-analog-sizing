@@ -70,7 +70,11 @@ the model derives from the bias testbench's own supply.
 
 A spec on a metric a testbench reports but `forward.metrics` does not model is
 **SPICE-only**: left out of the search, checked on every SPICE candidate, and
-never re-anchored (there is no margin the search could act on). This is how
+never re-anchored (there is no margin the search could act on). A round in
+which only SPICE-only specs were missed ends the search — another round would
+only push the objective further — and the candidate SPICE put closest is
+taken. To steer such a spec, give the search a modelled proxy for it (a
+loop bandwidth for a load-step undershoot, say). This is how
 fdda-ina's CMRR and PSRR are handled — in a symmetric nominal simulation both
 are unbounded (SPICE prints its ~200 dB floor), so the model has nothing to
 predict until mismatch is modelled.
@@ -181,6 +185,19 @@ enforced its noise spec. Reaching 250 needs a different design space (a lower
 input common mode, or a topology with more tail headroom), not more search.
 CMRR and PSRR were checked in SPICE only: ~210 dB, the symmetric circuit's
 numerical floor — they pass, and say nothing until mismatch is simulated.
+
+**LDO** ([report](../../../projects/ldo/results/inverse/report.md)) — minimise
+quiescent current, eight modelled specs and a SPICE-only load step. Every
+modelled spec is met in SPICE at **5.36 µA** (the drawn design: 9.7 µA):
+output 1.201 V, load regulation 0.86 mV/mA, line regulation 3.1 mV/V, dropout
+3.5 mV, PSRR 65 dB, phase margin 59.7° at 10 mA and 89.7° at no load — with the
+surrogate within 0.4° and 0.04 % of SPICE on phase margin and current. The
+load-step **undershoot misses: 6.5 mV against ≤ 5** (placeholder) — the
+search cannot see it, and minimising current narrows the loop (UGF 268 kHz;
+the drawn design's 332 kHz gave 1.3 mV). All four candidates missed only that
+spec, so the flow stopped after one round and took the one SPICE put closest
+— the one spending the most current. A modelled proxy (a minimum unity-gain
+frequency) would let the search trade the two.
 
 ## Limits, and what comes next
 

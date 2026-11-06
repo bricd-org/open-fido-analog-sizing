@@ -305,9 +305,22 @@ def parse_deck(text: str, *, dut_subckt: str | None = None, title: str = "") -> 
                 pos, _ = _kv(tok[1:])
                 p, n, rest = node(pos[0]), node(pos[1]), [t.lower() for t in pos[2:]]
                 dc, ac = 0.0, 0.0
-                i = 0
+                i, has_dc = 0, False
                 while i < len(rest):
-                    if rest[i] == "dc":
+                    fn = re.match(r"(pulse|sin|pwl|exp|sffm|am)\s*\(?\s*(.*)$", rest[i])
+                    if fn:
+                        # a transient waveform: DC and AC see its initial value
+                        # (unless a 'dc' says otherwise); skip to its closing ')'
+                        first = fn.group(2).rstrip(")").strip()
+                        if not first and i + 1 < len(rest):
+                            first = rest[i + 1].strip("()")
+                        if not has_dc and first:
+                            dc = spice_number(first, params)
+                        while i < len(rest) and ")" not in rest[i]:
+                            i += 1
+                        i += 1
+                    elif rest[i] == "dc":
+                        has_dc = True
                         dc = spice_number(rest[i + 1], params); i += 2
                     elif rest[i] == "ac":
                         mag = spice_number(rest[i + 1], params)

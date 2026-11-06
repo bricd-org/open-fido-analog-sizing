@@ -1,0 +1,106 @@
+{
+  "design": "ldo",
+  "conditions": {
+    "VIN_V": 1.8,
+    "VIN_LO_V": 1.5,
+    "VIN_DO_V": 1.4,
+    "VREF_V": 0.9,
+    "RT_OHM": "40k",
+    "RB_OHM": "120k",
+    "ILOAD_MAX_A": "10m",
+    "ILOAD_MIN_A": 0,
+    "CL_F": "1u",
+    "ESR_OHM": 0.5,
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "siso_ldo_OP": {
+      "vout_v": 1.20116,
+      "ignd_ua": 5.3466
+    },
+    "siso_ldo_REG": {
+      "load_reg_mv_per_ma": 0.864859,
+      "line_reg_mv_per_v": 3.13201,
+      "dropout_err_mv": 3.4543,
+      "iq_ua": 5.358
+    },
+    "siso_ldo_LOOP": {
+      "lg_heavy_db": 54.9028,
+      "ugf_heavy_khz": 268.434,
+      "pm_heavy_deg": 59.7451,
+      "lg_light_db": 52.3841,
+      "ugf_light_khz": 1.1145,
+      "pm_light_deg": 89.7387
+    },
+    "siso_ldo_PSRR": {
+      "psrr_db": 65.0746
+    },
+    "siso_ldo_TRAN": {
+      "undershoot_mv": 6.515,
+      "overshoot_mv": -0.577
+    }
+  },
+  "specs": {
+    "vout_v": {
+      "min": 1.188,
+      "max": 1.212
+    },
+    "dropout_err_mv": {
+      "max": 12
+    },
+    "load_reg_mv_per_ma": {
+      "max": 1
+    },
+    "line_reg_mv_per_v": {
+      "max": 10
+    },
+    "psrr_db": {
+      "min": 40
+    },
+    "pm_heavy_deg": {
+      "min": 45
+    },
+    "pm_light_deg": {
+      "min": 45
+    },
+    "iq_ua": {
+      "max": 50
+    },
+    "undershoot_mv": {
+      "max": 5
+    },
+    "overshoot_mv": {
+      "max": 5
+    }
+  },
+  "specs_met": {
+    "vout_v": true,
+    "dropout_err_mv": true,
+    "load_reg_mv_per_ma": true,
+    "line_reg_mv_per_v": true,
+    "psrr_db": true,
+    "pm_heavy_deg": true,
+    "pm_light_deg": true,
+    "iq_ua": true,
+    "undershoot_mv": false,
+    "overshoot_mv": true
+  },
+  "units": {
+    "vout_v": "V",
+    "ignd_ua": "uA",
+    "load_reg_mv_per_ma": "mV/mA",
+    "line_reg_mv_per_v": "mV/V",
+    "dropout_err_mv": "mV",
+    "iq_ua": "uA",
+    "lg_heavy_db": "dB",
+    "ugf_heavy_khz": "kHz",
+    "pm_heavy_deg": "deg",
+    "lg_light_db": "dB",
+    "ugf_light_khz": "kHz",
+    "pm_light_deg": "deg",
+    "psrr_db": "dB",
+    "undershoot_mv": "mV",
+    "overshoot_mv": "mV"
+  }
+}

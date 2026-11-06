@@ -1,0 +1,106 @@
+# Low-dropout regulator: 1.8 V in, 1.2 V out, 0-10 mA, 1 uF off-chip capacitor.
+# Reference for every key: projects/README.md.
+
+name: ldo
+description: >
+  Textbook PMOS low-dropout regulator. Error amplifier: a five-transistor OTA
+  (low-Vt NMOS pair M1/M2, PMOS mirror load M3/M4, NMOS tail M5 biased by
+  V1). Pass device MP from VIN to VOUT. The feedback divider is outside, on
+  the FB pin, as on an adjustable LDO. Drawn by source/make_drawings.py.
+topology: ldo_pmos                 # topology/ldo_pmos.sch and .sym
+
+# ---------------------------------------------------------------------------
+# How the circuit meets its testbenches
+# ---------------------------------------------------------------------------
+interface:
+  input: single_ended              # -> "si" (the reference)
+  output: single_ended             # -> "so": testbenches are siso_ldo_<analysis>
+  kind: ldo
+  dut_symbol: dut_ldo
+  ports:
+    REF: VREF
+    FB: FB
+    OUT: VOUT
+    VIN: VIN
+    VSS: VSS
+
+# OP first: it is the bias testbench (it reports vout_v)
+analyses: [OP, REG, LOOP, PSRR, TRAN]
+
+conditions:
+  VIN_V: 1.8                       # nominal supply
+  VIN_LO_V: 1.5                    # line regulation: from here to VIN_V
+  VIN_DO_V: 1.4                    # dropout: VOUT + 200 mV
+  VREF_V: 0.9
+  RT_OHM: 40k                      # divider: VOUT = VREF (1 + RT/RB) = 1.2 V
+  RB_OHM: 120k
+  ILOAD_MAX_A: 10m
+  ILOAD_MIN_A: 0
+  CL_F: 1u
+  ESR_OHM: 0.5                     # the output capacitor's series resistance
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the design variables of the analytical model
+# ---------------------------------------------------------------------------
+# gm/IDs are set at the bias testbench's point: full load, nominal supply.
+design:
+  groups:
+    pair: {devices: [M1, M2], gm_id: [12, 20], L: [0.4, 2.0]}   # drawn 16, L 0.5 (lvt: L >= 0.35)
+    load: {devices: [M3, M4], gm_id: [6, 14], L: [0.15, 2.0]}   # drawn 10, L 0.3
+    tail: {devices: [M5],     gm_id: [6, 14], L: [0.3, 3.0]}    # drawn 10, L 1
+    pass: {devices: [MP],     gm_id: [5, 14], L: [0.15, 0.5]}   # drawn 8 at 10 mA, L 0.15
+  currents:
+    I_tail: {range: [2u, 50u], device: M5, solve: V1}            # the error amplifier's bias
+
+forward:
+  metrics: [vout_v, ignd_ua, iq_ua, dropout_err_mv, load_reg_mv_per_ma, line_reg_mv_per_v,
+            psrr_db, lg_heavy_db, ugf_heavy_khz, pm_heavy_deg, pm_light_deg]
+  tolerance:
+    vout_v: 0.003
+    ignd_ua: 3%
+    iq_ua: 3%
+    dropout_err_mv: 1
+    load_reg_mv_per_ma: 0.1
+    line_reg_mv_per_v: 1
+    psrr_db: 1
+    lg_heavy_db: 1
+    ugf_heavy_khz: 5%
+    pm_heavy_deg: 2
+    pm_light_deg: 2
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 5
+  seed: 1
+  # the pass device carries 10 mA: it may be thousands of um wide
+  width_limits: [0.42, 20000]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- placeholders until the case study's values are set
+# ---------------------------------------------------------------------------
+specs:
+  vout_v: {min: 1.188, max: 1.212}       # +-1 % at full load
+  dropout_err_mv: {max: 12}              # within 1 % at 200 mV headroom, 10 mA
+  load_reg_mv_per_ma: {max: 1}           # <= 10 mV over 0-10 mA
+  line_reg_mv_per_v: {max: 10}
+  psrr_db: {min: 40}                     # at 1 kHz, full load
+  pm_heavy_deg: {min: 45}                # phase margin over load
+  pm_light_deg: {min: 45}
+  iq_ua: {max: 50}
+  undershoot_mv: {max: 5}                # load step 0 -> 10 mA in 1 us: SPICE only
+  overshoot_mv: {max: 5}
+
+inverse:
+  objective: {minimize: iq_ua}
+  # The forward flow left three metrics outside their tolerance after 5 passes
+  # (results/forward/report.md): dropout and line regulation are differences of
+  # two operating points, and across the space they reach hundreds of mV where
+  # a design drops out. Near their specs the surrogate's p90 error is ~1.8 mV
+  # and ~1.8 mV/V, PSRR's ~0.9 dB (one 12 dB outlier): design inside by those.
+  # Every other spec keeps its forward tolerance as its margin.
+  margin: {dropout_err_mv: 2, line_reg_mv_per_v: 2, psrr_db: 1.5}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

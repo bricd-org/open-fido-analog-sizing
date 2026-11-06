@@ -252,7 +252,9 @@ Xschem passes it through verbatim.
   `projects/cs-amp/` shows a single-ended stage biased by a testbench servo loop;
   `projects/fdda-ina/` is a 23-transistor fully differential FDDA + CMFB imported
   from a netlist by `source/make_drawings.py` (via `analog_sizing.drawing`) —
-  differential testbenches, node-voltage design variables, SPICE-only CMRR/PSRR.
+  differential testbenches, node-voltage design variables, SPICE-only CMRR/PSRR;
+  `projects/ldo/` is a textbook PMOS LDO, also drawn by script — multi-copy
+  testbenches (regulation), a loop broken at FB, a SPICE-only transient.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
 - Do not edit a project's `topology/` or `testbenches/` without being asked:
@@ -352,6 +354,10 @@ and a viewBox width under 830.
 
 - Use `libs.tech/combined/sky130.lib.spice`, **not** `libs.tech/ngspice/...` —
   the latter fails in ngspice 47 with `Undefined parameter [l]`.
+- **One instance is at most 1.01 mm wide** (`wmax` of every sky130 fet bin);
+  wider and ngspice finds no model. Sizes are totals everywhere in the model;
+  `spice.split_width` turns one into `W/m` × `m` parallel instances when a deck
+  or schematic is written (`MAX_INSTANCE_W`).
 - **Never name a top-level `.param` `LN`** — it collides with the model cards
   and the deck dies with `Undefined parameter [swx_nrds]`.
 - A bare `write` saves only the *current* plot; `set appendwrite` between

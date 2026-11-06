@@ -289,10 +289,17 @@ class Network:
 
     # -- Newton --------------------------------------------------------
     def solve(self, *, Li, W=None, src, binding: Binding | None = None, gm_id=None,
-              targets=None, pins=None, iscale=None, V0=None, vgs_guess=None, maxit=100, tol=1e-9):
+              targets=None, pins=None, iscale=None, V0=None, vgs_guess=None, maxit=100, tol=1e-9,
+              lw0=None, guess_sources=True, damped=False):
         """Solve N points. Analysis mode when ``binding`` is None (W given);
         design mode otherwise (``gm_id`` (N, groups), ``targets`` (N, solved),
-        ``pins`` (N, pinned) node voltages).
+        ``pins`` (N, pinned) node voltages). ``V0``, ``lw0`` (N, groups) log widths
+        and, with ``guess_sources=False``, the solved sources' values in ``src``
+        give the starting point -- a known operating point, say -- instead of the
+        DC walk and the tables' guesses. ``damped``: Levenberg-Marquardt steps in
+        place of Newton's -- slower, but it walks a high-gain loop from a far
+        start (a regulator at no load, its pass device all but off) where Newton
+        stalls; the retry for points Newton leaves unsolved.
 
         The Jacobian is stamped as SPICE stamps it: each transistor's current is
         differentiated with respect to its own terminals (and, in design mode, its
@@ -427,13 +434,15 @@ class Network:
             # puts the gate of a transistor whose source is that node one VGS away
             for j, (c, si) in enumerate(pinned):
                 V[:, c] = pins[:, j]
+                if not guess_sources:
+                    continue
                 s = self.c.sources[si]
                 for k, m in enumerate(self.mos):
                     if self.term[k, 2] == c and m.g in (s.pos, s.neg) and m.g != GROUND:
                         vg = pins[:, j] + self.pol[k] * vgs_guess[:, k]
                         src0[:, si] = vg - self._v(V, s.neg) if s.pos == m.g else self._v(V, s.pos) - vg
                         break
-        if design and (binding.solved or pinned):
+        if design and guess_sources and (binding.solved or pinned):
             # a solved bias source starts where it puts its transistor's gate one
             # VGS from that transistor's source -- below it for an nfet, above it
             # for a pfet (whose source sits at VDD, not ground)
@@ -451,11 +460,13 @@ class Network:
         parts = [V, np.zeros((N, nb))]
         if design:
             lw = np.zeros((N, ng))
-            for g, (members, ratios) in enumerate(binding.groups):
+            for g, (members, ratios) in enumerate(binding.groups if lw0 is None else []):
                 k = members[0]
                 vgs, vds, vsb, _ = self.terminal(V, k)
                 j = self.tables[k].current_density(Li[:, k], vgs_guess[:, k], np.maximum(vds, 0.1), np.maximum(vsb, 0))
                 lw[:, g] = np.log(np.clip(iscale / np.maximum(j, 1e-12), 0.05, 5000.0))
+            if lw0 is not None:
+                lw = np.broadcast_to(np.asarray(lw0, float), (N, ng)).copy()
             parts += [lw, np.stack([src0[:, si] for si in solved_src], axis=1) if ns else np.zeros((N, 0))]
         u = np.concatenate(parts, axis=1)
 
@@ -464,7 +475,8 @@ class Network:
 
         active = np.ones(N, dtype=bool)
         res_norm = np.full(N, np.inf)
-        for _ in range(maxit):
+        lam = np.full(N, 1e-3)                  # Levenberg-Marquardt damping, per point
+        for _ in range(maxit * (3 if damped else 1)):
             rows = np.flatnonzero(active)
             if rows.size == 0:
                 break
@@ -478,6 +490,24 @@ class Network:
                 break
             keep = ~done
             rows, ua, f, norm, Jac = rows[keep], ua[keep], f[keep], norm[keep], Jac[keep]
+            if damped:
+                JT = np.swapaxes(Jac, 1, 2)
+                A = JT @ Jac
+                diag = np.einsum("nii->ni", A)
+                A = A + (lam[rows, None] * diag + 1e-12)[:, :, None] * np.eye(nu)[None]
+                try:
+                    du = -np.linalg.solve(A, np.einsum("nij,nj->ni", JT, f)[..., None])[..., 0]
+                except np.linalg.LinAlgError:
+                    du = -np.einsum("nij,nj->ni", np.linalg.pinv(Jac), f)
+                scale = np.min(np.where(np.abs(du) > 0, step_cap / np.maximum(np.abs(du), 1e-300), np.inf), axis=1)
+                trial = ua + du * np.minimum(1.0, scale)[:, None]
+                ft = F(trial, rows)
+                ok = (ft ** 2).sum(axis=1) < (f ** 2).sum(axis=1)
+                u[rows[ok]] = trial[ok]
+                res_norm[rows[ok]] = np.abs(ft[ok]).max(axis=1)
+                lam[rows[ok]] = np.maximum(lam[rows[ok]] / 3, 1e-9)
+                lam[rows[~ok]] = np.minimum(lam[rows[~ok]] * 4, 1e9)
+                continue
             du = -np.einsum("nij,nj->ni", np.linalg.pinv(Jac), f)
             scale = np.min(np.where(np.abs(du) > 0, step_cap / np.maximum(np.abs(du), 1e-300), np.inf), axis=1)
             du *= np.minimum(1.0, scale)[:, None]

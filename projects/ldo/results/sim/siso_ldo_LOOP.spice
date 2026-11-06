@@ -1,0 +1,88 @@
+* ldo on siso_ldo_LOOP
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VIN_V=1.8 VIN_LO_V=1.5 VIN_DO_V=1.4 VREF_V=0.9 RT_OHM=40k RB_OHM=120k ILOAD_MAX_A=10m ILOAD_MIN_A=0 CL_F=1u ESR_OHM=0.5
+.temp 27
+
+** sch_path: /foss/designs/projects/ldo/testbenches/siso_ldo_LOOP.sch
+**.subckt siso_ldo_LOOP
+Vsup VIN 0 'VIN_V'
+Vref REF 0 'VREF_V'
+xh REF FBh OUTh VIN 0 dut_ldo
+RTh OUTh DIVh 'RT_OHM'
+RBh DIVh 0 'RB_OHM'
+ILh OUTh 0 'ILOAD_MAX_A'
+CLh OUTh ESRh 'CL_F'
+RESRh ESRh 0 'ESR_OHM'
+LFBh DIVh FBh 4G
+CFBh FBh ACh 4G
+Vach ACh 0 dc 0 ac 1
+xl REF FBl OUTl VIN 0 dut_ldo
+RTl OUTl DIVl 'RT_OHM'
+RBl DIVl 0 'RB_OHM'
+ILl OUTl 0 'ILOAD_MIN_A'
+CLl OUTl ESRl 'CL_F'
+RESRl ESRl 0 'ESR_OHM'
+LFBl DIVl FBl 4G
+CFBl FBl ACl 4G
+Vacl ACl 0 dc 0 ac 1
+**** begin user architecture code
+
+.control
+  save all
+  ac dec 20 1m 100meg
+  * loop gain T = -v(DIV)/v(FB): DC gain [dB], unity-gain frequency [kHz],
+  * phase margin [deg] relative to the low-frequency phase
+  let lgh = v(DIVh) / v(FBh)
+  let lgh_db = db(lgh)
+  let phh = 180/pi * cph(lgh)
+  meas ac lg_heavy_db find lgh_db at=1m
+  meas ac ugfh when lgh_db=0
+  meas ac phh_dc find phh at=1m
+  meas ac phh_u find phh when lgh_db=0
+  let ugf_heavy_khz = ugfh / 1e3
+  let pm_heavy_deg = 180 + (phh_u - phh_dc)
+  echo MEAS lg_heavy_db $&lg_heavy_db
+  echo MEAS ugf_heavy_khz $&ugf_heavy_khz
+  echo MEAS pm_heavy_deg $&pm_heavy_deg
+  let lgl = v(DIVl) / v(FBl)
+  let lgl_db = db(lgl)
+  let phl = 180/pi * cph(lgl)
+  meas ac lg_light_db find lgl_db at=1m
+  meas ac ugfl when lgl_db=0
+  meas ac phl_dc find phl at=1m
+  meas ac phl_u find phl when lgl_db=0
+  let ugf_light_khz = ugfl / 1e3
+  let pm_light_deg = 180 + (phl_u - phl_dc)
+  echo MEAS lg_light_db $&lg_light_db
+  echo MEAS ugf_light_khz $&ugf_light_khz
+  echo MEAS pm_light_deg $&pm_light_deg
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_ldo.sym # of pins=5
+** sym_path: /foss/designs/projects/ldo/testbenches/dut_ldo.sym
+** sch_path: /foss/designs/projects/ldo/testbenches/dut_ldo.sch
+.subckt dut_ldo REF FB OUT VIN VSS
+XDUT REF FB OUT VIN VSS ldo_pmos_sized
+.ends
+
+.subckt ldo_pmos_sized VREF FB VOUT VIN VSS
+XM1 N1 FB TAIL VSS sky130_fd_pr__nfet_01v8_lvt L=0.5 W=1.07483 nf=1 ad=0.3117007 as=0.3117007 pd=2.72966 ps=2.72966
++ nrd=0.269810109505689 nrs=0.269810109505689 sa=0 sb=0 sd=0 mult=1
+XM2 GATE VREF TAIL VSS sky130_fd_pr__nfet_01v8_lvt L=0.5 W=1.07483 nf=1 ad=0.3117007 as=0.3117007 pd=2.72966 ps=2.72966
++ nrd=0.269810109505689 nrs=0.269810109505689 sa=0 sb=0 sd=0 mult=1
+XM3 N1 N1 VIN VIN sky130_fd_pr__pfet_01v8 L=1 W=5.42379 nf=1 ad=1.5728991 as=1.5728991 pd=11.42758 ps=11.42758
++ nrd=0.0534681468124688 nrs=0.0534681468124688 sa=0 sb=0 sd=0 mult=1
+XM4 GATE N1 VIN VIN sky130_fd_pr__pfet_01v8 L=1 W=5.42379 nf=1 ad=1.5728991 as=1.5728991 pd=11.42758 ps=11.42758
++ nrd=0.0534681468124688 nrs=0.0534681468124688 sa=0 sb=0 sd=0 mult=1
+XM5 TAIL VB VSS VSS sky130_fd_pr__nfet_01v8 L=0.4 W=1.09574 nf=1 ad=0.3177646 as=0.3177646 pd=2.77148 ps=2.77148
++ nrd=0.264661324766824 nrs=0.264661324766824 sa=0 sb=0 sd=0 mult=1
+V1 VB VSS 0.762616
+XMP VOUT GATE VIN VIN sky130_fd_pr__pfet_01v8 L=0.16 W=804.37 nf=1 ad=233.2673 as=233.2673 pd=1609.32 ps=1609.32
++ nrd=0.000360530601588821 nrs=0.000360530601588821 sa=0 sb=0 sd=0 mult=1
+.ends
+.end

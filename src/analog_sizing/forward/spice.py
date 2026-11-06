@@ -32,11 +32,24 @@ NO_CONVERGENCE = re.compile(r"source stepping failed|timestep too small|singular
 SANE_ID_RATIO = 3.0   # a probed |ID| this far from the model's means SPICE's bias is not the circuit's
 
 
+#: the widest single instance sky130's model bins cover (wmax 1.01 mm), um
+MAX_INSTANCE_W = 1000.0
+
+
+def split_width(W: float) -> tuple[float, int]:
+    """A total width as (width of each, count) of parallel instances that the
+    PDK's model bins cover."""
+    m = max(1, int(-(-W // MAX_INSTANCE_W)))
+    return W / m, m
+
+
 def _device_line(name, nodes, model, L, W) -> str:
-    """A PDK transistor line, with Xschem's (and the tables') geometry rules for nf=1."""
+    """A PDK transistor line, with Xschem's (and the tables') geometry rules for nf=1;
+    a total width beyond one instance's reach is split into ``m`` parallel ones."""
+    W, m = split_width(W)
     area, perim, sq = 0.29 * W, 2 * (W + 0.29), 0.29 / W
     return (f"{name} {' '.join(nodes)} {model} L={L:.6g} W={W:.6g} nf=1 ad={area:.6g} as={area:.6g} "
-            f"pd={perim:.6g} ps={perim:.6g} nrd={sq:.6g} nrs={sq:.6g} sa=0 sb=0 sd=0 mult=1 m=1")
+            f"pd={perim:.6g} ps={perim:.6g} nrd={sq:.6g} nrs={sq:.6g} sa=0 sb=0 sd=0 mult={m} m={m}")
 
 
 def supply_probe(source: str, node: str, metrics) -> list[str]:

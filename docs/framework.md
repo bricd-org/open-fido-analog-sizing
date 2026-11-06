@@ -425,8 +425,11 @@ plotter is simply skipped.
 
 | analysis | plot | cursors and annotations |
 | --- | --- | --- |
-| `AC` | magnitude and phase vs frequency | unity-gain, DC-gain and zero-margin lines, a cursor at GBW; DC gain, GBW and phase margin labelled |
+| `AC` | magnitude and phase vs frequency — `v(out)`, or the output the testbench's control code reads (`v(OP) - v(ON)` for a differential one) | unity-gain, DC-gain and zero-margin lines, a cursor at GBW; DC gain, GBW and phase margin labelled |
 | `NOISE` | input-referred density, log-log | cursor at the quoted spot frequency, the density there labelled, integrated rms in a corner box |
+| `LOOP` | a regulator's loop gain (the testbench's `lgh`, `lgl` vectors), one curve per load | unity gain and phase margin per load |
+| `PSRR` | supply rejection (`psr`, dB) vs frequency | the value at 1 kHz |
+| `TRAN` | `v(out)` through a load step | undershoot and overshoot in a corner box |
 
 Each figure carries measurement cursors and annotates the values the specs are
 written against, so a plot and `measurements.json` cannot disagree. Styling is

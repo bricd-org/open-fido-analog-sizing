@@ -238,6 +238,9 @@ class ForwardModel:
         self.metrics, self.testbench_of, self.derived = [], {}, []
         self.require(metrics)
         self.cells = [m.cell for m in decks[self.bias_tb].mosfets if m.cell]
+        if len(self.cells) != len(set(self.cells)):
+            raise ValueError(f"{self.bias_tb} holds the circuit more than once: design mode needs "
+                             "one copy on the bias testbench (the one reporting vout_v or isup_ua)")
         self.devices = None
         self.models = {m.cell: m.model for m in decks[self.bias_tb].mosfets if m.cell}
 
@@ -414,23 +417,74 @@ class ForwardModel:
         targets = np.column_stack(targets) if targets else np.zeros((N, 0))
         pins = np.column_stack(pins) if pins else np.zeros((N, 0))
 
-        def solve(rows, offset):
+        def solve(rows, offset, start=None, damped=False):
             sub = lambda a: a[rows] if a.ndim else a              # noqa: E731
             b = Binding([(ks, sub(r)) for ks, r in groups], solved, pinned=pinned)
-            return net.solve(Li=Li[rows], W=W[rows], src=srcv[rows], binding=b, gm_id=gm_id[rows],
+            kw = {}
+            src = srcv[rows]
+            if start is not None:                 # from a known operating point
+                src = src.copy()
+                for si in [si for _, si in solved] + [si for _, si in pinned]:
+                    src[:, si] = start.src[0, si]
+                kw = dict(V0=np.repeat(start.V, rows.size, axis=0), guess_sources=False,
+                          lw0=np.log(np.maximum(start.W[0, [ks[0] for ks, _ in groups]], 1e-6)))
+            return net.solve(Li=Li[rows], W=W[rows], src=src, binding=b, gm_id=gm_id[rows],
                              targets=targets[rows], pins=pins[rows], iscale=iscale[rows],
-                             vgs_guess=vgs_guess[rows] + offset)
+                             vgs_guess=vgs_guess[rows] + offset, damped=damped, **kw)
 
         op = solve(np.arange(N), 0.0)
-        # gm/ID is not monotonic in VGS everywhere (sky130's pfet flattens near
-        # 17 S/A under body bias), so Newton can stall on the wrong side of a
-        # plateau: start the points that did not converge again, from other VGS
+        # Points that did not converge start again: from the drawn circuit's own
+        # operating point (a regulator's pass device carries the load, not a bias
+        # current -- the generic guess sizes it a thousand times too small); then
+        # from other VGS, as gm/ID is not monotonic in VGS everywhere (sky130's
+        # pfet flattens near 17 S/A under body bias) and Newton can stall on the
+        # wrong side of a plateau
+        again = np.flatnonzero(~op.converged)
+        drawn = self._drawn_op() if again.size else None
+        if drawn is not None:
+            _merge(op, solve(again, 0.0, drawn), again)
         for offset in RETRY_VGS:
             again = np.flatnonzero(~op.converged)
             if again.size == 0:
                 break
             _merge(op, solve(again, offset), again)
+        again = np.flatnonzero(~op.converged)
+        if again.size:                              # last: damped steps
+            _merge(op, solve(again, 0.0, drawn, damped=True), again)
         return self._complete(op, iscale, points, unreachable)
+
+    def _seed(self, n2: Network, op: OperatingPoint, s2: np.ndarray) -> np.ndarray:
+        """A start for another bench, from the bias bench's solution: every node
+        a transistor of the circuit touches takes the voltage the same terminal
+        has there -- in every copy the bench holds -- then the bench's own
+        sources are imposed (a copy may run from another supply)."""
+        net = self.nets[self.bias_tb]
+        V0 = n2.initial_voltages(s2, np.full((s2.shape[0], len(n2.mos)), 0.7))
+        Vx = np.concatenate([op.V, np.zeros((op.V.shape[0], 1))], axis=1)
+        first = {m.cell: k for k, m in enumerate(net.mos) if m.cell}
+        for k2, m in enumerate(n2.mos):
+            k = first.get(m.cell)
+            if k is None:
+                continue
+            for t in range(4):
+                c2, c1 = n2.term[k2, t], net.term[k, t]
+                if c2 < n2.n:
+                    V0[:, c2] = Vx[:, c1]
+        for si in n2.vsrc:                       # a supply or reference the bench sets
+            s = n2.c.sources[si]
+            if s.neg == "0" and s.pos in n2.ix:
+                V0[:, n2.ix[s.pos]] = s2[:, si]
+            elif s.pos == "0" and s.neg in n2.ix:
+                V0[:, n2.ix[s.neg]] = -s2[:, si]
+        return V0
+
+    def _drawn_op(self):
+        """The drawn circuit's operating point on the bias testbench (analysis
+        mode), or None if it has none -- a starting point for design mode."""
+        net = self.nets[self.bias_tb]
+        W, Li, src = self._base(net, 1)
+        op = net.solve(Li=Li, W=W, src=src, iscale=np.full(1, 1e-5))
+        return op if op.converged[0] else None
 
     def evaluate_sizes(self, sizes: dict[str, dict[str, np.ndarray]]) -> "Evaluation":
         """Analysis mode: the circuit at given sizes (``{cell: {"W","L"} or {"value"}}``,
@@ -465,18 +519,28 @@ class ForwardModel:
         for tb in self.decks:                       # the same circuit on every bench a metric needs
             if tb == self.bias_tb or tb not in self.testbench_of.values():
                 continue
-            n2, mos2, src2 = self._index(tb)
+            n2 = self.nets[tb]
             W2, L2, s2 = self._base(n2, N)
-            for cell, k in mos2.items():
-                W2[:, k] = op.W[:, mos[cell]]
-                L2[:, k] = op.Li[:, mos[cell]]
-            for cell, i in src2.items():
-                s2[:, i] = op.src[:, src[cell]]
-            V0 = n2.initial_voltages(s2, np.full(W2.shape, 0.7))
-            for j, node in enumerate(n2.nodes):
-                if node in net.ix:
-                    V0[:, j] = op.V[:, net.ix[node]]
+            # every copy of the circuit on this bench (a regulation test may hold
+            # several, each at its own load or supply) gets the same sizes
+            for k2, m in enumerate(n2.mos):
+                if m.cell in mos:
+                    W2[:, k2] = op.W[:, mos[m.cell]]
+                    L2[:, k2] = op.Li[:, mos[m.cell]]
+            for i2, s in enumerate(n2.c.sources):
+                if s.cell in src:
+                    s2[:, i2] = op.src[:, src[s.cell]]
+            V0 = self._seed(n2, op, s2)
             ops[tb] = n2.solve(Li=L2, W=W2, src=s2, iscale=iscale, V0=V0)
+            # a copy far from the bias point (no load, low supply) may need another
+            # start: the bench's own DC walk, then damped steps
+            for kw in (dict(), dict(V0=V0, damped=True)):
+                again = np.flatnonzero(~ops[tb].converged)
+                if again.size == 0:
+                    break
+                kw = {k: (v[again] if isinstance(v, np.ndarray) else v) for k, v in kw.items()}
+                _merge(ops[tb], n2.solve(Li=L2[again], W=W2[again], src=s2[again],
+                                         iscale=iscale[again], **kw), again)
             converged &= ops[tb].converged
 
         metrics: dict[str, np.ndarray] = {}
@@ -577,7 +641,10 @@ class ForwardModel:
             if c.sweep("ac") and (gain_tb is None or tb == gain_tb):
                 f = decade_grid(*c.sweep("ac"))
                 node, ref = c.probe()
-                probe = (node_named(n, node), node_named(n, ref) if ref else None)
+                try:
+                    probe = (node_named(n, node), node_named(n, ref) if ref else None)
+                except KeyError:            # no single output to plot (a loop-gain bench, say)
+                    continue
                 out["ac"] = (f, SmallSignal(n, ev.ops[tb]).ac(f, probe)[0])
             if c.sweep("noise"):
                 f = decade_grid(*c.sweep("noise"))

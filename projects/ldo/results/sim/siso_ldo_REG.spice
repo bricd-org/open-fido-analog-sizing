@@ -1,0 +1,79 @@
+* ldo on siso_ldo_REG
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VIN_V=1.8 VIN_LO_V=1.5 VIN_DO_V=1.4 VREF_V=0.9 RT_OHM=40k RB_OHM=120k ILOAD_MAX_A=10m ILOAD_MIN_A=0 CL_F=1u ESR_OHM=0.5
+.temp 27
+
+** sch_path: /foss/designs/projects/ldo/testbenches/siso_ldo_REG.sch
+**.subckt siso_ldo_REG
+Vref REF 0 'VREF_V'
+Vgndb GQb 0 0
+Vina INa 0 'VIN_V'
+xa REF DIVa OUTa INa 0 dut_ldo
+RTa OUTa DIVa 'RT_OHM'
+RBa DIVa 0 'RB_OHM'
+VMa OUTa LDa 0
+ILa LDa 0 'ILOAD_MAX_A'
+Vinb INb 0 'VIN_V'
+xb REF DIVb OUTb INb GQb dut_ldo
+RTb OUTb DIVb 'RT_OHM'
+RBb DIVb 0 'RB_OHM'
+VMb OUTb LDb 0
+ILb LDb 0 'ILOAD_MIN_A'
+Vinc INc 0 'VIN_LO_V'
+xc REF DIVc OUTc INc 0 dut_ldo
+RTc OUTc DIVc 'RT_OHM'
+RBc DIVc 0 'RB_OHM'
+ILc OUTc 0 'ILOAD_MAX_A'
+Vind INd 0 'VIN_DO_V'
+xd REF DIVd OUTd INd 0 dut_ldo
+RTd OUTd DIVd 'RT_OHM'
+RBd DIVd 0 'RB_OHM'
+ILd OUTd 0 'ILOAD_MAX_A'
+**** begin user architecture code
+
+.control
+  save all
+  op
+  * each a magnitude: the output moving either way is a regulation error
+  * load regulation [mV/mA]: no load (b) to full load (a), over the load current change
+  let load_reg_mv_per_ma = abs(v(OUTb) - v(OUTa)) / abs(i(vma) - i(vmb))
+  * line regulation [mV/V]: low supply (c) to nominal (a), at full load
+  let line_reg_mv_per_v = abs(v(OUTa) - v(OUTc)) * 1e3 / (v(INa) - v(INc))
+  * dropout [mV]: how far the output moves at VIN_DO_V (d), full load
+  let dropout_err_mv = abs(v(OUTa) - v(OUTd)) * 1e3
+  * quiescent (ground) current at no load [uA]
+  let iq_ua = abs(i(vgndb)) * 1e6
+  echo MEAS load_reg_mv_per_ma $&load_reg_mv_per_ma
+  echo MEAS line_reg_mv_per_v $&line_reg_mv_per_v
+  echo MEAS dropout_err_mv $&dropout_err_mv
+  echo MEAS iq_ua $&iq_ua
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_ldo.sym # of pins=5
+** sym_path: /foss/designs/projects/ldo/testbenches/dut_ldo.sym
+** sch_path: /foss/designs/projects/ldo/testbenches/dut_ldo.sch
+.subckt dut_ldo REF FB OUT VIN VSS
+XDUT REF FB OUT VIN VSS ldo_pmos_sized
+.ends
+
+.subckt ldo_pmos_sized VREF FB VOUT VIN VSS
+XM1 N1 FB TAIL VSS sky130_fd_pr__nfet_01v8_lvt L=0.5 W=1.07483 nf=1 ad=0.3117007 as=0.3117007 pd=2.72966 ps=2.72966
++ nrd=0.269810109505689 nrs=0.269810109505689 sa=0 sb=0 sd=0 mult=1
+XM2 GATE VREF TAIL VSS sky130_fd_pr__nfet_01v8_lvt L=0.5 W=1.07483 nf=1 ad=0.3117007 as=0.3117007 pd=2.72966 ps=2.72966
++ nrd=0.269810109505689 nrs=0.269810109505689 sa=0 sb=0 sd=0 mult=1
+XM3 N1 N1 VIN VIN sky130_fd_pr__pfet_01v8 L=1 W=5.42379 nf=1 ad=1.5728991 as=1.5728991 pd=11.42758 ps=11.42758
++ nrd=0.0534681468124688 nrs=0.0534681468124688 sa=0 sb=0 sd=0 mult=1
+XM4 GATE N1 VIN VIN sky130_fd_pr__pfet_01v8 L=1 W=5.42379 nf=1 ad=1.5728991 as=1.5728991 pd=11.42758 ps=11.42758
++ nrd=0.0534681468124688 nrs=0.0534681468124688 sa=0 sb=0 sd=0 mult=1
+XM5 TAIL VB VSS VSS sky130_fd_pr__nfet_01v8 L=0.4 W=1.09574 nf=1 ad=0.3177646 as=0.3177646 pd=2.77148 ps=2.77148
++ nrd=0.264661324766824 nrs=0.264661324766824 sa=0 sb=0 sd=0 mult=1
+V1 VB VSS 0.762616
+XMP VOUT GATE VIN VIN sky130_fd_pr__pfet_01v8 L=0.16 W=804.37 nf=1 ad=233.2673 as=233.2673 pd=1609.32 ps=1609.32
++ nrd=0.000360530601588821 nrs=0.000360530601588821 sa=0 sb=0 sd=0 mult=1
+.ends
+.end

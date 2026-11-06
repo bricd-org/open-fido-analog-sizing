@@ -1,0 +1,115 @@
+{
+  "dut_subckt": "ldo_pmos_sized",
+  "testbenches": [
+    "siso_ldo_OP",
+    "siso_ldo_REG",
+    "siso_ldo_LOOP",
+    "siso_ldo_PSRR",
+    "siso_ldo_TRAN"
+  ],
+  "bias_testbench": "siso_ldo_OP",
+  "metrics": [
+    "vout_v",
+    "ignd_ua",
+    "iq_ua",
+    "dropout_err_mv",
+    "load_reg_mv_per_ma",
+    "line_reg_mv_per_v",
+    "psrr_db",
+    "lg_heavy_db",
+    "ugf_heavy_khz",
+    "pm_heavy_deg",
+    "pm_light_deg"
+  ],
+  "testbench_of": {
+    "vout_v": "siso_ldo_OP",
+    "ignd_ua": "siso_ldo_OP",
+    "iq_ua": "siso_ldo_REG",
+    "dropout_err_mv": "siso_ldo_REG",
+    "load_reg_mv_per_ma": "siso_ldo_REG",
+    "line_reg_mv_per_v": "siso_ldo_REG",
+    "psrr_db": "siso_ldo_PSRR",
+    "lg_heavy_db": "siso_ldo_LOOP",
+    "ugf_heavy_khz": "siso_ldo_LOOP",
+    "pm_heavy_deg": "siso_ldo_LOOP",
+    "pm_light_deg": "siso_ldo_LOOP"
+  },
+  "design": {
+    "groups": {
+      "pair": {
+        "devices": [
+          "M1",
+          "M2"
+        ],
+        "gm_id": [
+          12.0,
+          20.0
+        ],
+        "L": [
+          0.4,
+          2.0
+        ]
+      },
+      "load": {
+        "devices": [
+          "M3",
+          "M4"
+        ],
+        "gm_id": [
+          6.0,
+          14.0
+        ],
+        "L": [
+          0.15,
+          2.0
+        ]
+      },
+      "tail": {
+        "devices": [
+          "M5"
+        ],
+        "gm_id": [
+          6.0,
+          14.0
+        ],
+        "L": [
+          0.3,
+          3.0
+        ]
+      },
+      "pass": {
+        "devices": [
+          "MP"
+        ],
+        "gm_id": [
+          5.0,
+          14.0
+        ],
+        "L": [
+          0.15,
+          0.5
+        ]
+      }
+    },
+    "currents": {
+      "I_tail": {
+        "range": [
+          2e-06,
+          4.9999999999999996e-05
+        ],
+        "device": "M5",
+        "solve": "V1"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_01v8": 0.84,
+    "sky130_fd_pr__nfet_01v8_lvt": 1.2,
+    "sky130_fd_pr__pfet_01v8": 1.0
+  },
+  "width_limits_um": [
+    0.42,
+    20000.0
+  ],
+  "saturation_margin_v": 0.0
+}

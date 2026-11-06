@@ -34,7 +34,7 @@ from ..fsutil import write_text
 from ..workflow import PROJECT_FILE, Design
 from ..forward.flow import load_surrogate, metric_kind
 from ..forward.model import DERIVED, EXACT
-from ..forward.spice import SpiceBatch, supply_probe
+from ..forward.spice import SpiceBatch, split_width, supply_probe
 from .search import Objective, Problem, Spec, distinct_best, optimise, screen
 
 DEFAULT_MARGIN = {"abs": 0.0, "rel": 0.02}     # for a metric the forward flow has no tolerance for
@@ -156,6 +156,13 @@ class InverseFlow:
                          "the specs may be out of this design space's reach")
                 chosen = (ev, self._closest(ev, sp), sp)
                 break
+            if all(per_spec[s.metric].all() for s in self.searched):
+                # only specs the model does not predict were missed: another round
+                # has no margin to move, and would only push the objective further
+                self.log("  only SPICE-only specs were missed -- the search cannot act on them; "
+                         "taking the closest candidate")
+                chosen = (ev, self._closest(ev, sp), sp)
+                break
             # re-anchor: widen each missed spec's margin by what SPICE fell short
             # (a SPICE-only spec has no margin to widen: the search cannot see it)
             for s in self.specs:
@@ -215,7 +222,11 @@ class InverseFlow:
         """The chosen design through the framework: sized schematic, every testbench, plots."""
         d = self.design
         d.reset_sizes()
-        d.set_sizes(ev.sizes_of(i))
+        sizes = ev.sizes_of(i)
+        for p in sizes.values():               # W is the total: split it as the PDK's bins need
+            if "W" in p:
+                p["W"], p["mult"] = split_width(p["W"])
+        d.set_sizes(sizes)
         measured = d.measure(check=False)
         if any(s.metric == "area_um2" for s in self.specs):    # geometry: no testbench reports it
             measured["area_um2"] = float(sum(p["W"] * p["L"] for p in ev.sizes_of(i).values()

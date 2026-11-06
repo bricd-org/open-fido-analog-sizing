@@ -1,0 +1,44 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ldo on siso_ldo_tran
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vin                                        1.8
+ref                                        0.9
+x1.xdut.n1                            0.698964
+div                                   0.907359
+x1.xdut.tail                          0.258239
+x1.xdut.gate                           1.31905
+x1.xdut.vb                            0.762616
+out                                    1.20981
+esr                                          0
+v.x1.xdut.v1#branch                          0
+vref#branch                                  0
+vsup#branch                       -1.29193e-05
+
+
+No. of Data Rows : 4420
+vnl                 =  1.20981e+00
+vmin                =  1.19465e+00 at=  2.18250e-05
+vfl                 =  1.20116e+00
+vmax                =  1.20923e+00 at=  2.20000e-04
+MEAS undershoot_mv 6.515
+MEAS overshoot_mv -0.577
+binary raw file "/foss/designs/projects/ldo/results/sim/siso_ldo_TRAN.raw"
+ngspice-47 done

@@ -77,6 +77,8 @@ SUFFIX_UNITS: dict[str, Unit] = {
     "f": Unit("F", 1.0, "F", "capacitance"),
     "pf": Unit("pF", 1e-12, "F", "capacitance"),
     "um2": Unit("um^2", 1e-12, "m^2", "area"),
+    "mv_per_ma": Unit("mV/mA", 1.0, "V/A", "regulation"),
+    "mv_per_v": Unit("mV/V", 1e-3, "V/V", "regulation"),
 }
 
 #: Units for specific measurement keys, where the name alone is not enough or a
