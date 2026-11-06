@@ -15,7 +15,7 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 1
-MEAS vout_v 1.20304
-MEAS ignd_ua 9.67737
+MEAS vout_v 1.2012
+MEAS ignd_ua 3.37829
 binary raw file "/foss/designs/projects/ldo/results/sim/siso_ldo_OP.raw"
 ngspice-47 done

@@ -228,19 +228,20 @@ input common mode, or a topology with more tail headroom), not more search.
 CMRR and PSRR were checked in SPICE only: ~210 dB, the symmetric circuit's
 numerical floor — they pass, and say nothing until mismatch is simulated.
 
-**LDO** ([report](../../../projects/ldo/results/inverse/report.md); sized on the
-first surrogate, before the rebuild) — minimise
-quiescent current, eight modelled specs and a SPICE-only load step. Every
-modelled spec is met in SPICE at **5.36 µA** (the drawn design: 9.7 µA):
-output 1.201 V, load regulation 0.86 mV/mA, line regulation 3.1 mV/V, dropout
-3.5 mV, PSRR 65 dB, phase margin 59.7° at 10 mA and 89.7° at no load — with the
-surrogate within 0.4° and 0.04 % of SPICE on phase margin and current. The
-load-step **undershoot misses: 6.5 mV against ≤ 5** (placeholder) — the
-search cannot see it, and minimising current narrows the loop (UGF 268 kHz;
-the drawn design's 332 kHz gave 1.3 mV). All four candidates missed only that
-spec, so the flow stopped after one round and took the one SPICE put closest
-— the one spending the most current. A modelled proxy (a minimum unity-gain
-frequency) would let the search trade the two.
+**LDO** ([report](../../../projects/ldo/results/inverse/report.md)) — minimise
+quiescent current, eight modelled specs and a SPICE-only load step, on the
+rebuilt surrogate. Every modelled spec is met in SPICE at **3.38 µA** (the
+drawn design: 9.7 µA; the first surrogate's answer: 5.36 µA): output 1.201 V,
+load regulation 0.89 mV/mA, line regulation 5.9 mV/V, dropout 8.1 mV, PSRR
+65.5 dB, phase margin 52.3° at 10 mA and 89.6° at no load — with the surrogate
+within 0.2° and 0.2 % of SPICE on phase margin and current, 0.2 mV on dropout.
+The load-step **undershoot misses: 8.7 mV against ≤ 5** (placeholder) — the
+search cannot see it, and minimising current narrows the loop (UGF 215 kHz;
+the first answer's 268 kHz gave 6.5 mV, the drawn design's 332 kHz 1.3 mV).
+All four candidates missed only that spec, so the flow stopped after one
+round and took the one SPICE put closest. With a minimum loop bandwidth added
+as a modelled proxy, the campaign meets the same spec sheet, undershoot
+included, at 13.2 µA — the price of the faster loop.
 
 ## Test campaign
 

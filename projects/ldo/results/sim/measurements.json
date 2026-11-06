@@ -16,29 +16,29 @@
   },
   "measurements": {
     "siso_ldo_OP": {
-      "vout_v": 1.20304,
-      "ignd_ua": 9.67737
+      "vout_v": 1.2012,
+      "ignd_ua": 3.37829
     },
     "siso_ldo_REG": {
-      "load_reg_mv_per_ma": 1.62602,
-      "line_reg_mv_per_v": 0.824263,
-      "dropout_err_mv": 4.02351,
-      "iq_ua": 9.70888
+      "load_reg_mv_per_ma": 0.89352,
+      "line_reg_mv_per_v": 5.9118,
+      "dropout_err_mv": 8.07963,
+      "iq_ua": 3.38422
     },
     "siso_ldo_LOOP": {
-      "lg_heavy_db": 48.0015,
-      "ugf_heavy_khz": 332.175,
-      "pm_heavy_deg": 80.0972,
-      "lg_light_db": 43.9475,
-      "ugf_light_khz": 0.513826,
-      "pm_light_deg": 90.2622
+      "lg_heavy_db": 54.6423,
+      "ugf_heavy_khz": 215.473,
+      "pm_heavy_deg": 52.2696,
+      "lg_light_db": 52.1468,
+      "ugf_light_khz": 1.08456,
+      "pm_light_deg": 89.5873
     },
     "siso_ldo_PSRR": {
-      "psrr_db": 51.6145
+      "psrr_db": 65.5393
     },
     "siso_ldo_TRAN": {
-      "undershoot_mv": 1.254,
-      "overshoot_mv": -2.753
+      "undershoot_mv": 8.696,
+      "overshoot_mv": -0.367
     }
   },
   "specs": {
@@ -77,13 +77,13 @@
   "specs_met": {
     "vout_v": true,
     "dropout_err_mv": true,
-    "load_reg_mv_per_ma": false,
+    "load_reg_mv_per_ma": true,
     "line_reg_mv_per_v": true,
     "psrr_db": true,
     "pm_heavy_deg": true,
     "pm_light_deg": true,
     "iq_ua": true,
-    "undershoot_mv": true,
+    "undershoot_mv": false,
     "overshoot_mv": true
   },
   "units": {
