@@ -1,0 +1,12 @@
+inverse design: 5t-ota  (ota_5t) -- minimise power_uw
+  gain_db          spec ≥ 45           designed to ≥ 45.5
+  gbw_mhz          spec ≥ 5            designed to ≥ 5.15
+  screen: 5000 designs in 0 s -- 2690 realisable, 0 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 8 s -- best score 729
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 11.43  misses gain_db
+  #1: power_uw 11.62  misses gain_db
+  #2: power_uw 159.3  misses gain_db
+  #3: power_uw 130.1  misses gain_db
+  the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

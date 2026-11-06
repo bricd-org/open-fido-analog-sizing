@@ -111,6 +111,17 @@ class Campaign:
                         "note": c.get("note", "")})
         return out
 
+    def report(self) -> Path:
+        """Rewrite report.md and its figures from the saved campaign.json and checked.csv."""
+        doc = json.loads((self.out / "campaign.json").read_text(encoding="utf-8"))
+        checked = []
+        if (self.out / "checked.csv").is_file():
+            with open(self.out / "checked.csv", newline="") as f:
+                checked = list(csv.DictReader(f))
+        from .campaign_report import write_report
+        write_report(self, doc, checked)
+        return self.out / "report.md"
+
     # -- running -------------------------------------------------------
     def run(self, *, only: list[str] | None = None, jobs=None) -> Path:
         cfg = self.cfg

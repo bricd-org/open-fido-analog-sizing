@@ -51,6 +51,7 @@ EXACT = ("area_um2",)
 
 SAT_MARGIN = 0.0           # V of VDS above VDSsat ~ 2/(gm/ID), required of every transistor
 RETRY_VGS = (0.15, -0.1, 0.3)   # V added to every starting VGS, for points that did not converge
+RETRY_MAXIT = 40                # Newton iterations a retry gets (damped: three times that)
 WIDTH_LIMITS = (0.42, 500.0)
 
 
@@ -417,7 +418,7 @@ class ForwardModel:
         targets = np.column_stack(targets) if targets else np.zeros((N, 0))
         pins = np.column_stack(pins) if pins else np.zeros((N, 0))
 
-        def solve(rows, offset, start=None, damped=False):
+        def solve(rows, offset, start=None, damped=False, maxit=100):
             sub = lambda a: a[rows] if a.ndim else a              # noqa: E731
             b = Binding([(ks, sub(r)) for ks, r in groups], solved, pinned=pinned)
             kw = {}
@@ -430,27 +431,31 @@ class ForwardModel:
                           lw0=np.log(np.maximum(start.W[0, [ks[0] for ks, _ in groups]], 1e-6)))
             return net.solve(Li=Li[rows], W=W[rows], src=src, binding=b, gm_id=gm_id[rows],
                              targets=targets[rows], pins=pins[rows], iscale=iscale[rows],
-                             vgs_guess=vgs_guess[rows] + offset, damped=damped, **kw)
+                             vgs_guess=vgs_guess[rows] + offset, damped=damped, maxit=maxit, **kw)
 
         op = solve(np.arange(N), 0.0)
+
+        def unsolved():                 # retried: not converged, and not out of reach by construction
+            return np.flatnonzero(~op.converged & (unreachable == ""))
+
         # Points that did not converge start again: from the drawn circuit's own
         # operating point (a regulator's pass device carries the load, not a bias
         # current -- the generic guess sizes it a thousand times too small); then
         # from other VGS, as gm/ID is not monotonic in VGS everywhere (sky130's
         # pfet flattens near 17 S/A under body bias) and Newton can stall on the
         # wrong side of a plateau
-        again = np.flatnonzero(~op.converged)
+        again = unsolved()
         drawn = self._drawn_op() if again.size else None
         if drawn is not None:
-            _merge(op, solve(again, 0.0, drawn), again)
+            _merge(op, solve(again, 0.0, drawn, maxit=RETRY_MAXIT), again)
         for offset in RETRY_VGS:
-            again = np.flatnonzero(~op.converged)
+            again = unsolved()
             if again.size == 0:
                 break
-            _merge(op, solve(again, offset), again)
-        again = np.flatnonzero(~op.converged)
+            _merge(op, solve(again, offset, maxit=RETRY_MAXIT), again)
+        again = unsolved()
         if again.size:                              # last: damped steps
-            _merge(op, solve(again, 0.0, drawn, damped=True), again)
+            _merge(op, solve(again, 0.0, drawn, damped=True, maxit=RETRY_MAXIT), again)
         return self._complete(op, iscale, points, unreachable)
 
     def _seed(self, n2: Network, op: OperatingPoint, s2: np.ndarray) -> np.ndarray:

@@ -188,7 +188,7 @@ A design point is 7 numbers — per group of matched transistors a gm/ID and an 
 5. **Tier 2** — each metric corrected by its residual model (below).
 6. **Validity** — DC converged, every transistor saturated (VDS ≥ 2/(gm/ID)), widths within 0.42–500 µm.
 
-Speed: about **79 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
+Speed: about **145 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
 
 ### Tier 1 — the device, at every width
 
@@ -250,6 +250,7 @@ ev.valid        # realisable?
 | --- | --- | --- |
 | forward | [results/forward/report.md](results/forward/report.md) | the surrogate built and calibrated, pass by pass |
 | inverse | [results/inverse/report.md](results/inverse/report.md) | the project's `specs:` sized, confirmed in SPICE |
+| campaign | [results/campaign/report.md](results/campaign/report.md) | many spec sets sized on the one surrogate |
 | simulation | [results/sim](results/sim) | the last `asz run` / `asz plot` |
 
 Regenerate: `asz forward 5t-ota` · `asz inverse 5t-ota` · `asz campaign 5t-ota` · `asz readme 5t-ota` (this file).

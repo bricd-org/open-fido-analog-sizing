@@ -60,6 +60,14 @@ def _error(doc, metric, pred, ref):
         return (pred / ref - 1) * 100 / tol["value"]
 
 
+def _palette(doc) -> dict:
+    """One colour and marker per metric, the same in every figure: the
+    tolerance's order first, then any other spec metric."""
+    names = list(dict.fromkeys([*(doc.get("tolerance") or {}),
+                                *(s["metric"] for c in doc["cases"] for s in c["specs"])]))
+    return {m: (SERIES[i % len(SERIES)], MARKERS[i % len(MARKERS)]) for i, m in enumerate(names)}
+
+
 def _metrics(doc, checked):
     keys = [k[len("surrogate."):] for k in (checked[0] if checked else {}) if k.startswith("surrogate.")]
     return [m for m in keys if m in (doc.get("tolerance") or {})]
@@ -80,8 +88,9 @@ def _slack_figure(doc, path):
     import matplotlib.pyplot as plt
     cases = doc["cases"]
     metrics = list(dict.fromkeys(s["metric"] for c in cases for s in c["specs"]))
-    color = {m: SERIES[i % len(SERIES)] for i, m in enumerate(metrics)}
-    marker = {m: MARKERS[i % len(MARKERS)] for i, m in enumerate(metrics)}
+    pal = _palette(doc)
+    color = {m: pal[m][0] for m in metrics}
+    marker = {m: pal[m][1] for m in metrics}
     fig, ax = plt.subplots(figsize=(7.4, 0.26 * len(cases) + 1.4))
     for y, c in enumerate(cases):
         if c["outcome"] == "infeasible":
@@ -112,14 +121,14 @@ def _accuracy_figure(doc, checked, metrics, path):
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(7.4, 3.3))
     rng = np.random.default_rng(0)
+    pal = _palette(doc)
     for j, m in enumerate(metrics):
         e = _error(doc, m, _col(checked, f"surrogate.{m}"), _col(checked, f"spice.{m}"))
         e = e[np.isfinite(e)]
         if not e.size:
             continue
         x = j + rng.uniform(-0.28, 0.28, e.size)
-        ax.scatter(x, np.clip(e, -4, 4), s=8, color=SERIES[j % len(SERIES)], marker=MARKERS[j % len(MARKERS)],
-                   lw=0, alpha=0.75, zorder=2)
+        ax.scatter(x, np.clip(e, -4, 4), s=8, color=pal[m][0], marker=pal[m][1], lw=0, alpha=0.75, zorder=2)
         p90 = np.percentile(np.abs(e), 90)
         ax.plot([j - 0.36, j + 0.36], [p90, p90], color=INK, lw=1.6, zorder=3)
         ax.plot([j - 0.36, j + 0.36], [-p90, -p90], color=INK, lw=1.6, zorder=3)

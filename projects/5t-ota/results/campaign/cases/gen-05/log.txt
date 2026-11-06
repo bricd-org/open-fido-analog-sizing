@@ -1,0 +1,13 @@
+inverse design: 5t-ota  (ota_5t) -- minimise power_uw
+  gain_db          spec ≥ 25.9         designed to ≥ 26.4
+  gbw_mhz          spec ≥ 20.2         designed to ≥ 20.81
+  pm_deg           spec ≥ 90.5         designed to ≥ 91.5
+  vnoise_nv_rthz   spec ≤ 1120         designed to ≤ 1086
+  screen: 5000 designs in 0 s -- 2690 realisable, 24 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 99 s -- best score 0.4957
+
+round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
+  #0: power_uw 23.14  meets all
+  #1: power_uw 23.32  meets all
+  #2: power_uw 23.84  meets all
+  #3: power_uw 23.48  meets all

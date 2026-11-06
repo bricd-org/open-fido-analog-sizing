@@ -134,7 +134,7 @@ A design point is 3 numbers — per group of matched transistors a gm/ID and an 
 5. **Tier 2** — each metric corrected by its residual model (below).
 6. **Validity** — DC converged, every transistor saturated (VDS ≥ 2/(gm/ID)), widths within 0.42–500 µm.
 
-Speed: about **579 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
+Speed: about **643 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
 
 ### Tier 1 — the device, at every width
 

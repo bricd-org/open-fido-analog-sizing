@@ -295,7 +295,7 @@ the tables' 5 µm; the width characterization alone brings them to 0.94 dB,
 1.3 %, 0.5°, 0.01 %, 2 mV and 1.2 % of SPICE, every transistor's current
 within 4 %. What it took to get there is in the solver: a design space where a
 third of the points has no headroom for the tail, node-voltage design
-variables, and a stamped Jacobian (~40 ms a point, from ~1 s).
+variables, and a stamped Jacobian (~50 ms a point, from ~1 s).
 
 **The LDO** (`ldo`: PMOS pass device carrying 10 mA, a 5T-OTA error amplifier,
 nine design variables; benches with four and two copies of the circuit):

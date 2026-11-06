@@ -1,0 +1,11 @@
+inverse design: 5t-ota  (ota_5t) -- minimise power_uw
+  gbw_mhz          spec ≥ 300          designed to ≥ 309
+  screen: 5000 designs in 0 s -- 2690 realisable, 0 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 9 s -- best score 4811
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 179.5  misses gbw_mhz
+  #1: power_uw 178.7  misses gbw_mhz
+  #2: power_uw 179  misses gbw_mhz
+  #3: power_uw 179.1  misses gbw_mhz
+  the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

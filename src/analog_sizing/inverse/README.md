@@ -165,6 +165,18 @@ GBW and noise are the binding specs: the pair goes to the top of its gm/ID range
 flicker noise; tail and load follow. The margin is what carries GBW through: the
 surrogate's 20.63 MHz lands at 20.34 MHz in SPICE, inside the 3 % it was given.
 
+**5T OTA, test campaign** ([report](../../../projects/5t-ota/results/campaign/report.md)) —
+33 spec sets on the one surrogate: 10 hand-written (the spec sheet, low power,
+high speed, high gain, low noise, balanced, tight phase margin, an output
+window, two minimum-area cases), 3 impossible, 20 generated across the power
+range. **All 30 achievable sets met every spec in SPICE in the first round,
+with 4 SPICE designs each; all 3 impossible ones were flagged by the
+surrogate.** At the 132 designs checked, the surrogate's p90 error was at or
+below the forward flow's on random points for every metric — gain 0.22 dB,
+GBW 1.8 %, phase margin 0.51°, current 0.84 %, Vout 1.3 mV, noise 2.2 % —
+and the search matched or beat each generated case's anchor design in all 20.
+33 cases, 132 SPICE runs, 24 minutes.
+
 **cs-amp** ([report](../../../projects/cs-amp/results/inverse/report.md)) — minimise
 power, three specs: 58.7 µW, gain 44.8 dB, GBW 100.7 MHz. Of the four candidates
 the cheapest (58.4 µW) missed GBW in SPICE — the one-in-ten case a p90 margin

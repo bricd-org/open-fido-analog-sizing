@@ -1,0 +1,3073 @@
+{
+  "project": "5t-ota",
+  "settings": {
+    "screen": 5000,
+    "generations": 25,
+    "candidates": 4,
+    "max_rounds": 3,
+    "seed": 7
+  },
+  "tolerance": {
+    "gain_db": {
+      "value": 0.5,
+      "kind": "abs"
+    },
+    "gbw_mhz": {
+      "value": 3.0,
+      "kind": "rel"
+    },
+    "pm_deg": {
+      "value": 1.0,
+      "kind": "abs"
+    },
+    "isup_ua": {
+      "value": 3.0,
+      "kind": "rel"
+    },
+    "vout_v": {
+      "value": 0.015,
+      "kind": "abs"
+    },
+    "vnoise_nv_rthz": {
+      "value": 3.0,
+      "kind": "rel"
+    }
+  },
+  "cases": [
+    {
+      "name": "spec-sheet",
+      "kind": "hand",
+      "note": "the project's own specs",
+      "specs_asked": {
+        "gain_db": {
+          "min": 30
+        },
+        "gbw_mhz": {
+          "min": 20
+        },
+        "pm_deg": {
+          "min": 60
+        },
+        "vnoise_nv_rthz": {
+          "max": 400
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 21.483203940824378,
+      "objective_spice": 21.7851,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 30,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            30.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 39.10126160669193,
+          "spice": 39.0197,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 20,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            20.6,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 20.61298878129899,
+          "spice": 20.596,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 60,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            61.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 86.65393129044774,
+          "spice": 86.8445,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 400,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            388.0
+          ],
+          "spice_only": false,
+          "surrogate": 368.7578734505869,
+          "spice": 371.76,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.831378326182676,
+        "load.gm_id": 8.897578462317613,
+        "tail.gm_id": 17.20478628653791,
+        "pair.L": 0.7,
+        "load.L": 0.6,
+        "tail.L": 0.18,
+        "I_tail": 1.193511330045799e-05
+      },
+      "seconds": 21.8
+    },
+    {
+      "name": "low-power",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 30
+        },
+        "gbw_mhz": {
+          "min": 5
+        },
+        "pm_deg": {
+          "min": 60
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 9.000089624779758,
+      "objective_spice": 8.94971,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 30,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            30.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 36.9643990255457,
+          "spice": 36.8414,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 5,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            5.15,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 8.582221543802934,
+          "spice": 8.49971,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 60,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            61.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.95547934531075,
+          "spice": 89.6678,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.854169713797283,
+        "load.gm_id": 8.24905331619641,
+        "tail.gm_id": 17.67604212343146,
+        "pair.L": 0.39999999999999997,
+        "load.L": 0.7,
+        "tail.L": 0.8999999999999999,
+        "I_tail": 5.00004979154431e-06
+      },
+      "seconds": 53.6
+    },
+    {
+      "name": "high-speed",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 25
+        },
+        "gbw_mhz": {
+          "min": 100
+        },
+        "pm_deg": {
+          "min": 60
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 113.93104038005183,
+      "objective_spice": 113.94,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 25,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            25.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 30.1774292741429,
+          "spice": 30.0432,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 100,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            103.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 103.30401339481683,
+          "spice": 102.604,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 60,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            61.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 86.11381108843686,
+          "spice": 86.5336,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.98825917538132,
+        "load.gm_id": 8.909177638540264,
+        "tail.gm_id": 11.493330127053964,
+        "pair.L": 0.3,
+        "load.L": 0.19999999999999998,
+        "tail.L": 0.8999999999999999,
+        "I_tail": 6.329502243336213e-05
+      },
+      "seconds": 20.5
+    },
+    {
+      "name": "high-gain",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 40
+        },
+        "gbw_mhz": {
+          "min": 5
+        },
+        "pm_deg": {
+          "min": 60
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 9.000325953345808,
+      "objective_spice": 9.0292,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 40,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            40.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 40.63151263814574,
+          "spice": 40.7043,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 5,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            5.15,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 8.195943716788417,
+          "spice": 8.17929,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 60,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            61.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.35308396421539,
+          "spice": 89.045,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 20.61582558086186,
+        "load.gm_id": 7.54249684538684,
+        "tail.gm_id": 13.437580433758216,
+        "pair.L": 0.7999999999999999,
+        "load.L": 0.7999999999999999,
+        "tail.L": 0.19,
+        "I_tail": 5.0001810851921154e-06
+      },
+      "seconds": 20.6
+    },
+    {
+      "name": "low-noise",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 30
+        },
+        "gbw_mhz": {
+          "min": 10
+        },
+        "pm_deg": {
+          "min": 60
+        },
+        "vnoise_nv_rthz": {
+          "max": 200
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 43.433831451001986,
+      "objective_spice": 43.2542,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 30,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            30.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 41.02562242471271,
+          "spice": 41.0909,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 10,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            10.3,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 38.78944777610743,
+          "spice": 39.3195,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 60,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            61.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 77.81620193430753,
+          "spice": 76.6932,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 200,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            194.0
+          ],
+          "spice_only": false,
+          "surrogate": 191.3104710730368,
+          "spice": 185.751,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.991071346359462,
+        "load.gm_id": 10.928958965376836,
+        "tail.gm_id": 17.2960137177035,
+        "pair.L": 1.0,
+        "load.L": 0.8999999999999999,
+        "tail.L": 0.8999999999999999,
+        "I_tail": 2.412990636166777e-05
+      },
+      "seconds": 53.8
+    },
+    {
+      "name": "balanced",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 35
+        },
+        "gbw_mhz": {
+          "min": 40
+        },
+        "pm_deg": {
+          "min": 70
+        },
+        "vnoise_nv_rthz": {
+          "max": 500
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 43.67117188615323,
+      "objective_spice": 43.5779,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 35,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            35.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 36.36130489221052,
+          "spice": 36.1452,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 40,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            41.2,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 41.293997771934755,
+          "spice": 40.5471,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 70,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            71.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 85.05499198945266,
+          "spice": 85.524,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 500,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            485.0
+          ],
+          "spice_only": false,
+          "surrogate": 370.16727926587777,
+          "spice": 373.734,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.7788807350356,
+        "load.gm_id": 11.498081320480827,
+        "tail.gm_id": 14.604289872077032,
+        "pair.L": 0.39999999999999997,
+        "load.L": 0.6,
+        "tail.L": 1.0,
+        "I_tail": 2.4261762158974018e-05
+      },
+      "seconds": 22.0
+    },
+    {
+      "name": "tight-pm",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 30
+        },
+        "gbw_mhz": {
+          "min": 50
+        },
+        "pm_deg": {
+          "min": 88
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 55.58308176981818,
+      "objective_spice": 55.6033,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 30,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            30.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 30.96814635162507,
+          "spice": 30.8247,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 50,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            51.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 51.67268013357285,
+          "spice": 51.2532,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 88,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            89.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.00391853287876,
+          "spice": 88.9989,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.928448113883938,
+        "load.gm_id": 8.680428059298336,
+        "tail.gm_id": 12.045543672189918,
+        "pair.L": 0.3,
+        "load.L": 0.19999999999999998,
+        "tail.L": 0.16999999999999998,
+        "I_tail": 3.0879489872121214e-05
+      },
+      "seconds": 20.9
+    },
+    {
+      "name": "out-window",
+      "kind": "hand",
+      "note": "the output operating point inside a window",
+      "specs_asked": {
+        "gain_db": {
+          "min": 35
+        },
+        "gbw_mhz": {
+          "min": 20
+        },
+        "vout_v": {
+          "min": 0.55,
+          "max": 0.65
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 21.548796610456918,
+      "objective_spice": 21.6608,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 35,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            35.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 38.29201600737808,
+          "spice": 38.2221,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 20,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            20.6,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 20.604125570951236,
+          "spice": 20.5229,
+          "met": true
+        },
+        {
+          "metric": "vout_v",
+          "min": 0.55,
+          "max": 0.65,
+          "kind": "abs",
+          "margin_final": 0.015,
+          "designed_to": [
+            0.5650000000000001,
+            0.635
+          ],
+          "spice_only": false,
+          "surrogate": 0.588021283935126,
+          "spice": 0.588787,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.99338827601442,
+        "load.gm_id": 8.021936071059528,
+        "tail.gm_id": 15.864769398861654,
+        "pair.L": 0.6,
+        "load.L": 0.7999999999999999,
+        "tail.L": 0.16999999999999998,
+        "I_tail": 1.1971553672476066e-05
+      },
+      "seconds": 31.0
+    },
+    {
+      "name": "min-area",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 30
+        },
+        "gbw_mhz": {
+          "min": 20
+        },
+        "pm_deg": {
+          "min": 60
+        },
+        "power_uw": {
+          "max": 100
+        }
+      },
+      "objective": "area",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.1324390836475766,
+      "objective_spice": 2.1324390836475766,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 30,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            30.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 30.563590979358906,
+          "spice": 30.4865,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 20,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            20.6,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 21.72690622563901,
+          "spice": 21.6112,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 60,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            61.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 91.41104644230316,
+          "spice": 91.3478,
+          "met": true
+        },
+        {
+          "metric": "power_uw",
+          "min": null,
+          "max": 100,
+          "kind": "rel",
+          "margin_final": 0.02,
+          "designed_to": [
+            null,
+            98.0
+          ],
+          "spice_only": false,
+          "surrogate": 31.527181073652375,
+          "spice": 31.6797,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 16.683739212331616,
+        "load.gm_id": 5.380517547657208,
+        "tail.gm_id": 15.767415536626311,
+        "pair.L": 0.3,
+        "load.L": 0.19,
+        "tail.L": 0.16,
+        "I_tail": 1.7515100596473538e-05
+      },
+      "seconds": 21.3
+    },
+    {
+      "name": "small-quiet",
+      "kind": "hand",
+      "note": "area against flicker noise",
+      "specs_asked": {
+        "gbw_mhz": {
+          "min": 10
+        },
+        "vnoise_nv_rthz": {
+          "max": 300
+        }
+      },
+      "objective": "area",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 38.582980369195404,
+      "objective_spice": 38.582980369195404,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gbw_mhz",
+          "min": 10,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            10.3,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 138.42034885324452,
+          "spice": 140.331,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 300,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            291.0
+          ],
+          "spice_only": false,
+          "surrogate": 288.758246837606,
+          "spice": 284.911,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.221542237014,
+        "load.gm_id": 5.055893955695884,
+        "tail.gm_id": 10.085547501024113,
+        "pair.L": 0.3,
+        "load.L": 0.39999999999999997,
+        "tail.L": 0.16999999999999998,
+        "I_tail": 9.255986155444238e-05
+      },
+      "seconds": 21.6
+    },
+    {
+      "name": "too-much-gain",
+      "kind": "infeasible",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 45
+        },
+        "gbw_mhz": {
+          "min": 5
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "infeasible",
+      "feasible_on_surrogate": false,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 11.641532345026244,
+      "objective_spice": 11.6227,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            45.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 41.80569681923444,
+          "spice": 42.0212,
+          "met": false
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 5,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            5.15,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 10.078942939252988,
+          "spice": 10.2367,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 19.847055670486277,
+        "load.gm_id": 11.806544487801744,
+        "tail.gm_id": 16.278768633693243,
+        "pair.L": 1.0,
+        "load.L": 1.0,
+        "tail.L": 0.8999999999999999,
+        "I_tail": 6.467517969459025e-06
+      },
+      "seconds": 24.9
+    },
+    {
+      "name": "too-fast",
+      "kind": "infeasible",
+      "note": "",
+      "specs_asked": {
+        "gbw_mhz": {
+          "min": 300
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "infeasible",
+      "feasible_on_surrogate": false,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 179.88214629300967,
+      "objective_spice": 179.464,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gbw_mhz",
+          "min": 300,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            309.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 160.46800194229127,
+          "spice": 158.034,
+          "met": false
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.8406074155183,
+        "load.gm_id": 11.969721350072001,
+        "tail.gm_id": 18.39677321339331,
+        "pair.L": 0.3,
+        "load.L": 0.19999999999999998,
+        "tail.L": 1.0,
+        "I_tail": 9.99345257183387e-05
+      },
+      "seconds": 25.5
+    },
+    {
+      "name": "fast-and-quiet",
+      "kind": "infeasible",
+      "note": "",
+      "specs_asked": {
+        "gbw_mhz": {
+          "min": 100
+        },
+        "vnoise_nv_rthz": {
+          "max": 150
+        },
+        "power_uw": {
+          "max": 30
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "infeasible",
+      "feasible_on_surrogate": false,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 30.672850763629956,
+      "objective_spice": 30.6307,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "gbw_mhz",
+          "min": 100,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            103.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 28.20187726813798,
+          "spice": 28.3129,
+          "met": false
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 150,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            145.5
+          ],
+          "spice_only": false,
+          "surrogate": 218.16614385416543,
+          "spice": 214.631,
+          "met": false
+        },
+        {
+          "metric": "power_uw",
+          "min": null,
+          "max": 30,
+          "kind": "rel",
+          "margin_final": 0.02,
+          "designed_to": [
+            null,
+            29.4
+          ],
+          "spice_only": false,
+          "surrogate": 30.672850763629956,
+          "spice": 30.6307,
+          "met": false
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.997687632375367,
+        "load.gm_id": 11.890371125320549,
+        "tail.gm_id": 18.209339510578776,
+        "pair.L": 1.0,
+        "load.L": 1.0,
+        "tail.L": 0.19999999999999998,
+        "I_tail": 1.7040472646461086e-05
+      },
+      "seconds": 33.1
+    },
+    {
+      "name": "gen-00",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 38.2
+        },
+        "gbw_mhz": {
+          "min": 7.83
+        },
+        "pm_deg": {
+          "min": 88.4
+        },
+        "vnoise_nv_rthz": {
+          "max": 954.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 9.016251150291616,
+      "objective_spice": 9.02902,
+      "anchor_objective": 9.228182507937193,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 38.2,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            38.7,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 39.47713519659985,
+          "spice": 39.3827,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 7.83,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            8.0649,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 8.097534353147385,
+          "spice": 8.05268,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 88.4,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            89.4,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.86023225892701,
+          "spice": 89.7424,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 954.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            925.38
+          ],
+          "spice_only": false,
+          "surrogate": 808.2607988513157,
+          "spice": 818.813,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 20.457830898097296,
+        "load.gm_id": 9.829515940533845,
+        "tail.gm_id": 11.8153345559158,
+        "pair.L": 0.6,
+        "load.L": 0.5,
+        "tail.L": 0.7,
+        "I_tail": 5.0090284168286765e-06
+      },
+      "seconds": 23.7
+    },
+    {
+      "name": "gen-01",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 31.1
+        },
+        "gbw_mhz": {
+          "min": 8.28
+        },
+        "pm_deg": {
+          "min": 89.9
+        },
+        "vnoise_nv_rthz": {
+          "max": 1770.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 9.167297193382781,
+      "objective_spice": 9.18611,
+      "anchor_objective": 11.21857520350667,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 31.1,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            31.6,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 33.780539114838255,
+          "spice": 33.7204,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 8.28,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            8.5284,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 8.74409709420896,
+          "spice": 8.67337,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 89.9,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            90.9,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 90.99943700235538,
+          "spice": 90.5187,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 1770.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            1716.8999999999999
+          ],
+          "spice_only": false,
+          "surrogate": 1021.2622639773703,
+          "spice": 1027.23,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.941251434835298,
+        "load.gm_id": 10.95191179514867,
+        "tail.gm_id": 15.492370953421588,
+        "pair.L": 0.3,
+        "load.L": 0.39999999999999997,
+        "tail.L": 0.19999999999999998,
+        "I_tail": 5.0929428852126565e-06
+      },
+      "seconds": 59.2
+    },
+    {
+      "name": "gen-02",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 26.6
+        },
+        "gbw_mhz": {
+          "min": 12.600000000000001
+        },
+        "pm_deg": {
+          "min": 90.60000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 1230.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 14.461410857224454,
+      "objective_spice": 14.4739,
+      "anchor_objective": 15.47173620091131,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 26.6,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            27.1,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 28.15029057083452,
+          "spice": 28.057,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 12.600000000000001,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            12.978000000000002,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 13.388072172342778,
+          "spice": 13.2733,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 90.60000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            91.60000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 91.90127692177286,
+          "spice": 91.2466,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 1230.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            1193.1
+          ],
+          "spice_only": false,
+          "surrogate": 957.0558145101047,
+          "spice": 954.102,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.859095951930406,
+        "load.gm_id": 9.659890518110737,
+        "tail.gm_id": 13.25201390800917,
+        "pair.L": 0.18,
+        "load.L": 0.5,
+        "tail.L": 0.19,
+        "I_tail": 8.034117142902474e-06
+      },
+      "seconds": 142.5
+    },
+    {
+      "name": "gen-03",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 33.800000000000004
+        },
+        "gbw_mhz": {
+          "min": 12.3
+        },
+        "pm_deg": {
+          "min": 88.0
+        },
+        "vnoise_nv_rthz": {
+          "max": 1560.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 12.97166221453075,
+      "objective_spice": 12.9889,
+      "anchor_objective": 17.506432881223397,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 33.800000000000004,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            34.300000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 35.278657544889086,
+          "spice": 34.918,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 12.3,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            12.669,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 12.697169374858767,
+          "spice": 12.418,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 88.0,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            89.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.30182187095807,
+          "spice": 89.6482,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 1560.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            1513.2
+          ],
+          "spice_only": false,
+          "surrogate": 567.3731712181916,
+          "spice": 578.52,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.962423413916955,
+        "load.gm_id": 11.887529482372324,
+        "tail.gm_id": 15.336348677067878,
+        "pair.L": 0.5,
+        "load.L": 0.3,
+        "tail.L": 0.6,
+        "I_tail": 7.2064790080726395e-06
+      },
+      "seconds": 22.5
+    },
+    {
+      "name": "gen-04",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 34.800000000000004
+        },
+        "gbw_mhz": {
+          "min": 17.900000000000002
+        },
+        "pm_deg": {
+          "min": 87.7
+        },
+        "vnoise_nv_rthz": {
+          "max": 590.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 19.425461622378755,
+      "objective_spice": 19.4478,
+      "anchor_objective": 21.154117797802122,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 34.800000000000004,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            35.300000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 36.10091113934731,
+          "spice": 35.8371,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 17.900000000000002,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            18.437,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 18.778733955771642,
+          "spice": 18.4981,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 87.7,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            88.7,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 88.82043328703934,
+          "spice": 88.6482,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 590.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            572.3
+          ],
+          "spice_only": false,
+          "surrogate": 461.60779024106955,
+          "spice": 471.386,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.921130413405088,
+        "load.gm_id": 11.517517671897174,
+        "tail.gm_id": 11.098485555880853,
+        "pair.L": 0.5,
+        "load.L": 0.39999999999999997,
+        "tail.L": 0.19999999999999998,
+        "I_tail": 1.0791923123543752e-05
+      },
+      "seconds": 24.3
+    },
+    {
+      "name": "gen-05",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 25.900000000000002
+        },
+        "gbw_mhz": {
+          "min": 20.200000000000003
+        },
+        "pm_deg": {
+          "min": 90.5
+        },
+        "vnoise_nv_rthz": {
+          "max": 1120.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 23.18815441308725,
+      "objective_spice": 23.1378,
+      "anchor_objective": 24.873729295516295,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 25.900000000000002,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            26.400000000000002,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 27.04296931773715,
+          "spice": 27.0139,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 20.200000000000003,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            20.806000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 20.965338585550793,
+          "spice": 21.0471,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 90.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            91.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 91.8249923010146,
+          "spice": 91.543,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 1120.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            1086.3999999999999
+          ],
+          "spice_only": false,
+          "surrogate": 807.6015567154199,
+          "spice": 803.642,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.748546593120352,
+        "load.gm_id": 10.297108517458538,
+        "tail.gm_id": 16.614257015902407,
+        "pair.L": 0.19,
+        "load.L": 0.3,
+        "tail.L": 0.7,
+        "I_tail": 1.2882308007270698e-05
+      },
+      "seconds": 110.3
+    },
+    {
+      "name": "gen-06",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 26.900000000000002
+        },
+        "gbw_mhz": {
+          "min": 15.8
+        },
+        "pm_deg": {
+          "min": 89.9
+        },
+        "vnoise_nv_rthz": {
+          "max": 832.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 18.412206217025176,
+      "objective_spice": 18.4501,
+      "anchor_objective": 29.21348887633413,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 26.900000000000002,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            27.400000000000002,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 29.424918318293454,
+          "spice": 29.1986,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 15.8,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            16.274,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 17.082091792950706,
+          "spice": 16.8017,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 89.9,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            90.9,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 91.045830661251,
+          "spice": 91.1981,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 832.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            807.04
+          ],
+          "spice_only": false,
+          "surrogate": 794.5707514521298,
+          "spice": 812.651,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.625192541752277,
+        "load.gm_id": 8.170154176980772,
+        "tail.gm_id": 13.679931935697452,
+        "pair.L": 0.3,
+        "load.L": 0.18,
+        "tail.L": 0.7,
+        "I_tail": 1.0229003453902872e-05
+      },
+      "seconds": 79.9
+    },
+    {
+      "name": "gen-07",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 20.400000000000002
+        },
+        "gbw_mhz": {
+          "min": 19.700000000000003
+        },
+        "pm_deg": {
+          "min": 92.4
+        },
+        "vnoise_nv_rthz": {
+          "max": 1450.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 22.273446502885072,
+      "objective_spice": 22.2985,
+      "anchor_objective": 30.752115593864286,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 20.400000000000002,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            20.900000000000002,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 21.438261242031416,
+          "spice": 21.2775,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 19.700000000000003,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            20.291000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 20.338934056626762,
+          "spice": 19.9223,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 92.4,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            93.4,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 94.23490294411164,
+          "spice": 94.1462,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 1450.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            1406.5
+          ],
+          "spice_only": false,
+          "surrogate": 743.5871152657679,
+          "spice": 770.288,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.948889258680445,
+        "load.gm_id": 11.992075296320275,
+        "tail.gm_id": 14.167932558931824,
+        "pair.L": 0.19999999999999998,
+        "load.L": 0.16,
+        "tail.L": 0.39999999999999997,
+        "I_tail": 1.2374136946047263e-05
+      },
+      "seconds": 106.9
+    },
+    {
+      "name": "gen-08",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 32.4
+        },
+        "gbw_mhz": {
+          "min": 30.8
+        },
+        "pm_deg": {
+          "min": 88.30000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 776.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 34.34927528322273,
+      "objective_spice": 34.4245,
+      "anchor_objective": 37.91946229424935,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 32.4,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            32.9,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 33.1293005378869,
+          "spice": 33.0067,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 30.8,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            31.724,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 31.867550116419018,
+          "spice": 31.8168,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 88.30000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            89.30000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.4536256282082,
+          "spice": 89.4287,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 776.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            752.72
+          ],
+          "spice_only": false,
+          "surrogate": 569.7291705717482,
+          "spice": 567.031,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.734842579447523,
+        "load.gm_id": 7.359146715936404,
+        "tail.gm_id": 15.560755463064382,
+        "pair.L": 0.3,
+        "load.L": 0.3,
+        "tail.L": 0.39999999999999997,
+        "I_tail": 1.9082930712901514e-05
+      },
+      "seconds": 98.3
+    },
+    {
+      "name": "gen-09",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 37.6
+        },
+        "gbw_mhz": {
+          "min": 29.200000000000003
+        },
+        "pm_deg": {
+          "min": 84.60000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 618.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 32.92395932841399,
+      "objective_spice": 32.8374,
+      "anchor_objective": 41.70440818989136,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 37.6,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            38.1,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 38.14653691211321,
+          "spice": 37.989,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 29.200000000000003,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            30.076000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 30.41938441631144,
+          "spice": 30.1252,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 84.60000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            85.60000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 86.21744356563323,
+          "spice": 86.5493,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 618.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            599.46
+          ],
+          "spice_only": false,
+          "surrogate": 366.11218476543775,
+          "spice": 368.699,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.22194885253455,
+        "load.gm_id": 8.564562741966851,
+        "tail.gm_id": 14.71926273707479,
+        "pair.L": 0.6,
+        "load.L": 0.6,
+        "tail.L": 0.7999999999999999,
+        "I_tail": 1.8291088515785547e-05
+      },
+      "seconds": 31.6
+    },
+    {
+      "name": "gen-10",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 23.5
+        },
+        "gbw_mhz": {
+          "min": 37.9
+        },
+        "pm_deg": {
+          "min": 90.10000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 894.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 42.91603659577696,
+      "objective_spice": 42.7469,
+      "anchor_objective": 49.775835046879315,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 23.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            24.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 24.503187502876077,
+          "spice": 24.2861,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 37.9,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            39.037,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 39.2055392800581,
+          "spice": 38.493,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 90.10000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            91.10000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 92.25392592621976,
+          "spice": 91.9382,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 894.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            867.18
+          ],
+          "spice_only": false,
+          "surrogate": 556.1755171630804,
+          "spice": 568.292,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.954152145017165,
+        "load.gm_id": 10.631808945862032,
+        "tail.gm_id": 10.845042511991384,
+        "pair.L": 0.19999999999999998,
+        "load.L": 0.18,
+        "tail.L": 0.19,
+        "I_tail": 2.384224255320942e-05
+      },
+      "seconds": 71.6
+    },
+    {
+      "name": "gen-11",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 25.6
+        },
+        "gbw_mhz": {
+          "min": 50.5
+        },
+        "pm_deg": {
+          "min": 89.5
+        },
+        "vnoise_nv_rthz": {
+          "max": 573.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 57.60317317234969,
+      "objective_spice": 57.5427,
+      "anchor_objective": 60.91364781339345,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 25.6,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            26.1,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 26.10872499496649,
+          "spice": 25.9181,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 50.5,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            52.015,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 52.262307994208335,
+          "spice": 51.8334,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 89.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            90.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 90.76854935659124,
+          "spice": 90.7666,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 573.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            555.81
+          ],
+          "spice_only": false,
+          "surrogate": 492.87270171329834,
+          "spice": 497.619,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.92610777781807,
+        "load.gm_id": 9.838100118550937,
+        "tail.gm_id": 10.035810487923454,
+        "pair.L": 0.19999999999999998,
+        "load.L": 0.19999999999999998,
+        "tail.L": 0.39999999999999997,
+        "I_tail": 3.2001762873527615e-05
+      },
+      "seconds": 45.8
+    },
+    {
+      "name": "gen-12",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 34.300000000000004
+        },
+        "gbw_mhz": {
+          "min": 56.0
+        },
+        "pm_deg": {
+          "min": 84.30000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 346.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 64.34951997196112,
+      "objective_spice": 64.2038,
+      "anchor_objective": 66.30068810389963,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 34.300000000000004,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            34.800000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 35.61250322097432,
+          "spice": 35.5761,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 56.0,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            57.68,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 57.681397508067924,
+          "spice": 57.0957,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 84.30000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            85.30000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 85.7699241244359,
+          "spice": 86.1358,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 346.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            335.62
+          ],
+          "spice_only": false,
+          "surrogate": 326.76245370147836,
+          "spice": 329.597,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 20.790902264253994,
+        "load.gm_id": 10.077897585377366,
+        "tail.gm_id": 16.86495600504258,
+        "pair.L": 0.5,
+        "load.L": 0.39999999999999997,
+        "tail.L": 0.19999999999999998,
+        "I_tail": 3.5749733317756175e-05
+      },
+      "seconds": 19.9
+    },
+    {
+      "name": "gen-13",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 33.7
+        },
+        "gbw_mhz": {
+          "min": 50.400000000000006
+        },
+        "pm_deg": {
+          "min": 81.10000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 743.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 55.77196190206716,
+      "objective_spice": 55.6048,
+      "anchor_objective": 70.47035831233619,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 33.7,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            34.2,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 34.76927303030463,
+          "spice": 34.6296,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 50.400000000000006,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            51.912000000000006,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 52.05750916608044,
+          "spice": 51.4484,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 81.10000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            82.10000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 85.82876775712617,
+          "spice": 86.2205,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 743.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            720.71
+          ],
+          "spice_only": false,
+          "surrogate": 339.5809175886586,
+          "spice": 341.426,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.757270539577434,
+        "load.gm_id": 11.950929955012956,
+        "tail.gm_id": 15.163909768210354,
+        "pair.L": 0.39999999999999997,
+        "load.L": 0.39999999999999997,
+        "tail.L": 0.6,
+        "I_tail": 3.09844232789262e-05
+      },
+      "seconds": 21.0
+    },
+    {
+      "name": "gen-14",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 27.0
+        },
+        "gbw_mhz": {
+          "min": 68.2
+        },
+        "pm_deg": {
+          "min": 88.0
+        },
+        "vnoise_nv_rthz": {
+          "max": 674.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 78.26433503505253,
+      "objective_spice": 78.5946,
+      "anchor_objective": 85.84746387234966,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 27.0,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            27.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 29.073456835147756,
+          "spice": 29.0237,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 68.2,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            70.24600000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 70.54014490510977,
+          "spice": 70.5015,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 88.0,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            89.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.14500307660052,
+          "spice": 89.2902,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 674.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            653.78
+          ],
+          "spice_only": false,
+          "surrogate": 415.7132821689159,
+          "spice": 418.086,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.35059075521699,
+        "load.gm_id": 10.227238628675467,
+        "tail.gm_id": 12.583032489053696,
+        "pair.L": 0.3,
+        "load.L": 0.19,
+        "tail.L": 0.19,
+        "I_tail": 4.348018613058474e-05
+      },
+      "seconds": 22.1
+    },
+    {
+      "name": "gen-15",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 28.3
+        },
+        "gbw_mhz": {
+          "min": 52.300000000000004
+        },
+        "pm_deg": {
+          "min": 88.60000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 593.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 60.47985900869715,
+      "objective_spice": 60.5886,
+      "anchor_objective": 93.81718482517559,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 28.3,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            28.8,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 30.022707478530723,
+          "spice": 29.778,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 52.300000000000004,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            53.86900000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 55.20402668933467,
+          "spice": 54.4637,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 88.60000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            89.60000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.87055903840346,
+          "spice": 89.7937,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 593.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            575.21
+          ],
+          "spice_only": false,
+          "surrogate": 475.6318595860608,
+          "spice": 488.726,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 21.17938700649916,
+        "load.gm_id": 10.34510479491901,
+        "tail.gm_id": 19.368464178250843,
+        "pair.L": 0.3,
+        "load.L": 0.19999999999999998,
+        "tail.L": 0.15,
+        "I_tail": 3.359992167149842e-05
+      },
+      "seconds": 21.2
+    },
+    {
+      "name": "gen-16",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 34.5
+        },
+        "gbw_mhz": {
+          "min": 85.5
+        },
+        "pm_deg": {
+          "min": 82.80000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 474.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 101.66075223761035,
+      "objective_spice": 101.361,
+      "anchor_objective": 117.56743629728686,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 34.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            35.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 35.721626588052345,
+          "spice": 35.5574,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 85.5,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            88.065,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 88.56039094613891,
+          "spice": 87.0054,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 82.80000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            83.80000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 84.06782036653307,
+          "spice": 84.4492,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 474.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            459.78
+          ],
+          "spice_only": false,
+          "surrogate": 281.4431030570104,
+          "spice": 285.134,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 20.310948736179544,
+        "load.gm_id": 10.021679706754796,
+        "tail.gm_id": 18.14111645362405,
+        "pair.L": 0.5,
+        "load.L": 0.39999999999999997,
+        "tail.L": 0.8999999999999999,
+        "I_tail": 5.647819568756131e-05
+      },
+      "seconds": 27.7
+    },
+    {
+      "name": "gen-17",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 27.400000000000002
+        },
+        "gbw_mhz": {
+          "min": 87.5
+        },
+        "pm_deg": {
+          "min": 86.30000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 327.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 110.65858977380746,
+      "objective_spice": 110.265,
+      "anchor_objective": 136.33930486745365,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 27.400000000000002,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            27.900000000000002,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 30.212213581644633,
+          "spice": 30.061,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 87.5,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            90.125,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 90.18415135326522,
+          "spice": 88.5233,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 86.30000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            87.30000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 87.3445397167752,
+          "spice": 87.7522,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 327.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            317.19
+          ],
+          "spice_only": false,
+          "surrogate": 313.253068227082,
+          "spice": 319.411,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 18.94466136936042,
+        "load.gm_id": 9.128805419498597,
+        "tail.gm_id": 12.37074469961032,
+        "pair.L": 0.6,
+        "load.L": 0.18,
+        "tail.L": 0.8999999999999999,
+        "I_tail": 6.147699431878194e-05
+      },
+      "seconds": 28.5
+    },
+    {
+      "name": "gen-18",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 34.6
+        },
+        "gbw_mhz": {
+          "min": 121.0
+        },
+        "pm_deg": {
+          "min": 77.60000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 296.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 146.78393778605133,
+      "objective_spice": 145.972,
+      "anchor_objective": 156.5201686938679,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 34.6,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            35.1,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 35.28209332410072,
+          "spice": 35.1889,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 121.0,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            124.63000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 124.84688014057062,
+          "spice": 124.387,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 77.60000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            78.60000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 80.254098079924,
+          "spice": 79.7839,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 296.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            287.12
+          ],
+          "spice_only": false,
+          "surrogate": 195.60207737780516,
+          "spice": 192.753,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 20.945687390698673,
+        "load.gm_id": 11.66033091074281,
+        "tail.gm_id": 17.454948830052945,
+        "pair.L": 0.6,
+        "load.L": 0.3,
+        "tail.L": 0.8999999999999999,
+        "I_tail": 8.154663210336185e-05
+      },
+      "seconds": 21.3
+    },
+    {
+      "name": "gen-19",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "gain_db": {
+          "min": 32.0
+        },
+        "gbw_mhz": {
+          "min": 108.0
+        },
+        "pm_deg": {
+          "min": 85.30000000000001
+        },
+        "vnoise_nv_rthz": {
+          "max": 325.0
+        }
+      },
+      "objective": "power_uw",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 142.17486399449902,
+      "objective_spice": 141.924,
+      "anchor_objective": 171.13380574664941,
+      "specs": [
+        {
+          "metric": "gain_db",
+          "min": 32.0,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 0.5,
+          "designed_to": [
+            32.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 32.64816356070648,
+          "spice": 32.5354,
+          "met": true
+        },
+        {
+          "metric": "gbw_mhz",
+          "min": 108.0,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            111.24000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 112.12397778765842,
+          "spice": 111.086,
+          "met": true
+        },
+        {
+          "metric": "pm_deg",
+          "min": 85.30000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.0,
+          "designed_to": [
+            86.30000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 86.42394354699671,
+          "spice": 86.6823,
+          "met": true
+        },
+        {
+          "metric": "vnoise_nv_rthz",
+          "min": null,
+          "max": 325.0,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            315.25
+          ],
+          "spice_only": false,
+          "surrogate": 297.30413284964243,
+          "spice": 301.207,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 18.401075516752748,
+        "load.gm_id": 9.269360437974058,
+        "tail.gm_id": 13.814638022793279,
+        "pair.L": 0.6,
+        "load.L": 0.19999999999999998,
+        "tail.L": 0.5,
+        "I_tail": 7.898603555249945e-05
+      },
+      "seconds": 20.7
+    }
+  ],
+  "seconds": 1461.4
+}

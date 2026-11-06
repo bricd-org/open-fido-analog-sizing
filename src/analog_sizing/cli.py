@@ -318,7 +318,11 @@ def cmd_inverse(args: argparse.Namespace) -> int:
 def cmd_campaign(args: argparse.Namespace) -> int:
     from .inverse.campaign import Campaign
 
-    Campaign(args.design).run(only=args.only, jobs=args.jobs)
+    c = Campaign(args.design)
+    if args.report_only:
+        print(f"report: {c.report()}")
+        return 0
+    c.run(only=args.only, jobs=args.jobs)
     return 0
 
 
@@ -454,6 +458,8 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("design", metavar="project")
     cp.add_argument("--only", nargs="+", metavar="case", help="run only these cases")
     cp.add_argument("--jobs", type=int, help="parallel ngspice runs (default: the container's CPUs)")
+    cp.add_argument("--report-only", action="store_true",
+                    help="rebuild report.md and its figures from the saved results; no SPICE")
     cp.set_defaults(func=cmd_campaign)
 
     rd = sub.add_parser(
