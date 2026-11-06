@@ -1,0 +1,2691 @@
+{
+  "project": "ldo",
+  "settings": {
+    "screen": 3000,
+    "generations": 20,
+    "candidates": 4,
+    "max_rounds": 3,
+    "seed": 7
+  },
+  "tolerance": {
+    "vout_v": {
+      "value": 0.003,
+      "kind": "abs"
+    },
+    "ignd_ua": {
+      "value": 3.0,
+      "kind": "rel"
+    },
+    "iq_ua": {
+      "value": 3.0,
+      "kind": "rel"
+    },
+    "dropout_err_mv": {
+      "value": 1.0,
+      "kind": "abs"
+    },
+    "load_reg_mv_per_ma": {
+      "value": 0.1,
+      "kind": "abs"
+    },
+    "line_reg_mv_per_v": {
+      "value": 1.0,
+      "kind": "abs"
+    },
+    "psrr_db": {
+      "value": 1.0,
+      "kind": "abs"
+    },
+    "lg_heavy_db": {
+      "value": 1.0,
+      "kind": "abs"
+    },
+    "ugf_heavy_khz": {
+      "value": 5.0,
+      "kind": "rel"
+    },
+    "pm_heavy_deg": {
+      "value": 2.0,
+      "kind": "abs"
+    },
+    "pm_light_deg": {
+      "value": 2.0,
+      "kind": "abs"
+    }
+  },
+  "cases": [
+    {
+      "name": "spec-sheet",
+      "kind": "hand",
+      "note": "the project's specs; the load step is SPICE only",
+      "specs_asked": {
+        "vout_v": {
+          "min": 1.188,
+          "max": 1.212
+        },
+        "dropout_err_mv": {
+          "max": 12
+        },
+        "load_reg_mv_per_ma": {
+          "max": 1
+        },
+        "line_reg_mv_per_v": {
+          "max": 10
+        },
+        "psrr_db": {
+          "min": 40
+        },
+        "pm_heavy_deg": {
+          "min": 45
+        },
+        "pm_light_deg": {
+          "min": 45
+        },
+        "iq_ua": {
+          "max": 50
+        },
+        "undershoot_mv": {
+          "max": 5
+        },
+        "overshoot_mv": {
+          "max": 5
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "missed",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 22.31596802967488,
+      "objective_spice": 22.3513,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "vout_v",
+          "min": 1.188,
+          "max": 1.212,
+          "kind": "abs",
+          "margin_final": 0.003,
+          "designed_to": [
+            1.1909999999999998,
+            1.209
+          ],
+          "spice_only": false,
+          "surrogate": 1.2003433975506985,
+          "spice": 1.20033,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 12,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            10.0
+          ],
+          "spice_only": false,
+          "surrogate": 1.5239526810808024,
+          "spice": 0.565498,
+          "met": true
+        },
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.9
+          ],
+          "spice_only": false,
+          "surrogate": 0.870701006280572,
+          "spice": 0.877353,
+          "met": true
+        },
+        {
+          "metric": "line_reg_mv_per_v",
+          "min": null,
+          "max": 10,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            8.0
+          ],
+          "spice_only": false,
+          "surrogate": 0.4779723721200724,
+          "spice": 2.0386,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 40,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            41.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 80.7903208083456,
+          "spice": 80.8409,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 60.92319636108699,
+          "spice": 60.8926,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.56528208640742,
+          "spice": 89.5715,
+          "met": true
+        },
+        {
+          "metric": "iq_ua",
+          "min": null,
+          "max": 50,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            48.5
+          ],
+          "spice_only": false,
+          "surrogate": 22.31596802967488,
+          "spice": 22.3513,
+          "met": true
+        },
+        {
+          "metric": "undershoot_mv",
+          "min": null,
+          "max": 5,
+          "kind": "rel",
+          "margin_final": 0.0,
+          "designed_to": [
+            null,
+            5
+          ],
+          "spice_only": true,
+          "surrogate": null,
+          "spice": 6.417,
+          "met": false
+        },
+        {
+          "metric": "overshoot_mv",
+          "min": null,
+          "max": 5,
+          "kind": "rel",
+          "margin_final": 0.0,
+          "designed_to": [
+            null,
+            5
+          ],
+          "spice_only": true,
+          "surrogate": null,
+          "spice": -0.468,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 17.266670614392154,
+        "load.gm_id": 13.230237897933643,
+        "tail.gm_id": 12.666487939421696,
+        "pass.gm_id": 10.094292056762004,
+        "pair.L": 0.5,
+        "load.L": 1.0,
+        "tail.L": 3.0,
+        "pass.L": 0.3,
+        "I_tail": 2.233335782947894e-05
+      },
+      "seconds": 130.1
+    },
+    {
+      "name": "spec-sheet-ugf",
+      "kind": "hand",
+      "note": "the same, with a loop bandwidth the search can see standing in for the load step",
+      "specs_asked": {
+        "vout_v": {
+          "min": 1.188,
+          "max": 1.212
+        },
+        "dropout_err_mv": {
+          "max": 12
+        },
+        "load_reg_mv_per_ma": {
+          "max": 1
+        },
+        "line_reg_mv_per_v": {
+          "max": 10
+        },
+        "psrr_db": {
+          "min": 40
+        },
+        "pm_heavy_deg": {
+          "min": 45
+        },
+        "pm_light_deg": {
+          "min": 45
+        },
+        "iq_ua": {
+          "max": 50
+        },
+        "ugf_heavy_khz": {
+          "min": 330
+        },
+        "undershoot_mv": {
+          "max": 5
+        },
+        "overshoot_mv": {
+          "max": 5
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 1,
+      "objective_surrogate": 16.984047356519028,
+      "objective_spice": 16.9703,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "vout_v",
+          "min": 1.188,
+          "max": 1.212,
+          "kind": "abs",
+          "margin_final": 0.003,
+          "designed_to": [
+            1.1909999999999998,
+            1.209
+          ],
+          "spice_only": false,
+          "surrogate": 1.2005244596482882,
+          "spice": 1.20051,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 12,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            10.0
+          ],
+          "spice_only": false,
+          "surrogate": 5.565205101294043,
+          "spice": 4.98385,
+          "met": true
+        },
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.9
+          ],
+          "spice_only": false,
+          "surrogate": 0.8936547471261269,
+          "spice": 0.85295,
+          "met": true
+        },
+        {
+          "metric": "line_reg_mv_per_v",
+          "min": null,
+          "max": 10,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            8.0
+          ],
+          "spice_only": false,
+          "surrogate": 5.876038538150038,
+          "spice": 7.57654,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 40,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            41.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 71.9394684919134,
+          "spice": 72.3674,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 76.17788198408867,
+          "spice": 76.1238,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.88341173915975,
+          "spice": 89.8829,
+          "met": true
+        },
+        {
+          "metric": "iq_ua",
+          "min": null,
+          "max": 50,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            48.5
+          ],
+          "spice_only": false,
+          "surrogate": 16.984047356519028,
+          "spice": 16.9703,
+          "met": true
+        },
+        {
+          "metric": "ugf_heavy_khz",
+          "min": 330,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.05,
+          "designed_to": [
+            346.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 439.5791828685168,
+          "spice": 447.318,
+          "met": true
+        },
+        {
+          "metric": "undershoot_mv",
+          "min": null,
+          "max": 5,
+          "kind": "rel",
+          "margin_final": 0.0,
+          "designed_to": [
+            null,
+            5
+          ],
+          "spice_only": true,
+          "surrogate": null,
+          "spice": 3.09,
+          "met": true
+        },
+        {
+          "metric": "overshoot_mv",
+          "min": null,
+          "max": 5,
+          "kind": "rel",
+          "margin_final": 0.0,
+          "designed_to": [
+            null,
+            5
+          ],
+          "spice_only": true,
+          "surrogate": null,
+          "spice": -0.651,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 16.40353477317771,
+        "load.gm_id": 13.347612759158357,
+        "tail.gm_id": 13.217851922309123,
+        "pass.gm_id": 8.110185286719643,
+        "pair.L": 1.0,
+        "load.L": 1.0,
+        "tail.L": 1.0,
+        "pass.L": 0.19999999999999998,
+        "I_tail": 1.6969542093596533e-05
+      },
+      "seconds": 104.0
+    },
+    {
+      "name": "tight-load-reg",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 0.7
+        },
+        "psrr_db": {
+          "min": 40
+        },
+        "pm_heavy_deg": {
+          "min": 45
+        },
+        "pm_light_deg": {
+          "min": 45
+        },
+        "vout_v": {
+          "min": 1.188,
+          "max": 1.212
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 5.950070394025531,
+      "objective_spice": 5.93504,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 0.7,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.6
+          ],
+          "spice_only": false,
+          "surrogate": 0.5926819031924158,
+          "spice": 0.601386,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 40,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            41.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 67.16159482282303,
+          "spice": 66.7795,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 49.0094312963708,
+          "spice": 48.7186,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.01266556333954,
+          "spice": 88.9765,
+          "met": true
+        },
+        {
+          "metric": "vout_v",
+          "min": 1.188,
+          "max": 1.212,
+          "kind": "abs",
+          "margin_final": 0.003,
+          "designed_to": [
+            1.1909999999999998,
+            1.209
+          ],
+          "spice_only": false,
+          "surrogate": 1.2013182414350676,
+          "spice": 1.20135,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 16.358662121693683,
+        "load.gm_id": 12.459994994007968,
+        "tail.gm_id": 11.943190187611147,
+        "pass.gm_id": 8.25199531178609,
+        "pair.L": 2.0,
+        "load.L": 2.0,
+        "tail.L": 0.7,
+        "pass.L": 0.18,
+        "I_tail": 5.928768990540842e-06
+      },
+      "seconds": 188.2
+    },
+    {
+      "name": "high-psrr",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "psrr_db": {
+          "min": 65
+        },
+        "load_reg_mv_per_ma": {
+          "max": 1
+        },
+        "pm_heavy_deg": {
+          "min": 45
+        },
+        "pm_light_deg": {
+          "min": 45
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 3.175785882444635,
+      "objective_spice": 3.17728,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "psrr_db",
+          "min": 65,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            66.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 91.24941378233784,
+          "spice": 91.2328,
+          "met": true
+        },
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.9
+          ],
+          "spice_only": false,
+          "surrogate": 0.810355544949215,
+          "spice": 0.806209,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 48.114321876171054,
+          "spice": 48.0971,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.38103297731405,
+          "spice": 89.3714,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 19.214101416430278,
+        "load.gm_id": 6.503322014059126,
+        "tail.gm_id": 10.050826700977412,
+        "pass.gm_id": 6.139507020336947,
+        "pair.L": 2.0,
+        "load.L": 0.8999999999999999,
+        "tail.L": 0.7,
+        "pass.L": 0.19999999999999998,
+        "I_tail": 3.157366359271313e-06
+      },
+      "seconds": 182.9
+    },
+    {
+      "name": "fast-loop",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "ugf_heavy_khz": {
+          "min": 600
+        },
+        "pm_heavy_deg": {
+          "min": 45
+        },
+        "pm_light_deg": {
+          "min": 45
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 14.021663374745348,
+      "objective_spice": 14.0631,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "ugf_heavy_khz",
+          "min": 600,
+          "max": null,
+          "kind": "rel",
+          "margin_final": 0.05,
+          "designed_to": [
+            630.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 645.1928918367812,
+          "spice": 626.48,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 97.18424656081194,
+          "spice": 97.3724,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 90.1800977861848,
+          "spice": 90.1756,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 18.396479770490437,
+        "load.gm_id": 10.811765044882314,
+        "tail.gm_id": 12.65452421415051,
+        "pass.gm_id": 5.62038326608212,
+        "pair.L": 2.0,
+        "load.L": 0.6,
+        "tail.L": 0.6,
+        "pass.L": 0.15,
+        "I_tail": 1.399884215142384e-05
+      },
+      "seconds": 171.4
+    },
+    {
+      "name": "robust-pm",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "pm_heavy_deg": {
+          "min": 70
+        },
+        "pm_light_deg": {
+          "min": 70
+        },
+        "load_reg_mv_per_ma": {
+          "max": 1
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 6.076332627497363,
+      "objective_spice": 6.07653,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "pm_heavy_deg",
+          "min": 70,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            72.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 76.3172452986954,
+          "spice": 76.2892,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 70,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            72.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.98636635116702,
+          "spice": 89.9816,
+          "met": true
+        },
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.9
+          ],
+          "spice_only": false,
+          "surrogate": 0.8811958780488016,
+          "spice": 0.904034,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 18.50004798915209,
+        "load.gm_id": 11.779994309026375,
+        "tail.gm_id": 9.418427021629382,
+        "pass.gm_id": 5.281339394520128,
+        "pair.L": 2.0,
+        "load.L": 0.7999999999999999,
+        "tail.L": 0.8999999999999999,
+        "pass.L": 0.16,
+        "I_tail": 6.049165072209702e-06
+      },
+      "seconds": 185.2
+    },
+    {
+      "name": "low-dropout",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "dropout_err_mv": {
+          "max": 5
+        },
+        "line_reg_mv_per_v": {
+          "max": 5
+        },
+        "pm_heavy_deg": {
+          "min": 45
+        },
+        "pm_light_deg": {
+          "min": 45
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 3.56828452633547,
+      "objective_spice": 3.57739,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 5,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            3.0
+          ],
+          "spice_only": false,
+          "surrogate": 1.7320421399673245,
+          "spice": 0.960127,
+          "met": true
+        },
+        {
+          "metric": "line_reg_mv_per_v",
+          "min": null,
+          "max": 5,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            3.0
+          ],
+          "spice_only": false,
+          "surrogate": 2.7330470721130604,
+          "spice": 2.4209,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 50.56368144283607,
+          "spice": 50.79,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 90.09042891167363,
+          "spice": 90.0761,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 17.05047528055465,
+        "load.gm_id": 9.614163115301084,
+        "tail.gm_id": 11.142659045491335,
+        "pass.gm_id": 9.299576596269066,
+        "pair.L": 0.8999999999999999,
+        "load.L": 0.3,
+        "tail.L": 0.5,
+        "pass.L": 0.16,
+        "I_tail": 3.5436283491204198e-06
+      },
+      "seconds": 120.5
+    },
+    {
+      "name": "min-area",
+      "kind": "hand",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1
+        },
+        "psrr_db": {
+          "min": 40
+        },
+        "pm_heavy_deg": {
+          "min": 45
+        },
+        "pm_light_deg": {
+          "min": 45
+        },
+        "iq_ua": {
+          "max": 20
+        }
+      },
+      "objective": "area",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 75.5862888293015,
+      "objective_spice": 75.5862888293015,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.9
+          ],
+          "spice_only": false,
+          "surrogate": 0.8863900485700738,
+          "spice": 0.906588,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 40,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            41.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 62.452472395771814,
+          "spice": 63.1111,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 59.58180319023651,
+          "spice": 59.6321,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.8965721372872,
+          "spice": 89.8897,
+          "met": true
+        },
+        {
+          "metric": "iq_ua",
+          "min": null,
+          "max": 20,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            19.4
+          ],
+          "spice_only": false,
+          "surrogate": 3.9077048734108435,
+          "spice": 3.90147,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 13.986907650075981,
+        "load.gm_id": 8.421294924215744,
+        "tail.gm_id": 13.211756301368666,
+        "pass.gm_id": 5.027021021823302,
+        "pair.L": 2.0,
+        "load.L": 1.0,
+        "tail.L": 0.5,
+        "pass.L": 0.15,
+        "I_tail": 3.890302030858315e-06
+      },
+      "seconds": 147.7
+    },
+    {
+      "name": "too-tight-reg",
+      "kind": "infeasible",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 0.3
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "infeasible",
+      "feasible_on_surrogate": false,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 9.11827937298051,
+      "objective_spice": 9.10762,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 0.3,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.19999999999999998
+          ],
+          "spice_only": false,
+          "surrogate": 0.44290209490047694,
+          "spice": 0.458313,
+          "met": false
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 13.90651811061312,
+        "load.gm_id": 11.132656088867968,
+        "tail.gm_id": 9.936313348673188,
+        "pass.gm_id": 13.94097631233771,
+        "pair.L": 2.0,
+        "load.L": 2.0,
+        "tail.L": 0.5,
+        "pass.L": 0.5,
+        "I_tail": 9.073728185483884e-06
+      },
+      "seconds": 192.3
+    },
+    {
+      "name": "too-low-iq",
+      "kind": "infeasible",
+      "note": "",
+      "specs_asked": {
+        "iq_ua": {
+          "max": 1
+        },
+        "pm_heavy_deg": {
+          "min": 45
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "infeasible",
+      "feasible_on_surrogate": false,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.0071027407990725,
+      "objective_spice": 2.00649,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "iq_ua",
+          "min": null,
+          "max": 1,
+          "kind": "rel",
+          "margin_final": 0.03,
+          "designed_to": [
+            null,
+            0.97
+          ],
+          "spice_only": false,
+          "surrogate": 2.0071027407990725,
+          "spice": 2.00649,
+          "met": false
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 45,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            47.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 51.38472054152633,
+          "spice": 51.4609,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 19.451651396591615,
+        "load.gm_id": 9.517778685816142,
+        "tail.gm_id": 11.474798555757502,
+        "pass.gm_id": 5.677213334089114,
+        "pair.L": 0.6,
+        "load.L": 0.7,
+        "tail.L": 2.0,
+        "pass.L": 0.16999999999999998,
+        "I_tail": 2.000559712618812e-06
+      },
+      "seconds": 154.5
+    },
+    {
+      "name": "too-much-psrr",
+      "kind": "infeasible",
+      "note": "",
+      "specs_asked": {
+        "psrr_db": {
+          "min": 130
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "infeasible",
+      "feasible_on_surrogate": false,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 39.16015010935194,
+      "objective_spice": 39.2071,
+      "anchor_objective": null,
+      "specs": [
+        {
+          "metric": "psrr_db",
+          "min": 130,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            131.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 99.03213254303203,
+          "spice": 95.5195,
+          "met": false
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 15.713955291925984,
+        "load.gm_id": 11.217830272470119,
+        "tail.gm_id": 9.195584479978264,
+        "pass.gm_id": 9.531822442426282,
+        "pair.L": 0.7,
+        "load.L": 1.0,
+        "tail.L": 0.8999999999999999,
+        "pass.L": 0.39999999999999997,
+        "I_tail": 3.907092878420002e-05
+      },
+      "seconds": 159.0
+    },
+    {
+      "name": "gen-00",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 2.33
+        },
+        "psrr_db": {
+          "min": 47.7
+        },
+        "pm_heavy_deg": {
+          "min": 15.5
+        },
+        "pm_light_deg": {
+          "min": 85.2
+        },
+        "dropout_err_mv": {
+          "max": 126.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.0127162716992886,
+      "objective_spice": 2.0045,
+      "anchor_objective": 2.2468140029525303,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 2.33,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            2.23
+          ],
+          "spice_only": false,
+          "surrogate": 0.9993470715825792,
+          "spice": 1.01339,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 47.7,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            49.2,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 60.34167895654222,
+          "spice": 60.1443,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 15.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            17.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 37.22282959543171,
+          "spice": 37.0345,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 85.2,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            87.2,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 88.8918116229174,
+          "spice": 88.9271,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 126.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            124.0
+          ],
+          "spice_only": false,
+          "surrogate": 40.99500974323239,
+          "spice": 40.5165,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 18.028015968001363,
+        "load.gm_id": 11.963194617101598,
+        "tail.gm_id": 12.170294202713098,
+        "pass.gm_id": 7.542865706742475,
+        "pair.L": 0.7999999999999999,
+        "load.L": 1.0,
+        "tail.L": 0.6,
+        "pass.L": 0.19,
+        "I_tail": 2.0001702103975677e-06
+      },
+      "seconds": 145.4
+    },
+    {
+      "name": "gen-01",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1.47
+        },
+        "psrr_db": {
+          "min": 55.1
+        },
+        "pm_heavy_deg": {
+          "min": 28.400000000000002
+        },
+        "pm_light_deg": {
+          "min": 86.10000000000001
+        },
+        "dropout_err_mv": {
+          "max": 33.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.0236506929789706,
+      "objective_spice": 2.02565,
+      "anchor_objective": 3.639830409907953,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1.47,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            1.3699999999999999
+          ],
+          "spice_only": false,
+          "surrogate": 0.7388076408197941,
+          "spice": 0.749829,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 55.1,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            56.6,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 62.93390302032456,
+          "spice": 60.8469,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 28.400000000000002,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            30.400000000000002,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 36.64462471185797,
+          "spice": 36.4897,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 86.10000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            88.10000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 88.24923442476359,
+          "spice": 88.2886,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 33.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            31.0
+          ],
+          "spice_only": false,
+          "surrogate": 13.806006804699141,
+          "spice": 11.259,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 16.304973192657084,
+        "load.gm_id": 7.9083339704391875,
+        "tail.gm_id": 12.7059971023432,
+        "pass.gm_id": 6.373703492797521,
+        "pair.L": 2.0,
+        "load.L": 2.0,
+        "tail.L": 2.0,
+        "pass.L": 0.19,
+        "I_tail": 2.0185446756489837e-06
+      },
+      "seconds": 153.4
+    },
+    {
+      "name": "gen-02",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 0.974
+        },
+        "psrr_db": {
+          "min": 37.9
+        },
+        "pm_heavy_deg": {
+          "min": 37.9
+        },
+        "pm_light_deg": {
+          "min": 85.10000000000001
+        },
+        "dropout_err_mv": {
+          "max": 312.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.1001725069741584,
+      "objective_spice": 2.09508,
+      "anchor_objective": 6.075045663700041,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 0.974,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.874
+          ],
+          "spice_only": false,
+          "surrogate": 0.6863666852307659,
+          "spice": 0.69661,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 37.9,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            39.4,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 54.121337508018115,
+          "spice": 53.5058,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 37.9,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            39.9,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 41.5081769784286,
+          "spice": 41.209,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 85.10000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            87.10000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 88.70383638176193,
+          "spice": 88.6604,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 312.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            310.0
+          ],
+          "spice_only": false,
+          "surrogate": 9.433420264410847,
+          "spice": 6.85949,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 18.239235681055746,
+        "load.gm_id": 6.916194058135599,
+        "tail.gm_id": 12.84390112349193,
+        "pass.gm_id": 5.967306447388703,
+        "pair.L": 2.0,
+        "load.L": 2.0,
+        "tail.L": 0.7,
+        "pass.L": 0.18,
+        "I_tail": 2.0886371820799495e-06
+      },
+      "seconds": 197.1
+    },
+    {
+      "name": "gen-03",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1.1
+        },
+        "psrr_db": {
+          "min": 41.6
+        },
+        "pm_heavy_deg": {
+          "min": 37.1
+        },
+        "pm_light_deg": {
+          "min": 85.80000000000001
+        },
+        "dropout_err_mv": {
+          "max": 64.2
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.0292101059790846,
+      "objective_spice": 2.03139,
+      "anchor_objective": 7.179818077062687,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1.1,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            1.0
+          ],
+          "spice_only": false,
+          "surrogate": 0.9889220206582339,
+          "spice": 0.952592,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 41.6,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            43.1,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 55.248636572281015,
+          "spice": 55.0311,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 37.1,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            39.1,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 42.198463993524435,
+          "spice": 41.926,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 85.80000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            87.80000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.39262094236128,
+          "spice": 89.4183,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 64.2,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            62.2
+          ],
+          "spice_only": false,
+          "surrogate": 37.8726184184831,
+          "spice": 37.4125,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 14.985304471945842,
+        "load.gm_id": 12.5284973046228,
+        "tail.gm_id": 13.068551938297526,
+        "pass.gm_id": 6.079729434464804,
+        "pair.L": 2.0,
+        "load.L": 1.0,
+        "tail.L": 3.0,
+        "pass.L": 0.15,
+        "I_tail": 2.026025252717185e-06
+      },
+      "seconds": 144.9
+    },
+    {
+      "name": "gen-04",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1.1300000000000001
+        },
+        "psrr_db": {
+          "min": 38.5
+        },
+        "pm_heavy_deg": {
+          "min": 53.5
+        },
+        "pm_light_deg": {
+          "min": 86.80000000000001
+        },
+        "dropout_err_mv": {
+          "max": 155.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.428409458300965,
+      "objective_spice": 2.43758,
+      "anchor_objective": 9.43879447595328,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1.1300000000000001,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            1.03
+          ],
+          "spice_only": false,
+          "surrogate": 1.0216072747324831,
+          "spice": 1.05381,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 38.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            40.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 53.6558335424646,
+          "spice": 53.5145,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 53.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            55.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 56.20664110311609,
+          "spice": 56.3869,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 86.80000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            88.80000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.5717284586697,
+          "spice": 89.5848,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 155.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            153.0
+          ],
+          "spice_only": false,
+          "surrogate": 143.223366505884,
+          "spice": 139.627,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 16.877937815636948,
+        "load.gm_id": 9.7582993826957,
+        "tail.gm_id": 10.303855225563241,
+        "pass.gm_id": 5.016645711455359,
+        "pair.L": 0.6,
+        "load.L": 2.0,
+        "tail.L": 0.7,
+        "pass.L": 0.16999999999999998,
+        "I_tail": 2.408290929400761e-06
+      },
+      "seconds": 168.2
+    },
+    {
+      "name": "gen-05",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 4.29
+        },
+        "psrr_db": {
+          "min": 39.400000000000006
+        },
+        "pm_heavy_deg": {
+          "min": 100.0
+        },
+        "pm_light_deg": {
+          "min": 87.60000000000001
+        },
+        "dropout_err_mv": {
+          "max": 25.3
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 10.09246004351651,
+      "objective_spice": 10.1167,
+      "anchor_objective": 11.9249943655828,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 4.29,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            4.19
+          ],
+          "spice_only": false,
+          "surrogate": 3.112541603734842,
+          "spice": 3.08946,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 39.400000000000006,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            40.900000000000006,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 42.224421651569216,
+          "spice": 42.4795,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 100.0,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            102.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 102.59106338411446,
+          "spice": 102.331,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 87.60000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            89.60000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 90.62026888233987,
+          "spice": 90.5848,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 25.3,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            23.3
+          ],
+          "spice_only": false,
+          "surrogate": 17.736487562678853,
+          "spice": 17.6855,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 16.47019059937887,
+        "load.gm_id": 8.607292386537651,
+        "tail.gm_id": 9.32560843955973,
+        "pass.gm_id": 7.371914448526271,
+        "pair.L": 1.0,
+        "load.L": 0.18,
+        "tail.L": 0.8999999999999999,
+        "pass.L": 0.15,
+        "I_tail": 1.002215635834712e-05
+      },
+      "seconds": 137.4
+    },
+    {
+      "name": "gen-06",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1.54
+        },
+        "psrr_db": {
+          "min": 55.800000000000004
+        },
+        "pm_heavy_deg": {
+          "min": 74.10000000000001
+        },
+        "pm_light_deg": {
+          "min": 87.0
+        },
+        "dropout_err_mv": {
+          "max": 93.7
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 5.335494046978824,
+      "objective_spice": 5.33426,
+      "anchor_objective": 15.478392915150028,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1.54,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            1.44
+          ],
+          "spice_only": false,
+          "surrogate": 1.3195436187871667,
+          "spice": 1.28637,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 55.800000000000004,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            57.300000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 63.24863111921627,
+          "spice": 62.2669,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 74.10000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            76.10000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 81.31177396400864,
+          "spice": 81.7928,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 87.0,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            89.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 90.10383943351897,
+          "spice": 90.0979,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 93.7,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            91.7
+          ],
+          "spice_only": false,
+          "surrogate": 78.21842122585056,
+          "spice": 74.6946,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 18.33502922770743,
+        "load.gm_id": 6.468525727552953,
+        "tail.gm_id": 11.904213787647667,
+        "pass.gm_id": 5.087470281409738,
+        "pair.L": 1.0,
+        "load.L": 0.7,
+        "tail.L": 2.0,
+        "pass.L": 0.16,
+        "I_tail": 5.329082000334655e-06
+      },
+      "seconds": 165.0
+    },
+    {
+      "name": "gen-07",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1.08
+        },
+        "psrr_db": {
+          "min": 38.800000000000004
+        },
+        "pm_heavy_deg": {
+          "min": 37.5
+        },
+        "pm_light_deg": {
+          "min": 85.9
+        },
+        "dropout_err_mv": {
+          "max": 162.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.164621666873783,
+      "objective_spice": 2.15635,
+      "anchor_objective": 16.622301633623596,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1.08,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.9800000000000001
+          ],
+          "spice_only": false,
+          "surrogate": 0.9157229785845322,
+          "spice": 0.906929,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 38.800000000000004,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            40.300000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 57.459830561717304,
+          "spice": 57.8071,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 37.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            39.5,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 39.854733327155046,
+          "spice": 39.536,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 85.9,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            87.9,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 88.7598899763857,
+          "spice": 88.7908,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 162.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            160.0
+          ],
+          "spice_only": false,
+          "surrogate": 19.48078778351828,
+          "spice": 18.4175,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 17.534900817582535,
+        "load.gm_id": 8.432778488308744,
+        "tail.gm_id": 12.594914968002614,
+        "pass.gm_id": 6.805283661148461,
+        "pair.L": 0.6,
+        "load.L": 2.0,
+        "tail.L": 0.6,
+        "pass.L": 0.19,
+        "I_tail": 2.15046120927058e-06
+      },
+      "seconds": 177.3
+    },
+    {
+      "name": "gen-08",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 0.974
+        },
+        "psrr_db": {
+          "min": 69.8
+        },
+        "pm_heavy_deg": {
+          "min": 41.300000000000004
+        },
+        "pm_light_deg": {
+          "min": 85.9
+        },
+        "dropout_err_mv": {
+          "max": 20.200000000000003
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 4.901456741107783,
+      "objective_spice": 4.90409,
+      "anchor_objective": 23.0822440902407,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 0.974,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.874
+          ],
+          "spice_only": false,
+          "surrogate": 0.7326856414397787,
+          "spice": 0.694352,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 69.8,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            71.3,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 79.37304002122634,
+          "spice": 83.9889,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 41.300000000000004,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            43.300000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 45.20976405760202,
+          "spice": 45.0053,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 85.9,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            87.9,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 88.96136942119418,
+          "spice": 88.9659,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 20.200000000000003,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            18.200000000000003
+          ],
+          "spice_only": false,
+          "surrogate": 12.651533122588214,
+          "spice": 12.2195,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 15.464841292210117,
+        "load.gm_id": 11.170140275224274,
+        "tail.gm_id": 10.827427970093884,
+        "pass.gm_id": 7.5305865180714004,
+        "pair.L": 2.0,
+        "load.L": 1.0,
+        "tail.L": 2.0,
+        "pass.L": 0.19999999999999998,
+        "I_tail": 4.893943237621774e-06
+      },
+      "seconds": 137.8
+    },
+    {
+      "name": "gen-09",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 0.973
+        },
+        "psrr_db": {
+          "min": 44.6
+        },
+        "pm_heavy_deg": {
+          "min": 72.0
+        },
+        "pm_light_deg": {
+          "min": 86.80000000000001
+        },
+        "dropout_err_mv": {
+          "max": 68.9
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 8.05651420869582,
+      "objective_spice": 8.04951,
+      "anchor_objective": 26.63697014545318,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 0.973,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            0.873
+          ],
+          "spice_only": false,
+          "surrogate": 0.8581602384435172,
+          "spice": 0.844309,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 44.6,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            46.1,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 65.05573613635725,
+          "spice": 61.7638,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 72.0,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            74.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 79.71294862694526,
+          "spice": 79.637,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 86.80000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            88.80000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.98313028950614,
+          "spice": 89.977,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 68.9,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            66.9
+          ],
+          "spice_only": false,
+          "surrogate": 37.37907061517067,
+          "spice": 36.3474,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 19.615495689603918,
+        "load.gm_id": 8.15677143796427,
+        "tail.gm_id": 9.159217516214317,
+        "pass.gm_id": 5.678788619350409,
+        "pair.L": 2.0,
+        "load.L": 0.8999999999999999,
+        "tail.L": 2.0,
+        "pass.L": 0.16999999999999998,
+        "I_tail": 8.043167117226493e-06
+      },
+      "seconds": 188.5
+    },
+    {
+      "name": "gen-10",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1.24
+        },
+        "psrr_db": {
+          "min": 47.2
+        },
+        "pm_heavy_deg": {
+          "min": 72.3
+        },
+        "pm_light_deg": {
+          "min": 87.10000000000001
+        },
+        "dropout_err_mv": {
+          "max": 167.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 4.903792174811101,
+      "objective_spice": 4.90673,
+      "anchor_objective": 35.328703705830065,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1.24,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            1.14
+          ],
+          "spice_only": false,
+          "surrogate": 1.1384549757216034,
+          "spice": 1.15184,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 47.2,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            48.7,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 55.233911769942914,
+          "spice": 55.1894,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 72.3,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            74.3,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 75.1883690966325,
+          "spice": 75.604,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 87.10000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            89.10000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.97903835269244,
+          "spice": 89.9777,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 167.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            165.0
+          ],
+          "spice_only": false,
+          "surrogate": 136.54670302048498,
+          "spice": 133.571,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 18.189714163588306,
+        "load.gm_id": 8.532575138562866,
+        "tail.gm_id": 12.574802765858012,
+        "pass.gm_id": 5.204874728561306,
+        "pair.L": 0.7999999999999999,
+        "load.L": 0.8999999999999999,
+        "tail.L": 1.0,
+        "pass.L": 0.16999999999999998,
+        "I_tail": 4.882513412851267e-06
+      },
+      "seconds": 162.2
+    },
+    {
+      "name": "gen-11",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1.34
+        },
+        "psrr_db": {
+          "min": 46.900000000000006
+        },
+        "pm_heavy_deg": {
+          "min": 55.7
+        },
+        "pm_light_deg": {
+          "min": 86.7
+        },
+        "dropout_err_mv": {
+          "max": 166.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 2.050863882106335,
+      "objective_spice": 2.04909,
+      "anchor_objective": 49.33500035027754,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1.34,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            1.24
+          ],
+          "spice_only": false,
+          "surrogate": 1.1908248112797004,
+          "spice": 1.22645,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 46.900000000000006,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            48.400000000000006,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 49.82313813783702,
+          "spice": 49.7416,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 55.7,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            57.7,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 58.22857386586865,
+          "spice": 58.6275,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 86.7,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            88.7,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.90093035685496,
+          "spice": 89.9034,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 166.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            164.0
+          ],
+          "spice_only": false,
+          "surrogate": 119.07202472598405,
+          "spice": 118.162,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 19.533340639651566,
+        "load.gm_id": 12.062313700438846,
+        "tail.gm_id": 10.792879256429323,
+        "pass.gm_id": 5.12501577519553,
+        "pair.L": 0.8999999999999999,
+        "load.L": 0.8999999999999999,
+        "tail.L": 2.0,
+        "pass.L": 0.15,
+        "I_tail": 2.04382998164988e-06
+      },
+      "seconds": 167.9
+    }
+  ],
+  "seconds": 3804.9
+}

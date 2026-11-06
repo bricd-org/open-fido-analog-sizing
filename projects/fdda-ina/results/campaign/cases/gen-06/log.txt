@@ -1,0 +1,13 @@
+inverse design: fdda-ina  (fdda_cmfb) -- minimise power_uw
+  gain_db          spec ≥ 69.4         designed to ≥ 69.9
+  gbw_mhz          spec ≥ 2.5          designed to ≥ 2.575
+  pm_deg           spec ≥ 81.8         designed to ≥ 82.8
+  vnoise_nv_rthz   spec ≤ 1030         designed to ≤ 999.1
+  screen: 3000 designs in 0 s -- 1171 realisable, 6 meet every spec with its margin
+  optimise: 12 generations of 60, 780 designs so far in 159 s -- best score 0.8836
+
+round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
+  #0: power_uw 38.14  meets all
+  #1: power_uw 38.99  meets all
+  #2: power_uw 39.28  meets all
+  #3: power_uw 39.84  meets all

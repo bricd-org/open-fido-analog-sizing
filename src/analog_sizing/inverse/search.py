@@ -234,12 +234,13 @@ def screen(problem: Problem, n: int, seed: int, log=print, cache: dict | None = 
     return X, f
 
 
-def optimise(problem: Problem, X0, f0, generations: int, seed: int, log=print):
-    """Stage 2: differential evolution, started from the best designs so far."""
+def optimise(problem: Problem, X0, f0, generations: int, seed: int, log=print, size: int | None = None):
+    """Stage 2: differential evolution, started from the best designs so far
+    (a population of ``size``, default 12 per design variable)."""
     from scipy.optimize import differential_evolution
 
     t = time.time()
-    size = max(5, min(len(X0), 12 * problem.dim))
+    size = max(5, min(len(X0), size or 12 * problem.dim))
     init = X0[np.argsort(f0)[:size]].copy()
     init = np.clip(init, problem.lo, problem.hi)
 

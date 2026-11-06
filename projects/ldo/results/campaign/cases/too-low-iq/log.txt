@@ -1,0 +1,12 @@
+inverse design: ldo  (ldo_pmos) -- minimise iq_ua
+  iq_ua            spec ≤ 1            designed to ≤ 0.97
+  pm_heavy_deg     spec ≥ 45           designed to ≥ 47
+  screen: 3000 designs in 0 s -- 2066 realisable, 0 meet every spec with its margin
+  optimise: 20 generations of 60, 1260 designs so far in 114 s -- best score 1.067e+04
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: iq_ua 2.012  misses iq_ua
+  #1: iq_ua 2.006  misses iq_ua
+  #2: iq_ua 2.013  misses iq_ua
+  #3: iq_ua 2.014  misses iq_ua
+  the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

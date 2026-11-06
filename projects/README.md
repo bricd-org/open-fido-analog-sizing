@@ -265,3 +265,5 @@ campaign:
 | `campaign.generated.count` | cases built from realisable designs, one per quantile of the objective |
 | `campaign.generated.specs` | the metrics each generated case constrains, and which way (`min`: at least) |
 | `campaign.generated.slack` | how many margins each anchor's value is relaxed by — so the anchor itself meets its case |
+| `campaign.population` | differential evolution's population per case (default 12 per design variable) — smaller for a slow surrogate |
+| `inverse.population` | the same, for `asz inverse` |

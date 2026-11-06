@@ -1,0 +1,11 @@
+inverse design: ldo  (ldo_pmos) -- minimise iq_ua
+  load_reg_mv_per_ma spec ≤ 0.3          designed to ≤ 0.2
+  screen: 3000 designs in 0 s -- 2066 realisable, 0 meet every spec with its margin
+  optimise: 20 generations of 60, 1260 designs so far in 155 s -- best score 243.6
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: iq_ua 9.108  misses load_reg_mv_per_ma
+  #1: iq_ua 10.7  misses load_reg_mv_per_ma
+  #2: iq_ua 8.495  misses load_reg_mv_per_ma
+  #3: iq_ua 10.45  misses load_reg_mv_per_ma
+  the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

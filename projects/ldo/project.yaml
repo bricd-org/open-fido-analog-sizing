@@ -104,3 +104,46 @@ inverse:
   candidates: 4
   max_rounds: 3
   seed: 1
+
+# ---------------------------------------------------------------------------
+# Test campaign: many spec sets on the one surrogate (asz campaign)
+# ---------------------------------------------------------------------------
+# The surrogate reaches, over its design space: Iq 2-50 uA, load regulation
+# 0.5-9 mV/mA, PSRR 22-118 dB, loop UGF 42-1440 kHz, PM 10-138 deg (heavy) and
+# 60-91 deg (light), dropout error 0.2-500 mV. The load step is SPICE only.
+campaign:
+  objective: iq_ua
+  screen: 3000
+  generations: 20
+  population: 60
+  candidates: 4
+  max_rounds: 3
+  seed: 7
+  cases:
+    spec-sheet:     {specs: {vout_v: {min: 1.188, max: 1.212}, dropout_err_mv: {max: 12}, load_reg_mv_per_ma: {max: 1},
+                             line_reg_mv_per_v: {max: 10}, psrr_db: {min: 40}, pm_heavy_deg: {min: 45},
+                             pm_light_deg: {min: 45}, iq_ua: {max: 50}, undershoot_mv: {max: 5}, overshoot_mv: {max: 5}},
+                     note: "the project's specs; the load step is SPICE only"}
+    spec-sheet-ugf: {specs: {vout_v: {min: 1.188, max: 1.212}, dropout_err_mv: {max: 12}, load_reg_mv_per_ma: {max: 1},
+                             line_reg_mv_per_v: {max: 10}, psrr_db: {min: 40}, pm_heavy_deg: {min: 45},
+                             pm_light_deg: {min: 45}, iq_ua: {max: 50}, ugf_heavy_khz: {min: 330},
+                             undershoot_mv: {max: 5}, overshoot_mv: {max: 5}},
+                     note: "the same, with a loop bandwidth the search can see standing in for the load step"}
+    tight-load-reg: {specs: {load_reg_mv_per_ma: {max: 0.7}, psrr_db: {min: 40}, pm_heavy_deg: {min: 45},
+                             pm_light_deg: {min: 45}, vout_v: {min: 1.188, max: 1.212}}}
+    high-psrr:      {specs: {psrr_db: {min: 65}, load_reg_mv_per_ma: {max: 1}, pm_heavy_deg: {min: 45},
+                             pm_light_deg: {min: 45}}}
+    fast-loop:      {specs: {ugf_heavy_khz: {min: 600}, pm_heavy_deg: {min: 45}, pm_light_deg: {min: 45}}}
+    robust-pm:      {specs: {pm_heavy_deg: {min: 70}, pm_light_deg: {min: 70}, load_reg_mv_per_ma: {max: 1}}}
+    low-dropout:    {specs: {dropout_err_mv: {max: 5}, line_reg_mv_per_v: {max: 5}, pm_heavy_deg: {min: 45},
+                             pm_light_deg: {min: 45}}}
+    min-area:       {specs: {load_reg_mv_per_ma: {max: 1}, psrr_db: {min: 40}, pm_heavy_deg: {min: 45},
+                             pm_light_deg: {min: 45}, iq_ua: {max: 20}}, objective: area}
+    too-tight-reg:  {specs: {load_reg_mv_per_ma: {max: 0.3}}, expect: infeasible}
+    too-low-iq:     {specs: {iq_ua: {max: 1}, pm_heavy_deg: {min: 45}}, expect: infeasible}
+    too-much-psrr:  {specs: {psrr_db: {min: 130}}, expect: infeasible}
+  generated:
+    count: 12
+    seed: 11
+    specs: {load_reg_mv_per_ma: max, psrr_db: min, pm_heavy_deg: min, pm_light_deg: min, dropout_err_mv: max}
+    slack: 1.5

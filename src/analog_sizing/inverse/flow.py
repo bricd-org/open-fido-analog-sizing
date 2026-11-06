@@ -74,6 +74,8 @@ class InverseFlow:
         self.specs = [self._spec(m, b, spice_only=m not in modelled) for m, b in specs.items()]
         self.searched = [s for s in self.specs if not s.spice_only]
         self.out = Path(out) if out else self.design.results_dir / "inverse"
+        #: differential evolution's population (None: 12 per design variable)
+        self.population = int(self.cfg["population"]) if self.cfg.get("population") else None
 
     def _spec(self, metric: str, bound: dict, spice_only: bool = False) -> Spec:
         tol = (self.forward.get("tolerance") or {}).get(metric)
@@ -132,7 +134,7 @@ class InverseFlow:
                      + ("not modelled -- checked in SPICE only" if sp.spice_only else f"designed to {tgt}"))
         problem = Problem(self.surrogate, self.searched, self.objective)
         X0, f0 = screen(problem, screen_n, seed, self.log, cache=cache)
-        optimise(problem, X0, f0, generations, seed, self.log)
+        optimise(problem, X0, f0, generations, seed, self.log, size=self.population)
         return problem
 
     def check(self, problem: Problem, k: int, rounds: int, generations: int, seed: int, jobs=None) -> dict:
@@ -208,7 +210,7 @@ class InverseFlow:
             X_all, obj, _, valid, _, seen = problem.history.arrays()
             viol = np.sum([s.violation(seen[s.metric]) for s in self.searched], axis=0)   # new margins
             optimise(problem, X_all, problem.fvalue(obj, viol, valid), max(10, generations // 2),
-                     seed + r + 1, self.log)
+                     seed + r + 1, self.log, size=self.population)
         else:                                  # no round passed: the closest SPICE came
             chosen = (ev, self._closest(ev, sp), sp)
         return {"chosen": chosen, "rounds": log_rounds, "checked": checked}

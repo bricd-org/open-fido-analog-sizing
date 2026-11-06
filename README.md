@@ -120,33 +120,39 @@ fitted to SPICE samples.
 6. **Known error becomes design margin — first-time-right in SPICE.** The
    inverse search designs each spec inside by the surrogate's measured error,
    then checks a handful of distinct candidates in SPICE and re-anchors on a
-   miss (output space mapping). On the 5T OTA's
-   [test campaign](projects/5t-ota/results/campaign/report.md) — 33 spec sets,
-   from low power to high speed, low noise, minimum area and an output window —
-   **every one of the 30 achievable sets was met in SPICE in the first round,
-   with 4 SPICE simulations each**.
+   miss (output space mapping). Over three test campaigns — 80 spec sets on the
+   [5T OTA](projects/5t-ota/results/campaign/report.md),
+   [FDDA](projects/fdda-ina/results/campaign/report.md) and
+   [LDO](projects/ldo/results/campaign/report.md), from low power to high speed,
+   low noise, tight regulation, minimum area and output windows — **69 of the 70
+   achievable sets were met in SPICE in the first round, with about 4 SPICE
+   simulations each**. The one miss was a spec the model cannot see (an LDO
+   load-step undershoot); adding a loop bandwidth the search can see met it.
 7. **The surrogate stays accurate where the search drives it.** Optimal designs
    sit on active constraints, the edges of the feasible region where a fitted
-   model is usually weakest. At the 132 designs the campaign sent to SPICE the
-   surrogate's p90 error was *at or below* its error on random points for every
-   metric (gain 0.22 dB, GBW 1.8 %, phase margin 0.51°, noise 2.2 %) — because
-   it is physics, not interpolation.
+   model is usually weakest. At the 132 designs the 5T OTA campaign sent to SPICE
+   the surrogate's p90 error was *at or below* its error on random points for
+   every metric (gain 0.22 dB, GBW 1.8 %, phase margin 0.51°, noise 2.2 %); on the
+   FDDA it stayed inside every tolerance — because it is physics, not
+   interpolation. Where the forward flow had *not* converged (three LDO metrics)
+   the campaign shows it: their error grows at the edges — the calibration's
+   own verdict predicts where the surrogate can be trusted.
 8. **Simulate once, size many times.** The calibration set is paid once per
    topology; every spec set after that costs a surrogate search (~150 designs a
    second for the 5T OTA, ~20 for the 23-transistor FDDA, on one CPU core) and a
-   few SPICE runs. 33
-   spec sets took 132 SPICE simulations in all, against thousands per spec set
-   for SPICE-in-the-loop optimisation, and against the thousands of samples a
-   black-box surrogate needs before its first answer.
-9. **It says when a spec is out of reach — and why.** All three impossible
+   few SPICE runs. 80 spec sets over three circuits took 317 SPICE simulations
+   in all, against thousands per spec set for SPICE-in-the-loop optimisation,
+   and against the thousands of samples a black-box surrogate needs before its
+   first answer.
+9. **It says when a spec is out of reach — and why.** All ten impossible
    campaign cases were flagged by the surrogate before any SPICE run said so.
    On the FDDA the search mapped the whole design space and showed that
    ~320 nV/√Hz is its noise floor at any power (the study's spec: 250): a
    longer input pair would raise its VSG past the tail's headroom at a 0.9 V
    common mode — a design insight, not a failed optimisation.
 10. **Close to optimal.** Each generated campaign case was built from a
-    realisable design, whose power bounds the best answer: the search beat or
-    matched that bound in all 20 cases, confirmed in SPICE.
+    realisable design, whose objective bounds the best answer: the search beat or
+    matched that bound in all 44 generated cases, confirmed in SPICE.
 11. **Transparent at every level.** Every design comes with every transistor's
     gm/ID, current and terminal voltages; every pass with a report of what each
     calibration tier bought; every project with a generated README showing its
@@ -171,7 +177,7 @@ Lengths are restricted to the tables' own.
 | Simulation framework (`asz run`, `asz plot`) | working; `asz run 5t-ota` is the regression anchor |
 | Forward flow (`asz forward`) | converges on three projects — 5T OTA at pass 4 (gain 0.28 dB, GBW 2.5 %, PM 0.76°, current 0.8 %, Vout 2 mV, noise 2.4 % p90 on fresh points), the 23-transistor FDDA at pass 1 (gain 0.28 dB, GBW 1.0 %, PM 0.74°, power 0.4 %, noise 2.0 %); the LDO has 8 of 11 metrics inside tolerance (dropout, line regulation and PSRR not, after 5 passes); see each project's `results/forward/report.md` |
 | Inverse flow (`asz inverse`) | working on all four projects: searches the surrogate, checks the best designs in SPICE, writes the sized schematic — see each project's `results/inverse/report.md` and [the method](src/analog_sizing/inverse/README.md). The FDDA meets every spec but noise (357 against ≤ 250 nV/√Hz; the study's design: 777) and misses PM by 1.1°; its search shows ~320 nV/√Hz is this design space's floor. The LDO meets every modelled spec at 5.4 µA quiescent current; its SPICE-only load-step undershoot misses (6.5 against ≤ 5 mV) |
-| Test campaign (`asz campaign`) | 5T OTA: 33 spec sets on one surrogate — all 30 achievable met in SPICE in the first round (4 SPICE runs each), all 3 impossible flagged; [report](projects/5t-ota/results/campaign/report.md) |
+| Test campaign (`asz campaign`) | 80 spec sets over three circuits, each on its one surrogate: 69 of 70 achievable met in SPICE in the first round (~4 SPICE runs each), all 10 impossible flagged — [5T OTA](projects/5t-ota/results/campaign/report.md) 30/30, [FDDA](projects/fdda-ina/results/campaign/report.md) 20/20, [LDO](projects/ldo/results/campaign/report.md) 19/20 (the miss: a SPICE-only load-step spec) |
 
 ## Quick start
 

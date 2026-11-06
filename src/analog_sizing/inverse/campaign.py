@@ -67,10 +67,15 @@ class Campaign:
                                   .read_text(encoding="utf-8"))
         self.out = self.design.results_dir / "campaign"
         self.objective = str(self.cfg.get("objective", "power_uw"))
+        self.margins = (raw.get("inverse") or {}).get("margin", "tolerance")
 
     # -- the cases -----------------------------------------------------
     def _margin(self, metric: str, value: float) -> float:
-        """The search's margin for a spec on ``metric`` at ``value``, in its unit."""
+        """The search's margin for a spec on ``metric`` at ``value``, in its unit --
+        as the inverse flow sets it: ``inverse.margin``'s own value, else the tolerance."""
+        if isinstance(self.margins, dict) and metric in self.margins:
+            text = str(self.margins[metric]).strip()
+            return float(text.rstrip("% ")) / 100 * abs(value) if text.endswith("%") else float(text)
         tol = (self.forward.get("tolerance") or {}).get(metric)
         if not tol:
             return 0.02 * abs(value) if metric_kind(metric, None) == "rel" else 0.0
@@ -176,6 +181,8 @@ class Campaign:
         t = time.time()
         flow = InverseFlow(self.design.name, log=lines.append, specs=c["specs"], objective=c["objective"],
                            surrogate=self.surrogate, out=case_dir)
+        if self.cfg.get("population"):
+            flow.population = int(self.cfg["population"])
         problem = flow.search(len(cache["valid"]), gens, seed, cache=cache)
         res = flow.check(problem, k, rounds, gens, seed, jobs)
         write_text(case_dir / "log.txt", "\n".join(lines) + "\n")

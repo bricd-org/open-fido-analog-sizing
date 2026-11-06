@@ -177,6 +177,34 @@ GBW 1.8 %, phase margin 0.51°, current 0.84 %, Vout 1.3 mV, noise 2.2 % —
 and the search matched or beat each generated case's anchor design in all 20.
 33 cases, 132 SPICE runs, 24 minutes.
 
+**FDDA, test campaign** ([report](../../../projects/fdda-ina/results/campaign/report.md)) —
+24 spec sets: 8 hand-written (low power, high gain, fast, low noise, robust
+phase margin, a ±10 mV output common-mode window, minimum area, the study's
+specs with noise relaxed to 400 nV/√Hz), 4 impossible (among them the study's
+own specs, whose 250 nV/√Hz noise lies below the space's floor), 12 generated.
+**All 20 achievable met in SPICE in the first round, 4 SPICE designs each; all
+4 impossible flagged**; all 12 anchors matched or beaten. The surrogate's p90
+error at the 96 checked designs stayed inside every tolerance, though a little
+above its figure on random points (gain 0.30 against 0.28 dB, GBW 1.4 against
+1.0 %, phase margin 0.81 against 0.73°, noise 2.3 against 2.0 %).
+
+**LDO, test campaign** ([report](../../../projects/ldo/results/campaign/report.md)) —
+23 spec sets: 8 hand-written, 3 impossible, 12 generated. **19 of 20 achievable
+met in SPICE in the first round; all 3 impossible flagged**; all 12 anchors
+matched or beaten. The miss is the spec sheet as written: its load-step
+undershoot is SPICE-only, and the candidate SPICE put closest undershot by
+6.4 mV against ≤ 5. The same spec sheet with a minimum loop bandwidth added
+(UGF ≥ 330 kHz) — a spec the search *can* see — was met, and at lower current:
+16.97 µA, UGF 447 kHz, undershoot 3.1 mV. A modelled proxy is how a SPICE-only
+spec is steered. Accuracy where the search drives it splits along the forward
+flow's verdict: the eight metrics it converged stay inside their random-point
+error (quiescent current 0.38 %, loop gain 0.17 dB, phase margin 0.42°, load
+regulation 0.035 mV/mA); the three it did not — dropout, line regulation, PSRR —
+are worse at the edges of the space (p90 3.5 mV, 6.0 mV/V, 3.0 dB, one PSRR
+outlier of 20 dB), beyond the margins they were given. The cases passed on spec
+headroom; those three metrics need more forward passes before a tight spec on
+them can be trusted.
+
 **cs-amp** ([report](../../../projects/cs-amp/results/inverse/report.md)) — minimise
 power, three specs: 58.7 µW, gain 44.8 dB, GBW 100.7 MHz. Of the four candidates
 the cheapest (58.4 µW) missed GBW in SPICE — the one-in-ten case a p90 margin

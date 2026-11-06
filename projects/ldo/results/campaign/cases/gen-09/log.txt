@@ -1,0 +1,14 @@
+inverse design: ldo  (ldo_pmos) -- minimise iq_ua
+  load_reg_mv_per_ma spec ≤ 0.973        designed to ≤ 0.873
+  psrr_db          spec ≥ 44.6         designed to ≥ 46.1
+  pm_heavy_deg     spec ≥ 72           designed to ≥ 74
+  pm_light_deg     spec ≥ 86.8         designed to ≥ 88.8
+  dropout_err_mv   spec ≤ 68.9         designed to ≤ 66.9
+  screen: 3000 designs in 0 s -- 2066 realisable, 18 meet every spec with its margin
+  optimise: 20 generations of 60, 1260 designs so far in 142 s -- best score 0.6188
+
+round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
+  #0: iq_ua 8.05  meets all
+  #1: iq_ua 8.074  meets all
+  #2: iq_ua 8.099  meets all
+  #3: iq_ua 8.107  meets all

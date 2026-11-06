@@ -1,0 +1,12 @@
+inverse design: ldo  (ldo_pmos) -- minimise iq_ua
+  ugf_heavy_khz    spec ≥ 600          designed to ≥ 630
+  pm_heavy_deg     spec ≥ 45           designed to ≥ 47
+  pm_light_deg     spec ≥ 45           designed to ≥ 47
+  screen: 3000 designs in 0 s -- 2066 realisable, 82 meet every spec with its margin
+  optimise: 20 generations of 60, 1260 designs so far in 129 s -- best score 1.077
+
+round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
+  #0: iq_ua 14.06  meets all
+  #1: iq_ua 14.29  meets all
+  #2: iq_ua 14.42  meets all
+  #3: iq_ua 14.47  meets all
