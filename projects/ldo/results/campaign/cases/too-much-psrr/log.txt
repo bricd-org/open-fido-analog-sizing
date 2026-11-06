@@ -1,11 +1,11 @@
 inverse design: ldo  (ldo_pmos) -- minimise iq_ua
   psrr_db          spec ≥ 130          designed to ≥ 131.5
-  screen: 3000 designs in 0 s -- 2066 realisable, 0 meet every spec with its margin
-  optimise: 20 generations of 60, 1260 designs so far in 122 s -- best score 2381
+  screen: 3000 designs in 0 s -- 2071 realisable, 0 meet every spec with its margin
+  optimise: 20 generations of 60, 1260 designs so far in 90 s -- best score 1139
 
 round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
-  #0: iq_ua 36.68  misses psrr_db
-  #1: iq_ua 35.99  misses psrr_db
-  #2: iq_ua 39.21  misses psrr_db
-  #3: iq_ua 20.86  misses psrr_db
+  #0: iq_ua 39.33  misses psrr_db
+  #1: iq_ua 48.98  misses psrr_db
+  #2: iq_ua 26.53  misses psrr_db
+  #3: iq_ua 39.19  misses psrr_db
   the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

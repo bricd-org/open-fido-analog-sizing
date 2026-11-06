@@ -135,8 +135,10 @@ fitted to SPICE samples.
    every metric (gain 0.22 dB, GBW 1.8 %, phase margin 0.51°, noise 2.2 %); on the
    FDDA it stayed inside every tolerance — because it is physics, not
    interpolation. Where the forward flow had *not* converged (three LDO metrics)
-   the campaign shows it: their error grows at the edges — the calibration's
-   own verdict predicts where the surrogate can be trusted.
+   the campaign showed it — their error grew at the edges, so the calibration's
+   own verdict predicts where the surrogate can be trusted — and showed the fix
+   working: rebuilt with tolerances that match how their error behaves, their
+   error at the checked designs fell by up to 2.5× (line regulation).
 8. **Simulate once, size many times.** The calibration set is paid once per
    topology; every spec set after that costs a surrogate search (~150 designs a
    second for the 5T OTA, ~20 for the 23-transistor FDDA, on one CPU core) and a

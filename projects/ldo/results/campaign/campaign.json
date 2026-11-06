@@ -21,20 +21,23 @@
       "kind": "rel"
     },
     "dropout_err_mv": {
-      "value": 1.0,
-      "kind": "abs"
+      "value": 5.0,
+      "kind": "mix",
+      "floor": 1.0
     },
     "load_reg_mv_per_ma": {
       "value": 0.1,
       "kind": "abs"
     },
     "line_reg_mv_per_v": {
-      "value": 1.0,
-      "kind": "abs"
+      "value": 5.0,
+      "kind": "mix",
+      "floor": 1.0
     },
     "psrr_db": {
-      "value": 1.0,
-      "kind": "abs"
+      "value": 2.0,
+      "kind": "mix",
+      "floor": 1.0
     },
     "lg_heavy_db": {
       "value": 1.0,
@@ -96,8 +99,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 22.31596802967488,
-      "objective_spice": 22.3513,
+      "objective_surrogate": 12.462881427649329,
+      "objective_spice": 12.459,
       "anchor_objective": null,
       "specs": [
         {
@@ -111,8 +114,8 @@
             1.209
           ],
           "spice_only": false,
-          "surrogate": 1.2003433975506985,
-          "spice": 1.20033,
+          "surrogate": 1.2002991803978171,
+          "spice": 1.20032,
           "met": true
         },
         {
@@ -126,8 +129,8 @@
             10.0
           ],
           "spice_only": false,
-          "surrogate": 1.5239526810808024,
-          "spice": 0.565498,
+          "surrogate": 1.8363731702675246,
+          "spice": 2.08425,
           "met": true
         },
         {
@@ -141,8 +144,8 @@
             0.9
           ],
           "spice_only": false,
-          "surrogate": 0.870701006280572,
-          "spice": 0.877353,
+          "surrogate": 0.8922966486112022,
+          "spice": 0.926007,
           "met": true
         },
         {
@@ -156,8 +159,8 @@
             8.0
           ],
           "spice_only": false,
-          "surrogate": 0.4779723721200724,
-          "spice": 2.0386,
+          "surrogate": 1.0768862001675785,
+          "spice": 1.33241,
           "met": true
         },
         {
@@ -171,8 +174,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 80.7903208083456,
-          "spice": 80.8409,
+          "surrogate": 73.96366504414515,
+          "spice": 74.0014,
           "met": true
         },
         {
@@ -186,8 +189,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 60.92319636108699,
-          "spice": 60.8926,
+          "surrogate": 48.07693096861833,
+          "spice": 48.1184,
           "met": true
         },
         {
@@ -201,8 +204,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 89.56528208640742,
-          "spice": 89.5715,
+          "surrogate": 89.28122883259525,
+          "spice": 89.2751,
           "met": true
         },
         {
@@ -216,8 +219,8 @@
             48.5
           ],
           "spice_only": false,
-          "surrogate": 22.31596802967488,
-          "spice": 22.3513,
+          "surrogate": 12.462881427649329,
+          "spice": 12.459,
           "met": true
         },
         {
@@ -232,7 +235,7 @@
           ],
           "spice_only": true,
           "surrogate": null,
-          "spice": 6.417,
+          "spice": 10.469,
           "met": false
         },
         {
@@ -247,22 +250,22 @@
           ],
           "spice_only": true,
           "surrogate": null,
-          "spice": -0.468,
+          "spice": -0.224,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.266670614392154,
-        "load.gm_id": 13.230237897933643,
-        "tail.gm_id": 12.666487939421696,
-        "pass.gm_id": 10.094292056762004,
+        "pair.gm_id": 17.28753789664951,
+        "load.gm_id": 12.199349113356035,
+        "tail.gm_id": 12.11855558021824,
+        "pass.gm_id": 10.001358477521308,
         "pair.L": 0.5,
-        "load.L": 1.0,
-        "tail.L": 3.0,
+        "load.L": 0.7,
+        "tail.L": 0.39999999999999997,
         "pass.L": 0.3,
-        "I_tail": 2.233335782947894e-05
+        "I_tail": 1.2419516331961174e-05
       },
-      "seconds": 130.1
+      "seconds": 104.1
     },
     {
       "name": "spec-sheet-ugf",
@@ -306,11 +309,11 @@
       },
       "objective": "iq_ua",
       "outcome": "met",
-      "feasible_on_surrogate": true,
+      "feasible_on_surrogate": false,
       "rounds_used": 1,
-      "spice_designs": 1,
-      "objective_surrogate": 16.984047356519028,
-      "objective_spice": 16.9703,
+      "spice_designs": 4,
+      "objective_surrogate": 13.278175552801006,
+      "objective_spice": 13.2463,
       "anchor_objective": null,
       "specs": [
         {
@@ -324,8 +327,8 @@
             1.209
           ],
           "spice_only": false,
-          "surrogate": 1.2005244596482882,
-          "spice": 1.20051,
+          "surrogate": 1.2006192347555236,
+          "spice": 1.2006,
           "met": true
         },
         {
@@ -339,8 +342,8 @@
             10.0
           ],
           "spice_only": false,
-          "surrogate": 5.565205101294043,
-          "spice": 4.98385,
+          "surrogate": 7.8795552019708115,
+          "spice": 8.54121,
           "met": true
         },
         {
@@ -354,8 +357,8 @@
             0.9
           ],
           "spice_only": false,
-          "surrogate": 0.8936547471261269,
-          "spice": 0.85295,
+          "surrogate": 0.9036403254205452,
+          "spice": 0.891921,
           "met": true
         },
         {
@@ -369,8 +372,8 @@
             8.0
           ],
           "spice_only": false,
-          "surrogate": 5.876038538150038,
-          "spice": 7.57654,
+          "surrogate": 7.299264381654584,
+          "spice": 6.97835,
           "met": true
         },
         {
@@ -384,8 +387,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 71.9394684919134,
-          "spice": 72.3674,
+          "surrogate": 75.99645462950478,
+          "spice": 76.1273,
           "met": true
         },
         {
@@ -399,8 +402,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 76.17788198408867,
-          "spice": 76.1238,
+          "surrogate": 72.13741848957261,
+          "spice": 72.2075,
           "met": true
         },
         {
@@ -414,8 +417,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 89.88341173915975,
-          "spice": 89.8829,
+          "surrogate": 89.88069498325196,
+          "spice": 89.8233,
           "met": true
         },
         {
@@ -429,8 +432,8 @@
             48.5
           ],
           "spice_only": false,
-          "surrogate": 16.984047356519028,
-          "spice": 16.9703,
+          "surrogate": 13.278175552801006,
+          "spice": 13.2463,
           "met": true
         },
         {
@@ -444,8 +447,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 439.5791828685168,
-          "spice": 447.318,
+          "surrogate": 368.22142229854467,
+          "spice": 370.704,
           "met": true
         },
         {
@@ -460,7 +463,7 @@
           ],
           "spice_only": true,
           "surrogate": null,
-          "spice": 3.09,
+          "spice": 3.636,
           "met": true
         },
         {
@@ -475,22 +478,22 @@
           ],
           "spice_only": true,
           "surrogate": null,
-          "spice": -0.651,
+          "spice": -0.637,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 16.40353477317771,
-        "load.gm_id": 13.347612759158357,
-        "tail.gm_id": 13.217851922309123,
-        "pass.gm_id": 8.110185286719643,
-        "pair.L": 1.0,
-        "load.L": 1.0,
-        "tail.L": 1.0,
+        "pair.gm_id": 15.628143481336364,
+        "load.gm_id": 13.330027122911446,
+        "tail.gm_id": 8.60959166551083,
+        "pass.gm_id": 7.58310575084824,
+        "pair.L": 0.6,
+        "load.L": 2.0,
+        "tail.L": 2.0,
         "pass.L": 0.19999999999999998,
-        "I_tail": 1.6969542093596533e-05
+        "I_tail": 1.324371307550331e-05
       },
-      "seconds": 104.0
+      "seconds": 106.3
     },
     {
       "name": "tight-load-reg",
@@ -519,8 +522,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 5.950070394025531,
-      "objective_spice": 5.93504,
+      "objective_surrogate": 6.698494871835937,
+      "objective_spice": 6.70386,
       "anchor_objective": null,
       "specs": [
         {
@@ -534,8 +537,8 @@
             0.6
           ],
           "spice_only": false,
-          "surrogate": 0.5926819031924158,
-          "spice": 0.601386,
+          "surrogate": 0.5932937450044339,
+          "spice": 0.616413,
           "met": true
         },
         {
@@ -549,8 +552,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 67.16159482282303,
-          "spice": 66.7795,
+          "surrogate": 56.140269734244015,
+          "spice": 55.5189,
           "met": true
         },
         {
@@ -564,8 +567,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 49.0094312963708,
-          "spice": 48.7186,
+          "surrogate": 48.27218497308914,
+          "spice": 48.1709,
           "met": true
         },
         {
@@ -579,8 +582,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 89.01266556333954,
-          "spice": 88.9765,
+          "surrogate": 88.94682760613556,
+          "spice": 88.8816,
           "met": true
         },
         {
@@ -594,23 +597,23 @@
             1.209
           ],
           "spice_only": false,
-          "surrogate": 1.2013182414350676,
-          "spice": 1.20135,
+          "surrogate": 1.201160556248289,
+          "spice": 1.20119,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 16.358662121693683,
-        "load.gm_id": 12.459994994007968,
-        "tail.gm_id": 11.943190187611147,
-        "pass.gm_id": 8.25199531178609,
+        "pair.gm_id": 14.019934618167326,
+        "load.gm_id": 10.504651047530992,
+        "tail.gm_id": 10.04173788199375,
+        "pass.gm_id": 7.5595030606855405,
         "pair.L": 2.0,
         "load.L": 2.0,
-        "tail.L": 0.7,
-        "pass.L": 0.18,
-        "I_tail": 5.928768990540842e-06
+        "tail.L": 0.6,
+        "pass.L": 0.19999999999999998,
+        "I_tail": 6.676294946272158e-06
       },
-      "seconds": 188.2
+      "seconds": 130.7
     },
     {
       "name": "high-psrr",
@@ -635,8 +638,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 3.175785882444635,
-      "objective_spice": 3.17728,
+      "objective_surrogate": 3.3137151992138327,
+      "objective_spice": 3.29889,
       "anchor_objective": null,
       "specs": [
         {
@@ -650,8 +653,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 91.24941378233784,
-          "spice": 91.2328,
+          "surrogate": 66.6396857979503,
+          "spice": 67.1534,
           "met": true
         },
         {
@@ -665,8 +668,8 @@
             0.9
           ],
           "spice_only": false,
-          "surrogate": 0.810355544949215,
-          "spice": 0.806209,
+          "surrogate": 0.8418617220262588,
+          "spice": 0.813267,
           "met": true
         },
         {
@@ -680,8 +683,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 48.114321876171054,
-          "spice": 48.0971,
+          "surrogate": 48.257878069830184,
+          "spice": 47.9248,
           "met": true
         },
         {
@@ -695,23 +698,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 89.38103297731405,
-          "spice": 89.3714,
+          "surrogate": 89.54201232928003,
+          "spice": 89.5664,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 19.214101416430278,
-        "load.gm_id": 6.503322014059126,
-        "tail.gm_id": 10.050826700977412,
-        "pass.gm_id": 6.139507020336947,
+        "pair.gm_id": 19.798412061376,
+        "load.gm_id": 8.541149409963088,
+        "tail.gm_id": 11.736973901508069,
+        "pass.gm_id": 7.5633081947443745,
         "pair.L": 2.0,
-        "load.L": 0.8999999999999999,
+        "load.L": 0.7,
         "tail.L": 0.7,
-        "pass.L": 0.19999999999999998,
-        "I_tail": 3.157366359271313e-06
+        "pass.L": 0.16,
+        "I_tail": 3.3043489526510295e-06
       },
-      "seconds": 182.9
+      "seconds": 155.3
     },
     {
       "name": "fast-loop",
@@ -733,8 +736,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 14.021663374745348,
-      "objective_spice": 14.0631,
+      "objective_surrogate": 14.33726884487861,
+      "objective_spice": 14.3371,
       "anchor_objective": null,
       "specs": [
         {
@@ -748,8 +751,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 645.1928918367812,
-          "spice": 626.48,
+          "surrogate": 634.3187690299957,
+          "spice": 623.747,
           "met": true
         },
         {
@@ -763,8 +766,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 97.18424656081194,
-          "spice": 97.3724,
+          "surrogate": 104.54425878901283,
+          "spice": 104.393,
           "met": true
         },
         {
@@ -778,23 +781,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 90.1800977861848,
-          "spice": 90.1756,
+          "surrogate": 90.14777050867283,
+          "spice": 90.1284,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.396479770490437,
-        "load.gm_id": 10.811765044882314,
-        "tail.gm_id": 12.65452421415051,
-        "pass.gm_id": 5.62038326608212,
-        "pair.L": 2.0,
-        "load.L": 0.6,
-        "tail.L": 0.6,
-        "pass.L": 0.15,
-        "I_tail": 1.399884215142384e-05
+        "pair.gm_id": 19.91474211696592,
+        "load.gm_id": 6.913081596116042,
+        "tail.gm_id": 8.18503943208308,
+        "pass.gm_id": 5.280395682335861,
+        "pair.L": 0.8999999999999999,
+        "load.L": 2.0,
+        "tail.L": 2.0,
+        "pass.L": 0.16,
+        "I_tail": 1.4323054741338212e-05
       },
-      "seconds": 171.4
+      "seconds": 155.6
     },
     {
       "name": "robust-pm",
@@ -816,8 +819,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 6.076332627497363,
-      "objective_spice": 6.07653,
+      "objective_surrogate": 5.38534476948268,
+      "objective_spice": 5.38474,
       "anchor_objective": null,
       "specs": [
         {
@@ -831,8 +834,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 76.3172452986954,
-          "spice": 76.2892,
+          "surrogate": 72.29925192814332,
+          "spice": 72.075,
           "met": true
         },
         {
@@ -846,8 +849,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 89.98636635116702,
-          "spice": 89.9816,
+          "surrogate": 89.91431005717807,
+          "spice": 89.9769,
           "met": true
         },
         {
@@ -861,23 +864,23 @@
             0.9
           ],
           "spice_only": false,
-          "surrogate": 0.8811958780488016,
-          "spice": 0.904034,
+          "surrogate": 0.8590683106031877,
+          "spice": 0.854106,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.50004798915209,
-        "load.gm_id": 11.779994309026375,
-        "tail.gm_id": 9.418427021629382,
-        "pass.gm_id": 5.281339394520128,
+        "pair.gm_id": 19.004006992994253,
+        "load.gm_id": 11.656150014995841,
+        "tail.gm_id": 8.283551903800218,
+        "pass.gm_id": 5.44613971584526,
         "pair.L": 2.0,
-        "load.L": 0.7999999999999999,
-        "tail.L": 0.8999999999999999,
-        "pass.L": 0.16,
-        "I_tail": 6.049165072209702e-06
+        "load.L": 1.0,
+        "tail.L": 3.0,
+        "pass.L": 0.15,
+        "I_tail": 5.379211430671874e-06
       },
-      "seconds": 185.2
+      "seconds": 136.5
     },
     {
       "name": "low-dropout",
@@ -902,8 +905,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 3.56828452633547,
-      "objective_spice": 3.57739,
+      "objective_surrogate": 3.3826499302185407,
+      "objective_spice": 3.37622,
       "anchor_objective": null,
       "specs": [
         {
@@ -917,8 +920,8 @@
             3.0
           ],
           "spice_only": false,
-          "surrogate": 1.7320421399673245,
-          "spice": 0.960127,
+          "surrogate": 1.8113771222243447,
+          "spice": 1.76098,
           "met": true
         },
         {
@@ -932,8 +935,8 @@
             3.0
           ],
           "spice_only": false,
-          "surrogate": 2.7330470721130604,
-          "spice": 2.4209,
+          "surrogate": -0.09745163101204923,
+          "spice": 0.441129,
           "met": true
         },
         {
@@ -947,8 +950,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 50.56368144283607,
-          "spice": 50.79,
+          "surrogate": 47.45024979665978,
+          "spice": 47.5399,
           "met": true
         },
         {
@@ -962,23 +965,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 90.09042891167363,
-          "spice": 90.0761,
+          "surrogate": 89.93681791333994,
+          "spice": 89.8686,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.05047528055465,
-        "load.gm_id": 9.614163115301084,
-        "tail.gm_id": 11.142659045491335,
-        "pass.gm_id": 9.299576596269066,
-        "pair.L": 0.8999999999999999,
-        "load.L": 0.3,
-        "tail.L": 0.5,
-        "pass.L": 0.16,
-        "I_tail": 3.5436283491204198e-06
+        "pair.gm_id": 15.712195604832647,
+        "load.gm_id": 9.452050345269615,
+        "tail.gm_id": 9.87679045305877,
+        "pass.gm_id": 8.561200466070332,
+        "pair.L": 0.7999999999999999,
+        "load.L": 0.39999999999999997,
+        "tail.L": 2.0,
+        "pass.L": 0.16999999999999998,
+        "I_tail": 3.3706801437946726e-06
       },
-      "seconds": 120.5
+      "seconds": 94.8
     },
     {
       "name": "min-area",
@@ -1006,8 +1009,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 75.5862888293015,
-      "objective_spice": 75.5862888293015,
+      "objective_surrogate": 77.0138289145204,
+      "objective_spice": 77.0138289145204,
       "anchor_objective": null,
       "specs": [
         {
@@ -1021,8 +1024,8 @@
             0.9
           ],
           "spice_only": false,
-          "surrogate": 0.8863900485700738,
-          "spice": 0.906588,
+          "surrogate": 0.8381735919173634,
+          "spice": 0.871387,
           "met": true
         },
         {
@@ -1036,8 +1039,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 62.452472395771814,
-          "spice": 63.1111,
+          "surrogate": 55.746336375741464,
+          "spice": 55.7909,
           "met": true
         },
         {
@@ -1051,8 +1054,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 59.58180319023651,
-          "spice": 59.6321,
+          "surrogate": 55.689614876029246,
+          "spice": 55.5389,
           "met": true
         },
         {
@@ -1066,8 +1069,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 89.8965721372872,
-          "spice": 89.8897,
+          "surrogate": 89.79429700179207,
+          "spice": 89.7837,
           "met": true
         },
         {
@@ -1081,23 +1084,23 @@
             19.4
           ],
           "spice_only": false,
-          "surrogate": 3.9077048734108435,
-          "spice": 3.90147,
+          "surrogate": 2.991736411946959,
+          "spice": 3.00565,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 13.986907650075981,
-        "load.gm_id": 8.421294924215744,
-        "tail.gm_id": 13.211756301368666,
-        "pass.gm_id": 5.027021021823302,
+        "pair.gm_id": 15.913590791282093,
+        "load.gm_id": 9.323677315873681,
+        "tail.gm_id": 10.046982894098932,
+        "pass.gm_id": 5.0643159798033865,
         "pair.L": 2.0,
-        "load.L": 1.0,
-        "tail.L": 0.5,
+        "load.L": 0.8999999999999999,
+        "tail.L": 0.8999999999999999,
         "pass.L": 0.15,
-        "I_tail": 3.890302030858315e-06
+        "I_tail": 2.981193154603723e-06
       },
-      "seconds": 147.7
+      "seconds": 121.7
     },
     {
       "name": "too-tight-reg",
@@ -1113,8 +1116,8 @@
       "feasible_on_surrogate": false,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 9.11827937298051,
-      "objective_spice": 9.10762,
+      "objective_surrogate": 4.091239065458068,
+      "objective_spice": 4.09472,
       "anchor_objective": null,
       "specs": [
         {
@@ -1128,23 +1131,23 @@
             0.19999999999999998
           ],
           "spice_only": false,
-          "surrogate": 0.44290209490047694,
-          "spice": 0.458313,
+          "surrogate": 0.4342666641043995,
+          "spice": 0.457475,
           "met": false
         }
       ],
       "design_point": {
-        "pair.gm_id": 13.90651811061312,
-        "load.gm_id": 11.132656088867968,
-        "tail.gm_id": 9.936313348673188,
-        "pass.gm_id": 13.94097631233771,
+        "pair.gm_id": 16.012912454593064,
+        "load.gm_id": 13.462959585275009,
+        "tail.gm_id": 12.112224686851457,
+        "pass.gm_id": 13.90482852817131,
         "pair.L": 2.0,
         "load.L": 2.0,
-        "tail.L": 0.5,
-        "pass.L": 0.5,
-        "I_tail": 9.073728185483884e-06
+        "tail.L": 2.0,
+        "pass.L": 0.39999999999999997,
+        "I_tail": 4.084913882618463e-06
       },
-      "seconds": 192.3
+      "seconds": 154.3
     },
     {
       "name": "too-low-iq",
@@ -1163,8 +1166,8 @@
       "feasible_on_surrogate": false,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 2.0071027407990725,
-      "objective_spice": 2.00649,
+      "objective_surrogate": 2.005880808528276,
+      "objective_spice": 2.00223,
       "anchor_objective": null,
       "specs": [
         {
@@ -1178,8 +1181,8 @@
             0.97
           ],
           "spice_only": false,
-          "surrogate": 2.0071027407990725,
-          "spice": 2.00649,
+          "surrogate": 2.005880808528276,
+          "spice": 2.00223,
           "met": false
         },
         {
@@ -1193,23 +1196,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 51.38472054152633,
-          "spice": 51.4609,
+          "surrogate": 51.99923576701688,
+          "spice": 52.0123,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 19.451651396591615,
-        "load.gm_id": 9.517778685816142,
-        "tail.gm_id": 11.474798555757502,
-        "pass.gm_id": 5.677213334089114,
-        "pair.L": 0.6,
-        "load.L": 0.7,
-        "tail.L": 2.0,
-        "pass.L": 0.16999999999999998,
-        "I_tail": 2.000559712618812e-06
+        "pair.gm_id": 17.210080293603852,
+        "load.gm_id": 13.93850074191594,
+        "tail.gm_id": 10.76040562045323,
+        "pass.gm_id": 5.110047994920516,
+        "pair.L": 2.0,
+        "load.L": 0.5,
+        "tail.L": 3.0,
+        "pass.L": 0.18,
+        "I_tail": 2.002525152715102e-06
       },
-      "seconds": 154.5
+      "seconds": 114.7
     },
     {
       "name": "too-much-psrr",
@@ -1225,8 +1228,8 @@
       "feasible_on_surrogate": false,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 39.16015010935194,
-      "objective_spice": 39.2071,
+      "objective_surrogate": 39.228575633378824,
+      "objective_spice": 39.3328,
       "anchor_objective": null,
       "specs": [
         {
@@ -1240,23 +1243,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 99.03213254303203,
-          "spice": 95.5195,
+          "surrogate": 108.78589461161938,
+          "spice": 112.383,
           "met": false
         }
       ],
       "design_point": {
-        "pair.gm_id": 15.713955291925984,
-        "load.gm_id": 11.217830272470119,
-        "tail.gm_id": 9.195584479978264,
-        "pass.gm_id": 9.531822442426282,
-        "pair.L": 0.7,
+        "pair.gm_id": 17.89005690637152,
+        "load.gm_id": 11.170140275224274,
+        "tail.gm_id": 10.827427970093884,
+        "pass.gm_id": 6.974746838826236,
+        "pair.L": 1.0,
         "load.L": 1.0,
-        "tail.L": 0.8999999999999999,
-        "pass.L": 0.39999999999999997,
-        "I_tail": 3.907092878420002e-05
+        "tail.L": 2.0,
+        "pass.L": 0.19999999999999998,
+        "I_tail": 3.9265972116079756e-05
       },
-      "seconds": 159.0
+      "seconds": 115.1
     },
     {
       "name": "gen-00",
@@ -1264,19 +1267,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 2.33
+          "max": 2.35
         },
         "psrr_db": {
-          "min": 47.7
+          "min": 47.6
         },
         "pm_heavy_deg": {
-          "min": 15.5
+          "min": 15.700000000000001
         },
         "pm_light_deg": {
-          "min": 85.2
+          "min": 85.30000000000001
         },
         "dropout_err_mv": {
-          "max": 126.0
+          "max": 127.0
         }
       },
       "objective": "iq_ua",
@@ -1284,98 +1287,98 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 2.0127162716992886,
-      "objective_spice": 2.0045,
-      "anchor_objective": 2.2468140029525303,
+      "objective_surrogate": 2.0103562078077872,
+      "objective_spice": 2.0049,
+      "anchor_objective": 2.2434236236898983,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 2.33,
+          "max": 2.35,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            2.23
+            2.25
           ],
           "spice_only": false,
-          "surrogate": 0.9993470715825792,
-          "spice": 1.01339,
+          "surrogate": 1.219560797993667,
+          "spice": 1.24703,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 47.7,
+          "min": 47.6,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            49.2,
+            49.1,
             null
           ],
           "spice_only": false,
-          "surrogate": 60.34167895654222,
-          "spice": 60.1443,
+          "surrogate": 52.99401579482818,
+          "spice": 52.8422,
           "met": true
         },
         {
           "metric": "pm_heavy_deg",
-          "min": 15.5,
+          "min": 15.700000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            17.5,
+            17.700000000000003,
             null
           ],
           "spice_only": false,
-          "surrogate": 37.22282959543171,
-          "spice": 37.0345,
+          "surrogate": 45.83462132501735,
+          "spice": 45.7888,
           "met": true
         },
         {
           "metric": "pm_light_deg",
-          "min": 85.2,
+          "min": 85.30000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            87.2,
+            87.30000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 88.8918116229174,
-          "spice": 88.9271,
+          "surrogate": 89.74063102603303,
+          "spice": 89.7126,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 126.0,
+          "max": 127.0,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            124.0
+            125.0
           ],
           "spice_only": false,
-          "surrogate": 40.99500974323239,
-          "spice": 40.5165,
+          "surrogate": 38.56942588359691,
+          "spice": 39.1224,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.028015968001363,
-        "load.gm_id": 11.963194617101598,
-        "tail.gm_id": 12.170294202713098,
-        "pass.gm_id": 7.542865706742475,
+        "pair.gm_id": 17.805791656321677,
+        "load.gm_id": 10.441682946919963,
+        "tail.gm_id": 10.675816606932536,
+        "pass.gm_id": 6.697101686572577,
         "pair.L": 0.7999999999999999,
-        "load.L": 1.0,
-        "tail.L": 0.6,
-        "pass.L": 0.19,
-        "I_tail": 2.0001702103975677e-06
+        "load.L": 0.6,
+        "tail.L": 3.0,
+        "pass.L": 0.16,
+        "I_tail": 2.0050728502269693e-06
       },
-      "seconds": 145.4
+      "seconds": 113.0
     },
     {
       "name": "gen-01",
@@ -1383,10 +1386,10 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 1.47
+          "max": 1.46
         },
         "psrr_db": {
-          "min": 55.1
+          "min": 55.5
         },
         "pm_heavy_deg": {
           "min": 28.400000000000002
@@ -1395,7 +1398,7 @@
           "min": 86.10000000000001
         },
         "dropout_err_mv": {
-          "max": 33.0
+          "max": 34.1
         }
       },
       "objective": "iq_ua",
@@ -1403,38 +1406,38 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 2.0236506929789706,
-      "objective_spice": 2.02565,
-      "anchor_objective": 3.639830409907953,
+      "objective_surrogate": 2.0038471739507377,
+      "objective_spice": 2.00339,
+      "anchor_objective": 3.6331937183550203,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 1.47,
+          "max": 1.46,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            1.3699999999999999
+            1.3599999999999999
           ],
           "spice_only": false,
-          "surrogate": 0.7388076408197941,
-          "spice": 0.749829,
+          "surrogate": 0.6694601975902791,
+          "spice": 0.690696,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 55.1,
+          "min": 55.5,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            56.6,
+            57.0,
             null
           ],
           "spice_only": false,
-          "surrogate": 62.93390302032456,
-          "spice": 60.8469,
+          "surrogate": 80.07532132890344,
+          "spice": 82.5565,
           "met": true
         },
         {
@@ -1448,8 +1451,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 36.64462471185797,
-          "spice": 36.4897,
+          "surrogate": 39.3325535171944,
+          "spice": 39.1104,
           "met": true
         },
         {
@@ -1463,38 +1466,38 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 88.24923442476359,
-          "spice": 88.2886,
+          "surrogate": 88.59536007666058,
+          "spice": 88.5158,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 33.0,
+          "max": 34.1,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            31.0
+            32.1
           ],
           "spice_only": false,
-          "surrogate": 13.806006804699141,
-          "spice": 11.259,
+          "surrogate": 13.15897039405467,
+          "spice": 12.4175,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 16.304973192657084,
-        "load.gm_id": 7.9083339704391875,
-        "tail.gm_id": 12.7059971023432,
-        "pass.gm_id": 6.373703492797521,
+        "pair.gm_id": 18.08003085209347,
+        "load.gm_id": 10.5881851087797,
+        "tail.gm_id": 12.720319149973925,
+        "pass.gm_id": 6.427843450574088,
         "pair.L": 2.0,
         "load.L": 2.0,
-        "tail.L": 2.0,
-        "pass.L": 0.19,
-        "I_tail": 2.0185446756489837e-06
+        "tail.L": 3.0,
+        "pass.L": 0.16999999999999998,
+        "I_tail": 2.000589712973779e-06
       },
-      "seconds": 153.4
+      "seconds": 112.6
     },
     {
       "name": "gen-02",
@@ -1502,19 +1505,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 0.974
+          "max": 1.16
         },
         "psrr_db": {
-          "min": 37.9
+          "min": 49.1
         },
         "pm_heavy_deg": {
-          "min": 37.9
+          "min": 21.1
         },
         "pm_light_deg": {
-          "min": 85.10000000000001
+          "min": 83.9
         },
         "dropout_err_mv": {
-          "max": 312.0
+          "max": 131.0
         }
       },
       "objective": "iq_ua",
@@ -1522,98 +1525,98 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 2.1001725069741584,
-      "objective_spice": 2.09508,
-      "anchor_objective": 6.075045663700041,
+      "objective_surrogate": 2.007562621739384,
+      "objective_spice": 2.01738,
+      "anchor_objective": 6.067380937961258,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 0.974,
+          "max": 1.16,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            0.874
+            1.0599999999999998
           ],
           "spice_only": false,
-          "surrogate": 0.6863666852307659,
-          "spice": 0.69661,
+          "surrogate": 0.9116771633385086,
+          "spice": 0.939818,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 37.9,
+          "min": 49.1,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            39.4,
+            50.6,
             null
           ],
           "spice_only": false,
-          "surrogate": 54.121337508018115,
-          "spice": 53.5058,
+          "surrogate": 71.80461915931751,
+          "spice": 71.0038,
           "met": true
         },
         {
           "metric": "pm_heavy_deg",
-          "min": 37.9,
+          "min": 21.1,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            39.9,
+            23.1,
             null
           ],
           "spice_only": false,
-          "surrogate": 41.5081769784286,
-          "spice": 41.209,
+          "surrogate": 27.552659386644176,
+          "spice": 27.5109,
           "met": true
         },
         {
           "metric": "pm_light_deg",
-          "min": 85.10000000000001,
+          "min": 83.9,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            87.10000000000001,
+            85.9,
             null
           ],
           "spice_only": false,
-          "surrogate": 88.70383638176193,
-          "spice": 88.6604,
+          "surrogate": 87.72492646591557,
+          "spice": 87.629,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 312.0,
+          "max": 131.0,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            310.0
+            129.0
           ],
           "spice_only": false,
-          "surrogate": 9.433420264410847,
-          "spice": 6.85949,
+          "surrogate": 32.14245701632268,
+          "spice": 31.9085,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.239235681055746,
-        "load.gm_id": 6.916194058135599,
-        "tail.gm_id": 12.84390112349193,
-        "pass.gm_id": 5.967306447388703,
-        "pair.L": 2.0,
-        "load.L": 2.0,
-        "tail.L": 0.7,
+        "pair.gm_id": 16.14632509541473,
+        "load.gm_id": 13.090334790941995,
+        "tail.gm_id": 13.886059711352669,
+        "pass.gm_id": 10.107982611294283,
+        "pair.L": 0.6,
+        "load.L": 0.8999999999999999,
+        "tail.L": 2.0,
         "pass.L": 0.18,
-        "I_tail": 2.0886371820799495e-06
+        "I_tail": 2.0042399933472877e-06
       },
-      "seconds": 197.1
+      "seconds": 115.5
     },
     {
       "name": "gen-03",
@@ -1621,19 +1624,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 1.1
+          "max": 1.6600000000000001
         },
         "psrr_db": {
-          "min": 41.6
+          "min": 54.2
         },
         "pm_heavy_deg": {
-          "min": 37.1
+          "min": 29.3
         },
         "pm_light_deg": {
-          "min": 85.80000000000001
+          "min": 86.0
         },
         "dropout_err_mv": {
-          "max": 64.2
+          "max": 13.5
         }
       },
       "objective": "iq_ua",
@@ -1641,98 +1644,98 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 2.0292101059790846,
-      "objective_spice": 2.03139,
-      "anchor_objective": 7.179818077062687,
+      "objective_surrogate": 2.348212392040776,
+      "objective_spice": 2.34844,
+      "anchor_objective": 7.188790620082131,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 1.1,
+          "max": 1.6600000000000001,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            1.0
+            1.56
           ],
           "spice_only": false,
-          "surrogate": 0.9889220206582339,
-          "spice": 0.952592,
+          "surrogate": 1.175782344063719,
+          "spice": 1.16618,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 41.6,
+          "min": 54.2,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            43.1,
+            55.7,
             null
           ],
           "spice_only": false,
-          "surrogate": 55.248636572281015,
-          "spice": 55.0311,
+          "surrogate": 61.49160782732149,
+          "spice": 61.3572,
           "met": true
         },
         {
           "metric": "pm_heavy_deg",
-          "min": 37.1,
+          "min": 29.3,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            39.1,
+            31.3,
             null
           ],
           "spice_only": false,
-          "surrogate": 42.198463993524435,
-          "spice": 41.926,
+          "surrogate": 32.10056862873512,
+          "spice": 32.1633,
           "met": true
         },
         {
           "metric": "pm_light_deg",
-          "min": 85.80000000000001,
+          "min": 86.0,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            87.80000000000001,
+            88.0,
             null
           ],
           "spice_only": false,
-          "surrogate": 89.39262094236128,
-          "spice": 89.4183,
+          "surrogate": 88.8353527606856,
+          "spice": 88.7892,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 64.2,
+          "max": 13.5,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            62.2
+            11.5
           ],
           "spice_only": false,
-          "surrogate": 37.8726184184831,
-          "spice": 37.4125,
+          "surrogate": 0.41894713228263214,
+          "spice": 0.841015,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 14.985304471945842,
-        "load.gm_id": 12.5284973046228,
-        "tail.gm_id": 13.068551938297526,
-        "pass.gm_id": 6.079729434464804,
-        "pair.L": 2.0,
-        "load.L": 1.0,
-        "tail.L": 3.0,
-        "pass.L": 0.15,
-        "I_tail": 2.026025252717185e-06
+        "pair.gm_id": 18.99405735757724,
+        "load.gm_id": 13.559657217600584,
+        "tail.gm_id": 9.553433683190338,
+        "pass.gm_id": 10.434623964143828,
+        "pair.L": 0.8999999999999999,
+        "load.L": 0.5,
+        "tail.L": 2.0,
+        "pass.L": 0.19,
+        "I_tail": 2.3422001600913846e-06
       },
-      "seconds": 144.9
+      "seconds": 114.5
     },
     {
       "name": "gen-04",
@@ -1740,19 +1743,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 1.1300000000000001
+          "max": 2.29
         },
         "psrr_db": {
-          "min": 38.5
+          "min": 31.0
         },
         "pm_heavy_deg": {
-          "min": 53.5
+          "min": 67.10000000000001
         },
         "pm_light_deg": {
           "min": 86.80000000000001
         },
         "dropout_err_mv": {
-          "max": 155.0
+          "max": 275.0
         }
       },
       "objective": "iq_ua",
@@ -1760,53 +1763,53 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 2.428409458300965,
-      "objective_spice": 2.43758,
-      "anchor_objective": 9.43879447595328,
+      "objective_surrogate": 2.4287658162736574,
+      "objective_spice": 2.43743,
+      "anchor_objective": 9.502843779294633,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 1.1300000000000001,
+          "max": 2.29,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            1.03
+            2.19
           ],
           "spice_only": false,
-          "surrogate": 1.0216072747324831,
-          "spice": 1.05381,
+          "surrogate": 2.1575856288633077,
+          "spice": 2.14804,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 38.5,
+          "min": 31.0,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            40.0,
+            32.5,
             null
           ],
           "spice_only": false,
-          "surrogate": 53.6558335424646,
-          "spice": 53.5145,
+          "surrogate": 43.40652154853032,
+          "spice": 43.4239,
           "met": true
         },
         {
           "metric": "pm_heavy_deg",
-          "min": 53.5,
+          "min": 67.10000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            55.5,
+            69.10000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 56.20664110311609,
-          "spice": 56.3869,
+          "surrogate": 71.0864959218592,
+          "spice": 71.2605,
           "met": true
         },
         {
@@ -1820,38 +1823,38 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 89.5717284586697,
-          "spice": 89.5848,
+          "surrogate": 90.01691797859264,
+          "spice": 90.0057,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 155.0,
+          "max": 275.0,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            153.0
+            273.0
           ],
           "spice_only": false,
-          "surrogate": 143.223366505884,
-          "spice": 139.627,
+          "surrogate": 189.63916780575653,
+          "spice": 189.044,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 16.877937815636948,
-        "load.gm_id": 9.7582993826957,
-        "tail.gm_id": 10.303855225563241,
-        "pass.gm_id": 5.016645711455359,
+        "pair.gm_id": 19.356269626520966,
+        "load.gm_id": 11.951779564095329,
+        "tail.gm_id": 13.379066593504824,
+        "pass.gm_id": 5.317444517350474,
         "pair.L": 0.6,
-        "load.L": 2.0,
-        "tail.L": 0.7,
-        "pass.L": 0.16999999999999998,
-        "I_tail": 2.408290929400761e-06
+        "load.L": 0.3,
+        "tail.L": 0.5,
+        "pass.L": 0.19,
+        "I_tail": 2.417904902674113e-06
       },
-      "seconds": 168.2
+      "seconds": 98.2
     },
     {
       "name": "gen-05",
@@ -1859,19 +1862,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 4.29
+          "max": 1.04
         },
         "psrr_db": {
-          "min": 39.400000000000006
+          "min": 30.200000000000003
         },
         "pm_heavy_deg": {
-          "min": 100.0
+          "min": 55.1
         },
         "pm_light_deg": {
-          "min": 87.60000000000001
+          "min": 86.60000000000001
         },
         "dropout_err_mv": {
-          "max": 25.3
+          "max": 161.0
         }
       },
       "objective": "iq_ua",
@@ -1879,98 +1882,98 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 10.09246004351651,
-      "objective_spice": 10.1167,
-      "anchor_objective": 11.9249943655828,
+      "objective_surrogate": 3.2113698226131464,
+      "objective_spice": 3.20256,
+      "anchor_objective": 11.972736799992498,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 4.29,
+          "max": 1.04,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            4.19
+            0.9400000000000001
           ],
           "spice_only": false,
-          "surrogate": 3.112541603734842,
-          "spice": 3.08946,
+          "surrogate": 0.8467993296361604,
+          "spice": 0.82331,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 39.400000000000006,
+          "min": 30.200000000000003,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            40.900000000000006,
+            31.700000000000003,
             null
           ],
           "spice_only": false,
-          "surrogate": 42.224421651569216,
-          "spice": 42.4795,
+          "surrogate": 61.716810270661185,
+          "spice": 61.9065,
           "met": true
         },
         {
           "metric": "pm_heavy_deg",
-          "min": 100.0,
+          "min": 55.1,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            102.0,
+            57.1,
             null
           ],
           "spice_only": false,
-          "surrogate": 102.59106338411446,
-          "spice": 102.331,
+          "surrogate": 59.0883503862063,
+          "spice": 58.6637,
           "met": true
         },
         {
           "metric": "pm_light_deg",
-          "min": 87.60000000000001,
+          "min": 86.60000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            89.60000000000001,
+            88.60000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 90.62026888233987,
-          "spice": 90.5848,
+          "surrogate": 89.75070972721305,
+          "spice": 89.7576,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 25.3,
+          "max": 161.0,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            23.3
+            159.0
           ],
           "spice_only": false,
-          "surrogate": 17.736487562678853,
-          "spice": 17.6855,
+          "surrogate": 92.74034287556643,
+          "spice": 90.7302,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 16.47019059937887,
-        "load.gm_id": 8.607292386537651,
-        "tail.gm_id": 9.32560843955973,
-        "pass.gm_id": 7.371914448526271,
-        "pair.L": 1.0,
-        "load.L": 0.18,
-        "tail.L": 0.8999999999999999,
-        "pass.L": 0.15,
-        "I_tail": 1.002215635834712e-05
+        "pair.gm_id": 19.899318954037625,
+        "load.gm_id": 8.077862639995715,
+        "tail.gm_id": 11.914582673997085,
+        "pass.gm_id": 5.416461785852693,
+        "pair.L": 2.0,
+        "load.L": 1.0,
+        "tail.L": 0.7,
+        "pass.L": 0.16,
+        "I_tail": 3.2018148627424853e-06
       },
-      "seconds": 137.4
+      "seconds": 143.4
     },
     {
       "name": "gen-06",
@@ -1978,19 +1981,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 1.54
+          "max": 1.53
         },
         "psrr_db": {
-          "min": 55.800000000000004
+          "min": 55.6
         },
         "pm_heavy_deg": {
           "min": 74.10000000000001
         },
         "pm_light_deg": {
-          "min": 87.0
+          "min": 86.9
         },
         "dropout_err_mv": {
-          "max": 93.7
+          "max": 93.60000000000001
         }
       },
       "objective": "iq_ua",
@@ -1998,38 +2001,38 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 5.335494046978824,
-      "objective_spice": 5.33426,
-      "anchor_objective": 15.478392915150028,
+      "objective_surrogate": 5.438160189344193,
+      "objective_spice": 5.45815,
+      "anchor_objective": 15.483568616582552,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 1.54,
+          "max": 1.53,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            1.44
+            1.43
           ],
           "spice_only": false,
-          "surrogate": 1.3195436187871667,
-          "spice": 1.28637,
+          "surrogate": 1.0926337307970937,
+          "spice": 1.11367,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 55.800000000000004,
+          "min": 55.6,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            57.300000000000004,
+            57.1,
             null
           ],
           "spice_only": false,
-          "surrogate": 63.24863111921627,
-          "spice": 62.2669,
+          "surrogate": 63.74015446452914,
+          "spice": 63.6178,
           "met": true
         },
         {
@@ -2043,53 +2046,53 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 81.31177396400864,
-          "spice": 81.7928,
+          "surrogate": 76.43129917821767,
+          "spice": 76.6588,
           "met": true
         },
         {
           "metric": "pm_light_deg",
-          "min": 87.0,
+          "min": 86.9,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            89.0,
+            88.9,
             null
           ],
           "spice_only": false,
-          "surrogate": 90.10383943351897,
-          "spice": 90.0979,
+          "surrogate": 90.0080739045341,
+          "spice": 90.022,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 93.7,
+          "max": 93.60000000000001,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            91.7
+            91.60000000000001
           ],
           "spice_only": false,
-          "surrogate": 78.21842122585056,
-          "spice": 74.6946,
+          "surrogate": 25.908766822547058,
+          "spice": 24.8233,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.33502922770743,
-        "load.gm_id": 6.468525727552953,
-        "tail.gm_id": 11.904213787647667,
-        "pass.gm_id": 5.087470281409738,
-        "pair.L": 1.0,
-        "load.L": 0.7,
-        "tail.L": 2.0,
+        "pair.gm_id": 19.961765009104706,
+        "load.gm_id": 9.244488876934167,
+        "tail.gm_id": 13.969648055919613,
+        "pass.gm_id": 5.874869170030042,
+        "pair.L": 0.7,
+        "load.L": 0.8999999999999999,
+        "tail.L": 0.39999999999999997,
         "pass.L": 0.16,
-        "I_tail": 5.329082000334655e-06
+        "I_tail": 5.4211625525799215e-06
       },
-      "seconds": 165.0
+      "seconds": 127.8
     },
     {
       "name": "gen-07",
@@ -2097,19 +2100,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 1.08
+          "max": 1.41
         },
         "psrr_db": {
-          "min": 38.800000000000004
+          "min": 47.900000000000006
         },
         "pm_heavy_deg": {
-          "min": 37.5
+          "min": 53.300000000000004
         },
         "pm_light_deg": {
-          "min": 85.9
+          "min": 86.60000000000001
         },
         "dropout_err_mv": {
-          "max": 162.0
+          "max": 115.0
         }
       },
       "objective": "iq_ua",
@@ -2117,98 +2120,98 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 2.164621666873783,
-      "objective_spice": 2.15635,
-      "anchor_objective": 16.622301633623596,
+      "objective_surrogate": 2.146263996624183,
+      "objective_spice": 2.14331,
+      "anchor_objective": 16.611621091555236,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 1.08,
+          "max": 1.41,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            0.9800000000000001
+            1.3099999999999998
           ],
           "spice_only": false,
-          "surrogate": 0.9157229785845322,
-          "spice": 0.906929,
+          "surrogate": 1.0746526379381993,
+          "spice": 1.0904,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 38.800000000000004,
+          "min": 47.900000000000006,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            40.300000000000004,
+            49.400000000000006,
             null
           ],
           "spice_only": false,
-          "surrogate": 57.459830561717304,
-          "spice": 57.8071,
+          "surrogate": 52.67257861338126,
+          "spice": 52.4807,
           "met": true
         },
         {
           "metric": "pm_heavy_deg",
-          "min": 37.5,
+          "min": 53.300000000000004,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            39.5,
+            55.300000000000004,
             null
           ],
           "spice_only": false,
-          "surrogate": 39.854733327155046,
-          "spice": 39.536,
+          "surrogate": 56.22714826825391,
+          "spice": 56.0212,
           "met": true
         },
         {
           "metric": "pm_light_deg",
-          "min": 85.9,
+          "min": 86.60000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            87.9,
+            88.60000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 88.7598899763857,
-          "spice": 88.7908,
+          "surrogate": 89.87706808453136,
+          "spice": 89.8461,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 162.0,
+          "max": 115.0,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            160.0
+            113.0
           ],
           "spice_only": false,
-          "surrogate": 19.48078778351828,
-          "spice": 18.4175,
+          "surrogate": 86.8828802939623,
+          "spice": 86.3798,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.534900817582535,
-        "load.gm_id": 8.432778488308744,
-        "tail.gm_id": 12.594914968002614,
-        "pass.gm_id": 6.805283661148461,
-        "pair.L": 0.6,
-        "load.L": 2.0,
-        "tail.L": 0.6,
-        "pass.L": 0.19,
-        "I_tail": 2.15046120927058e-06
+        "pair.gm_id": 19.04081733864259,
+        "load.gm_id": 8.655294634784571,
+        "tail.gm_id": 11.542315101542652,
+        "pass.gm_id": 5.18973033295959,
+        "pair.L": 0.5,
+        "load.L": 0.7999999999999999,
+        "tail.L": 0.7,
+        "pass.L": 0.15,
+        "I_tail": 2.1368108903765806e-06
       },
-      "seconds": 177.3
+      "seconds": 107.5
     },
     {
       "name": "gen-08",
@@ -2216,19 +2219,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 0.974
+          "max": 1.68
         },
         "psrr_db": {
-          "min": 69.8
+          "min": 65.3
         },
         "pm_heavy_deg": {
-          "min": 41.300000000000004
+          "min": 39.800000000000004
         },
         "pm_light_deg": {
-          "min": 85.9
+          "min": 86.60000000000001
         },
         "dropout_err_mv": {
-          "max": 20.200000000000003
+          "max": 5.25
         }
       },
       "objective": "iq_ua",
@@ -2236,98 +2239,98 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 4.901456741107783,
-      "objective_spice": 4.90409,
-      "anchor_objective": 23.0822440902407,
+      "objective_surrogate": 4.004757245843402,
+      "objective_spice": 4.02706,
+      "anchor_objective": 23.069617519097115,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 0.974,
+          "max": 1.68,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            0.874
+            1.5799999999999998
           ],
           "spice_only": false,
-          "surrogate": 0.7326856414397787,
-          "spice": 0.694352,
+          "surrogate": 1.0123186050233697,
+          "spice": 1.04582,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 69.8,
+          "min": 65.3,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            71.3,
+            66.8,
             null
           ],
           "spice_only": false,
-          "surrogate": 79.37304002122634,
-          "spice": 83.9889,
+          "surrogate": 75.59541845920339,
+          "spice": 75.9051,
           "met": true
         },
         {
           "metric": "pm_heavy_deg",
-          "min": 41.300000000000004,
+          "min": 39.800000000000004,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            43.300000000000004,
+            41.800000000000004,
             null
           ],
           "spice_only": false,
-          "surrogate": 45.20976405760202,
-          "spice": 45.0053,
+          "surrogate": 51.430723186580664,
+          "spice": 51.5168,
           "met": true
         },
         {
           "metric": "pm_light_deg",
-          "min": 85.9,
+          "min": 86.60000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            87.9,
+            88.60000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 88.96136942119418,
-          "spice": 88.9659,
+          "surrogate": 89.66684573977827,
+          "spice": 89.6325,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 20.200000000000003,
+          "max": 5.25,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            18.200000000000003
+            3.25
           ],
           "spice_only": false,
-          "surrogate": 12.651533122588214,
-          "spice": 12.2195,
+          "surrogate": 2.1478688452309935,
+          "spice": 0.103798,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 15.464841292210117,
-        "load.gm_id": 11.170140275224274,
-        "tail.gm_id": 10.827427970093884,
-        "pass.gm_id": 7.5305865180714004,
-        "pair.L": 2.0,
-        "load.L": 1.0,
-        "tail.L": 2.0,
-        "pass.L": 0.19999999999999998,
-        "I_tail": 4.893943237621774e-06
+        "pair.gm_id": 17.295316974004315,
+        "load.gm_id": 8.422919380320604,
+        "tail.gm_id": 9.079608038354532,
+        "pass.gm_id": 7.161454721429495,
+        "pair.L": 0.8999999999999999,
+        "load.L": 0.7999999999999999,
+        "tail.L": 0.6,
+        "pass.L": 0.19,
+        "I_tail": 3.982780401438472e-06
       },
-      "seconds": 137.8
+      "seconds": 113.9
     },
     {
       "name": "gen-09",
@@ -2335,19 +2338,19 @@
       "note": "",
       "specs_asked": {
         "load_reg_mv_per_ma": {
-          "max": 0.973
+          "max": 1.02
         },
         "psrr_db": {
-          "min": 44.6
+          "min": 49.300000000000004
         },
         "pm_heavy_deg": {
-          "min": 72.0
+          "min": 51.300000000000004
         },
         "pm_light_deg": {
-          "min": 86.80000000000001
+          "min": 86.4
         },
         "dropout_err_mv": {
-          "max": 68.9
+          "max": 136.0
         }
       },
       "objective": "iq_ua",
@@ -2355,53 +2358,291 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 8.05651420869582,
-      "objective_spice": 8.04951,
-      "anchor_objective": 26.63697014545318,
+      "objective_surrogate": 3.3715208883286367,
+      "objective_spice": 3.36563,
+      "anchor_objective": 26.541394754166856,
       "specs": [
         {
           "metric": "load_reg_mv_per_ma",
           "min": null,
-          "max": 0.973,
+          "max": 1.02,
           "kind": "abs",
           "margin_final": 0.1,
           "designed_to": [
             null,
-            0.873
+            0.92
           ],
           "spice_only": false,
-          "surrogate": 0.8581602384435172,
-          "spice": 0.844309,
+          "surrogate": 0.8333897305891901,
+          "spice": 0.813656,
           "met": true
         },
         {
           "metric": "psrr_db",
-          "min": 44.6,
+          "min": 49.300000000000004,
           "max": null,
           "kind": "abs",
           "margin_final": 1.5,
           "designed_to": [
-            46.1,
+            50.800000000000004,
             null
           ],
           "spice_only": false,
-          "surrogate": 65.05573613635725,
-          "spice": 61.7638,
+          "surrogate": 56.49370508289686,
+          "spice": 56.4289,
           "met": true
         },
         {
           "metric": "pm_heavy_deg",
-          "min": 72.0,
+          "min": 51.300000000000004,
           "max": null,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
-            74.0,
+            53.300000000000004,
             null
           ],
           "spice_only": false,
-          "surrogate": 79.71294862694526,
-          "spice": 79.637,
+          "surrogate": 55.798869376133055,
+          "spice": 55.6027,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 86.4,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            88.4,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 89.74978480169149,
+          "spice": 89.741,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 136.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            134.0
+          ],
+          "spice_only": false,
+          "surrogate": 68.05905424147984,
+          "spice": 67.5097,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 17.415131583411764,
+        "load.gm_id": 11.634842581256127,
+        "tail.gm_id": 11.295571568747688,
+        "pass.gm_id": 5.679997044070548,
+        "pair.L": 2.0,
+        "load.L": 0.7999999999999999,
+        "tail.L": 2.0,
+        "pass.L": 0.15,
+        "I_tail": 3.3687626409944055e-06
+      },
+      "seconds": 103.8
+    },
+    {
+      "name": "gen-10",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 2.54
+        },
+        "psrr_db": {
+          "min": 42.300000000000004
+        },
+        "pm_heavy_deg": {
+          "min": 109.0
+        },
+        "pm_light_deg": {
+          "min": 86.9
+        },
+        "dropout_err_mv": {
+          "max": 215.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 11.124922270114753,
+      "objective_spice": 11.1109,
+      "anchor_objective": 35.25861346404414,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 2.54,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            2.44
+          ],
+          "spice_only": false,
+          "surrogate": 2.343092871307068,
+          "spice": 2.34024,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 42.300000000000004,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            43.800000000000004,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 43.98396279906862,
+          "spice": 44.2608,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 109.0,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            111.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 111.28810114607393,
+          "spice": 110.967,
+          "met": true
+        },
+        {
+          "metric": "pm_light_deg",
+          "min": 86.9,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            88.9,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 90.21411538367822,
+          "spice": 90.2264,
+          "met": true
+        },
+        {
+          "metric": "dropout_err_mv",
+          "min": null,
+          "max": 215.0,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            null,
+            213.0
+          ],
+          "spice_only": false,
+          "surrogate": 133.1746740841131,
+          "spice": 132.727,
+          "met": true
+        }
+      ],
+      "design_point": {
+        "pair.gm_id": 19.653160129571187,
+        "load.gm_id": 8.284828758868816,
+        "tail.gm_id": 13.990491407632636,
+        "pass.gm_id": 5.673936252263614,
+        "pair.L": 0.6,
+        "load.L": 0.19999999999999998,
+        "tail.L": 3.0,
+        "pass.L": 0.16999999999999998,
+        "I_tail": 1.1128110958169064e-05
+      },
+      "seconds": 94.4
+    },
+    {
+      "name": "gen-11",
+      "kind": "generated",
+      "note": "",
+      "specs_asked": {
+        "load_reg_mv_per_ma": {
+          "max": 1.28
+        },
+        "psrr_db": {
+          "min": 48.5
+        },
+        "pm_heavy_deg": {
+          "min": 81.10000000000001
+        },
+        "pm_light_deg": {
+          "min": 86.80000000000001
+        },
+        "dropout_err_mv": {
+          "max": 267.0
+        }
+      },
+      "objective": "iq_ua",
+      "outcome": "met",
+      "feasible_on_surrogate": true,
+      "rounds_used": 1,
+      "spice_designs": 4,
+      "objective_surrogate": 6.4325988109233165,
+      "objective_spice": 6.45106,
+      "anchor_objective": 49.24787690168707,
+      "specs": [
+        {
+          "metric": "load_reg_mv_per_ma",
+          "min": null,
+          "max": 1.28,
+          "kind": "abs",
+          "margin_final": 0.1,
+          "designed_to": [
+            null,
+            1.18
+          ],
+          "spice_only": false,
+          "surrogate": 1.155492990486797,
+          "spice": 1.13288,
+          "met": true
+        },
+        {
+          "metric": "psrr_db",
+          "min": 48.5,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 1.5,
+          "designed_to": [
+            50.0,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 51.86581881916788,
+          "spice": 52.026,
+          "met": true
+        },
+        {
+          "metric": "pm_heavy_deg",
+          "min": 81.10000000000001,
+          "max": null,
+          "kind": "abs",
+          "margin_final": 2.0,
+          "designed_to": [
+            83.10000000000001,
+            null
+          ],
+          "spice_only": false,
+          "surrogate": 83.25924587708023,
+          "spice": 83.6773,
           "met": true
         },
         {
@@ -2415,277 +2656,39 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 89.98313028950614,
-          "spice": 89.977,
+          "surrogate": 90.02995853121779,
+          "spice": 90.054,
           "met": true
         },
         {
           "metric": "dropout_err_mv",
           "min": null,
-          "max": 68.9,
+          "max": 267.0,
           "kind": "abs",
           "margin_final": 2.0,
           "designed_to": [
             null,
-            66.9
+            265.0
           ],
           "spice_only": false,
-          "surrogate": 37.37907061517067,
-          "spice": 36.3474,
+          "surrogate": 128.2644614299997,
+          "spice": 127.602,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 19.615495689603918,
-        "load.gm_id": 8.15677143796427,
-        "tail.gm_id": 9.159217516214317,
-        "pass.gm_id": 5.678788619350409,
-        "pair.L": 2.0,
-        "load.L": 0.8999999999999999,
-        "tail.L": 2.0,
-        "pass.L": 0.16999999999999998,
-        "I_tail": 8.043167117226493e-06
-      },
-      "seconds": 188.5
-    },
-    {
-      "name": "gen-10",
-      "kind": "generated",
-      "note": "",
-      "specs_asked": {
-        "load_reg_mv_per_ma": {
-          "max": 1.24
-        },
-        "psrr_db": {
-          "min": 47.2
-        },
-        "pm_heavy_deg": {
-          "min": 72.3
-        },
-        "pm_light_deg": {
-          "min": 87.10000000000001
-        },
-        "dropout_err_mv": {
-          "max": 167.0
-        }
-      },
-      "objective": "iq_ua",
-      "outcome": "met",
-      "feasible_on_surrogate": true,
-      "rounds_used": 1,
-      "spice_designs": 4,
-      "objective_surrogate": 4.903792174811101,
-      "objective_spice": 4.90673,
-      "anchor_objective": 35.328703705830065,
-      "specs": [
-        {
-          "metric": "load_reg_mv_per_ma",
-          "min": null,
-          "max": 1.24,
-          "kind": "abs",
-          "margin_final": 0.1,
-          "designed_to": [
-            null,
-            1.14
-          ],
-          "spice_only": false,
-          "surrogate": 1.1384549757216034,
-          "spice": 1.15184,
-          "met": true
-        },
-        {
-          "metric": "psrr_db",
-          "min": 47.2,
-          "max": null,
-          "kind": "abs",
-          "margin_final": 1.5,
-          "designed_to": [
-            48.7,
-            null
-          ],
-          "spice_only": false,
-          "surrogate": 55.233911769942914,
-          "spice": 55.1894,
-          "met": true
-        },
-        {
-          "metric": "pm_heavy_deg",
-          "min": 72.3,
-          "max": null,
-          "kind": "abs",
-          "margin_final": 2.0,
-          "designed_to": [
-            74.3,
-            null
-          ],
-          "spice_only": false,
-          "surrogate": 75.1883690966325,
-          "spice": 75.604,
-          "met": true
-        },
-        {
-          "metric": "pm_light_deg",
-          "min": 87.10000000000001,
-          "max": null,
-          "kind": "abs",
-          "margin_final": 2.0,
-          "designed_to": [
-            89.10000000000001,
-            null
-          ],
-          "spice_only": false,
-          "surrogate": 89.97903835269244,
-          "spice": 89.9777,
-          "met": true
-        },
-        {
-          "metric": "dropout_err_mv",
-          "min": null,
-          "max": 167.0,
-          "kind": "abs",
-          "margin_final": 2.0,
-          "designed_to": [
-            null,
-            165.0
-          ],
-          "spice_only": false,
-          "surrogate": 136.54670302048498,
-          "spice": 133.571,
-          "met": true
-        }
-      ],
-      "design_point": {
-        "pair.gm_id": 18.189714163588306,
-        "load.gm_id": 8.532575138562866,
-        "tail.gm_id": 12.574802765858012,
-        "pass.gm_id": 5.204874728561306,
-        "pair.L": 0.7999999999999999,
-        "load.L": 0.8999999999999999,
+        "pair.gm_id": 18.4894623962904,
+        "load.gm_id": 12.895770829081622,
+        "tail.gm_id": 11.562619802407468,
+        "pass.gm_id": 5.358843422278131,
+        "pair.L": 1.0,
+        "load.L": 1.0,
         "tail.L": 1.0,
-        "pass.L": 0.16999999999999998,
-        "I_tail": 4.882513412851267e-06
+        "pass.L": 0.16,
+        "I_tail": 6.418450803822364e-06
       },
-      "seconds": 162.2
-    },
-    {
-      "name": "gen-11",
-      "kind": "generated",
-      "note": "",
-      "specs_asked": {
-        "load_reg_mv_per_ma": {
-          "max": 1.34
-        },
-        "psrr_db": {
-          "min": 46.900000000000006
-        },
-        "pm_heavy_deg": {
-          "min": 55.7
-        },
-        "pm_light_deg": {
-          "min": 86.7
-        },
-        "dropout_err_mv": {
-          "max": 166.0
-        }
-      },
-      "objective": "iq_ua",
-      "outcome": "met",
-      "feasible_on_surrogate": true,
-      "rounds_used": 1,
-      "spice_designs": 4,
-      "objective_surrogate": 2.050863882106335,
-      "objective_spice": 2.04909,
-      "anchor_objective": 49.33500035027754,
-      "specs": [
-        {
-          "metric": "load_reg_mv_per_ma",
-          "min": null,
-          "max": 1.34,
-          "kind": "abs",
-          "margin_final": 0.1,
-          "designed_to": [
-            null,
-            1.24
-          ],
-          "spice_only": false,
-          "surrogate": 1.1908248112797004,
-          "spice": 1.22645,
-          "met": true
-        },
-        {
-          "metric": "psrr_db",
-          "min": 46.900000000000006,
-          "max": null,
-          "kind": "abs",
-          "margin_final": 1.5,
-          "designed_to": [
-            48.400000000000006,
-            null
-          ],
-          "spice_only": false,
-          "surrogate": 49.82313813783702,
-          "spice": 49.7416,
-          "met": true
-        },
-        {
-          "metric": "pm_heavy_deg",
-          "min": 55.7,
-          "max": null,
-          "kind": "abs",
-          "margin_final": 2.0,
-          "designed_to": [
-            57.7,
-            null
-          ],
-          "spice_only": false,
-          "surrogate": 58.22857386586865,
-          "spice": 58.6275,
-          "met": true
-        },
-        {
-          "metric": "pm_light_deg",
-          "min": 86.7,
-          "max": null,
-          "kind": "abs",
-          "margin_final": 2.0,
-          "designed_to": [
-            88.7,
-            null
-          ],
-          "spice_only": false,
-          "surrogate": 89.90093035685496,
-          "spice": 89.9034,
-          "met": true
-        },
-        {
-          "metric": "dropout_err_mv",
-          "min": null,
-          "max": 166.0,
-          "kind": "abs",
-          "margin_final": 2.0,
-          "designed_to": [
-            null,
-            164.0
-          ],
-          "spice_only": false,
-          "surrogate": 119.07202472598405,
-          "spice": 118.162,
-          "met": true
-        }
-      ],
-      "design_point": {
-        "pair.gm_id": 19.533340639651566,
-        "load.gm_id": 12.062313700438846,
-        "tail.gm_id": 10.792879256429323,
-        "pass.gm_id": 5.12501577519553,
-        "pair.L": 0.8999999999999999,
-        "load.L": 0.8999999999999999,
-        "tail.L": 2.0,
-        "pass.L": 0.15,
-        "I_tail": 2.04382998164988e-06
-      },
-      "seconds": 167.9
+      "seconds": 105.6
     }
   ],
-  "seconds": 3804.9
+  "seconds": 2861.4
 }

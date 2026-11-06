@@ -189,23 +189,23 @@ above its figure on random points (gain 0.30 against 0.28 dB, GBW 1.4 against
 1.0 %, phase margin 0.81 against 0.73°, noise 2.3 against 2.0 %).
 
 **LDO, test campaign** ([report](../../../projects/ldo/results/campaign/report.md)) —
-run on the LDO's *first* surrogate, before the rebuild with mixed tolerances
-(the [forward README](../forward/README.md) has both); 23 spec sets: 8
-hand-written, 3 impossible, 12 generated. **19 of 20 achievable
-met in SPICE in the first round; all 3 impossible flagged**; all 12 anchors
-matched or beaten. The miss is the spec sheet as written: its load-step
-undershoot is SPICE-only, and the candidate SPICE put closest undershot by
-6.4 mV against ≤ 5. The same spec sheet with a minimum loop bandwidth added
-(UGF ≥ 330 kHz) — a spec the search *can* see — was met, and at lower current:
-16.97 µA, UGF 447 kHz, undershoot 3.1 mV. A modelled proxy is how a SPICE-only
-spec is steered. Accuracy where the search drives it splits along the forward
-flow's verdict: the eight metrics it converged stay inside their random-point
-error (quiescent current 0.38 %, loop gain 0.17 dB, phase margin 0.42°, load
-regulation 0.035 mV/mA); the three it did not — dropout, line regulation, PSRR —
-are worse at the edges of the space (p90 3.5 mV, 6.0 mV/V, 3.0 dB, one PSRR
-outlier of 20 dB), beyond the margins they were given. The cases passed on spec
-headroom; those three metrics need more forward passes before a tight spec on
-them can be trusted.
+23 spec sets: 8 hand-written, 3 impossible, 12 generated, on the rebuilt
+surrogate (mixed tolerances, 15-point VDS characterization). **19 of 20
+achievable met in SPICE in the first round; all 3 impossible flagged**; all 12
+anchors matched or beaten — the same verdict as on the first surrogate. The
+miss is the spec sheet as written: its load-step undershoot is SPICE-only,
+and the candidate SPICE put closest undershot by 10.5 mV against ≤ 5. The same
+spec sheet with a minimum loop bandwidth added (UGF ≥ 330 kHz) — a spec the
+search *can* see — was met, at 13.2 µA (16.97 on the first surrogate). A
+modelled proxy is how a SPICE-only spec is steered. Accuracy where the search
+drives it: the eight metrics that converged stay near their random-point error
+(quiescent current 0.44 %, loop gain 0.12 dB, phase margin 0.33°, load
+regulation 0.034 mV/mA p90). The three hard ones, scored on their mixed
+tolerances at the checked designs, improved with the rebuild — p90 in units of
+tolerance, first surrogate → rebuilt: line regulation 3.1 → 1.3 (worst 10.4 →
+2.9), dropout 1.7 → 1.3, PSRR 2.3 → 1.1 — but stay a little above 1, and PSRR
+keeps one outlier near 10× (deep rejection). A tight spec on them should keep
+its measured margin (`inverse.margin` in `projects/ldo/project.yaml`).
 
 **cs-amp** ([report](../../../projects/cs-amp/results/inverse/report.md)) — minimise
 power, three specs: 58.7 µW, gain 44.8 dB, GBW 100.7 MHz. Of the four candidates
@@ -228,7 +228,8 @@ input common mode, or a topology with more tail headroom), not more search.
 CMRR and PSRR were checked in SPICE only: ~210 dB, the symmetric circuit's
 numerical floor — they pass, and say nothing until mismatch is simulated.
 
-**LDO** ([report](../../../projects/ldo/results/inverse/report.md)) — minimise
+**LDO** ([report](../../../projects/ldo/results/inverse/report.md); sized on the
+first surrogate, before the rebuild) — minimise
 quiescent current, eight modelled specs and a SPICE-only load step. Every
 modelled spec is met in SPICE at **5.36 µA** (the drawn design: 9.7 µA):
 output 1.201 V, load regulation 0.86 mV/mA, line regulation 3.1 mV/V, dropout

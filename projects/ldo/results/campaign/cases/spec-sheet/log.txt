@@ -9,12 +9,12 @@ inverse design: ldo  (ldo_pmos) -- minimise iq_ua
   iq_ua            spec ≤ 50           designed to ≤ 48.5
   undershoot_mv    spec ≤ 5            not modelled -- checked in SPICE only
   overshoot_mv     spec ≤ 5            not modelled -- checked in SPICE only
-  screen: 3000 designs in 0 s -- 2066 realisable, 1 meet every spec with its margin
-  optimise: 20 generations of 60, 1260 designs so far in 98 s -- best score 1.117
+  screen: 3000 designs in 0 s -- 2071 realisable, 1 meet every spec with its margin
+  optimise: 20 generations of 60, 1260 designs so far in 78 s -- best score 0.3848
 
 round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
-  #0: iq_ua 14.52  misses undershoot_mv
-  #1: iq_ua 14.67  misses undershoot_mv
-  #2: iq_ua 18.11  misses undershoot_mv
-  #3: iq_ua 22.35  misses undershoot_mv
+  #0: iq_ua 4.998  misses undershoot_mv
+  #1: iq_ua 10.9  misses undershoot_mv
+  #2: iq_ua 12.46  misses undershoot_mv
+  #3: iq_ua 12.75  misses undershoot_mv
   only SPICE-only specs were missed -- the search cannot act on them; taking the closest candidate
