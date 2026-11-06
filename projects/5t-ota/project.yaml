@@ -84,3 +84,41 @@ inverse:
   candidates: 4                     # best distinct designs checked in SPICE per round
   max_rounds: 3                     # re-search with SPICE's shortfall as margin, at most
   seed: 1
+
+# ---------------------------------------------------------------------------
+# Test campaign: many spec sets on the one surrogate (asz campaign)
+# ---------------------------------------------------------------------------
+# Each case is sized by the inverse flow and checked in SPICE (no framework
+# confirmation). The surrogate reaches, over its design space: gain 18-41 dB,
+# GBW 5-150 MHz, PM 69-96 deg, power 9-180 uW, noise 140-4300 nV/rtHz.
+campaign:
+  objective: power_uw              # what every case minimises, unless it says otherwise
+  screen: 5000                     # one shared screen
+  generations: 25
+  candidates: 4
+  max_rounds: 3
+  seed: 7
+  cases:
+    spec-sheet:  {specs: {gain_db: {min: 30}, gbw_mhz: {min: 20}, pm_deg: {min: 60}, vnoise_nv_rthz: {max: 400}},
+                  note: "the project's own specs"}
+    low-power:   {specs: {gain_db: {min: 30}, gbw_mhz: {min: 5}, pm_deg: {min: 60}}}
+    high-speed:  {specs: {gain_db: {min: 25}, gbw_mhz: {min: 100}, pm_deg: {min: 60}}}
+    high-gain:   {specs: {gain_db: {min: 40}, gbw_mhz: {min: 5}, pm_deg: {min: 60}}}
+    low-noise:   {specs: {gain_db: {min: 30}, gbw_mhz: {min: 10}, pm_deg: {min: 60}, vnoise_nv_rthz: {max: 200}}}
+    balanced:    {specs: {gain_db: {min: 35}, gbw_mhz: {min: 40}, pm_deg: {min: 70}, vnoise_nv_rthz: {max: 500}}}
+    tight-pm:    {specs: {gain_db: {min: 30}, gbw_mhz: {min: 50}, pm_deg: {min: 88}}}
+    out-window:  {specs: {gain_db: {min: 35}, gbw_mhz: {min: 20}, vout_v: {min: 0.55, max: 0.65}},
+                  note: "the output operating point inside a window"}
+    min-area:    {specs: {gain_db: {min: 30}, gbw_mhz: {min: 20}, pm_deg: {min: 60}, power_uw: {max: 100}},
+                  objective: area}
+    small-quiet: {specs: {gbw_mhz: {min: 10}, vnoise_nv_rthz: {max: 300}}, objective: area,
+                  note: "area against flicker noise"}
+    too-much-gain:  {specs: {gain_db: {min: 45}, gbw_mhz: {min: 5}}, expect: infeasible}
+    too-fast:       {specs: {gbw_mhz: {min: 300}}, expect: infeasible}
+    fast-and-quiet: {specs: {gbw_mhz: {min: 100}, vnoise_nv_rthz: {max: 150}, power_uw: {max: 30}},
+                     expect: infeasible}
+  generated:                       # anchored on realisable designs, across the power range
+    count: 20
+    seed: 11
+    specs: {gain_db: min, gbw_mhz: min, pm_deg: min, vnoise_nv_rthz: max}
+    slack: 1.5                     # the anchor's values, relaxed by 1.5 margins

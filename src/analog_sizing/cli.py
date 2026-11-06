@@ -23,6 +23,8 @@ topology and its testbenches; everything after the drawing is headless:
   open      open a project's sized schematic in the GUI at the end
   forward   build the calibrated forward (analytical) model of a project
   inverse   size a project for its specs on that model, confirmed in SPICE
+  campaign  size for many spec sets on that model, each checked in SPICE
+  readme    write a project's README: drawings, baseline, testbenches, surrogate
 """
 
 from __future__ import annotations
@@ -313,6 +315,20 @@ def cmd_inverse(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_campaign(args: argparse.Namespace) -> int:
+    from .inverse.campaign import Campaign
+
+    Campaign(args.design).run(only=args.only, jobs=args.jobs)
+    return 0
+
+
+def cmd_readme(args: argparse.Namespace) -> int:
+    from .project_readme import write_readme
+
+    print(f"readme: {write_readme(args.design, render=not args.no_render)}")
+    return 0
+
+
 def cmd_open(args: argparse.Namespace) -> int:
     design = Design(args.design)
     target = design.open(source=args.source)
@@ -432,6 +448,19 @@ def build_parser() -> argparse.ArgumentParser:
     iv.add_argument("--rounds", type=int, help="most SPICE re-anchoring rounds")
     iv.add_argument("--jobs", type=int, help="parallel ngspice runs (default: the container's CPUs)")
     iv.set_defaults(func=cmd_inverse)
+
+    cp = sub.add_parser(
+        "campaign", help="test the forward model on many spec sets: size each, check each in SPICE")
+    cp.add_argument("design", metavar="project")
+    cp.add_argument("--only", nargs="+", metavar="case", help="run only these cases")
+    cp.add_argument("--jobs", type=int, help="parallel ngspice runs (default: the container's CPUs)")
+    cp.set_defaults(func=cmd_campaign)
+
+    rd = sub.add_parser(
+        "readme", help="write a project's README: drawings, baseline circuit, testbenches, surrogate")
+    rd.add_argument("design", metavar="project")
+    rd.add_argument("--no-render", action="store_true", help="keep the existing drawing images")
+    rd.set_defaults(func=cmd_readme)
 
     op = sub.add_parser("open", help="open a design's sized schematic in the GUI")
     op.add_argument("design", metavar="project")

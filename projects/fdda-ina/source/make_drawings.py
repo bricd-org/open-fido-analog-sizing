@@ -53,34 +53,92 @@ def value(expr: str) -> float:
     return float(eval(expr.strip("'"), {"__builtins__": {}}))   # e.g. 46.48/2
 
 
-def topology() -> None:
+#: where each device sits (origin, mirrored): the FDDA's two pairs under their
+#: tails, its folded branches either side (left: V_ON, right: V_OP), the CMFB to
+#: the right -- each half a diode load over a pair over a tail -- and the bias
+#: sources below. Connectivity is by net name; the wires only show the stacks.
+LAYOUT = {
+    "MP11": (0, 0, False), "MP1": (-140, 140, False), "MP2": (180, 140, True),
+    "MP12": (480, 0, False), "MP3": (340, 140, False), "MP4": (660, 140, True),
+    "MP5": (-400, 0, False), "MP7": (-400, 140, False), "MN3": (-400, 280, False), "MN9": (-400, 420, False),
+    "MP6": (920, 0, True), "MP8": (920, 140, True), "MN4": (920, 280, True), "MN10": (920, 420, True),
+    "MP9": (1160, 0, False), "MN1": (1160, 140, False), "MP13": (1420, 0, True), "MN2": (1420, 140, True),
+    "MN7": (1270, 280, False),
+    "MN5": (1640, 140, False), "MP10": (1900, 0, True), "MN6": (1900, 140, True), "MN8": (1750, 280, False),
+}
+SOURCES = {"V1": (0, 600), "V2": (160, 600), "V3": (320, 600), "V4": (480, 600), "VCM": (1560, 600)}
+
+
+def devices() -> tuple[dict, dict]:
+    """The study's two subcircuits as one cell: transistors and sources, nets renamed."""
     src = subckts((HERE / "fdda_cmfb.spice").read_text())
-    d = Drawing(columns=6)
-    rename = {"FDDA": {}, "CMFB": {}}
+    mos, sources = {}, {}
     for cell, prefix in (("FDDA", "f_"), ("CMFB", "c_")):
         ports, body = src[cell]
         nets = {p: p for p in ports}
+        n = lambda x: nets.get(x, x if x.startswith("V_") or x in ("VDD", "VSS") else prefix + x)  # noqa: E731
         for line in body:
             tok = line.split()
             name = tok[0]
             if name[0].upper() == "X":
                 d_, g, s, b, model = tok[1:6]
                 kv = dict(re.findall(r"(\w+)=('[^']*'|\S+)", line))
-                n = lambda x: nets.get(x, x if x.startswith("V_") or x in ("VDD", "VSS") else prefix + x)  # noqa: E731
-                d.mos(name[1:], model.removeprefix("sky130_fd_pr__"), d=n(d_), g=n(g), s=n(s), b=n(b),
-                      L=value(kv["L"]), W=value(kv["W"]))
+                mos[name[1:]] = dict(model=model.removeprefix("sky130_fd_pr__"), d=n(d_), g=n(g), s=n(s),
+                                     b=n(b), L=value(kv["L"]), W=value(kv["W"]))
             elif name[0].upper() == "V":
                 p, m, val = tok[1], tok[2], tok[3]
                 if cell == "CMFB" and p == "V_B2":
                     continue                             # merged with the FDDA's V_B2
-                new = "VCM" if (cell == "CMFB" and p == "V_CM") else name
-                d.source(new, "vsource", p, m, val)
-    for p in ("V_PP", "V_PN", "V_NP", "V_NN"):
-        d.port("ipin", p)
-    for p in ("V_OP", "V_ON"):
-        d.port("opin", p)
-    for p in ("VDD", "VSS"):
-        d.port("iopin", p)
+                sources["VCM" if (cell == "CMFB" and p == "V_CM") else name] = (p, m, val)
+    return mos, sources
+
+
+def topology() -> None:
+    mos, sources = devices()
+    assert set(mos) == set(LAYOUT), set(mos) ^ set(LAYOUT)
+    d = Drawing()
+    pins = {}
+    for name, (x, y, flip) in LAYOUT.items():
+        pins[name] = d.mos(name, **mos[name], at=(x, y), flip=flip)
+
+    def route(net, *points):
+        xy = []
+        for pt in points:
+            if isinstance(pt[0], str):
+                assert mos[pt[0]][pt[1].lower()] == net, (pt, net)
+                xy.append(pins[pt[0]][pt[1]])
+            else:
+                xy.append(pt)
+        d.wire(*xy, net=net)
+
+    # each input pair hangs from its tail
+    for tail, a, b, net in (("MP11", "MP1", "MP2", "f_net1"), ("MP12", "MP3", "MP4", "f_net2")):
+        tx, ty = pins[tail]["D"]
+        j = (tx, ty + 40)
+        route(net, (tail, "D"), j)
+        route(net, j, (pins[a]["S"][0], j[1]), (a, "S"))
+        route(net, j, (pins[b]["S"][0], j[1]), (b, "S"))
+    # the folded branches: load, cascode, cascode, sink, wired top to bottom
+    for column in (("MP5", "MP7", "MN3", "MN9"), ("MP6", "MP8", "MN4", "MN10")):
+        for up, down in zip(column, column[1:]):
+            net = mos[up]["d"] if mos[up]["model"].startswith("pfet") else mos[up]["s"]
+            route(net, (up, "D" if mos[up]["model"].startswith("pfet") else "S"),
+                  (down, "S" if mos[down]["model"].startswith("pfet") else "D"))
+    # the CMFB: each half a diode load over its pair transistor, the pairs over their tails
+    route("c_net1", ("MP9", "D"), ("MN1", "D"))
+    route("V_CMFB", ("MP13", "D"), ("MN2", "D"))
+    route("c_net4", ("MP10", "D"), ("MN6", "D"))
+    for a, b, tail, net in (("MN1", "MN2", "MN7", "c_net2"), ("MN5", "MN6", "MN8", "c_net3")):
+        tx, ty = pins[tail]["D"]
+        j = (tx, ty - 40)
+        route(net, (a, "S"), (pins[a]["S"][0], j[1]), j)
+        route(net, (b, "S"), (pins[b]["S"][0], j[1]), j)
+        route(net, j, (tail, "D"))
+    for name, (p, m, val) in sources.items():
+        d.source(name, "vsource", p, m, val, at=SOURCES[name])
+    for k, (kind, net) in enumerate([("ipin", p) for p in ("V_PP", "V_PN", "V_NP", "V_NN")]
+                                    + [("opin", "V_OP"), ("opin", "V_ON"), ("iopin", "VDD"), ("iopin", "VSS")]):
+        d.port(kind, net, at=(-380 + 260 * k, 760))
     d.save(PROJECT / "topology" / "fdda_cmfb.sch")
     sym, _ = symbol(["V_PP", "V_PN", "V_NP", "V_NN"], ["V_OP", "V_ON"], ["VDD"], ["VSS"])
     (PROJECT / "topology" / "fdda_cmfb.sym").write_text(sym, newline="\n")

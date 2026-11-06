@@ -379,6 +379,9 @@ opens without complaint.
 | `asz run <project> [-s ...] [-t tb]` | connect to its testbenches and simulate |
 | `asz plot <project>` | simulate and write annotated measurement plots |
 | `asz forward <project>` | build the forward model and calibrate it against SPICE — see [src/analog_sizing/forward/README.md](../src/analog_sizing/forward/README.md) |
+| `asz inverse <project>` | size for `specs:` on the surrogate, confirm in SPICE — see [src/analog_sizing/inverse/README.md](../src/analog_sizing/inverse/README.md) |
+| `asz campaign <project> [--only case ...]` | size for every spec set of `campaign:` on the one surrogate, each checked in SPICE (`results/campaign/`) |
+| `asz readme <project> [--no-render]` | write the project's `README.md`: drawings rendered headless, the baseline circuit, its testbenches, its surrogate |
 | `asz open <project> [--source]` | open the sized circuit — or the original — in the GUI |
 | `asz ngspice <netlist>` | batch simulation of a raw `.spice` file |
 | `asz netlist <sch>` | headless Xschem netlisting of any schematic |

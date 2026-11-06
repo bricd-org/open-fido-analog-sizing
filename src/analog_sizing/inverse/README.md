@@ -199,6 +199,29 @@ spec, so the flow stopped after one round and took the one SPICE put closest
 — the one spending the most current. A modelled proxy (a minimum unity-gain
 frequency) would let the search trade the two.
 
+## Test campaign
+
+One forward model should serve any spec set, not just the one in `specs:`.
+`asz campaign <project>` checks that: it runs the inverse flow — search, SPICE
+check, re-anchoring; no framework confirmation — for every case of the
+project's `campaign:` section ([keys](../../../projects/README.md#the-test-campaign--asz-campaign)),
+all on one surrogate loaded once and one shared screen (the screen does not
+depend on the specs). Two kinds of case:
+
+- **hand-written** — what a designer would ask for (low power, high speed, low
+  noise, minimum area, an output window), and some the circuit cannot do, to see
+  the flow say so (`expect: infeasible`);
+- **generated** — each anchored on a design the surrogate can realise, drawn one
+  per quantile of the objective: its predicted metrics, relaxed by `slack`
+  margins, become the specs. Achievable by construction, and the anchor's own
+  objective bounds what the search should find.
+
+The report (`results/campaign/report.md`) answers four questions: did SPICE
+confirm each case (and by how much — slack in units of tolerance); how accurate
+is the surrogate *at the designs the search picks*, which sit on active
+constraints, against its error on random points; how close to the anchor the
+answer came; and what it cost in SPICE runs.
+
 ## Limits, and what comes next
 
 - **One objective.** The search minimises one quantity; a Pareto front (power

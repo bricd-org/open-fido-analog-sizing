@@ -57,22 +57,58 @@ class Drawing:
                               f"{{name=l{self.labels} sig_type=std_logic lab={net}}}")
 
     def instance(self, symbol: str, attrs: str, pins: dict[str, tuple[float, float]],
-                 nets: dict[str, str], at: tuple[float, float] | None = None) -> None:
-        """Place any symbol and label each of its pins with its net."""
+                 nets: dict[str, str], at: tuple[float, float] | None = None, flip: bool = False,
+                 label: set | None = None) -> dict[str, tuple[float, float]]:
+        """Place any symbol (``flip``: mirrored left-right) and label its pins with
+        their nets -- every pin, or only those in ``label`` (the rest are wired).
+        Returns each pin's position."""
         x, y = at if at is not None else self._next()
-        self.lines.append(f"C {{{symbol}}} {x:g} {y:g} 0 0 {{{attrs}}}")
+        self.lines.append(f"C {{{symbol}}} {x:g} {y:g} 0 {1 if flip else 0} {{{attrs}}}")
+        where = {}
         for pin, net in nets.items():
             dx, dy = pins[pin]
-            self.label(net, x + dx, y + dy, left=dx < 0)
+            dx = -dx if flip else dx
+            where[pin] = (x + dx, y + dy)
+            if label is None or pin in label:
+                self.label(net, x + dx, y + dy, left=dx < 0)
+        return where
+
+    def wire(self, *points: tuple[float, float], net: str = "") -> None:
+        """An orthogonal wire through ``points``. Connectivity is geometric: every
+        end must land on a pin or another wire's end -- split at T-junctions."""
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            self.lines.append(f"N {x1:g} {y1:g} {x2:g} {y2:g} {{lab={net}}}")
 
     # -- the parts -------------------------------------------------------
     def mos(self, name: str, model: str, *, d: str, g: str, s: str, b: str, L: float, W: float,
-            nf: int = 1, mult: int = 1, at=None) -> None:
+            nf: int = 1, mult: int = 1, at=None, flip: bool = False,
+            label: set | None = None) -> dict[str, tuple[float, float]]:
         kind = "pmos" if model.startswith("pfet") else "nmos"
         attrs = (f"name={name}\nL={L:g}\nW={W:g}\nnf={nf}\nmult={mult}\nmodel={model}\n"
                  f"spiceprefix=X")
-        self.instance(f"sky130_fd_pr/{model}.sym", attrs, PINS[kind],
-                      {"D": d, "G": g, "S": s, "B": b}, at)
+        return self.instance(f"sky130_fd_pr/{model}.sym", attrs, PINS[kind],
+                             {"D": d, "G": g, "S": s, "B": b}, at, flip, label)
+
+    def stack(self, x: float, y: float, devices: list[dict], nets: list[str], pitch: float = 140,
+              flip: bool = False) -> list[dict]:
+        """Transistors in series, top to bottom, wired drain to source: ``nets``
+        are the nodes from the top terminal to the bottom one (len(devices)+1);
+        each device dict holds ``mos``'s keyword arguments but d/s. The series
+        pins sit on the vertical line at ``x``; every gate, bulk and node is labelled."""
+        placed = []
+        for i, dev in enumerate(devices):
+            p = dev["model"].startswith("pfet")
+            top, bot = ("S", "D") if p else ("D", "S")
+            kind = "pmos" if p else "nmos"
+            dx = PINS[kind][top][0] * (-1 if flip else 1)
+            origin = (x - dx, y + i * pitch)
+            conn = {top.lower(): nets[i], bot.lower(): nets[i + 1]}
+            pins = self.mos(**{k: v for k, v in dev.items()}, **conn, at=origin, flip=flip)
+            if placed:
+                self.wire(placed[-1][bot_prev], pins[top], net=nets[i])
+            placed.append(pins)
+            bot_prev = bot
+        return placed
 
     def source(self, name: str, kind: str, p: str, m: str, value: str, at=None) -> None:
         """A V/I source, R, C or L: ``kind`` in vsource, isource, res, capa, ind."""

@@ -24,6 +24,7 @@ projects/*/results/forward/spice/
 # ...and the width characterization's decks and logs; devices.json keeps the result.
 projects/*/results/forward/model/characterize/
 projects/*/results/inverse/spice/
+projects/*/results/campaign/cases/*/spice/
 
 # Raw-netlist runs not attached to a project
 scratch/

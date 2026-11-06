@@ -194,12 +194,36 @@ class Problem:
         return self.fvalue(obj, viol, ok), ev
 
 
-def screen(problem: Problem, n: int, seed: int, log=print):
-    """Stage 1: a Latin hypercube over the design space."""
+def screen_cache(surrogate, n: int, seed: int) -> dict:
+    """The screen's surrogate evaluations, which do not depend on the specs:
+    computed once, they serve any number of spec sets (``screen(cache=...)``)."""
+    points = surrogate.model.space.sample(n, seed, surrogate.model.models)
+    parts = []
+    for i in range(0, n, 500):
+        ev = surrogate.predict({k: v[i:i + 500] for k, v in points.items()})
+        area = np.sum([ev.sizes[c]["W"] * ev.sizes[c]["L"] for c in surrogate.model.cells], axis=0)
+        parts.append((ev.metrics, ev.valid, area))
+    metrics = {k: np.concatenate([p[0][k] for p in parts]) for k in parts[0][0]}
+    return {"points": points, "metrics": metrics, "valid": np.concatenate([p[1] for p in parts]),
+            "area": np.concatenate([p[2] for p in parts])}
+
+
+def screen(problem: Problem, n: int, seed: int, log=print, cache: dict | None = None):
+    """Stage 1: a Latin hypercube over the design space (or a precomputed one)."""
     t = time.time()
-    X = problem.encode(problem.space.sample(n, seed, problem.model.models))
-    for i in range(0, len(X), 500):
-        problem.score(X[i:i + 500], "screen")
+    if cache is not None:
+        X = problem.encode(cache["points"])
+        m = cache["metrics"]
+        obj = cache["area"] if problem.objective.what == "area" else m[problem.objective.what]
+        viol = (np.sum([sp.violation(m[sp.metric]) for sp in problem.specs], axis=0)
+                if problem.specs else np.zeros(len(X)))
+        ok = cache["valid"] & np.isfinite(obj) & np.isfinite(viol)
+        problem.history.add(X, obj, viol, ok, "screen", m)
+        n = len(X)
+    else:
+        X = problem.encode(problem.space.sample(n, seed, problem.model.models))
+        for i in range(0, len(X), 500):
+            problem.score(X[i:i + 500], "screen")
     _, obj, viol, valid, _, _ = problem.history.arrays()
     if valid.any():                          # the objective's scale: its median over the space
         problem.reference = float(np.median(obj[valid])) or 1.0

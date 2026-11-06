@@ -113,6 +113,50 @@ class Xschem:
             )
         return produced
 
+    def render(self, schematic: str | Path, out: str | Path, *, png: bool = True,
+               scale: float = 2.0) -> list[Path]:
+        """An image of a schematic or symbol, headless: Xschem prints it as SVG in
+        its light colour scheme, zoomed to fit; ``png`` also rasterises that
+        (cairosvg, inside the container). ``out`` is the SVG's host path.
+        Returns the files written."""
+        sch = self._resolve(schematic)
+        if not sch.is_file():
+            raise XschemError(f"schematic not found: {sch}")
+        svg = Path(self.cfg.check_writable(Path(out)))
+        svg.parent.mkdir(parents=True, exist_ok=True)
+        svg.unlink(missing_ok=True)
+        c = self.container
+        # a canvas the drawing's own shape, so a wide schematic is not shrunk to fit 10:7
+        xs, ys = [], []
+        for line in sch.read_text(encoding="utf-8", errors="replace").splitlines():
+            tok = line.split()
+            if line.startswith("C {") and len(tok) > 3:
+                pos = line.split("}", 1)[1].split()
+                xs.append(float(pos[0])); ys.append(float(pos[1]))
+            elif line.startswith(("N ", "L ", "B ")) and len(tok) > 5:
+                xs += [float(tok[-5 if line.startswith("N") else 2]), float(tok[3 if line.startswith("N") else 4])]
+                ys += [float(tok[2 if line.startswith("N") else 3]), float(tok[4 if line.startswith("N") else 5])]
+        aspect = ((max(xs) - min(xs) + 300) / (max(ys) - min(ys) + 300)) if xs else 10 / 7
+        aspect = min(max(aspect, 0.8), 3.0)
+        w, h = 1400, int(1400 / aspect)
+        cmd = (f"set dark_colorscheme 0; xschem build_colors; xschem zoom_full; xschem zoom_out; "
+               f"xschem print svg {c.to_container(svg)} {w} {h}")
+        argv = [self.cfg.tools.xschem, "-q", "-x", "--rcfile", self.rcfile, "--command", cmd,
+                c.to_container(sch)]
+        res = c.run(argv, workdir=svg.parent, env=self.library_env(sch.parent), check=False)
+        if not svg.is_file():
+            raise XschemError(f"xschem printed no image of {sch.name}\n{res.stderr}")
+        written = [svg]
+        if png:
+            target = svg.with_suffix(".png")
+            script = ("import sys, cairosvg; cairosvg.svg2png(url=sys.argv[1], write_to=sys.argv[2], "
+                      f"scale={scale}, background_color='white')")
+            c.run(["python3", "-c", script, c.to_container(svg), c.to_container(target)],
+                  workdir=svg.parent, check=False)
+            if target.is_file():
+                written.append(target)
+        return written
+
     def open(
         self,
         schematic: str | Path | None = None,

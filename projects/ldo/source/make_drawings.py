@@ -30,21 +30,49 @@ sys.path.insert(0, str(PROJECT.parents[1] / "src"))
 from analog_sizing.drawing import Drawing, symbol  # noqa: E402
 
 
-def topology() -> None:
-    d = Drawing(columns=4)
-    d.mos("M1", "nfet_01v8_lvt", d="N1", g="FB", s="TAIL", b="VSS", L=0.5, W=1.8)
-    d.mos("M2", "nfet_01v8_lvt", d="GATE", g="VREF", s="TAIL", b="VSS", L=0.5, W=1.8)
-    d.mos("M3", "pfet_01v8", d="N1", g="N1", s="VIN", b="VIN", L=0.3, W=1.4)
-    d.mos("M4", "pfet_01v8", d="GATE", g="N1", s="VIN", b="VIN", L=0.3, W=1.4)
-    d.mos("M5", "nfet_01v8", d="TAIL", g="VB", s="VSS", b="VSS", L=1, W=2.4)
-    d.source("V1", "vsource", "VB", "VSS", "0.77")
+#: every device: model, d/g/s/b, size -- and where it sits (origin, mirrored)
+DEVICES = {
+    "M3": dict(model="pfet_01v8", d="N1", g="N1", s="VIN", b="VIN", L=0.3, W=1.4, at=(0, 0)),
+    "M1": dict(model="nfet_01v8_lvt", d="N1", g="FB", s="TAIL", b="VSS", L=0.5, W=1.8, at=(0, 140)),
+    "M4": dict(model="pfet_01v8", d="GATE", g="N1", s="VIN", b="VIN", L=0.3, W=1.4, at=(260, 0), flip=True),
+    "M2": dict(model="nfet_01v8_lvt", d="GATE", g="VREF", s="TAIL", b="VSS", L=0.5, W=1.8, at=(260, 140),
+               flip=True),
+    "M5": dict(model="nfet_01v8", d="TAIL", g="VB", s="VSS", b="VSS", L=1, W=2.4, at=(110, 280)),
     # 1116 um in all: two instances, as sky130's model bins stop at 1.01 mm each
-    d.mos("MP", "pfet_01v8", d="VOUT", g="GATE", s="VIN", b="VIN", L=0.15, W=558, mult=2)
-    for p in ("VREF", "FB"):
-        d.port("ipin", p)
-    d.port("opin", "VOUT")
-    for p in ("VIN", "VSS"):
-        d.port("iopin", p)
+    "MP": dict(model="pfet_01v8", d="VOUT", g="GATE", s="VIN", b="VIN", L=0.15, W=558, mult=2, at=(460, 0)),
+}
+
+
+def route(d: Drawing, pins: dict, net: str, *points) -> None:
+    """A wire through pins ``("M1", "D")`` and corners ``(x, y)``; every pin on it
+    must already carry ``net`` (connectivity is by name -- the wire only shows it)."""
+    xy = []
+    for p in points:
+        if isinstance(p[0], str):
+            dev, pin = p
+            assert DEVICES[dev][pin.lower()] == net, (dev, pin, net)
+            xy.append(pins[dev][pin])
+        else:
+            xy.append(p)
+    d.wire(*xy, net=net)
+
+
+def topology() -> None:
+    d = Drawing()
+    pins = {}
+    for name, dev in DEVICES.items():
+        kw = {k: v for k, v in dev.items() if k not in ("at", "flip")}
+        pins[name] = d.mos(name, **kw, at=dev["at"], flip=dev.get("flip", False))
+    d.source("V1", "vsource", "VB", "VSS", "0.77", at=(20, 340))
+    # the OTA: each side's load over its input, the tail under both
+    route(d, pins, "N1", ("M3", "D"), ("M1", "D"))
+    route(d, pins, "GATE", ("M4", "D"), ("M2", "D"))
+    route(d, pins, "TAIL", ("M1", "S"), (20, 210), (130, 210))
+    route(d, pins, "TAIL", ("M2", "S"), (240, 210), (130, 210))
+    route(d, pins, "TAIL", (130, 210), ("M5", "D"))
+    for k, (kind, net) in enumerate((("ipin", "VREF"), ("ipin", "FB"), ("opin", "VOUT"),
+                                     ("iopin", "VIN"), ("iopin", "VSS"))):
+        d.port(kind, net, at=(-80 + 140 * k, 480))
     d.save(PROJECT / "topology" / "ldo_pmos.sch")
     sym, _ = symbol(["VREF", "FB"], ["VOUT"], ["VIN"], ["VSS"])
     (PROJECT / "topology" / "ldo_pmos.sym").write_text(sym, newline="\n")

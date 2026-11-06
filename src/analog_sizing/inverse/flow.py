@@ -41,20 +41,25 @@ DEFAULT_MARGIN = {"abs": 0.0, "rel": 0.02}     # for a metric the forward flow h
 
 
 class InverseFlow:
-    def __init__(self, project: str, *, log=print):
+    """One spec set, sized. By default the project's own ``specs:`` and
+    ``inverse.objective``; a test campaign (:mod:`.campaign`) passes its own,
+    with a surrogate loaded once and an output folder per case."""
+
+    def __init__(self, project: str, *, log=print, specs: dict | None = None,
+                 objective: str | None = None, surrogate=None, out: Path | None = None):
         self.design = Design(project)
         self.log = log
         raw = TopologyConfig.raw(self.design.folder / PROJECT_FILE)
         self.cfg = dict(raw.get("inverse") or {})
-        specs = raw.get("specs") or {}
+        specs = (raw.get("specs") or {}) if specs is None else specs
         if not specs:
             raise ValueError(f"{PROJECT_FILE} has no 'specs:' -- nothing to size for")
         forward = self.design.results_dir / "forward" / "surrogate.json"
         if not forward.is_file():
             raise ValueError(f"no forward model for {project} yet -- run `asz forward {project}` first")
         self.forward = json.loads(forward.read_text(encoding="utf-8"))
-        self.surrogate = load_surrogate(project)
-        self.objective = Objective(str((self.cfg.get("objective") or {}).get("minimize", "power_uw")))
+        self.surrogate = surrogate or load_surrogate(project)
+        self.objective = Objective(objective or str((self.cfg.get("objective") or {}).get("minimize", "power_uw")))
         model = self.surrogate.model
         if self.objective.what != "area":
             model.require([self.objective.what])
@@ -68,7 +73,7 @@ class InverseFlow:
         model.require([m for m in specs if m in modelled])
         self.specs = [self._spec(m, b, spice_only=m not in modelled) for m, b in specs.items()]
         self.searched = [s for s in self.specs if not s.spice_only]
-        self.out = self.design.results_dir / "inverse"
+        self.out = Path(out) if out else self.design.results_dir / "inverse"
 
     def _spec(self, metric: str, bound: dict, spice_only: bool = False) -> Spec:
         tol = (self.forward.get("tolerance") or {}).get(metric)
@@ -89,19 +94,35 @@ class InverseFlow:
                     scale, spice_only)
 
     # ------------------------------------------------------------------
-    def run(self, *, screen_n=None, generations=None, candidates=None, rounds=None, jobs=None) -> Path:
+    def settings(self, screen_n=None, generations=None, candidates=None, rounds=None) -> dict:
         cfg = self.cfg
-        screen_n = screen_n or int(cfg.get("screen", 2000))
-        generations = generations or int(cfg.get("generations", 40))
-        k = candidates or int(cfg.get("candidates", 4))
-        rounds = rounds or int(cfg.get("max_rounds", 3))
-        seed = int(cfg.get("seed", 1))
+        return {"screen_n": screen_n or int(cfg.get("screen", 2000)),
+                "generations": generations or int(cfg.get("generations", 40)),
+                "k": candidates or int(cfg.get("candidates", 4)),
+                "rounds": rounds or int(cfg.get("max_rounds", 3)),
+                "seed": int(cfg.get("seed", 1))}
+
+    def run(self, *, screen_n=None, generations=None, candidates=None, rounds=None, jobs=None) -> Path:
+        st = self.settings(screen_n, generations, candidates, rounds)
         if self.out.exists():
             shutil.rmtree(self.out)
         self.out.mkdir(parents=True)
-        model = self.surrogate.model
         t0 = time.time()
+        problem = self.search(st["screen_n"], st["generations"], st["seed"])
+        res = self.check(problem, st["k"], st["rounds"], st["generations"], st["seed"], jobs)
+        ev, i, sp = res["chosen"]
+        final = self._confirm(ev, i)
+        doc = self._save(problem, ev, i, sp, final, res["rounds"], res["checked"], time.time() - t0)
+        from .report import write_report
+        write_report(self, problem, doc)
+        self.log(f"\ndesign  : {self.out / 'design.json'}")
+        self.log(f"schematic: {final['schematic']}")
+        self.log(f"report  : {self.out / 'report.md'}")
+        return self.out / "design.json"
 
+    def search(self, screen_n: int, generations: int, seed: int, cache: dict | None = None) -> Problem:
+        """The specs, the screen (or a precomputed one) and differential evolution,
+        all on the surrogate."""
         self.log(f"inverse design: {self.design.name}  ({self.design.cell}) -- minimise "
                  f"{self.objective.what}")
         for sp in self.specs:
@@ -109,11 +130,16 @@ class InverseFlow:
             tgt = " and ".join(([f"≥ {lo:.4g}"] if lo is not None else []) + ([f"≤ {hi:.4g}"] if hi is not None else []))
             self.log(f"  {sp.metric:16s} spec {sp.describe():14s} "
                      + ("not modelled -- checked in SPICE only" if sp.spice_only else f"designed to {tgt}"))
-
         problem = Problem(self.surrogate, self.searched, self.objective)
-        X0, f0 = screen(problem, screen_n, seed, self.log)
+        X0, f0 = screen(problem, screen_n, seed, self.log, cache=cache)
         optimise(problem, X0, f0, generations, seed, self.log)
+        return problem
 
+    def check(self, problem: Problem, k: int, rounds: int, generations: int, seed: int, jobs=None) -> dict:
+        """The SPICE check: the best distinct designs, round by round, re-anchoring
+        on a miss. Returns the chosen ``(ev, index, spice)``, the rounds, and every
+        candidate checked."""
+        model = self.surrogate.model
         batch = SpiceBatch(self.design.results_dir / "forward" / "model", self.out / "spice",
                            f"{self.design.cell}_sized", model.decks, model.bias_tb, self.design.container)
         if model.derived:
@@ -185,16 +211,7 @@ class InverseFlow:
                      seed + r + 1, self.log)
         else:                                  # no round passed: the closest SPICE came
             chosen = (ev, self._closest(ev, sp), sp)
-
-        ev, i, sp = chosen
-        final = self._confirm(ev, i)
-        doc = self._save(problem, ev, i, sp, final, log_rounds, checked, time.time() - t0)
-        from .report import write_report
-        write_report(self, problem, doc)
-        self.log(f"\ndesign  : {self.out / 'design.json'}")
-        self.log(f"schematic: {final['schematic']}")
-        self.log(f"report  : {self.out / 'report.md'}")
-        return self.out / "design.json"
+        return {"chosen": chosen, "rounds": log_rounds, "checked": checked}
 
     # ------------------------------------------------------------------
     def _closest(self, ev, sp) -> int:
@@ -209,6 +226,10 @@ class InverseFlow:
         row = {"round": r, "candidate": i, "passes": bool(passes[i]),
                "objective_surrogate": float(obj_pred[i]), "objective_spice": float(obj_spice[i])}
         row.update({n: float(v[i]) for n, v in ev.points.items()})
+        # every metric the model predicts, and every spec's, surrogate against SPICE
+        for m in dict.fromkeys([*self.surrogate.model.metrics, *(s.metric for s in self.specs)]):
+            row[f"surrogate.{m}"] = float(ev.metrics[m][i]) if m in ev.metrics else float("nan")
+            row[f"spice.{m}"] = float(sp.get(m, np.full(len(ev), np.nan))[i])
         for s in self.specs:
             row[f"surrogate.{s.metric}"] = float(ev.metrics[s.metric][i]) if s.metric in ev.metrics else float("nan")
             row[f"spice.{s.metric}"] = float(sp.get(s.metric, np.full(len(ev), np.nan))[i])

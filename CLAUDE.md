@@ -31,6 +31,8 @@ asz run <project> -t diso_amp_AC -s M1.W=16 -s V1.value=0.8   # one tb, with val
 asz plot <project>         # simulate and write plots to results/sim/plots/
 asz forward <project>      # build + calibrate the forward model (results/forward/)
 asz inverse <project>      # size for project.yaml's specs on it, confirmed in SPICE (results/inverse/)
+asz campaign <project>     # many spec sets (campaign: in project.yaml) on one surrogate, each SPICE-checked
+asz readme <project>       # the project's README.md: drawings (rendered headless), baseline, testbenches, surrogate
 asz open <project>         # the ONLY command that opens a GUI window
 asz exec -- <cmd>          # run anything inside the container
 ```
