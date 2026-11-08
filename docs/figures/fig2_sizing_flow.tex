@@ -1,0 +1,149 @@
+% Fig. 2 -- Forward and inverse sizing flow (calibrated analytical surrogate).
+% Standalone TikZ; built from main.tex with \includestandalone[mode=build].
+% Mirrors docs/figures/workflow_overview.py (branch forward-inverse-flow): change both together.
+% Build here: docs/figures/build.sh fig2_sizing_flow  -> fig2_sizing_flow.pdf (manuscript) and .png.
+% Companion: Fig. 3, the layout framework it feeds (bricd-org/llm-automated-layout,
+% docs/figures/fig3_layout_framework.tex), in the same style.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric}
+
+\definecolor{fwd}{HTML}{2B5C8A}
+\definecolor{inv}{HTML}{2E7D6B}
+\definecolor{sig}{HTML}{6B5A3E}
+\definecolor{panel}{HTML}{F5F7FA}
+\definecolor{stepb}{HTML}{8A9BB0}
+\definecolor{inpf}{HTML}{E8F3EA}
+\definecolor{inpb}{HTML}{7FA88A}
+\definecolor{artf}{HTML}{EEE9F7}
+\definecolor{artb}{HTML}{8C7BB5}
+\definecolor{verf}{HTML}{FFF3D1}
+\definecolor{verb}{HTML}{C9A227}
+\newcommand{\gmid}{g_m/I_D}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\fontsize{7.2}{8.4}\selectfont,
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  >={Stealth[length=6pt,width=5pt,inset=1.2pt]},
+  flow/.style={->,line width=0.8pt,draw=black!80},
+  hand/.style={->,line width=1.2pt,draw=black!80},
+  box/.style={draw=stepb,fill=white,rounded corners=1.5pt,line width=0.5pt,align=center,
+    inner sep=2pt,text width=3.08cm,minimum height=0.74cm},
+  verify/.style={box,draw=verb,fill=verf},
+  nb/.style={box,text width=2.8cm},
+  nv/.style={verify,text width=2.8cm},
+  dec/.style={diamond,aspect=2.6,draw=stepb,fill=white,line width=0.5pt,align=center,
+    inner sep=0.5pt,font=\fontsize{6.9}{8}\selectfont},
+  inp/.style={draw=inpb,fill=inpf,rounded corners=1.5pt,line width=0.5pt,align=center,inner sep=2pt,
+    minimum height=0.78cm,font=\fontsize{6.8}{7.8}\selectfont},
+  outp/.style={draw=artb,fill=artf,rounded corners=3pt,line width=0.6pt,align=center,inner sep=2pt,
+    font=\fontsize{6.8}{7.8}\selectfont},
+  hdr/.style={rounded corners=1.5pt,minimum height=0.48cm,align=center,text=white,
+    font=\fontsize{7.8}{9}\selectfont\bfseries,inner sep=1pt,minimum width=3.35cm},
+  sml/.style={font=\fontsize{6.4}{7.4}\selectfont\itshape,text=black!65},
+  brk/.style={line width=0.8pt},
+  brklbl/.style={font=\fontsize{8}{9.2}\selectfont\bfseries,anchor=base},
+]
+% step box: \st{name}{x}{y}{title}{description}
+\newcommand{\st}[6][box]{\node[#1] (#2) at (#3,#4)
+  {\textbf{#5}\\[0.5pt]{\fontsize{6.3}{7.3}\selectfont #6}};}
+
+% geometry
+\def\H{7.6}\def\PW{3.55}\def\GW{1.333}
+\pgfmathsetmacro{\xa}{0}
+\pgfmathsetmacro{\xb}{\PW+\GW}
+\pgfmathsetmacro{\xc}{2*(\PW+\GW)}
+\pgfmathsetmacro{\xd}{3*(\PW+\GW)}
+\def\yA{6.55}\def\yB{5.41}\def\yC{4.27}\def\yD{3.13}\def\yE{1.99}\def\yF{0.85}
+
+% panels and headers
+\foreach \x/\c/\t in {\xa/fwd/{Stage 1: Analytical model},\xb/fwd/{Stage 2: Calibration},
+                     \xc/inv/{Stage 3: Search the surrogate},\xd/sig/{Stage 4: Sign-off}}{
+  \fill[panel] (\x,0) rectangle ++(\PW,\H);
+  \draw[stepb!80,line width=0.6pt,rounded corners=2pt] (\x,0) rectangle ++(\PW,\H);
+  \node[hdr,fill=\c] at (\x+\PW/2,\H-0.33) {\t};
+}
+
+% ---------------- Stage 1: analytical model (forward) ----------------
+\pgfmathsetmacro{\ca}{\xa+\PW/2}
+\st{a1}{\ca}{\yA}{Read the decks}{the decks SPICE simulates;\\ no templates or primitives}
+\st{a2}{\ca}{\yB}{Level 0 $\cdot$ device}{$\gmid$ tables, shifted to each\\ device's own $W$ (tier~1)}
+\st{a3}{\ca}{\yC}{Level 1 $\cdot$ bias}{Newton: $\gmid$, $L$, $I$ $\to$ all $W$,\\ bias sources, node voltages}
+\st{a4}{\ca}{\yD}{Level 2 $\cdot$ small signal}{$g_m$, $g_{ds}$, $C$, noise per device;\\ MNA for AC, adjoint for noise}
+\st{a5}{\ca}{\yE}{Level 3 $\cdot$ metrics}{each testbench's own \texttt{.control}\\ code, run on the model}
+\st[verify]{a6}{\ca}{\yF}{Baseline check}{the drawn circuit:\\ model vs.\ ngspice}
+\foreach \i/\j in {a1/a2,a2/a3,a3/a4,a4/a5,a5/a6} \draw[flow] (\i) -- (\j);
+
+% ---------------- Stage 2: calibration (forward) ----------------
+\pgfmathsetmacro{\cb}{\xb+\PW/2+0.15}
+\st[nb]{b1}{\cb}{\yA}{Sample fresh designs}{Latin hypercube in $\gmid$, $L$,\\ $I$; keep the realisable ones}
+\st[nv]{b2}{\cb}{\yB}{Simulate}{the same decks, at the sizes\\ the model solved}
+\st[nb]{b3}{\cb}{\yC}{Score before fitting}{p90 $|$error$|$ on these fresh\\ points, per metric}
+\st[nb]{b4}{\cb}{\yD}{Refit tier 2}{per-metric residual, from none\\ to quadratic, chosen by CV}
+\node[dec] (b5) at (\cb,1.6) {within\\ tolerance?};
+\foreach \i/\j in {b1/b2,b2/b3,b3/b4,b4/b5} \draw[flow] (\i) -- (\j);
+\draw[flow] (b5.west) -- node[sml,above,pos=0.45] {no} (\xb+0.12,1.6) |- (b1.west);
+
+% ---------------- Stage 3: search the surrogate (inverse) ----------------
+\pgfmathsetmacro{\cc}{\xc+\PW/2}
+\st{c1}{\cc}{\yA}{Move the specs inside}{by each metric's margin:\\ the surrogate's known error}
+\st{c2}{\cc}{\yB}{Screen}{thousands of designs a second,\\ Latin hypercube over the space}
+\st{c3}{\cc}{\yC}{Differential evolution}{min objective s.t.\ specs;\\ discrete $L$; real $\gmid$, $I$, $V$}
+\st{c4}{\cc}{\yD}{Pick the best distinct}{$k$ designs, far apart\\ in the design space}
+\foreach \i/\j in {c1/c2,c2/c3,c3/c4} \draw[flow] (\i) -- (\j);
+\node[outp,text width=3.08cm,minimum height=0.8cm] at (\cc,0.85)
+  {\textbf{Reusable}\\[0.5pt] one surrogate serves any\\ number of spec sets};
+
+% ---------------- Stage 4: sign-off (verification) ----------------
+\pgfmathsetmacro{\cd}{\xd+\PW/2-0.15}
+\st[nb]{d1}{\cd}{\yA}{Re-anchor}{add SPICE's shortfall to each\\ missed margin; search again}
+\st[nv]{d2}{\cd}{\yB}{Simulate in ngspice}{the $k$ candidates, on\\ every testbench}
+\node[dec] (d3) at (\cd,4.1) {all specs\\ met?};
+\st[nb]{d4}{\cd}{2.75}{Confirm}{sized schematic, every\\ testbench, plots}
+\node[outp,text width=3.0cm,minimum height=0.7cm] (d5) at (\cd,0.95) {Sized netlist $\to$ layout (Sec.~VII)};
+\draw[flow] (d2) -- (d3);
+\draw[flow] (d3) -- node[sml,right] {yes} (d4);
+\draw[hand] (d4) -- (d5);
+\draw[flow] (d3.east) -- node[sml,above,pos=0.6] {no} (\xd+\PW-0.12,4.1) |- (d1.east);
+
+% ---------------- hand-offs and artefacts ----------------
+\pgfmathsetmacro{\ga}{\PW+\GW/2}
+\pgfmathsetmacro{\gb}{\xb+\PW+\GW/2}
+\pgfmathsetmacro{\gd}{\xc+\PW+\GW/2}
+\node[outp,text width=1.12cm,anchor=south] at (\ga,\yC+0.14) {Analytical model of the drawn circuit};
+\node[outp,text width=1.12cm,anchor=south] at (\gb,\yC+0.14) {Calibrated surrogate};
+\node[outp,text width=1.12cm,anchor=north] at (\gd-0.05,\yD-0.14) {Candidates $\mathbf{x}^{\star}$};
+\draw[hand] (\PW,\yC) -- (\xb,\yC);
+\draw[hand] (b5.south) -- (\cb,0.3) -| node[sml,above,pos=0.25] {yes} (\gb,\yC) -- (\xc,\yC);
+\draw[hand] (c4.east) -- (\gd+0.35,\yD) |- (d2.west);
+\draw[flow] (d1.west) -- (\gd-0.3,\yA) |- (c3.east);
+
+% ---------------- inputs ----------------
+\def\yI{\H+0.68}
+\foreach \x/\l/\r in {\xa/{Drawn topology,\\ \texttt{project.yaml}}/{SKY130 $\gmid$\\ lookup tables},
+                     \xb/{Testbench\\ measurements}/{Tolerance per\\ metric}}{
+  \node[inp,minimum width=1.68cm,text width=1.6cm] (iL) at (\x+0.88,\yI) {\l};
+  \node[inp,minimum width=1.68cm,text width=1.6cm] (iR) at (\x+\PW-0.88,\yI) {\r};
+  \draw[flow] (iL) -- (\x+0.88,\H);
+  \draw[flow] (iR) -- (\x+\PW-0.88,\H);
+}
+\node[inp,minimum width=3.35cm,text width=3.25cm] (iC) at (\cc,\yI) {Specs $+$ an objective (power, area, \ldots)};
+\draw[flow] (iC) -- (\cc,\H);
+\node[inp,minimum width=3.35cm,text width=3.25cm] (iD) at (\xd+\PW/2,\yI) {ngspice $+$ the SKY130 PDK};
+\draw[flow] (iD) -- (\xd+\PW/2,\H);
+
+% ---------------- problem brackets ----------------
+\def\BY{\H+1.38}
+\draw[brk,fwd] (0.05,\BY-0.1) -- (0.05,\BY) -- (\xb+\PW-0.05,\BY) -- (\xb+\PW-0.05,\BY-0.1);
+\node[brklbl,fwd] at ({(\xb+\PW)/2},\BY+0.12) {Forward problem (analysis)};
+\draw[brk,inv] (\xc+0.05,\BY-0.1) -- (\xc+0.05,\BY) -- (\xc+\PW-0.05,\BY) -- (\xc+\PW-0.05,\BY-0.1);
+\node[brklbl,inv] at (\cc,\BY+0.12) {Inverse problem (design)};
+\draw[brk,sig] (\xd+0.05,\BY-0.1) -- (\xd+0.05,\BY) -- (\xd+\PW-0.05,\BY) -- (\xd+\PW-0.05,\BY-0.1);
+\node[brklbl,sig] at (\xd+\PW/2,\BY+0.12) {Verification};
+
+\end{tikzpicture}
+\end{document}

@@ -28,3 +28,10 @@ projects/*/results/campaign/cases/*/spice/
 
 # Raw-netlist runs not attached to a project
 scratch/
+
+# LaTeX build files of the TikZ figures (the .tex, .pdf and .png are committed)
+docs/figures/*.aux
+docs/figures/*.log
+docs/figures/*.fls
+docs/figures/*.fdb_latexmk
+docs/figures/*.synctex.gz

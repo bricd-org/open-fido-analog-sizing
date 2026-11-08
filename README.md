@@ -56,7 +56,10 @@ specs in, sizes out: search the surrogate, not SPICE`"]
 
 ![The workflow: the analytical model and its calibration (forward), search on the surrogate (inverse), sign-off in ngspice](docs/figures/workflow-overview.png)
 
-*Drawn by [`docs/figures/workflow_overview.py`](docs/figures/workflow_overview.py). The forward flow in
+*Drawn by [`docs/figures/workflow_overview.py`](docs/figures/workflow_overview.py); the manuscript's version,
+Fig. 2, is the standalone TikZ [`docs/figures/fig2_sizing_flow.tex`](docs/figures/fig2_sizing_flow.tex)
+([PDF](docs/figures/fig2_sizing_flow.pdf), built by `docs/figures/build.sh`). Its sized netlists feed the layout
+flow of Fig. 3, [bricd-org/llm-automated-layout](https://github.com/bricd-org/llm-automated-layout). The forward flow in
 more detail:*
 
 ![The forward flow at a glance: end to end, inside the model, inside one pass](docs/figures/forward-workflow.png)
