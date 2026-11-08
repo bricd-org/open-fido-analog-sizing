@@ -330,14 +330,12 @@ Layout rules worth knowing before fighting the renderer:
   sets the diagram's width as much as the text does. The one diagram that puts
   three boxes in a row wraps at 200; the stacked ones can afford 300.
 
-The figures that are not Mermaid are `docs/figures/forward-workflow.png` (and
-`.svg`), the forward flow at a glance for the READMEs, drawn by
-`python docs/figures/forward_workflow.py` in the same colour roles, and
-`workflow-overview.png`, drawn by `workflow_overview.py`. Change the script, not
-the image. The manuscript's Fig. 2, `docs/figures/fig2_sizing_flow.tex`, is
-standalone TikZ that mirrors `workflow_overview.py` — change the two together —
-and is built to `.pdf` and `.png` by `docs/figures/build.sh` (host TeX: pdflatex
-and Ghostscript).
+Two figures are not Mermaid. The workflow overview in `README.md` is the
+manuscript's Fig. 2, `docs/figures/fig2_sizing_flow.tex` (standalone TikZ, built
+to `.pdf` and `.png` by `docs/figures/build.sh`; host TeX: pdflatex and
+Ghostscript). `docs/figures/forward-workflow.png` (and `.svg`), the forward flow
+at a glance for the READMEs, is drawn by `python docs/figures/forward_workflow.py`
+in the same colour roles. Change the source, not the image.
 
 There is no renderer in this repo. Check a changed diagram by rendering it —
 mermaid from a CDN in a scratch HTML page is enough. Assert, rather than
