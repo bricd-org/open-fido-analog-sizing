@@ -280,6 +280,7 @@ to build it (netlisting) and for the SPICE runs that calibrate it.
 | [src/analog_sizing/forward/README.md](src/analog_sizing/forward/README.md) | the forward model level by level, calibration, the loop, results, references |
 | [src/analog_sizing/inverse/README.md](src/analog_sizing/inverse/README.md) | the inverse flow: margins, the search, the SPICE check and re-anchoring, outputs |
 | [docs/framework.md](docs/framework.md) | the host ↔ container bridge, the `analog_sizing` API, the `asz` CLI, units, sky130 netlist rules |
+| [docs/case-studies.md](docs/case-studies.md) | the six target case studies — silicon-proven TinyTapeout and IHP designs on two PDKs — and where each stands |
 | [src/README.md](src/README.md) | the source tree, module by module |
 | [src/wrappers/README.md](src/wrappers/README.md) | the environment wrappers |
 

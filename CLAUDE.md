@@ -397,6 +397,7 @@ content it describes**. Put a change where it belongs rather than growing
 | `src/analog_sizing/inverse/README.md` | the inverse flow: margins, search, SPICE check, re-anchoring, outputs |
 | `projects/<name>/results/inverse/report.md` | generated: one run of the inverse flow — the specs, the design, how it was found, every SPICE candidate |
 | `docs/framework.md` | the host ↔ container bridge, the round trip, the `analog_sizing` package and API, `asz` CLI, units, plots, portability, config, sky130 netlist rules |
+| `docs/case-studies.md` | the six target case studies (silicon-proven gold standards, SKY130 and IHP SG13G2), their sources, and each one's status here |
 | `src/README.md` | the source tree, module by module |
 | `src/wrappers/README.md` | the shell wrappers for env setup and the CLI |
 | `projects/<name>/results/forward/report.md` | generated: one run of the forward flow — baseline, errors pass by pass, what calibration learned |
