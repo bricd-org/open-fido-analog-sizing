@@ -1,0 +1,125 @@
+{
+  "design": "ota-tt08",
+  "source": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/ota-tt08/topology/ota_tt08.sch",
+  "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/ota-tt08/results/sim/ota_tt08_sized.sch",
+  "written": "2026-11-26T10:31:18",
+  "original_sizes": {
+    "MMIR1": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "1"
+    },
+    "MMIR2": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "2"
+    },
+    "MMIR3": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "3"
+    },
+    "MDL": {
+      "W": "20",
+      "L": "1",
+      "nf": "1",
+      "mult": "8"
+    },
+    "MDR": {
+      "W": "20",
+      "L": "1",
+      "nf": "1",
+      "mult": "8"
+    },
+    "MMIRL": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "4"
+    },
+    "MMIRR": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "4"
+    },
+    "MO": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "4"
+    },
+    "R1": {
+      "W": "1.41",
+      "L": "7",
+      "mult": "1"
+    },
+    "C1": {
+      "W": "16",
+      "L": "30"
+    }
+  },
+  "applied_sizes": {},
+  "final_sizes": {
+    "MMIR1": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "1"
+    },
+    "MMIR2": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "2"
+    },
+    "MMIR3": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "3"
+    },
+    "MDL": {
+      "W": "20",
+      "L": "1",
+      "nf": "1",
+      "mult": "8"
+    },
+    "MDR": {
+      "W": "20",
+      "L": "1",
+      "nf": "1",
+      "mult": "8"
+    },
+    "MMIRL": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "4"
+    },
+    "MMIRR": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "4"
+    },
+    "MO": {
+      "W": "5",
+      "L": "2",
+      "nf": "1",
+      "mult": "4"
+    },
+    "R1": {
+      "W": "1.41",
+      "L": "7",
+      "mult": "1"
+    },
+    "C1": {
+      "W": "16",
+      "L": "30"
+    }
+  }
+}

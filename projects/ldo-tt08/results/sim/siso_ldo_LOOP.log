@@ -1,0 +1,33 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ldo-tt08 on siso_ldo_loop
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 241
+lg_db               =  7.71143e+01
+ugfn                =  3.84647e+06
+phn_dc              =  -1.79885e+02
+phn_u               =  -2.88243e+02
+MEAS lg_db 77.1143
+MEAS ugf_khz 3846.47
+MEAS pm_deg 71.6417
+lg_max_db           =  7.78213e+01
+ugfh                =  5.53568e+06
+phh_dc              =  -1.79898e+02
+phh_u               =  -2.68227e+02
+MEAS lg_max_db 77.8213
+MEAS ugf_max_khz 5535.68
+MEAS pm_max_deg 91.6713
+binary raw file "/foss/designs/projects/ldo-tt08/results/sim/siso_ldo_LOOP.raw"
+ngspice-47 done

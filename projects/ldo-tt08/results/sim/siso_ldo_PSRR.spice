@@ -1,0 +1,67 @@
+* ldo-tt08 on siso_ldo_PSRR
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=3.3 VDD_LO_V=3.0 VREF_V=1.2 IB_A=10u ILOAD_A=50u ILOAD_MIN_A=0 ILOAD_MAX_A=250u CL_F=10p CL_LOOP_F=50p
+.temp 27
+
+** sch_path: /foss/designs/projects/ldo-tt08/testbenches/siso_ldo_PSRR.sch
+**.subckt siso_ldo_PSRR
+Vsup VIN 0 dc 'VDD_V' ac 1
+Vref REF 0 'VREF_V'
+x1 REF FB IB OUT FB VIN 0 dut_ldo_tt08
+Ib 0 IB 'IB_A'
+IL OUT 0 'ILOAD_A'
+CL OUT 0 'CL_F'
+**** begin user architecture code
+
+.control
+  save all
+  ac dec 20 1 100meg
+  * power-supply rejection at 10 Hz, nominal load [dB]
+  let psr = -db(v(OUT))
+  meas ac psrr_db find psr at=10
+  echo MEAS psrr_db $&psrr_db
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_ldo_tt08.sym # of pins=7
+** sym_path: /foss/designs/projects/ldo-tt08/testbenches/dut_ldo_tt08.sym
+** sch_path: /foss/designs/projects/ldo-tt08/testbenches/dut_ldo_tt08.sch
+.subckt dut_ldo_tt08 REF FBIN IB OUT FBOUT VIN VSS
+XDUT REF FBIN IB OUT FBOUT VIN VSS ldo_tt08_sized
+.ends
+
+.subckt ldo_tt08_sized VREF FBIN IB VLDO FBOUT VDD VSS
+XMMIRL1 NM NL VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMIRL NL NL VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMIRR NR NR VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMO VOT NR VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=5 m=5
+XMOT VLDO VOT VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=20 m=20
+XMDL NL VREF TAIL VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=5 m=5
+XMDR NR FBIN TAIL VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=5 m=5
+XMMIR1 IB IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMIR2 TAIL IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMOB VLDO IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=4 m=4
+XMMIRL2 NM NM VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMIR3 VOT NM VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=5 m=5
+XR1 VLDO CZ VSS sky130_fd_pr__res_xhigh_po_1p41 L=2 mult=1
+XRT FBOUT VLDO VSS sky130_fd_pr__res_xhigh_po_1p41 L=40 mult=1
+XRB VSS FBOUT VSS sky130_fd_pr__res_xhigh_po_1p41 L=85 mult=1
+XC1 CZ VOT sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=16 m=16
+.ends
+.end

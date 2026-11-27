@@ -1,0 +1,24 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ldo-tt08 on siso_ldo_noise
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 161
+
+No. of Data Rows : 1
+MEAS vnoise_nv_rthz 68.8823
+binary raw file "/foss/designs/projects/ldo-tt08/results/sim/siso_ldo_NOISE.raw"
+MEAS vnoise_rms_uv_rms 905.909
+binary raw file "/foss/designs/projects/ldo-tt08/results/sim/siso_ldo_NOISE.raw"
+ngspice-47 done

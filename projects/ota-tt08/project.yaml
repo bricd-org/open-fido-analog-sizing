@@ -1,0 +1,94 @@
+# CS2 -- the OTA of devstdin's bandgap (bmbgota) on the Tiny Tapeout 8 chip
+# tt_um_devstdin_LDO_OSC (silicon proven). Two-stage Miller OTA, 5 V devices,
+# 10 uA bias in, run as in the bandgap: 3.3 V supply, 0.7 V common mode.
+# Reference for every key: projects/README.md. Source and import: source/make_drawings.py.
+
+name: ota-tt08
+description: >
+  devstdin's bandgap OTA, imported. PMOS pair MDL/MDR over an NMOS mirror load,
+  PMOS tail; NMOS second stage MO with its PMOS source MMIR3; tail and MMIR3
+  mirrored from the external bias current IB through MMIR1; R1 + C1 Miller
+  compensation from the first stage's output to VOUT. All devices 5 V (g5v0d10v5).
+topology: ota_tt08                 # topology/ota_tt08.sch and .sym
+
+interface:
+  input: differential              # -> "di"
+  output: single_ended             # -> "so": testbenches are diso_ota_<analysis>
+  kind: ota
+  dut_symbol: dut_ota_tt08
+  ports:
+    INP: INP
+    INN: INN
+    IB: IB
+    OUT: VOUT
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, AC, NOISE, TRAN]
+
+conditions:
+  VDD_V: 3.3                       # the chip's analog supply
+  VCM_V: 0.7                       # the bandgap's emitter nodes, about one VEB
+  VOUT_V: 2.0                      # the output: the bandgap's PMOS gates, VDD - VSG
+  IB_A: 10u                        # from the chip's reference current source
+  CL_F: 100f                       # the bandgap's three PMOS gates (devstdin's bench: 10 fF)
+  CL_SLEW_F: 500f                  # devstdin's slew-rate load
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow
+# ---------------------------------------------------------------------------
+# IB is fixed by the chip: the tail and the second stage's currents are mirror
+# ratios off MMIR1 (drawn 2 and 3). The NMOS groups are placed by current
+# density (sky130's 5 V nfet has a flat gm/ID across weak inversion); the PMOS
+# ones by gm/ID.
+design:
+  groups:
+    pair:   {devices: [MDL, MDR], gm_id: [8, 22], L: [0.5, 4]}                  # drawn 20.6 S/A, L 1
+    load:   {devices: [MMIRL, MMIRR], id_w: [50n, 5u], L: [0.5, 4]}             # drawn 0.5 uA/um, L 2
+    stage2: {devices: [MO], id_w: [0.1u, 10u], L: [0.5, 4]}                     # drawn 1.5 uA/um, L 2
+    bias:   {devices: [MMIR1, MMIR2, MMIR3], gm_id: [3, 14], L: [0.5, 4],       # drawn 4.0 S/A, L 2
+             ratios: {MMIR2: "K_tail", MMIR3: "K_2"}}
+  ratios:
+    K_tail: {range: [0.5, 6], of: [MMIR2, MMIR1]}    # drawn 2: a 20 uA tail
+    K_2:    {range: [0.5, 10], of: [MMIR3, MMIR1]}   # drawn 3: 30 uA in the second stage
+
+forward:
+  metrics: [gain_db, gbw_mhz, pm_deg, psrr_db, isup_ua, power_uw, vnoise_nv_rthz]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    psrr_db: 1
+    isup_ua: 3%
+    power_uw: 3%
+    vnoise_nv_rthz: 5%
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 6
+  seed: 1
+  width_limits: [0.42, 2000]
+  characterize_vds: [0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.8, 2.4, 3.0]
+  # the PMOS pair's body is on VDD, its source 1.25 V below
+  characterize_vsb: [0, 0.4, 0.8, 1.2, 1.6]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- devstdin's spec limits for bmbgota (sky130artefacts_tt08)
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 90}                     # open-loop gain at 1 Hz
+  pm_deg: {min: 60}
+  gbw_mhz: {min: 25}                     # unity-gain bandwidth
+  psrr_db: {min: 40}                     # PSRR+ at 10 Hz
+  vnoise_nv_rthz: {max: 10000}           # input noise at 10 Hz <= 10 uV/sqrt(Hz)
+  slew_up_vus: {min: 10}                 # SPICE only
+  slew_dn_vus: {min: 10}                 # SPICE only
+
+inverse:
+  objective: {minimize: power_uw}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

@@ -1,0 +1,101 @@
+{
+  "design": "ldo-tt08",
+  "conditions": {
+    "VDD_V": 3.3,
+    "VDD_LO_V": 3.0,
+    "VREF_V": 1.2,
+    "IB_A": "10u",
+    "ILOAD_A": "50u",
+    "ILOAD_MIN_A": 0,
+    "ILOAD_MAX_A": "250u",
+    "CL_F": "10p",
+    "CL_LOOP_F": "50p",
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "siso_ldo_OP": {
+      "vout_v": 1.77182,
+      "isup_ua": 139.917
+    },
+    "siso_ldo_REG": {
+      "load_reg_mv_per_ma": 2.33364,
+      "line_reg_mv_per_v": 4.31814,
+      "iq_ua": 89.8828
+    },
+    "siso_ldo_LOOP": {
+      "lg_db": 77.1143,
+      "ugf_khz": 3846.47,
+      "pm_deg": 71.6417,
+      "lg_max_db": 77.8213,
+      "ugf_max_khz": 5535.68,
+      "pm_max_deg": 91.6713
+    },
+    "siso_ldo_PSRR": {
+      "psrr_db": 47.4329
+    },
+    "siso_ldo_NOISE": {
+      "vnoise_nv_rthz": 68.8823,
+      "vnoise_rms_uv_rms": 905.909
+    },
+    "siso_ldo_TRAN": {
+      "load_tran_mv": 2.194,
+      "line_tran_mv": 22.243
+    }
+  },
+  "specs": {
+    "vout_v": {
+      "min": 1.7,
+      "max": 1.9
+    },
+    "load_reg_mv_per_ma": {
+      "max": 10
+    },
+    "line_reg_mv_per_v": {
+      "max": 20
+    },
+    "psrr_db": {
+      "min": 40
+    },
+    "pm_deg": {
+      "min": 45
+    },
+    "pm_max_deg": {
+      "min": 45
+    },
+    "load_tran_mv": {
+      "max": 50
+    },
+    "line_tran_mv": {
+      "max": 50
+    }
+  },
+  "specs_met": {
+    "vout_v": true,
+    "load_reg_mv_per_ma": true,
+    "line_reg_mv_per_v": true,
+    "psrr_db": true,
+    "pm_deg": true,
+    "pm_max_deg": true,
+    "load_tran_mv": true,
+    "line_tran_mv": true
+  },
+  "units": {
+    "vout_v": "V",
+    "isup_ua": "uA",
+    "load_reg_mv_per_ma": "mV/mA",
+    "line_reg_mv_per_v": "mV/V",
+    "iq_ua": "uA",
+    "lg_db": "dB",
+    "ugf_khz": "kHz",
+    "pm_deg": "deg",
+    "lg_max_db": "dB",
+    "ugf_max_khz": "kHz",
+    "pm_max_deg": "deg",
+    "psrr_db": "dB",
+    "vnoise_nv_rthz": "nV/sqrt(Hz)",
+    "vnoise_rms_uv_rms": "uVrms",
+    "load_tran_mv": "mV",
+    "line_tran_mv": "mV"
+  }
+}

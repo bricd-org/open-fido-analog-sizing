@@ -1,0 +1,116 @@
+# CS1 -- devstdin's LDO from the Tiny Tapeout 8 chip tt_um_devstdin_LDO_OSC
+# (silicon proven). 3.3 V in, 1.77 V out (1.47 x VREF), 0-250 uA, 10 uA bias in.
+# Reference for every key: projects/README.md. Source and import: source/make_drawings.py.
+
+name: ldo-tt08
+description: >
+  devstdin's Tiny Tapeout 8 LDO, imported. A symmetrical OTA (NMOS pair MDL/MDR,
+  PMOS diode loads mirrored 1:5 into MO and, through an NMOS mirror, into MMIR3)
+  drives the PMOS pass device MOT; MOB sinks 4 x IB at the output; C1 + R1 from
+  the OTA's output to VLDO compensate the loop; RT/RB set VLDO = 1.47 VREF. All
+  devices 5 V (g5v0d10v5). The bias current IB comes from outside (the chip's
+  reference, 10 uA).
+topology: ldo_tt08                 # topology/ldo_tt08.sch and .sym
+
+# ---------------------------------------------------------------------------
+# How the circuit meets its testbenches
+# ---------------------------------------------------------------------------
+interface:
+  input: single_ended              # -> "si" (the reference)
+  output: single_ended             # -> "so": testbenches are siso_ldo_<analysis>
+  kind: ldo
+  dut_symbol: dut_ldo_tt08
+  ports:
+    REF: VREF
+    FBIN: FBIN
+    IB: IB
+    OUT: VLDO
+    FBOUT: FBOUT
+    VIN: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, REG, LOOP, PSRR, NOISE, TRAN]
+
+# devstdin's testbench (source/devstdin/ldo_tb.sch) at the chip's 3.3 V supply
+conditions:
+  VDD_V: 3.3                       # Tiny Tapeout 8's analog supply; devstdin measured at 3.3 V
+  VDD_LO_V: 3.0                    # line regulation: from here to VDD_V
+  VREF_V: 1.2                      # the bandgap (CS4a) gives 1.21 V
+  IB_A: 10u                        # from the chip's reference current source
+  ILOAD_A: 50u                     # devstdin's nominal load
+  ILOAD_MIN_A: 0
+  ILOAD_MAX_A: 250u                # the top of devstdin's load step (50 -> 250 uA)
+  CL_F: 10p                        # devstdin's load capacitor ...
+  CL_LOOP_F: 50p                   # ... and the one its loop-gain testbench uses
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the design variables of the analytical model
+# ---------------------------------------------------------------------------
+# One inversion variable and one L per matched group, at the bias testbench's
+# point (nominal load, 3.3 V). The NMOS groups are placed by current density
+# ID/W: sky130's 5 V nfet has a flat gm/ID (17-19 S/A) across weak inversion,
+# where devstdin's pair sits (0.047 uA/um, 19 S/A), so gm/ID cannot tell its
+# bias apart there. The PMOS groups keep gm/ID. IB is fixed by the chip, so the
+# currents are mirror ratios: the tail K_tail x IB, the output sink K_out x IB,
+# the OTA's output mirrors 1:B.
+design:
+  groups:
+    pair:  {devices: [MDL, MDR], id_w: [5n, 1u], L: [0.5, 4]}              # drawn 0.047 uA/um, L 2
+    pload: {devices: [MMIRL, MMIRR, MMIRL1, MO], gm_id: [5, 18], L: [0.5, 4],  # drawn 11 S/A, L 2
+            ratios: {MO: "B"}}
+    nmir:  {devices: [MMIRL2, MMIR3], id_w: [30n, 3u], L: [0.5, 4],        # drawn 0.25 uA/um, L 2
+            ratios: {MMIR3: "B"}}
+    bias:  {devices: [MMIR1, MMIR2, MOB], id_w: [50n, 5u], L: [0.5, 4],    # drawn 0.5 uA/um, L 2
+            ratios: {MMIR2: "K_tail", MOB: "K_out"}}
+    pass:  {devices: [MOT], gm_id: [8, 20], L: [0.5, 1.0]}                 # drawn 16.8 S/A, L 0.5
+  ratios:
+    B:      {range: [2, 8], of: [MO, MMIRR]}         # drawn 5
+    K_tail: {range: [0.5, 3], of: [MMIR2, MMIR1]}    # drawn 1: a 10 uA tail
+    K_out:  {range: [1, 10], of: [MOB, MMIR1]}       # drawn 4: 40 uA in MOB
+
+forward:
+  metrics: [vout_v, isup_ua, iq_ua, load_reg_mv_per_ma, line_reg_mv_per_v, psrr_db,
+            lg_db, ugf_khz, pm_deg, pm_max_deg, vnoise_nv_rthz]
+  tolerance:
+    vout_v: 0.003
+    isup_ua: 3%
+    iq_ua: 3%
+    load_reg_mv_per_ma: 5% + 0.2
+    line_reg_mv_per_v: 5% + 0.3
+    psrr_db: 1
+    lg_db: 1
+    ugf_khz: 5%
+    pm_deg: 2
+    pm_max_deg: 2
+    vnoise_nv_rthz: 5%
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 6
+  seed: 1
+  # the pass device is 400 um as drawn
+  width_limits: [0.42, 5000]
+  # 5 V devices on a 3.3 V supply: the width characterization's |VDS| up to 3 V
+  characterize_vds: [0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.8, 2.4, 3.0]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- devstdin's own spec limits (sky130artefacts_tt08)
+# ---------------------------------------------------------------------------
+specs:
+  vout_v: {min: 1.7, max: 1.9}           # "LDO voltage at 3.3 V"
+  load_reg_mv_per_ma: {max: 10}          # |sensitivity at 100 uA| <= 10 V/A
+  line_reg_mv_per_v: {max: 20}           # |sensitivity at 3.3 V| <= 20 mV/V
+  psrr_db: {min: 40}                     # PSRR+ at 10 Hz <= -40 dB
+  pm_deg: {min: 45}                      # loop-gain phase margin, 50 pF
+  pm_max_deg: {min: 45}                  # ... and at the load step's top
+  load_tran_mv: {max: 50}                # 50 -> 250 uA step: SPICE only
+  line_tran_mv: {max: 50}                # 1 V supply step: SPICE only
+
+inverse:
+  objective: {minimize: area_um2}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

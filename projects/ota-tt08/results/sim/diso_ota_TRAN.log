@@ -1,0 +1,44 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ota-tt08 on diso_ota_tran
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                        3.3
+cm                                         0.4
+ib                                     1.83174
+x1.xdut.vt                              1.8042
+out                                     1.7008
+x1.xdut.vl                            0.916418
+inn                                   0.400797
+x1.xdut.vr                                1.03
+x1.xdut.xr1.x0.t1                         1.03
+x1.xdut.xr1.x0.t2                         1.03
+x1.xdut.cz                                1.03
+x1.xdut.xr1.x0.rbody_3                       0
+v.x1.xdut.xr1.x0.vrbody_3#branch               0
+vsh#branch                        -1.31377e-17
+vin#branch                                   0
+vsup#branch                       -6.01389e-05
+
+
+No. of Data Rows : 2221
+sr_up               =  4.21061e+07 at=  2.00100e-07
+sr_dn               =  -5.88920e+07 at=  1.20249e-06
+MEAS slew_up_vus 42.1061
+MEAS slew_dn_vus 58.892
+binary raw file "/foss/designs/projects/ota-tt08/results/sim/diso_ota_TRAN.raw"
+ngspice-47 done

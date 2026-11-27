@@ -1,0 +1,78 @@
+# CS4a -- devstdin's bandgap (bmbg) from the Tiny Tapeout 8 chip
+# tt_um_devstdin_LDO_OSC (silicon proven), with its OTA (CS2) inside.
+# 3.3 V, 1.21 V out, 10 uA bias in. Reference for every key: projects/README.md.
+# Source and import: source/make_drawings.py.
+#
+# The forward model reads the PNPs from their swept table and runs the TEMP
+# testbench's `dc temp` sweep; its MOS tables are at 27 C only, so the
+# temperature coefficient (tc20) is the one metric calibration must carry.
+
+name: bgr-tt08
+description: >
+  devstdin's Tiny Tapeout 8 bandgap, imported: three equal PMOS sources on the
+  OTA's output feed a unit substrate PNP (Q1, through RREF8) and eight in
+  parallel (through RREF7 and RREF2); the OTA holds their emitters equal, so
+  RREF2 carries a PTAT current that MSIT2 copies into RREF1 over Q3 to make
+  VREF. MSIT3, RSU and MSIT4 start it up. All MOS devices 5 V.
+topology: bgr_tt08                 # topology/bgr_tt08.sch and .sym
+
+interface:
+  input: single_ended              # a reference has no signal input; the socket carries none
+  output: single_ended             # -> testbenches siso_ref_<analysis>
+  kind: ref
+  dut_symbol: dut_bgr_tt08
+  ports:
+    IB: IB
+    OUT: VREF
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, LINE, TEMP, PSRR, START]
+
+# devstdin's testbench (source/devstdin/bmbg_tb.sch) at the chip's 3.3 V
+conditions:
+  VDD_V: 3.3
+  VDD_LO_V: 3.0                    # line sensitivity: from here ...
+  VDD_HI_V: 3.6                    # ... to here
+  IB_A: 10u                        # the OTA's bias, from the chip's reference
+  CL_F: 1f                         # devstdin's load on VREF
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the transistors and the two resistors that make the reference
+# -- RREF2 sets the PTAT current (VT ln 8 / RREF2), RREF1 the reference over Q3.
+# (The PNP ratio is not a variable yet.)
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    src:    {devices: [MSIT, MSIT1, MSIT2], gm_id: [4, 16], L: [0.5, 4]}       # drawn 20/1 at 5 uA
+    pair:   {devices: [MADL, MADR], gm_id: [8, 22], L: [0.5, 4]}
+    load:   {devices: [MAMIRL, MAMIRR], id_w: [50n, 5u], L: [0.5, 4]}
+    stage2: {devices: [MAO], id_w: [0.1u, 10u], L: [0.5, 4]}
+    bias:   {devices: [MAMIR1, MAMIR2, MAMIR3], gm_id: [3, 14], L: [0.5, 4],
+             ratios: {MAMIR2: "K_tail", MAMIR3: "K_2"}}
+  ratios:
+    K_tail: {range: [0.5, 6], of: [MAMIR2, MAMIR1]}
+    K_2:    {range: [0.5, 10], of: [MAMIR3, MAMIR1]}
+  resistors:
+    R_ptat: {device: RREF2, range: [5k, 25k]}      # drawn 10.4 kohm (7 um)
+    R_out:  {device: RREF1, range: [50k, 250k]}    # drawn 99 kohm (67 um)
+
+forward:
+  metrics: [vref_v, isup_ua, line_mv_per_v, psrr_db, vref_pp_mv, tc20_uv_per_c]
+  tolerance: {vref_v: 0.002, isup_ua: 3%, line_mv_per_v: 5% + 0.2, psrr_db: 1,
+              vref_pp_mv: 10% + 0.5, tc20_uv_per_c: 3}
+  # the startup: MSIT3 pulls VSU up through RSU (triode by design); MSIT4 is off
+  triode: [MSIT3, MSIT4]
+
+# What it must achieve -- devstdin's spec limits for bmbg (sky130artefacts_tt08)
+specs:
+  vref_v: {min: 1.0, max: 1.4}
+  vref_pp_mv: {max: 250}           # curvature over -40..140 C
+  tc20_uv_per_c: {min: -1200, max: 1200}
+  line_mv_per_v: {min: -20, max: 20}
+  isup_ua: {min: 70, max: 85}      # devstdin's "max. supply current"
+  psrr_db: {min: 40}               # PSRR+ at 10 Hz
+  startup_us: {max: 50}
