@@ -30,6 +30,7 @@ from .circuit import GROUND
 from .dc import Network, OperatingPoint
 
 K_BOLTZMANN = 1.380649e-23
+Q_ELECTRON = 1.602176634e-19
 CHUNK = 64          # design points per batched solve
 
 
@@ -60,6 +61,19 @@ class SmallSignal:
             q["sth"][:, k] = r["STH"] * i
             q["sfl"][:, k] = r["SFL"] * i
         self.q = q
+        # bipolars: the table's small-signal quantities at their bias (x m)
+        self.qb = {}
+        if net.bjts:
+            vbe, vbc = net.bjt_voltages(op.V)
+            K = len(net.bjts)
+            names = ("GM", "GPI", "GMU", "GO", "CPI", "CMU", "CBX", "IC", "IB")
+            self.qb = {k: np.zeros((N, K)) for k in names}
+            for t, ks in net.qtypes:
+                ss = t.small_signal(vbe[:, ks], vbc[:, ks], net.temp_c)
+                ic, ib = t.currents(vbe[:, ks], vbc[:, ks], net.temp_c)
+                ss["IC"], ss["IB"] = ic, ib
+                for k in names:
+                    self.qb[k][:, ks] = ss[k] * net.qm[ks]
         self.G, self.C = self._stamp()
 
     # ------------------------------------------------------------------
@@ -98,11 +112,23 @@ class SmallSignal:
                 for a, b, cname in ((m.g, sn, "cgs"), (m.g, dn, "cgd"), (m.g, m.b, "cgb"),
                                     (dn, m.b, "cdb"), (sn, m.b, "csb")):
                     conductance(C, a, b, q[cname][:, k] * w)
-        for p in net.resistors:
-            conductance(G, p.a, p.b, np.full(N, 1.0 / p.value))
+        rv = self.op.rval
+        for r, p in enumerate(net.resistors):
+            conductance(G, p.a, p.b, np.full(N, 1.0 / p.value) if rv is None else 1.0 / rv[:, r])
         for p in net.c.passives:
             if p.kind == "C":
                 conductance(C, p.a, p.b, np.full(N, p.value))
+        qb = self.qb
+        for k, bj in enumerate(net.bjts):
+            # hybrid pi, in actual node voltages (the same stamps for either polarity)
+            ic_, ib_, ie_ = self._i(bj.c), self._i(bj.b), self._i(bj.e)
+            gm = qb["GM"][:, k]
+            add(G, ic_, ib_, gm); add(G, ic_, ie_, -gm); add(G, ie_, ib_, -gm); add(G, ie_, ie_, gm)
+            conductance(G, bj.b, bj.e, qb["GPI"][:, k])
+            conductance(G, bj.b, bj.c, qb["GMU"][:, k])
+            conductance(G, bj.c, bj.e, qb["GO"][:, k])
+            conductance(C, bj.b, bj.e, qb["CPI"][:, k])
+            conductance(C, bj.b, bj.c, qb["CMU"][:, k] + qb["CBX"][:, k])
         b = net.n
         for si in net.vsrc:
             s = net.c.sources[si]
@@ -207,6 +233,11 @@ class SmallSignal:
                 ef = self.net.flicker_exponent[k]
                 psd = q["sth"][sl, k, None] + q["sfl"][sl, k, None] / freqs[None, :] ** ef
                 S[sl] += np.abs(zt(m.d) - zt(m.s)) ** 2 * psd
-            for p in self.net.resistors:
-                S[sl] += np.abs(zt(p.a) - zt(p.b)) ** 2 * kT4 / p.value
+            rv = self.op.rval
+            for r, p in enumerate(self.net.resistors):
+                g = 1.0 / p.value if rv is None else 1.0 / rv[sl, r, None]
+                S[sl] += np.abs(zt(p.a) - zt(p.b)) ** 2 * kT4 * g
+            for k, bj in enumerate(self.net.bjts):           # shot noise of IC and IB
+                S[sl] += np.abs(zt(bj.c) - zt(bj.e)) ** 2 * (2 * Q_ELECTRON * self.qb["IC"][sl, k, None])
+                S[sl] += np.abs(zt(bj.b) - zt(bj.e)) ** 2 * (2 * Q_ELECTRON * self.qb["IB"][sl, k, None])
         return S, gain

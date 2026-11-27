@@ -6,9 +6,11 @@ the stimulus, the load, any bias loop the testbench closes and the circuit
 itself are exactly SPICE's, for any topology. Only the transistors are
 replaced: by the lookup tables at DC, and by their small-signal model in AC.
 
-Supported elements: PDK transistors (``X... sky130_fd_pr__nfet_01v8``), V and
-I sources, R, C, L, and the XSPICE ``limit`` block testbenches use as a DC
-servo. Subcircuits are expanded with dotted names (``x1.xdut.xm1``).
+Supported elements: PDK transistors (``X... sky130_fd_pr__nfet_01v8``), PDK
+xhigh_po resistors and MIM capacitors (as an ideal R or C of the model's nominal
+value: :func:`pdk_passive`), V and I sources, R, C, L, and the XSPICE ``limit``
+block testbenches use as a DC servo. Subcircuits are expanded with dotted names
+(``x1.xdut.xm1``).
 """
 
 from __future__ import annotations
@@ -66,6 +68,23 @@ class Mosfet:
 
 
 @dataclass
+class Bjt:
+    """A PDK bipolar transistor (``X... c b e [s] sky130_fd_pr__pnp_05v5_W3p40L3p40``),
+    ``m`` in parallel. The substrate pin of a four-terminal one is not modelled."""
+    name: str
+    c: str
+    b: str
+    e: str
+    model: str
+    m: float = 1.0
+    cell: str = ""
+
+    @property
+    def polarity(self) -> int:
+        return -1 if "pnp" in self.model.lower() else 1
+
+
+@dataclass
 class Source:
     name: str
     kind: str            # "V" or "I"
@@ -83,6 +102,13 @@ class Passive:
     a: str
     b: str
     value: float
+    cell: str = ""       # the schematic instance it came from (RREF2), if in the DUT
+
+
+def cell_of(name: str) -> str:
+    """A DUT element's schematic name from its netlist name: Xschem prefixes PDK
+    devices with X (``XM1`` -> ``M1``, ``XRREF2`` -> ``RREF2``, ``XQ1`` -> ``Q1``)."""
+    return name[1:] if name[:2].upper() in ("XM", "XR", "XC", "XQ") else name
 
 
 @dataclass
@@ -106,6 +132,7 @@ class Circuit:
     params: dict[str, float]
     temp_c: float
     mosfets: list[Mosfet] = field(default_factory=list)
+    bjts: list[Bjt] = field(default_factory=list)
     sources: list[Source] = field(default_factory=list)
     passives: list[Passive] = field(default_factory=list)
     limiters: list[Limiter] = field(default_factory=list)
@@ -118,6 +145,9 @@ class Circuit:
         seen: dict[str, None] = {}
         for m in self.mosfets:
             for n in (m.d, m.g, m.s, m.b):
+                seen[n] = None
+        for q in self.bjts:
+            for n in (q.c, q.b, q.e):
                 seen[n] = None
         for s in self.sources:
             seen[s.pos] = seen[s.neg] = None
@@ -214,6 +244,28 @@ def _logical_lines(text: str) -> tuple[list[str], str]:
     return lines, "\n".join(control)
 
 
+def _split(line: str) -> list[str]:
+    """Whitespace-separated tokens, a quoted ('...') or braced ({...}) expression
+    kept whole: ``V1 a b 'VOUT_V - VCM_V'`` is four tokens."""
+    out, cur, depth, quote = [], "", 0, False
+    for ch in line:
+        if ch == "'":
+            quote = not quote
+        elif ch == "{" and not quote:
+            depth += 1
+        elif ch == "}" and not quote:
+            depth = max(0, depth - 1)
+        if ch.isspace() and not quote and depth == 0:
+            if cur:
+                out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    if cur:
+        out.append(cur)
+    return out
+
+
 def _kv(tokens: list[str]) -> tuple[list[str], dict[str, str]]:
     pos, kv = [], {}
     for t in tokens:
@@ -228,6 +280,54 @@ def _kv(tokens: list[str]) -> tuple[list[str], dict[str, str]]:
 def _model_params(text: str) -> dict[str, float]:
     return {k.lower(): float(spice_number(v)) for k, v in
             re.findall(r"(\w+)\s*=\s*([^\s()]+)", text)}
+
+
+#: sky130's xhigh_po resistor at the tt corner (models_resistors.spice): the
+#: body's sheet resistance. Its model cards carry temperature coefficients, but
+#: ngspice does not apply them to the behavioural body -- the value SPICE uses
+#: moves by < 0.1 % from 27 to 77 C -- so neither does this.
+XHIGH_PO_RS = 2000.0
+#: sky130's MIM capacitor (models_capacitors.spice, parameters_cap_nom.spice):
+#: F/um^2 and the drawn-to-effective growth of each side, um
+CAP_MIM = dict(ca=2e-15, dw=0.15)
+
+
+def xhigh_po_length(sub: str, R: float) -> float:
+    """The length (um) of an xhigh_po resistor of model ``sub`` that has value R:
+    :func:`pdk_passive` inverted."""
+    tag = sub.lower().removeprefix(PDK_PREFIX).removeprefix("res_xhigh_po").lstrip("_")
+    w = {"0p35": 0.35, "0p69": 0.69, "1p41": 1.41, "2p85": 2.85, "5p73": 5.73}[tag]
+    weff = w - 0.056 - 0.0672 * max(0.69 - w, 0.0)
+    head = 188.2 / (weff + 1.41)
+    return (R - 2 * head) * weff / XHIGH_PO_RS + 0.0592
+
+
+def pdk_passive(sub: str, kv: dict[str, str], params: dict[str, float]) -> tuple[str, float] | None:
+    """A PDK resistor or capacitor instance as ``("R"|"C", value)`` -- the model's
+    nominal value, without its voltage coefficients or substrate parasitics -- or
+    None if ``sub`` is not one. ``m`` (Xschem's MF/mult) multiplies a capacitor,
+    divides a resistor."""
+    low = sub.lower().removeprefix(PDK_PREFIX)
+    m = spice_number(kv.get("m", kv.get("mult", "1")), params)
+    w_tags = {"0p35": 0.35, "0p69": 0.69, "1p41": 1.41, "2p85": 2.85, "5p73": 5.73}
+    if low.startswith("res_xhigh_po"):
+        tag = low.removeprefix("res_xhigh_po").lstrip("_")
+        w = w_tags[tag] if tag in w_tags else spice_number(kv["w"], params)
+        length = spice_number(kv.get("l", "1"), params)
+        leff, weff = length - 0.0592, w - 0.056
+        crowd = 0.0672 * max(0.69 - w, 0.0)                  # current crowding below w = 0.69
+        head = 188.2 / (weff - crowd + 1.41)
+        body = XHIGH_PO_RS * leff / (weff - crowd)
+        return "R", (body + 2 * head) / m
+    if low.startswith("cap_mim_m3"):
+        w = spice_number(kv.get("w", "1"), params)
+        length = spice_number(kv.get("l", "1"), params)
+        c = CAP_MIM
+        return "C", c["ca"] * (w + c["dw"]) * (length + c["dw"]) * m
+    if low.startswith(("res_", "cap_")):
+        raise CircuitError(f"PDK passive {sub!r} is not modelled (xhigh_po resistors and MIM "
+                           "capacitors are)")
+    return None
 
 
 def parse_deck(text: str, *, dut_subckt: str | None = None, title: str = "") -> Circuit:
@@ -276,14 +376,25 @@ def parse_deck(text: str, *, dut_subckt: str | None = None, title: str = "") -> 
             return nodemap.get(n, f"{prefix}{n}" if prefix else n)
 
         for line in body:
-            tok = line.split()
+            tok = _split(line)
             name = tok[0]
             kind = name[0].upper()
             flat = f"{prefix}{name}".lower()
-            cell = (name[1:] if name[:2].upper() == "XM" else name) if in_dut else ""
+            cell = cell_of(name) if in_dut else ""
             if kind == "X":
                 pos, kv = _kv(tok[1:])
                 sub = pos[-1]
+                passive = pdk_passive(sub, kv, params)
+                if passive is not None:
+                    pkind, value = passive
+                    circuit.passives.append(Passive(flat, pkind, node(pos[0]), node(pos[1]), value, cell))
+                    continue
+                low = sub.lower().removeprefix(PDK_PREFIX)
+                if sub.lower().startswith(PDK_PREFIX) and low.startswith(("pnp_", "npn_")):
+                    c, bb, e = (node(n) for n in pos[:3])
+                    mult = spice_number(kv.get("m", kv.get("mult", "1")), params)
+                    circuit.bjts.append(Bjt(flat, c, bb, e, sub.lower(), mult, cell))
+                    continue
                 if sub.lower().startswith(PDK_PREFIX):
                     d, g, s, b = (node(n) for n in pos[:4])
                     nf = int(spice_number(kv.get("nf", "1"), params))
@@ -334,7 +445,7 @@ def parse_deck(text: str, *, dut_subckt: str | None = None, title: str = "") -> 
                 circuit.sources.append(Source(flat, kind, p, n, dc, ac, cell))
             elif kind in "RCL":
                 circuit.passives.append(Passive(flat, kind, node(tok[1]), node(tok[2]),
-                                                spice_number(tok[3], params)))
+                                                spice_number(tok[3], params), cell))
             elif kind == "A":
                 m = re.match(r"\S+\s+%vd\s*\(\s*(\S+)\s+(\S+)\s*\)\s+%vd\s*\(\s*(\S+)\s+(\S+)\s*\)\s+(\S+)",
                              line, re.I)

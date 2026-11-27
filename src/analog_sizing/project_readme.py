@@ -321,8 +321,10 @@ def _surrogate_section(d, raw, sur, minfo, model_dir, fwd_dir, rel) -> str:
     ng = len(design.get("groups") or {})
     currents = design.get("currents") or {}
     volts = design.get("voltages") or {}
+    ratios = design.get("ratios") or {}
+    resistors = design.get("resistors") or {}
     solved = sum(1 for c in currents.values() if c.get("solve")) + sum(1 for v in volts.values() if v.get("node"))
-    dim = 2 * ng + len(currents) + len(volts)
+    dim = 2 * ng + len(currents) + len(volts) + len(ratios) + len(resistors)
 
     w("The surrogate is **not a black box fitted to SPICE**. It is this circuit's own netlist, "
       "solved with the gm/ID lookup tables in place of BSIM, measured by the testbenches' own code, "
@@ -345,7 +347,13 @@ def _surrogate_section(d, raw, sur, minfo, model_dir, fwd_dir, rel) -> str:
       "bias variables:\n")
     w("| variable | range | searched |\n| --- | --- | --- |")
     for g, spec in (design.get("groups") or {}).items():
-        w(f"| `{g}.gm_id` | {spec['gm_id'][0]:g} – {spec['gm_id'][1]:g} S/A | continuous ({', '.join(spec['devices'])}) |")
+        if "id_w" in spec:
+            from .forward.circuit import spice_number
+            lo, hi = (spice_number(str(x)) * 1e6 for x in spec["id_w"])
+            w(f"| `{g}.id_w` | {lo:g} – {hi:g} µA/µm | log; the current density of {spec['devices'][0]} "
+              f"({', '.join(spec['devices'])}) |")
+        else:
+            w(f"| `{g}.gm_id` | {spec['gm_id'][0]:g} – {spec['gm_id'][1]:g} S/A | continuous ({', '.join(spec['devices'])}) |")
     for g, spec in (design.get("groups") or {}).items():
         grid = model.space.lengths(next(x for x in model.space.groups if x.name == g),
                                    model.models[spec["devices"][0]])
@@ -356,6 +364,13 @@ def _surrogate_section(d, raw, sur, minfo, model_dir, fwd_dir, rel) -> str:
     for name, v in volts.items():
         how = f"{v['node']}, held by solving {v['solve']}" if v.get("node") else f"{v['source']}'s value"
         w(f"| `{name}` | {v['range'][0]:g} – {v['range'][1]:g} V | linear; {how} |")
+    for name, r in ratios.items():
+        w(f"| `{name}` | {r['range'][0]:g} – {r['range'][1]:g} | log; the width ratio "
+          f"{r['of'][0]} / {r['of'][1]} (a mirror's gain) |")
+    for name, r in resistors.items():
+        from .forward.circuit import spice_number
+        lo, hi = (spice_number(str(x)) / 1e3 for x in r["range"])
+        w(f"| `{name}` | {lo:g} – {hi:g} kΩ | log; {r['device']}'s resistance (its length in SPICE) |")
     w("")
     w("### What it computes\n")
     w(f"1. **Bias (design mode)** — Newton on the bias testbench `{model.bias_tb}`: {net.n} node voltages, "

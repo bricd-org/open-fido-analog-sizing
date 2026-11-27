@@ -37,7 +37,7 @@ from ..container import Container
 from .lut import PDK_PREFIX, table
 
 VDS = (0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.7)   # V, |VDS| points: dense where tails sit, up to a diode at VDD
-VSB = (0.0, 0.3)             # V, |VSB| points
+VSB_DEFAULT = (0.0, 0.3)     # V, |VSB| points
 VGS_AT = 0.5                 # V, the |VDS| at which the inversion levels' VGS are set
 FACTORS = ("GDS", "CGS", "CGD", "CGB", "CDD", "CSS")
 #: The BSIM4 operating-point values each table quantity is built from -- the gm/ID
@@ -89,11 +89,14 @@ def _device(name, d, g, model, L, W):
 
 
 def characterize(model: str, lengths, container: Container, workdir: Path,
-                 corner: str = "tt", temp_c: float = 27.0, vds=None) -> dict:
+                 corner: str = "tt", temp_c: float = 27.0, vds=None, vsb=None) -> dict:
     """Run the sweep for one device type; return its correction tables.
     ``vds``: the |VDS| points (default :data:`VDS`) -- denser for a circuit whose
-    metrics hang on how current changes with VDS (a regulator's line regulation)."""
+    metrics hang on how current changes with VDS (a regulator's line regulation).
+    ``vsb``: the |VSB| points (default :data:`VSB_DEFAULT`) -- wider for a transistor whose
+    body sits far from its source (a 5 V PMOS pair on VDD)."""
     VDS_ = tuple(vds) if vds else VDS
+    VSB = tuple(vsb) if vsb else VSB_DEFAULT
     model = model if model.startswith(PDK_PREFIX) else PDK_PREFIX + model
     t = table(model)
     pfet = "pfet" in model

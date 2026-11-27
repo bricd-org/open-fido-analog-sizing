@@ -167,7 +167,10 @@ class ForwardFlow:
         model = ForwardModel.build(self.design, self.out / "model", self.space, self.metrics,
                                    sat_margin=float(self.cfg.get("saturation_margin", 0.0)),
                                    width_limits=tuple(float(w) for w in self.cfg.get("width_limits", WIDTH_LIMITS)),
-                                   vds=tuple(float(v) for v in vds) if vds else None)
+                                   vds=tuple(float(v) for v in vds) if vds else None,
+                                   triode=[str(d) for d in self.cfg.get("triode") or []],
+                                   vsb=tuple(float(v) for v in self.cfg["characterize_vsb"])
+                                   if self.cfg.get("characterize_vsb") else None)
         if not self.metrics:
             self.metrics = model.metrics
             self.kinds = {m: metric_kind(m, None) for m in self.metrics}

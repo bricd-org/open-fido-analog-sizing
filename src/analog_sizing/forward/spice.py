@@ -21,7 +21,7 @@ import numpy as np
 
 from ..connector import parse_measurements
 from ..container import Container
-from .circuit import Circuit
+from .circuit import Circuit, cell_of, xhigh_po_length
 from .model import Evaluation
 
 PROBES = ("id", "gm", "gds", "gmbs", "vdsat", "vth", "vgs", "vds", "vbs")
@@ -87,10 +87,17 @@ def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
         elif in_dut and line.strip() and not line.startswith("*"):
             tok = line.split()
             name = tok[0]
-            cell = name[1:] if name[:2].upper() == "XM" else name
+            cell = cell_of(name)
             if cell in sizes:
                 s = sizes[cell]
-                if name[0].upper() == "X":
+                model = next((t for t in tok[1:] if t.lower().startswith("sky130_fd_pr__")), "")
+                if "res_xhigh_po" in model.lower() and "value" in s:
+                    # a resistor the design varies: the length that gives its value
+                    pins = tok[1:tok.index(model)]
+                    line = f"{name} {' '.join(pins)} {model} L={xhigh_po_length(model, float(s['value'])):.6g} mult=1 m=1"
+                elif name[0].upper() == "R" and "value" in s:
+                    line = f"{name} {tok[1]} {tok[2]} {float(s['value']):.9g}"
+                elif name[0].upper() == "X":
                     line = _device_line(name, tok[1:5], tok[5], s["L"], s["W"])
                 elif name[0].upper() in "VI":
                     line = f"{name} {tok[1]} {tok[2]} {s['value']:.9g}"

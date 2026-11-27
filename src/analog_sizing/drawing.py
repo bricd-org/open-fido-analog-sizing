@@ -29,6 +29,8 @@ PINS = {
     "pmos": {"D": (20, 30), "G": (-20, 0), "S": (20, -30), "B": (20, 0)},
     "two": {"p": (0, -30), "m": (0, 30)},
     "pnp": {"C": (20, 30), "B": (-20, 0), "E": (20, -30)},      # sky130_fd_pr/pnp_05v5.sym
+    "pres": {"P": (0, -30), "M": (0, 30), "B": (-20, 0)},        # sky130_fd_pr/res_*_po_*.sym
+    "mim": {"c0": (0, -30), "c1": (0, 30)},                       # sky130_fd_pr/cap_mim_m3_*.sym
 }
 TWO_TERMINAL = {"vsource": "vsource.sym", "isource": "isource.sym", "res": "res.sym",
                 "capa": "capa.sym", "ind": "ind.sym"}
@@ -96,6 +98,22 @@ class Drawing:
         attrs = f"name={name}\nmodel={model}\nm={m}\nspiceprefix=X"
         return self.instance("sky130_fd_pr/pnp_05v5.sym", attrs, PINS["pnp"], {"C": c, "B": b, "E": e},
                              at, flip, label)
+
+    def resistor(self, name: str, model: str, *, p: str, m: str, b: str, L: float, mult: int = 1,
+                 at=None, flip: bool = False, label: set | None = None) -> dict[str, tuple[float, float]]:
+        """A sky130 poly resistor -- ``model`` e.g. ``res_xhigh_po_1p41`` (its width in
+        the name), ``L`` its length in um, body ``b``."""
+        w = model.rsplit("_", 1)[-1].replace("p", ".")
+        attrs = f"name={name}\nW={w}\nL={L:g}\nmodel={model}\nspiceprefix=X\nmult={mult}"
+        return self.instance(f"sky130_fd_pr/{model}.sym", attrs, PINS["pres"], {"P": p, "M": m, "B": b},
+                             at, flip, label)
+
+    def mim(self, name: str, *, c0: str, c1: str, W: float, L: float, mf: int = 1,
+            model: str = "cap_mim_m3_1", at=None, label: set | None = None) -> dict[str, tuple[float, float]]:
+        """A sky130 MIM capacitor, ``mf`` units of W x L um in parallel."""
+        attrs = f"name={name}\nmodel={model}\nW={W:g}\nL={L:g}\nMF={mf}\nspiceprefix=X"
+        return self.instance(f"sky130_fd_pr/{model}.sym", attrs, PINS["mim"], {"c0": c0, "c1": c1},
+                             at, False, label)
 
     def stack(self, x: float, y: float, devices: list[dict], nets: list[str], pitch: float = 140,
               flip: bool = False) -> list[dict]:

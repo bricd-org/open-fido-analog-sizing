@@ -1,0 +1,188 @@
+"""Level 0's input: a gm/ID lookup table, swept in SPICE.
+
+One table per transistor type -- every small-signal quantity of a W = 5 um
+device over a grid of L, VGS, VDS and VSB -- in the format of the tables the
+repository started with (Jespers & Murmann's techsweep, as PyGMID reads it): a
+``.mat`` file holding one struct named after the device, arrays indexed
+``(L, VGS, VDS, VSB)``, pfet quantities as magnitudes (VSG, VSD, VBS). The
+capacitances combine ngspice's intrinsic, overlap and junction terms exactly
+as those tables do::
+
+    CGG = cgg + cgdo + cgso        CGB = -cgb
+    CGD = cgdo - cgd               CGS = cgso - cgs
+    CDD = cdd + cgdo + capbd       CSS = css + cgso + capbs
+
+(checked against ``nfet_01v8.mat`` point by point: :func:`check`).
+
+Each length is a separate ngspice run, in parallel in the container. A run
+steps (VGS, VDS, VSB) and takes a one-point noise analysis at 1 Hz at each
+step, which gives the operating point and both noise densities of the drain
+current (thermal ``STH`` and flicker-at-1-Hz ``SFL``, A^2/Hz).
+"""
+
+from __future__ import annotations
+
+import shlex
+from pathlib import Path
+
+import numpy as np
+
+from ..container import Container
+from .lut import PDK_PREFIX
+
+#: ngspice operating-point quantities the table is built from
+OP = ("id", "vth", "gm", "gmbs", "gds", "cgg", "cgb", "cgd", "cgs", "cgdo", "cgso",
+      "cdd", "css", "capbd", "capbs")
+WIDTH = 5.0          # um, the tables' width
+DIFF = 0.29          # um, Xschem's diffusion extension for sky130 symbols (ad = 0.29 W)
+
+
+def grid(start: float, stop: float, step: float) -> np.ndarray:
+    n = int(round((stop - start) / step))
+    return np.round(start + step * np.arange(n + 1), 6)
+
+
+def deck(device: str, length: float, vgs, vds, vsb, out: str, *, lib: str, corner: str = "tt",
+         width: float = WIDTH) -> str:
+    """The ngspice deck for one length of ``device`` (``nfet_g5v0d10v5``). Voltages
+    are magnitudes; a pfet's sources are turned around so that they apply."""
+    model = PDK_PREFIX + device
+    p = "pfet" in device
+    a = (lambda n: f"0 {n}") if p else (lambda n: f"{n} 0")
+    area, perim, sq = DIFF * width, 2 * (width + DIFF), DIFF / width
+    probe = f"m.xm1.m{model}"
+
+    def values(name, vals):
+        # parenthesised: ngspice reads "0 -0.2" as the difference 0 - 0.2
+        body = " ".join(f"({v:g})" for v in vals)
+        return f"compose {name} values {body}"
+
+    return "\n".join([
+        f"* techsweep {device} L={length:g}",
+        f"vg {a('g')} DC 0 AC 1",
+        f"vd {a('d')} 0",
+        f"vb {a('b')} 0",
+        f"Hn {'0 n' if p else 'n 0'} vd 1",
+        f"XM1 d g 0 b {model} L={length:g} W={width:g} nf=1 ad={area:g} as={area:g} "
+        f"pd={perim:g} ps={perim:g} nrd={sq:g} nrs={sq:g} sa=0 sb=0 sd=0 mult=1 m=1",
+        f".lib {lib} {corner}",
+        ".noise v(n) vg lin 1 1 1 1",
+        *[f".save @{probe}[{q}]" for q in OP],
+        f".save onoise.{probe}.id onoise.{probe}.1overf",
+        ".control",
+        "option numdgt=8",
+        "set wr_singlescale",
+        "set wr_vecnames",
+        values("vg_vec", vgs),
+        values("vd_vec", vds),
+        # the body below the source by VSB for an nfet, above it for a pfet
+        values("vb_vec", [-v for v in vsb]),
+        "foreach vgv $&vg_vec",
+        "  alter vg $vgv",
+        "  foreach vdv $&vd_vec",
+        "    alter vd $vdv",
+        "    foreach vbv $&vb_vec",
+        "      alter vb $vbv",
+        "      run",
+        f"      wrdata {out} noise1.all",
+        "      destroy all",
+        "      set appendwrite",
+        "      unset wr_vecnames",
+        "    end",
+        "  end",
+        "end",
+        "quit",
+        ".endc",
+        ".end",
+        "",
+    ])
+
+
+def read_sweep(path: Path, device: str, shape: tuple[int, int, int]) -> dict[str, np.ndarray]:
+    """One length's sweep, as the table's quantities over (VGS, VDS, VSB)."""
+    model = PDK_PREFIX + device
+    lines = path.read_text().splitlines()
+    names = lines[0].split()
+    data = np.array([[float(x) for x in ln.split()] for ln in lines[1:] if ln.strip()])
+    if data.shape[0] != int(np.prod(shape)):
+        raise RuntimeError(f"{path}: {data.shape[0]} points, expected {int(np.prod(shape))}")
+    col = {n: data[:, k] for k, n in enumerate(names)}
+
+    def op(q):
+        return col[f"@m.xm1.m{model}[{q}]"].reshape(shape)
+
+    def noise(kind):
+        # ngspice keeps each contribution as a density (A/sqrt(Hz) here, through
+        # the unit transresistance Hn); the tables hold its square
+        return col[f"onoise.m.xm1.m{model}.{kind}"].reshape(shape) ** 2
+
+    return {
+        "ID": np.abs(op("id")), "VT": np.abs(op("vth")),
+        "GM": np.abs(op("gm")), "GMB": np.abs(op("gmbs")), "GDS": np.abs(op("gds")),
+        "CGG": op("cgg") + op("cgdo") + op("cgso"),
+        "CGB": -op("cgb"),
+        "CGD": op("cgdo") - op("cgd"),
+        "CGS": op("cgso") - op("cgs"),
+        "CDD": op("cdd") + op("cgdo") + op("capbd"),
+        "CSS": op("css") + op("cgso") + op("capbs"),
+        "STH": noise("id"), "SFL": noise("1overf"),
+    }
+
+
+def sweep(device: str, lengths, vgs, vds, vsb, out: Path, *, work: Path,
+          container: Container | None = None, jobs: int | None = None,
+          corner: str = "tt", temp_k: float = 300.0, info: str = "SkyWater, 130nm CMOS, BSIM4") -> Path:
+    """Sweep ``device`` and write its table to ``out`` (a .mat file)."""
+    from scipy.io import savemat
+
+    from ..config import get_config
+
+    out = get_config().check_writable(out)     # lookup_tables/ is curated: copy a table in by hand
+    c = container or Container()
+    lib = f"{c.pdk_path}/libs.tech/combined/sky130.lib.spice"
+    work.mkdir(parents=True, exist_ok=True)
+    for old in work.glob(f"{device}_L*"):
+        old.unlink()
+    names = []
+    for L in lengths:
+        stem = f"{device}_L{L:g}"
+        (work / f"{stem}.spice").write_text(
+            deck(device, L, vgs, vds, vsb, f"{stem}.txt", lib=lib, corner=corner), encoding="utf-8")
+        names.append(stem)
+    if jobs is None:
+        jobs = max(1, int(c.run_script("nproc", check=False).stdout.strip() or 4))
+    script = (f"ls {device}_L*.spice | xargs -P {jobs} -I{{}} sh -c "
+              f"{shlex.quote('ngspice -b {} > {}.out 2>&1')}")
+    c.run_script(script, workdir=work, check=False)
+
+    shape = (len(vgs), len(vds), len(vsb))
+    per = [read_sweep(work / f"{n}.txt", device, shape) for n in names]
+    # float32: seven digits, twice the original tables' (numdgt=3) and half the file
+    table = {q: np.stack([p[q] for p in per]).astype(np.float32) for q in per[0]}
+    struct = {"INFO": info, "CORNER": corner.upper() if corner != "tt" else "NOM", "TEMP": temp_k,
+              "VGS": np.asarray(vgs, float), "VDS": np.asarray(vds, float),
+              "VSB": np.asarray(vsb, float), "L": np.asarray(lengths, float),
+              "W": WIDTH, "NFING": 1, **table}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    savemat(out, {device: struct}, do_compression=True)
+    return out
+
+
+def check(table_path: Path, swept: Path) -> dict[str, float]:
+    """Largest relative difference per quantity between a table and a fresh
+    sweep of some of its points (same device, lengths and voltages a subset)."""
+    from scipy.io import loadmat
+
+    def load(p):
+        d = loadmat(p, squeeze_me=True, struct_as_record=False)
+        return d[[k for k in d if not k.startswith("__")][0]]
+
+    a, b = load(table_path), load(swept)
+    idx = [np.searchsorted(np.round(getattr(a, ax), 6), np.round(np.atleast_1d(getattr(b, ax)), 6))
+           for ax in ("L", "VGS", "VDS", "VSB")]
+    out = {}
+    for q in ("ID", "VT", "GM", "GMB", "GDS", "CGG", "CGB", "CGD", "CGS", "CDD", "CSS", "STH", "SFL"):
+        ref = getattr(a, q)[np.ix_(*idx)]
+        new = np.asarray(getattr(b, q)).reshape(ref.shape)
+        out[q] = float(np.max(np.abs(new / ref - 1)))
+    return out

@@ -42,7 +42,18 @@ The model's **inputs are the gm/ID-domain design variables** declared in
 `project.yaml` — one gm/ID and one L per group of matched transistors, and the
 bias currents — the knobs of Jespers & Murmann's sizing method [2] and of the
 "forward evaluation" in [1]. Widths, bias voltages and every node voltage are
-solved, not chosen.
+solved, not chosen. Where gm/ID cannot tell a bias apart — sky130's 5 V nfet has
+a flat 17–19 S/A across all of weak inversion — a group is placed by its current
+density ID/W instead (`id_w:`); where the bias current comes from outside the
+circuit, its currents are mirror ratios (`ratios:`); and a resistor that sets a
+circuit's behaviour (a bandgap's) can be a variable too (`resistors:`), its value
+turned into the PDK resistor's length for SPICE.
+
+**Bipolar transistors** are level 0 the same way: a table swept in SPICE
+([bjtsweep.py](bjtsweep.py), read by [bjt.py](bjt.py)) of IC, IB and every
+small-signal quantity over VBE, VBC and *temperature*, so a testbench's
+`dc temp` sweep (a bandgap's curvature and drift) runs on the model too — the
+bipolars at each temperature, the MOS tables at the deck's.
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#ffffff","primaryTextColor":"#000000","primaryBorderColor":"#000000","lineColor":"#000000","textColor":"#000000","clusterBkg":"#ffffff","clusterBorder":"#000000","edgeLabelBackground":"#ffffff"},"htmlLabels":false,"flowchart":{"htmlLabels":false,"curve":"stepAfter","nodeSpacing":20,"rankSpacing":30,"padding":12,"wrappingWidth":300}}}%%
@@ -80,12 +91,13 @@ W, L, bias values · gain, GBW, PM, ...`"]
 
 | Level | Module | What it does |
 | --- | --- | --- |
-| deck | [circuit.py](circuit.py) | Flattens a testbench deck — PDK transistors, V/I sources, R, C, L, the XSPICE `limit` servo — with every DUT element keeping its schematic name (`XM1` → `M1`). Also reads the deck's `.control` block: sweeps, output probe (a node, or `v(OP) - v(ON)`), `fspot`, MEAS keys |
+| deck | [circuit.py](circuit.py) | Flattens a testbench deck — PDK transistors, PDK xhigh_po resistors and MIM capacitors (as an ideal R or C of the model's nominal value, within 0.01 % of SPICE), V/I sources, R, C, L, the XSPICE `limit` servo — with every DUT element keeping its schematic name (`XM1` → `M1`). Also reads the deck's `.control` block: sweeps, output probe (a node, or `v(OP) - v(ON)`), `fspot`, MEAS keys |
 | 0 · device | [lut.py](lut.py) | The tables (`lookup_tables/sky130_lookup/*.mat`, W = 5 µm). Current density as `exp` of a bilinear interpolation of log(ID/W) in (VGS, VSB), linear in VDS; every ratio trilinear. Lengths are never interpolated — a design's L is one of the table's own. Also reads each model card's flicker exponent `ef` from the PDK |
+| 0 · the tables themselves | [techsweep.py](techsweep.py) | Sweeps a transistor type in SPICE into a table of the same format (`asz tables`): one ngspice run per length, a one-point noise analysis at each (VGS, VDS, VSB). Matches the original 1.8 V tables to their 4-digit rounding; it made the 5 V tables (`nfet_g5v0d10v5`, `pfet_g5v0d10v5`) |
 | 0 · device, at its width | [characterize.py](characterize.py) | Tier 1 of the calibration, below: the measured VGS shift, gds factor and capacitance factors of every transistor at its own W, L, VDS and VSB |
-| 1 · bias | [dc.py](dc.py) | Newton on KCL with table currents, vectorised over design points. **Design mode**: unknowns are node voltages, one width per group and every solved bias source; equations add "the group's first transistor is at its gm/ID", "each solved current is met" and "each pinned node is at its voltage". **Analysis mode**: widths and sources given (the drawn circuit, or a SPICE point). The Jacobian is stamped as SPICE stamps it — each transistor differentiated at its own terminals, all of one device type in one table read — so an iteration costs five table reads whatever the circuit's size |
+| 1 · bias | [dc.py](dc.py) | Newton on KCL with table currents — MOS and bipolar — vectorised over design points. **Design mode**: unknowns are node voltages, one width per group and every solved bias source; equations add "the group's first transistor is at its gm/ID", "each solved current is met" and "each pinned node is at its voltage". **Analysis mode**: widths and sources given (the drawn circuit, or a SPICE point). The Jacobian is stamped as SPICE stamps it — each transistor differentiated at its own terminals, all of one device type in one table read — so an iteration costs five table reads whatever the circuit's size |
 | 2 · small signal | [smallsignal.py](smallsignal.py) | At the operating point, every transistor's gm, gmb, gds, Cgs, Cgd, Cgb, Cdb, Csb and noise (Sth + Sfl/f^ef) from the tables; the rest of the deck stamped as SPICE would. One complex MNA solve per frequency for AC; one adjoint solve per frequency for noise |
-| 3 · metrics | [control.py](control.py) | An `op` or `ac` testbench's own `.control` code — `let`, `meas ac ... find/when`, `echo MEAS` — run on the model's operating point and AC solution, interpolating as ngspice does. Any measurement a testbench writes is measured on the model the same way, with nothing to register |
+| 3 · metrics | [control.py](control.py) | An `op`, `ac` or `dc temp` testbench's own `.control` code — `let`, `meas ac/dc ... find/when`, `maximum`/`minimum`/`deriv`, `echo MEAS` — run on the model's operating point, AC solution or temperature sweep, interpolating as ngspice does. Any measurement a testbench writes is measured on the model the same way, with nothing to register |
 | 3 · metrics | [measure.py](measure.py) | A noise testbench: its sweep, output (a node or a differential pair), input source and `fspot` read from the deck; the density at `fspot` and the integral as a power law between points, as ngspice integrates |
 | 4 · calibration | [calibrate.py](calibrate.py) | Tier 2, below: the per-metric residual, and the `Surrogate` |
 | | [model.py](model.py) | `ForwardModel`: the levels in order, design and analysis mode, validity checks |
@@ -104,6 +116,9 @@ Two details that matter more than they look:
   The others are reported with the reason and replaced by fresh draws. A DC
   failure names the equation left unmet (`no DC solution: pcasc gm/ID`), and a
   gm/ID above what the device reaches at that L is caught before the solve.
+  "What the device reaches" is the gm/ID peak where the channel carries at
+  least 0.1 nA/µm (`lut.J_FLOOR`): sky130's 5 V nfet climbs back from 17 to
+  28 S/A below VGS ≈ 0.3 V, on 1e-14 A/µm of leakage, a branch no design uses.
 - **Where Newton starts.** A point that does not converge is started again:
   first from the drawn circuit's own operating point (a regulator's pass device
   carries the load, not a bias current — the generic guess sizes it a thousand

@@ -196,10 +196,9 @@ def write_report(flow, problem, doc) -> None:
 
     w("## 2 · The design\n")
     w("| design variable | value |\n| --- | ---: |")
-    volts = set(problem.linear)
     for n, v in doc["design_point"].items():
-        w(f"| {n} | {v:.4g} {'V' if n in volts else ''} |" if (n.endswith((".gm_id", ".L")) or n in volts)
-          else f"| {n} | {v * 1e6:.4g} µA |")
+        f, u, _ = problem.space.scale(n)
+        w(f"| {n} | {v * f:.4g} {u} |")
     w("\n| instance | W [µm] | L [µm] | gm/ID [S/A] | ID [µA] | VDS − 2/(gm/ID) [V] |\n| --- | ---: | ---: | ---: | ---: | ---: |")
     for cell, p in doc["sizes"].items():
         if "W" in p:

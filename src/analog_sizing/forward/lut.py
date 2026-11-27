@@ -32,6 +32,10 @@ from ..config import get_config
 RATIOS = ("GM", "GMB", "GDS", "CGS", "CGD", "CGB", "CDD", "CSS", "STH", "SFL")
 PDK_PREFIX = "sky130_fd_pr__"
 _TINY = 1e-30
+#: A/um: below this current density a table's gm/ID is leakage, not the channel.
+#: sky130's 5 V nfet climbs back from ~17 to ~28 S/A under VGS ~ 0.3 V, at
+#: densities of 1e-14 A/um; the 1.8 V tables just plateau there.
+J_FLOOR = 1e-10
 
 
 def table_dir() -> Path:
@@ -135,15 +139,28 @@ class Table:
                     acc = acc + wi * wj * wk * self._ratios[li, i + di, j + dj, k + dk, n]
         return acc
 
+    def gm_id_curve(self, li, vds, vsb) -> tuple[np.ndarray, np.ndarray]:
+        """gm/ID over the table's VGS grid, (n, VGS), and the index of its peak --
+        the highest gm/ID where the channel carries at least :data:`J_FLOOR`."""
+        li, vds, vsb = (np.asarray(a).reshape(-1, 1) for a in np.broadcast_arrays(li, vds, vsb))
+        grid = self.vgs[None, :]
+        curve = self.gm_id(li, grid, vds, vsb)
+        live = self.current_density(li, grid, vds, vsb) >= J_FLOOR
+        live[:, -1] = True
+        return curve, np.where(live, curve, -np.inf).argmax(axis=1)
+
+    def gm_id_peak(self, li, vds, vsb) -> np.ndarray:
+        """The largest gm/ID the transistor reaches (see :meth:`gm_id_curve`)."""
+        curve, peak = self.gm_id_curve(li, vds, vsb)
+        return curve[np.arange(curve.shape[0]), peak]
+
     def vgs_for_gm_id(self, li, gm_id, vds, vsb) -> np.ndarray:
         """The VGS at which the transistor reaches ``gm_id``: the strong-inversion
         side of the gm/ID peak, where gm/ID falls monotonically with VGS."""
         gm_id = np.asarray(gm_id, dtype=float)
         shape = np.broadcast(li, gm_id, vds, vsb).shape
         li, gm_id, vds, vsb = (np.broadcast_to(a, shape) for a in (li, gm_id, vds, vsb))
-        grid = self.vgs[None, :]
-        curve = self.gm_id(li.reshape(-1, 1), grid, vds.reshape(-1, 1), vsb.reshape(-1, 1))
-        peak = curve.argmax(axis=1)
+        curve, peak = self.gm_id_curve(li.reshape(-1), vds.reshape(-1), vsb.reshape(-1))
         target = gm_id.reshape(-1)
         out = np.empty(target.shape)
         for n in range(target.size):
@@ -151,6 +168,19 @@ class Table:
             v = self.vgs[peak[n]:]
             # gm/ID falls along v: interpolate on the reversed (rising) arrays
             out[n] = np.interp(target[n], c[::-1], v[::-1])
+        return out.reshape(shape)
+
+
+    def vgs_for_density(self, li, density, vds, vsb) -> np.ndarray:
+        """The VGS at which the transistor carries ``density`` (A/um): ID/W rises
+        monotonically with VGS, so a plain interpolation in log(ID/W)."""
+        density = np.asarray(density, dtype=float)
+        shape = np.broadcast(li, density, vds, vsb).shape
+        li, density, vds, vsb = (np.broadcast_to(a, shape).reshape(-1) for a in (li, density, vds, vsb))
+        j = self.current_density(li[:, None], self.vgs[None, :], vds[:, None], vsb[:, None])
+        logj = np.log(np.maximum(j, _TINY))
+        out = np.array([np.interp(np.log(d), np.maximum.accumulate(row), self.vgs)
+                        for d, row in zip(density, logj)])
         return out.reshape(shape)
 
 

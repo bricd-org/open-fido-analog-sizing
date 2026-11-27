@@ -177,12 +177,14 @@ design:
   voltages:                # optional, one of:
     V_fold: {range: [0.2, 0.45], node: MN9.d, solve: V3} # MN9's drain voltage, held by solving V3
     V_cas:  {range: [0.8, 1.3], source: V4}              # V4's value, set directly
+  ratios:                  # optional: width ratios, for a bias current the testbench supplies
+    B: {range: [2, 8], of: [MO, MMIRR]}                  # W(MO)/W(MMIRR), used in a group's ratios
 ```
 
 | key | meaning |
 | --- | --- |
 | `design.groups.<g>.devices` | the matched transistors. The **first** is the one placed at the group's gm/ID; the others keep their drawn width ratio to it |
-| `design.groups.<g>.ratios` | optional: a member's width over the first's, as an expression of the currents — for a mirror whose ratio must track them (the FDDA's CMFB load) |
+| `design.groups.<g>.ratios` | optional: a member's width over the first's, as an expression of the currents and ratios — for a mirror whose ratio must track the currents (the FDDA's CMFB load), or whose gain is a design variable (CS1's `MO: "B"`) |
 | `design.groups.<g>.gm_id` | gm/ID range, S/A |
 | `design.groups.<g>.L` | length range, µm. Lengths are always the lookup table's own (0.15–0.2 in 0.01 steps, 0.3–1 in 0.1, then 2 and 3) |
 | `design.currents.<c>.range` | the current's range, A (SPICE suffixes allowed) |
@@ -191,6 +193,7 @@ design:
 | `design.voltages.<v>.range` | the voltage's range, V (searched linearly) |
 | `design.voltages.<v>.node` + `.solve` | the voltage at a transistor terminal, `<device>.<d\|g\|s\|b>`, held there by solving the bias source `solve` — a cascode's gate, so the transistor under it sits at a chosen VDS |
 | `design.voltages.<v>.source` | the voltage is that bias source's value, set directly |
+| `design.ratios.<r>.range` + `.of` | a width ratio W(`of[0]`)/W(`of[1]`) (searched in log), applied by the groups' `ratios` that name it. For a circuit whose bias current comes from outside (CS1's IB): its currents are then mirror gains, not sources to solve |
 
 Transistors in no group keep their drawn size. Widths and every bias source not
 declared as a variable are never inputs — the model solves them. Prefer a
@@ -212,6 +215,8 @@ replaced — keep that share small by centring ranges on what the circuit can do
 | `forward.max_passes` | stop after this many passes if not converged |
 | `forward.seed` | makes the sampling repeatable |
 | `forward.saturation_margin` | V of VDS a transistor needs above 2/(gm/ID) to count as saturated (default 0; negative accepts the edge of triode, as a tail with little headroom by design needs) |
+| `forward.characterize_vsb` | the \|VSB\| points of the width characterization (default 0 and 0.3 V) — wider for a transistor whose body sits far from its source (CS2's PMOS pair: 1.25 V) |
+| `forward.triode` | transistors meant to be out of saturation — a startup device, a switch — which the saturation check skips (CS4a's `[MSIT3, MSIT4]`) |
 | `forward.width_limits` | `[min, max]` widths a transistor may take, µm (default `[0.42, 500]`) |
 | `forward.characterize_vds` | the \|VDS\| points of the width characterization (default 7, from 0.1 to 1.7 V) — denser for metrics that hang on how current changes with VDS |
 

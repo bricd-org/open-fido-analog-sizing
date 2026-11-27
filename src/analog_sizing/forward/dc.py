@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from .bjt import bjt_table
 from .circuit import GROUND, Circuit
 from .lut import table
 
@@ -46,6 +47,8 @@ class Binding:
     direct: list[int] = field(default_factory=list)
     #: per pinned node voltage: (node column, source index solved to hold it there)
     pinned: list[tuple[int, int]] = field(default_factory=list)
+    #: per group: placed by its first member's current density ID/W, not gm/ID
+    density: list[bool] = field(default_factory=list)
 
 
 @dataclass
@@ -66,6 +69,8 @@ class OperatingPoint:
     #: (N,) the equation furthest from met: "KCL <node>", "branch <element>",
     #: "gm/ID <group index>" or "current <transistor index>"
     worst: list = field(default_factory=list)
+    #: (N, resistors) every resistor's value, where a design varies them; else None
+    rval: np.ndarray | None = None
 
 
 class Network:
@@ -89,6 +94,10 @@ class Network:
         self.inductors = [p for p in circuit.passives if p.kind == "L"]
         self.resistors = [p for p in circuit.passives if p.kind == "R"]
         self.limiters = circuit.limiters
+        #: bipolar transistors: their tables, read at the deck's temperature
+        self.bjts = circuit.bjts
+        self.bjt_tables = [bjt_table(q.model) for q in self.bjts]
+        self.temp_c = circuit.temp_c
         # branch order: V sources, inductors, limiters
         self.nb = len(self.vsrc) + len(self.inductors) + len(self.limiters)
         self.n = len(self.nodes)
@@ -147,6 +156,24 @@ class Network:
         self.Mb, self.Bv = self.Mb[:n], self.Bv[:, :n]
         self.lim_rows = len(self.vsrc) + len(self.inductors)
         self.lim_in = [(self._node(lim.inp), self._node(lim.inn)) for lim in self.limiters]
+        # resistors' incidence (a minus b), for values a design varies point by point
+        Rinc = np.zeros((len(self.resistors), n + 1))
+        for r, p in enumerate(self.resistors):
+            Rinc[r, self._node(p.a)] += 1.0
+            Rinc[r, self._node(p.b)] -= 1.0
+        self.Rinc = Rinc[:, :n]
+        self.r0 = np.array([p.value for p in self.resistors], dtype=float)
+        # bipolars: terminal columns (c, b, e), and per terminal its incidence
+        K = len(self.bjts)
+        self.qterm = np.array([[self._node(x) for x in (q.c, q.b, q.e)] for q in self.bjts],
+                              dtype=int).reshape(K, 3)
+        self.qpol = np.array([q.polarity for q in self.bjts], dtype=float)
+        self.qm = np.array([q.m for q in self.bjts], dtype=float)
+        self.Q = [np.eye(n + 1)[self.qterm[:, t]][:, :n] for t in range(3)]      # (K, n) each
+        qtypes: dict[str, list[int]] = {}
+        for k, q in enumerate(self.bjts):
+            qtypes.setdefault(q.model, []).append(k)
+        self.qtypes = [(self.bjt_tables[ks[0]], np.array(ks)) for ks in qtypes.values()]
 
     # -- helpers -------------------------------------------------------
     def _v(self, V: np.ndarray, node: str) -> np.ndarray:
@@ -213,6 +240,47 @@ class Network:
             out[:, j] = self.tables[k].gm_id(Li[:, j], g, np.maximum(vds[:, j], VDS_FLOOR), vsb[:, j])
         return out
 
+    # -- bipolars ------------------------------------------------------
+    def bjt_voltages(self, V):
+        """Every bipolar's oriented (VBE, VBC), each (N, K)."""
+        Vx = np.concatenate([V, np.zeros((V.shape[0], 1))], axis=1)
+        vc, vb, ve = (Vx[:, self.qterm[:, t]] for t in range(3))
+        return self.qpol * (vb - ve), self.qpol * (vb - vc)
+
+    def _bjt_currents(self, vc, vb, ve):
+        """Currents into each bipolar's (c, b, e) from its node -- i.e. leaving
+        the node -- from its terminal voltages, (N, K, 3); and (IC, IB) oriented."""
+        vbe, vbc = self.qpol * (vb - ve), self.qpol * (vb - vc)
+        ic, ib = np.zeros(vbe.shape), np.zeros(vbe.shape)
+        for t, ks in self.qtypes:
+            a, b = t.currents(vbe[:, ks], vbc[:, ks], self.temp_c)
+            ic[:, ks], ib[:, ks] = a * self.qm[ks], b * self.qm[ks]
+        p = self.qpol
+        return np.stack([p * ic, p * ib, -p * (ic + ib)], axis=-1), (ic, ib)
+
+    def bjt_kcl(self, V, jac=False):
+        """The bipolars' KCL contribution (amps leaving each node), (N, n), and
+        with ``jac`` its Jacobian (N, n, n), stamped per terminal."""
+        N = V.shape[0]
+        if not self.bjts:
+            return (np.zeros((N, self.n)), np.zeros((N, self.n, self.n))) if jac else np.zeros((N, self.n))
+        Vx = np.concatenate([V, np.zeros((N, 1))], axis=1)
+        v = [Vx[:, self.qterm[:, t]] for t in range(3)]
+        I0, _ = self._bjt_currents(*v)
+        F = sum(I0[:, :, s] @ self.Q[s] for s in range(3))
+        if not jac:
+            return F
+        h = 1e-6
+        Jq = np.zeros((N, self.n, self.n))
+        for t in range(3):
+            vp = list(v)
+            vp[t] = v[t] + h
+            dI = (self._bjt_currents(*vp)[0] - I0) / h          # (N, K, 3)
+            for s in range(3):
+                # row: terminal s's node; column: terminal t's node
+                Jq += np.einsum("nk,ki,kj->nij", dI[:, :, s], self.Q[s], self.Q[t])
+        return F, Jq
+
     def device_currents(self, V, W, Li):
         """|ID| of every transistor, and the signed current from drain to source."""
         i_ds, mag = self.currents(*self.terminals(V), W, Li)
@@ -247,7 +315,7 @@ class Network:
         """KCL and branch equations, KCL divided by the current scale."""
         i_ds, _ = self.currents(*self.terminals(V), W, Li)
         F, B = self._linear(V, J, src)
-        return np.concatenate([(F + i_ds @ self.A) / iscale[:, None], B], axis=1)
+        return np.concatenate([(F + i_ds @ self.A + self.bjt_kcl(V)) / iscale[:, None], B], axis=1)
 
     # -- initial guess -------------------------------------------------
     def initial_voltages(self, src, vgs_guess):
@@ -279,6 +347,9 @@ class Network:
                     known[m.s] = known[m.g] - p * v; grew = True
                 if m.d == m.g and m.s in known and m.d not in known:
                     known[m.d] = known[m.s] + p * v; grew = True
+            for k, q in enumerate(self.bjts):           # an emitter one VBE from its base
+                if q.b in known and q.e not in known:
+                    known[q.e] = known[q.b] - self.qpol[k] * 0.65; grew = True
             if not grew:
                 break
         V = np.full((N, self.n), 0.5 * self.vmax)
@@ -288,9 +359,20 @@ class Network:
         return V
 
     # -- Newton --------------------------------------------------------
+    def resistor_values(self, cells: dict[str, np.ndarray], N: int) -> np.ndarray | None:
+        """Every resistor's value (N, R), those of the DUT cells given set per point
+        (every copy of the circuit alike); None when none is given."""
+        if not cells:
+            return None
+        rv = np.tile(self.r0, (N, 1))
+        for r, p in enumerate(self.resistors):
+            if p.cell in cells:
+                rv[:, r] = cells[p.cell]
+        return rv
+
     def solve(self, *, Li, W=None, src, binding: Binding | None = None, gm_id=None,
               targets=None, pins=None, iscale=None, V0=None, vgs_guess=None, maxit=100, tol=1e-9,
-              lw0=None, guess_sources=True, damped=False):
+              lw0=None, guess_sources=True, damped=False, rval=None):
         """Solve N points. Analysis mode when ``binding`` is None (W given);
         design mode otherwise (``gm_id`` (N, groups), ``targets`` (N, solved),
         ``pins`` (N, pinned) node voltages). ``V0``, ``lw0`` (N, groups) log widths
@@ -308,6 +390,8 @@ class Network:
         N, M = Li.shape
         n, nb = self.n, self.nb
         src = np.array(src, dtype=float)
+        # resistors a design varies: the change in conductance from the drawn value
+        dg = None if rval is None else 1.0 / np.asarray(rval, float) - 1.0 / self.r0
         iscale = np.full(N, 1e-5) if iscale is None else np.asarray(iscale, dtype=float)
         if vgs_guess is None:
             vgs_guess = np.full((N, M), 0.7)
@@ -322,6 +406,10 @@ class Network:
         group_of = np.full(M, -1)
         for g, (members, _) in enumerate(binding.groups if design else []):
             group_of[members] = g
+        # groups placed by current density: their equation is ID/W at the target
+        dens = np.zeros(ng, bool)
+        if design and binding.density:
+            dens[:] = binding.density
         Wfixed = None if W is None else np.asarray(W, dtype=float)
         # ratios of each grouped transistor to its group's first, per point
         R = np.ones((N, M))
@@ -349,9 +437,16 @@ class Network:
             v = self.terminals(V)
             i_ds, mag = self.currents(*v, Wd, L)
             Fl, B = self._linear(V, J, s)
+            if dg is not None:
+                Fl = Fl + ((V @ self.Rinc.T) * dg[rows]) @ self.Rinc
+            if self.bjts:
+                Fq, Jq = self.bjt_kcl(V, jac=True) if jac else (self.bjt_kcl(V), None)
+                Fl = Fl + Fq
             parts = [(Fl + i_ds @ self.A) / isc[:, None], B]
             if design:
                 gk = self.gm_ids(*(x[:, firsts] for x in v), Wd[:, firsts], L[:, firsts], firsts)
+                if dens.any():
+                    gk = np.where(dens, mag[:, firsts] / Wd[:, firsts], gk)
                 parts.append(gk / gm_id[rows] - 1.0)
                 parts.append(np.stack([mag[:, k] / targets[rows, j] - 1.0
                                        for j, (k, _) in enumerate(binding.solved)], axis=1)
@@ -364,6 +459,10 @@ class Network:
             # -- the Jacobian
             Jm = np.zeros((rows.size, nu, nu))
             Jm[:, :n, :n] = self.G / isc[:, None, None]
+            if self.bjts:
+                Jm[:, :n, :n] += Jq / isc[:, None, None]
+            if dg is not None:
+                Jm[:, :n, :n] += np.einsum("nr,ri,rj->nij", dg[rows], self.Rinc, self.Rinc) / isc[:, None, None]
             Jm[:, :n, n:n + nb] = self.Mb
             Jm[:, n:n + nb, :n] = self.Bv
             if self.limiters:
@@ -390,6 +489,9 @@ class Network:
             dM.append(-(dM[0] + dM[1] + dM[2]))
             if design:
                 dG.append(-(dG[0] + dG[1] + dG[2]))
+                if dens.any():
+                    for t in range(4):
+                        dG[t] = np.where(dens, dM[t][:, firsts] / Wd[:, firsts], dG[t])
             for t in range(4):
                 Jm[:, :n, :n] += np.tensordot(dI[t] / isc[:, None], self.P[t], axes=(1, 0))
             if design:
@@ -397,6 +499,8 @@ class Network:
                 dIw, dMw = (ip - i_ds) / h, (mp - mag) / h
                 gw = (self.gm_ids(*(x[:, firsts] for x in v), Wd[:, firsts] * np.exp(h), L[:, firsts], firsts)
                       - gk) / h
+                if dens.any():                       # d(ID/W)/d(log W) = (dID/d(log W) - ID) / W
+                    gw = np.where(dens, (dMw[:, firsts] - mag[:, firsts]) / Wd[:, firsts], gw)
                 for g in range(ng):
                     sel = group_of == g
                     Jm[:, :n, n + nb + g] = (dIw[:, sel] / isc[:, None]) @ self.A[sel]
@@ -541,4 +645,5 @@ class Network:
                  + [f"pin {self.nodes[c]}" for c, _ in pinned])
         worst = [names[j] for j in f.argmax(axis=1)]
         return OperatingPoint(V=V, J=J, W=Wd, Li=Li, src=s, vgs=vgs, vds=vds, vsb=vsb,
-                              ids=ids, converged=conv, residual=res_norm, worst=worst)
+                              ids=ids, converged=conv, residual=res_norm, worst=worst,
+                              rval=None if rval is None else np.array(rval, dtype=float))

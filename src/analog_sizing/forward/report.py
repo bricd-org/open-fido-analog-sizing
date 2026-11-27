@@ -162,23 +162,20 @@ def _coverage(model, rows, history, path):
     fig, axes = _subplots(plt, len(names), w=2.6, h=2.5, cols=4)
     rng = np.random.default_rng(0)
     for ax, name in zip(axes.flat, names):
+        f, unit, log = model.space.scale(name)
         for h in history:
             k = h["pass"]
             v = np.array([r[name] for r in rows if r["pass"] == k])
             x = k + rng.uniform(-0.25, 0.25, v.size)
-            c = next((c for c in model.space.currents if c.name == name), None)
-            ax.scatter(x, v * (1e6 if (c and c.log) else 1), s=14,
+            ax.scatter(x, v * f, s=14,
                        color=PASS_RAMP[min(k, len(PASS_RAMP) - 1)], edgecolor=SURFACE, lw=0.4)
         g = next((g for g in model.space.groups if name.startswith(g.name + ".")), None)
         c = next((c for c in model.space.currents if c.name == name), None)
-        lo, hi = ((g.gm_id if name.endswith(".gm_id") else g.L) if g else
-                  ((c.lo * 1e6, c.hi * 1e6) if c.log else (c.lo, c.hi)))
-        ax.axhspan(lo, hi, color=BAND, zorder=0)
-        if name.endswith(".L") or (c and c.log):
+        lo, hi = (g.L if name.endswith(".L") else g.gm_id) if g else (c.lo, c.hi)
+        ax.axhspan(lo * f, hi * f, color=BAND, zorder=0)
+        if log:
             ax.set_yscale("log")
-        unit = ("S/A" if name.endswith(".gm_id") else "µm" if name.endswith(".L") else
-                "µA" if (c and c.log) else "V")
-        ax.set_title(f"{name} [{unit}]")
+        ax.set_title(f"{name} [{unit or 'W/W'}]")
         ax.set_xticks([h["pass"] for h in history])
         ax.set_xlabel("pass")
     fig.tight_layout()
@@ -421,13 +418,18 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
 
     # 2 design space
     w("## 2 · Design space\n")
-    w("| group | devices | gm/ID [S/A] | L [µm] |\n| --- | --- | --- | --- |")
+    w("| group | devices | gm/ID [S/A] or ID/W | L [µm] |\n| --- | --- | --- | --- |")
     for g in model.space.groups:
-        w(f"| {g.name} | {', '.join(g.devices)} | {g.gm_id[0]:g} – {g.gm_id[1]:g} | {g.L[0]:g} – {g.L[1]:g} |")
+        rng_ = (f"ID/W {g.gm_id[0] * 1e6:g} – {g.gm_id[1] * 1e6:g} µA/µm" if g.density
+                else f"{g.gm_id[0]:g} – {g.gm_id[1]:g}")
+        w(f"| {g.name} | {', '.join(g.devices)} | {rng_} | {g.L[0]:g} – {g.L[1]:g} |")
     for c in model.space.currents:
         how = (f"{c.device}'s drain current, solved through {c.solve}" if c.device else
-               f"the voltage at {c.node}, held by solving {c.solve}" if c.node else f"{c.source}'s value")
-        span = f"{c.lo * 1e6:.3g} – {c.hi * 1e6:.3g} µA" if c.log else f"{c.lo:g} – {c.hi:g} V"
+               f"the voltage at {c.node}, held by solving {c.solve}" if c.node else
+               f"the width ratio {c.of[0]}/{c.of[1]}" if c.of else
+               f"{c.resistor}'s resistance" if c.resistor else f"{c.source}'s value")
+        span = (f"{c.lo:g} – {c.hi:g}" if c.of else f"{c.lo / 1e3:.3g} – {c.hi / 1e3:.3g} kΩ" if c.resistor else
+                f"{c.lo * 1e6:.3g} – {c.hi * 1e6:.3g} µA" if c.log else f"{c.lo:g} – {c.hi:g} V")
         w(f"\n- `{c.name}`: {span} ({how})")
     w("\nWhere each pass sampled (grey band: the declared range):\n")
     w("![Design-space coverage by pass](plots/coverage.png)\n")
@@ -540,9 +542,7 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
             errs = {m: abs(float(_err(flow, m, r[f"surrogate.{m}"], r[f"spice.{m}"]))) /
                     (flow.tolerance.get(m) or 1.0) for m in flow.metrics}
             wm = max(errs, key=lambda m: errs[m] if np.isfinite(errs[m]) else -1)
-            volts = {c.name for c in model.space.currents if not c.log}
-            vals = " | ".join(f"{r[n]:.3g}" if (n.endswith((".gm_id", ".L")) or n in volts)
-                              else f"{r[n] * 1e6:.3g} µ" for n in space_names)
+            vals = " | ".join(f"{r[n] * model.space.scale(n)[0]:.3g}" for n in space_names)
             e = float(_err(flow, wm, r[f"surrogate.{wm}"], r[f"spice.{wm}"]))
             w(f"   | {r['point']} | {vals} | {wm} | {e:+.3f} {unit(wm)} |")
         w(f"\n![Pass {k}: error distributions](plots/pass-{k}.png)\n")

@@ -35,6 +35,7 @@ from ..workflow import PROJECT_FILE, Design
 from ..forward.flow import load_surrogate, metric_kind
 from ..forward.model import DERIVED, EXACT
 from ..forward.spice import SpiceBatch, split_width, supply_probe
+from ..forward.circuit import xhigh_po_length
 from .search import Objective, Problem, Spec, distinct_best, optimise, screen
 
 DEFAULT_MARGIN = {"abs": 0.0, "rel": 0.02}     # for a metric the forward flow has no tolerance for
@@ -255,6 +256,11 @@ class InverseFlow:
         for p in sizes.values():               # W is the total: split it as the PDK's bins need
             if "W" in p:
                 p["W"], p["mult"] = split_width(p["W"])
+        for cell, p in list(sizes.items()):    # a resistor's value is its length in the drawing
+            inst = next((x for x in d.schematic.devices if x.name == cell), None)
+            model = str(inst.get("model") or "") if inst is not None else ""
+            if "value" in p and model.startswith("res_xhigh_po"):
+                sizes[cell] = {"L": round(xhigh_po_length(model, p["value"]), 3)}
         d.set_sizes(sizes)
         measured = d.measure(check=False)
         if any(s.metric == "area_um2" for s in self.specs):    # geometry: no testbench reports it

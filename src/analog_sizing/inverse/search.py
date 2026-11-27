@@ -129,15 +129,18 @@ class Problem:
         self.specs = specs
         self.objective = objective
         self.names, self.lo, self.hi, self.integer, self.grids = [], [], [], [], {}
+        self.linear = set()                      # gm/IDs and bias voltages: searched linearly
         for g in self.space.groups:
-            self.names.append(f"{g.name}.gm_id"); self.lo.append(g.gm_id[0]); self.hi.append(g.gm_id[1])
+            lo, hi = (np.log(g.gm_id[0]), np.log(g.gm_id[1])) if g.density else g.gm_id
+            if not g.density:
+                self.linear.add(g.var)
+            self.names.append(g.var); self.lo.append(lo); self.hi.append(hi)
             self.integer.append(False)
         for g in self.space.groups:
             grid = self.space.lengths(g, self.model.models[g.devices[0]])
             self.grids[f"{g.name}.L"] = grid
             self.names.append(f"{g.name}.L"); self.lo.append(0); self.hi.append(len(grid) - 1)
             self.integer.append(True)
-        self.linear = set()                      # bias voltages: searched linearly
         for c in self.space.currents:
             lo, hi = (np.log(c.lo), np.log(c.hi)) if c.log else (c.lo, c.hi)
             if not c.log:
@@ -160,7 +163,7 @@ class Problem:
             if name in self.grids:
                 grid = self.grids[name]
                 out[name] = grid[np.clip(np.rint(X[:, j]).astype(int), 0, len(grid) - 1)]
-            elif name.endswith(".gm_id") or name in self.linear:
+            elif name in self.linear:
                 out[name] = X[:, j]
             else:
                 out[name] = np.exp(X[:, j])
@@ -172,7 +175,7 @@ class Problem:
             v = np.asarray(points[name], float)
             if name in self.grids:
                 cols.append(np.abs(self.grids[name][None, :] - v[:, None]).argmin(axis=1).astype(float))
-            elif name.endswith(".gm_id") or name in self.linear:
+            elif name in self.linear:
                 cols.append(v)
             else:
                 cols.append(np.log(v))

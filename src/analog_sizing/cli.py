@@ -307,6 +307,24 @@ def cmd_forward(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_tables(args: argparse.Namespace) -> int:
+    """Sweep one transistor type into a gm/ID lookup table."""
+    from .forward import techsweep
+    from .forward.lut import table_dir
+    from .paths import REPO_ROOT
+
+    # lookup_tables/ is read-only to the framework: the table lands in scratch/,
+    # and copying it in is a deliberate step
+    work = REPO_ROOT / "scratch" / "techsweep"
+    out = Path(args.out) if args.out else work / f"{args.device}.mat"
+    path = techsweep.sweep(args.device, args.lengths, techsweep.grid(*args.vgs), techsweep.grid(*args.vds),
+                           techsweep.grid(*args.vsb), out, work=work, container=_container(),
+                           jobs=args.jobs)
+    print(f"table: {path}")
+    print(f"to use it, copy it into {table_dir()}")
+    return 0
+
+
 def cmd_inverse(args: argparse.Namespace) -> int:
     from .inverse import InverseFlow
 
@@ -442,6 +460,21 @@ def build_parser() -> argparse.ArgumentParser:
     fw.add_argument("--report-only", action="store_true",
                     help="rebuild report.md and its figures from the saved results; no SPICE")
     fw.set_defaults(func=cmd_forward)
+
+    tb = sub.add_parser(
+        "tables", help="sweep a PDK transistor in SPICE into a gm/ID lookup table (level 0)")
+    tb.add_argument("device", help="e.g. nfet_g5v0d10v5")
+    tb.add_argument("--lengths", type=float, nargs="+", required=True, metavar="um")
+    tb.add_argument("--vgs", type=float, nargs=3, default=(0, 1.8, 0.025), metavar=("START", "STOP", "STEP"),
+                    help="|VGS| grid [V] (default 0 1.8 0.025)")
+    tb.add_argument("--vds", type=float, nargs=3, default=(0, 1.8, 0.025), metavar=("START", "STOP", "STEP"),
+                    help="|VDS| grid [V] (default 0 1.8 0.025)")
+    tb.add_argument("--vsb", type=float, nargs=3, default=(0, 0.4, 0.2), metavar=("START", "STOP", "STEP"),
+                    help="|VSB| grid [V] (default 0 0.4 0.2)")
+    tb.add_argument("--out", help="the .mat to write (default: scratch/techsweep/<device>.mat; copy it "
+                                  "into lookup_tables/sky130_lookup/ to use it)")
+    tb.add_argument("--jobs", type=int, help="parallel ngspice runs (default: the container's CPUs)")
+    tb.set_defaults(func=cmd_tables)
 
     iv = sub.add_parser(
         "inverse", help="size a project for its specs: search the forward model, confirm in SPICE")
