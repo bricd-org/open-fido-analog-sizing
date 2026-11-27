@@ -18,6 +18,15 @@ table at the same VGS/VDS/VSB, each one gives:
 * ``factors`` -- SPICE's gds, Cgs, Cgd, Cgb, Cdd and Css over the (shifted)
   table's: output conductance and capacitances are binned too, and junction
   sidewall capacitance follows the perimeter 2(W + 0.29), not W.
+* ``junction`` -- of each width's Cdd and Css, the part one diffusion strip
+  carries (its area and outer sidewall), from the same transistor drawn as three
+  fingers: a junction is ``strips * S + fingers * G`` (G: the gate-edge sidewall),
+  so one finger gives S + G, three give 2 S + 3 G. A finger plan's shared strips
+  (:mod:`.fingers`) save that part of every finger beyond its strip count.
+
+Every width here is a *finger* width: ngspice bins and scales a multi-finger
+transistor by W/nf, so nf fingers of width w are nf transistors of width w but
+for their shared strips.
 
 The model then interpolates both in 1/W *within* a bin, never across an edge,
 linearly in VGS, VDS and VSB, and exactly in L. The bin edges are read from the
@@ -34,24 +43,36 @@ from pathlib import Path
 import numpy as np
 
 from ..container import Container
+from .fingers import geometry
 from .lut import PDK_PREFIX, table
 
 VDS = (0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.7)   # V, |VDS| points: dense where tails sit, up to a diode at VDD
 VSB_DEFAULT = (0.0, 0.3)     # V, |VSB| points
 VGS_AT = 0.5                 # V, the |VDS| at which the inversion levels' VGS are set
-FACTORS = ("GDS", "CGS", "CGD", "CGB", "CDD", "CSS")
+#: GM and GMB too: the shift makes the current right, but where the bins differ in
+#: more than threshold (mobility, slope -- short L) gm/ID at the shifted VGS is off
+#: by several percent (5 % for a 21 um x 0.5 um 5 V PMOS)
+FACTORS = ("GDS", "GM", "GMB", "CGS", "CGD", "CGB", "CDD", "CSS")
+#: ... and the transcapacitances, for a table that has them (lut.TRANSCAPS)
+FACTORS_TRANSCAP = ("CDG", "CSG", "CDS", "CSD")
 #: The BSIM4 operating-point values each table quantity is built from -- the gm/ID
 #: starter kit's convention (intrinsic + overlap, + junction for Cdd and Css),
 #: checked against the tables at W = 5 um: (probe, sign) pairs, summed.
 COMPOSITION = {
     "GDS": (("gds", 1),),
+    "GM": (("gm", 1),),
+    "GMB": (("gmbs", 1),),
     "CGS": (("cgs", -1), ("cgso", 1)),
     "CGD": (("cgd", -1), ("cgdo", 1)),
     "CGB": (("cgb", -1), ("cgbo", 1)),
     "CDD": (("cdd", 1), ("cgdo", 1), ("capbd", 1)),
     "CSS": (("css", 1), ("cgso", 1), ("capbs", 1)),
+    "CDG": (("cdg", -1), ("cgdo", 1)),
+    "CSG": (("csg", -1), ("cgso", 1)),
+    "CDS": (("cds", -1),),
+    "CSD": (("csd", -1),),
 }
-PROBES = sorted({p for parts in COMPOSITION.values() for p, _ in parts})
+PROBES = sorted({p for q in FACTORS for p, _ in COMPOSITION[q]})
 LEVELS = {"nfet": (6.0, 12.0, 20.0), "pfet": (5.0, 9.0, 13.0)}   # gm/ID, S/A
 WIDTH_RANGE = (0.42, 500.0)  # um
 SELF_CHECK_V = 0.003         # V: the largest shift allowed at the table's own width
@@ -82,10 +103,15 @@ def width_grid(edges: list[float]) -> list[np.ndarray]:
     return bins
 
 
-def _device(name, d, g, model, L, W):
-    area, perim, sq = 0.29 * W, 2 * (W + 0.29), 0.29 / W
-    return (f"{name} {d} {g} 0 0 {model} L={L:.6g} W={W:.6g} nf=1 ad={area:.6g} as={area:.6g} "
-            f"pd={perim:.6g} ps={perim:.6g} nrd={sq:.6g} nrs={sq:.6g} sa=0 sb=0 sd=0 mult=1 m=1")
+def _device(name, d, g, model, L, W, nf=1):
+    """A transistor of nf fingers, each W wide, with Xschem's geometry."""
+    x = geometry(W * nf, nf, 1)
+    return (f"{name} {d} {g} 0 0 {model} L={L:.6g} W={x['W']:.6g} nf={nf} ad={x['ad']:.6g} as={x['as']:.6g} "
+            f"pd={x['pd']:.6g} ps={x['ps']:.6g} nrd={x['nrd']:.6g} nrs={x['nrs']:.6g} sa=0 sb=0 sd=0 mult=1 m=1")
+
+
+#: the finger count whose junctions, against one finger's, split a strip's part from the gate edge's
+JUNCTION_NF = 3
 
 
 def characterize(model: str, lengths, container: Container, workdir: Path,
@@ -101,6 +127,12 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     t = table(model)
     pfet = "pfet" in model
     sign = -1.0 if pfet else 1.0
+    factor_q = FACTORS + (FACTORS_TRANSCAP if t.transcap else ())
+    probes = sorted({p for q in factor_q for p, _ in COMPOSITION[q]})
+    # A table with the drain-to-bulk current models it on its own, so the shift is
+    # fitted to the channel's current (@m[id]), not the drain terminal's
+    if t.has_isub:
+        probes = sorted(set(probes) | {"id"})
     levels = LEVELS["pfet" if pfet else "nfet"]
     lengths = sorted({float(L) for L in lengths})
     bins = width_grid(width_bins(model, container))
@@ -118,45 +150,56 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     decks = []
     for a, L in enumerate(lengths):
         for j, vd in enumerate(VDS_):
-            lines = [f"* {model}: width characterization at L = {L:g} um, |VDS| = {vd:g} V",
-                     f".lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice {corner}",
-                     f".temp {temp_c:g}", f"Vd d 0 {sign * vd:.6g}"]
-            lines += [f"Vb{s} b{s} 0 {-sign * v:.6g}" for s, v in enumerate(VSB)]
-            lines += [f"Vg{k} g{k} 0 {sign * vgs[a, k]:.6g}" for k in range(len(levels))]
-            local = []
-            for b, W in enumerate(widths):
-                for k in range(len(levels)):
-                    for s in range(len(VSB)):
-                        n = len(local)
-                        lines.append(f"Vm{n} d dm{n} 0")
-                        lines.append(_device(f"XC{n}", f"dm{n}", f"g{k}", model, L, W).replace(
-                            f" 0 0 {model}", f" 0 b{s} {model}"))
-                        local.append((a, b, k, j, s))
-            lines += [".control", "op"]
-            for n in range(len(local)):
-                lines += [f"let i{n} = i(vm{n})", f"echo MEAS i{n} $&i{n}"]
-                for q in PROBES:
-                    lines += [f"let {q}{n} = @m.xc{n}.m{model}[{q}]", f"echo MEAS {q}{n} $&{q}{n}"]
-            lines += ["quit 0", ".endc", ".end"]
-            deck = workdir / f"{stem}_L{a:02d}_D{j}.spice"
-            deck.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-            decks.append((deck, local))
+            pair = []
+            # one finger (everything), then three (their junctions only)
+            for nf, wanted, tag in ((1, probes, ""), (JUNCTION_NF, ("capbd", "capbs"), f"_nf{JUNCTION_NF}")):
+                lines = [f"* {model}: width characterization at L = {L:g} um, |VDS| = {vd:g} V, nf = {nf}",
+                         f".lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice {corner}",
+                         f".temp {temp_c:g}", f"Vd d 0 {sign * vd:.6g}"]
+                lines += [f"Vb{s} b{s} 0 {-sign * v:.6g}" for s, v in enumerate(VSB)]
+                lines += [f"Vg{k} g{k} 0 {sign * vgs[a, k]:.6g}" for k in range(len(levels))]
+                local = []
+                for b, W in enumerate(widths):
+                    for k in range(len(levels)):
+                        for s in range(len(VSB)):
+                            n = len(local)
+                            lines.append(f"Vm{n} d dm{n} 0")
+                            lines.append(_device(f"XC{n}", f"dm{n}", f"g{k}", model, L, W, nf).replace(
+                                f" 0 0 {model}", f" 0 b{s} {model}"))
+                            local.append((a, b, k, j, s))
+                lines += [".control", "op"]
+                for n in range(len(local)):
+                    if nf == 1:
+                        lines += [f"let i{n} = i(vm{n})", f"echo MEAS i{n} $&i{n}"]
+                    for q in wanted:
+                        lines += [f"let {q}{n} = @m.xc{n}.m{model}[{q}]", f"echo MEAS {q}{n} $&{q}{n}"]
+                lines += ["quit 0", ".endc", ".end"]
+                deck = workdir / f"{stem}_L{a:02d}_D{j}{tag}.spice"
+                deck.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+                pair.append(deck)
+            decks.append((pair[0], pair[1], local))
             index += local
     jobs = max(1, int(container.run_script("nproc", check=False).stdout.strip() or 4))
     script = (f"ls {stem}_L*.spice | xargs -P {jobs} -I{{}} sh -c "
               + shlex.quote("ngspice -b {} > {}.out 2>&1"))
     container.run_script(script, workdir=workdir, check=False)
-    values = {}
-    for deck, local in decks:
+    def read(deck):
         out = Path(f"{deck}.out")
         text = out.read_text(errors="replace") if out.is_file() else ""
-        found = {m.group(1): float(m.group(2)) for m in
-                 re.finditer(r"MEAS\s+(\w+)\s+([-+0-9.eE]+)", text)}
+        return {m.group(1): float(m.group(2)) for m in re.finditer(r"MEAS\s+(\w+)\s+([-+0-9.eE]+)", text)}
+
+    values, strips = {}, {}
+    for deck, deck3, local in decks:
+        found, found3 = read(deck), read(deck3)
         for n, key in enumerate(local):
-            raw = {q: found.get(f"{q}{n}", np.nan) for q in PROBES}
-            values[key] = [found.get(f"i{n}", np.nan)] + [
-                sum(sign * raw[q] for q, sign in COMPOSITION[name]) for name in FACTORS]
+            raw = {q: found.get(f"{q}{n}", np.nan) for q in probes}
+            values[key] = [raw["id"] if t.has_isub else found.get(f"i{n}", np.nan)] + [
+                sum(sign * raw[q] for q, sign in COMPOSITION[name]) for name in factor_q]
+            # one strip's junction (area + outer sidewall): 3 C(1) - C(3), drain and source
+            strips[key] = [3 * abs(raw.get(q, np.nan)) - abs(found3.get(f"{q}{n}", np.nan))
+                           for q in ("capbd", "capbs")]
     measured = np.array([values[key] for key in index], dtype=float)     # (n, 1 + factors)
+    strip = np.array([strips[key] for key in index], dtype=float)        # (n, 2)
 
     idx = np.array(index)
     i_s = measured[:, 0]
@@ -177,10 +220,17 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     r = t.ratios(li, v - np.nan_to_num(dv), vds, vsb)
     factors = {}
     with np.errstate(all="ignore"):
-        for c, q in enumerate(FACTORS, start=1):
+        for c, q in enumerate(factor_q, start=1):
             s = np.abs(measured[:, c])
             f = s / (np.abs(r[q]) * np.abs(i_s))
             factors[q] = np.where(ok & np.isfinite(f) & (f > 0), f, np.nan)
+    # ... and that strip as a fraction of the finger's Cdd and Css
+    junction = {}
+    with np.errstate(all="ignore"):
+        for c, (q, total) in enumerate((("JD", "CDD"), ("JS", "CSS"))):
+            whole = np.abs(measured[:, 1 + factor_q.index(total)])
+            f = strip[:, c] / whole
+            junction[q] = np.where(ok & np.isfinite(f), np.clip(f, 0.0, 1.0), 0.0)
     if np.isnan(dv).mean() > 0.2:
         raise RuntimeError(f"width characterization of {model} failed; see {workdir}/{stem}_L*.spice.out")
     shape = (len(lengths), widths.size, len(levels), len(VDS_), len(VSB))
@@ -193,7 +243,8 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
 
     result = {"model": model, "lengths": lengths, "gm_id_levels": list(levels), "vgs": vgs.tolist(),
               "vds": list(VDS_), "vsb": list(VSB), "bins": [g.tolist() for g in bins],
-              "dvth": place(dv, 0.0), "factors": {q: place(f, 1.0) for q, f in factors.items()}}
+              "dvth": place(dv, 0.0), "factors": {q: place(f, 1.0) for q, f in factors.items()},
+              "junction": {q: place(f, 0.0) for q, f in junction.items()}}
     # Self-check: at the table's own width the transistor *is* the table's, so the
     # shift must vanish there (VSB = 0; small residue is VGS interpolation).
     at_table = np.flatnonzero(np.isclose(widths, t.width))
@@ -207,8 +258,8 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
 
 class DeviceTables:
     """The characterization of every device type, as the model's corrections:
-    ``dvth(model, W, L, vgs, vds, vsb)`` (V) and ``factor(model, q, ...)`` for
-    q in :data:`FACTORS`. Vectorised: each point's width cell is found once and
+    ``dvth(model, W, L, vgs, vds, vsb)`` (V), ``factor(model, q, ...)`` for
+    q in :data:`FACTORS` and ``junction(model, "JD" | "JS", ...)`` -- W a finger's. Vectorised: each point's width cell is found once and
     every (VGS, VDS, VSB) column is gathered in one indexed read."""
 
     def __init__(self, data: dict[str, dict]):
@@ -219,7 +270,8 @@ class DeviceTables:
             order = np.argsort(1.0 / widths)          # interpolation needs rising x = 1/W
             vgs = np.asarray(d["vgs"])
             arrays = {"dvth": np.asarray(d["dvth"]),
-                      **{q: np.asarray(f) for q, f in d.get("factors", {}).items()}}
+                      **{q: np.asarray(f) for q, f in d.get("factors", {}).items()},
+                      **{q: np.asarray(f) for q, f in d.get("junction", {}).items()}}
             # The levels rise in gm/ID, so VGS *falls* along them; interpolation needs
             # a rising grid, so flip that axis (axis 2 of (L, W, level, VDS, VSB)).
             if vgs[0, 0] > vgs[0, -1]:
@@ -234,7 +286,7 @@ class DeviceTables:
         p = self._prep.get(model)
         W = np.asarray(W, float)
         if p is None or which not in p:
-            return np.zeros_like(W) if which == "dvth" else np.ones_like(W)
+            return np.zeros_like(W) if which in ("dvth", "JD", "JS") else np.ones_like(W)
         shape = W.shape
         W = W.ravel()
         L, vgs, vds, vsb = (np.broadcast_to(np.asarray(q, float), shape).ravel()
@@ -254,6 +306,11 @@ class DeviceTables:
         # Where the table's own value is ~0 (deep triode, the grid's corners) the
         # ratio is huge but meaningless; clip so interpolation cannot amplify it.
         return np.clip(self._interp(model, q, W, L, vgs, vds, vsb), 0.25, 4.0)
+
+    def junction(self, model, which, W, L, vgs, vds, vsb):
+        """Of a finger's Cdd (``JD``) or Css (``JS``), the part one diffusion strip
+        carries -- 0 for a characterization without it."""
+        return np.clip(self._interp(model, which, W, L, vgs, vds, vsb), 0.0, 1.0)
 
     def to_json(self) -> dict:
         return self.data

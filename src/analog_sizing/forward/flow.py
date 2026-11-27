@@ -3,8 +3,11 @@
     asz forward 5t-ota
 
 1. **Build** the model from the project's testbench decks (``model/``), and
-   characterize every device type at every width and length it may take
-   (tier 1: one SPICE sweep per device type, ``model/devices.json``).
+   characterize every device type at every finger width and length it may
+   take (tier 1: one SPICE sweep per device type, ``model/devices.json``). The
+   finger plan (``design: fingers:``, :mod:`.fingers`) is fixed here: every
+   point from now on is solved, and simulated, with the fingers and rows its
+   widths call for -- the layout's, not one wide transistor.
 2. **Baseline** it: the circuit as drawn, model against SPICE -- metrics,
    curves (Bode, noise) and every transistor's operating point.
 3. **Calibrate**, pass by pass. Each pass draws fresh design points (a Latin
@@ -35,6 +38,7 @@ from ..fsutil import write_text
 from ..units import unit_for
 from ..workflow import PROJECT_FILE, Design
 from .calibrate import Surrogate
+from .fingers import FingerRules
 from .model import WIDTH_LIMITS, Evaluation, DesignSpace, ForwardModel
 from .spice import SpiceBatch
 
@@ -138,6 +142,8 @@ class ForwardFlow:
             raise ValueError(f"{PROJECT_FILE} has no 'design:' section -- the forward model needs one")
         self.cfg = dict(self.raw.get("forward") or {})
         self.space = DesignSpace.from_yaml(self.raw["design"])
+        #: how each transistor is to be drawn (fingers, rows) -- default: the auto rule
+        self.fingers = FingerRules.from_yaml(self.raw["design"].get("fingers"))
         self.out = self.design.results_dir / "forward"
         self.log = log
         tol = self.cfg.get("tolerance") or {}
@@ -170,7 +176,8 @@ class ForwardFlow:
                                    vds=tuple(float(v) for v in vds) if vds else None,
                                    triode=[str(d) for d in self.cfg.get("triode") or []],
                                    vsb=tuple(float(v) for v in self.cfg["characterize_vsb"])
-                                   if self.cfg.get("characterize_vsb") else None)
+                                   if self.cfg.get("characterize_vsb") else None,
+                                   fingers=self.fingers)
         if not self.metrics:
             self.metrics = model.metrics
             self.kinds = {m: metric_kind(m, None) for m in self.metrics}
@@ -178,6 +185,7 @@ class ForwardFlow:
             self.floor = {m: None for m in self.metrics}
             self.crossover = {m: None for m in self.metrics}
         self.log(f"  design variables: {', '.join(self.space.names)}")
+        self.log(f"  finger plan: {self.fingers.describe()}")
         self.log(f"  flicker exponents from the PDK: {model.flicker}")
 
         batch = SpiceBatch(self.out / "model", self.out / "spice", f"{self.design.cell}_sized",
@@ -299,7 +307,7 @@ class ForwardFlow:
     @staticmethod
     def _drawn_sizes(model: ForwardModel) -> dict:
         net = model.nets[model.bias_tb]
-        sizes = {m.cell: {"W": m.W * m.m, "L": m.L} for m in net.mos if m.cell}
+        sizes = model.drawn_sizes()
         sizes.update({s.cell: {"value": s.dc} for s in net.c.sources if s.cell})
         return sizes
 
@@ -359,6 +367,7 @@ class ForwardFlow:
             "created": datetime.now().isoformat(timespec="seconds"),
             "model": "model/model.json",
             "design": self.space.to_yaml(),
+            "fingers": self.fingers.to_yaml(),
             "metrics": self.metrics,
             "tolerance": {m: {"value": t, "kind": self.kinds[m],
                               **({"floor": self.floor[m]} if self.floor.get(m) else {})}

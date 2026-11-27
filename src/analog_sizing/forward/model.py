@@ -9,9 +9,11 @@ It is built from three things and nothing circuit-specific:
   (one gm/ID and one L per group) and which currents set the bias.
 
 Evaluating a point runs the levels in order -- the DC operating point in
-design mode on the bias testbench (widths and bias sources solved), the same
-circuit in analysis mode on every other testbench, the small-signal network,
-and each testbench's own measurements.
+design mode on the bias testbench (widths and bias sources solved), the finger
+plan (each transistor's fingers and rows, from its width: :mod:`.fingers`) and
+the operating point again with it, the same circuit in analysis mode on every
+other testbench, the small-signal network, and each testbench's own
+measurements.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ import numpy as np
 from .characterize import DeviceTables, characterize
 from .circuit import Circuit, load_deck
 from .dc import Binding, Network, OperatingPoint
+from .fingers import FingerPlanner, FingerRules, Fingers
 from .lut import flicker_exponents, table
 from .measure import NOISE_KEYS, measure
 
@@ -53,6 +56,9 @@ SAT_MARGIN = 0.0           # V of VDS above VDSsat ~ 2/(gm/ID), required of ever
 RETRY_VGS = (0.15, -0.1, 0.3)   # V added to every starting VGS, for points that did not converge
 RETRY_MAXIT = 40                # Newton iterations a retry gets (damped: three times that)
 WIDTH_LIMITS = (0.42, 500.0)
+#: times the finger plan is redrawn from the widths its own fingers gave (each a
+#: warm-started solve of the points it changed; one is nearly always enough)
+FINGER_ROUNDS = 3
 
 
 # ----------------------------------------------------------------------
@@ -280,7 +286,7 @@ def _merge(op: OperatingPoint, retry: OperatingPoint, rows: np.ndarray) -> None:
 class ForwardModel:
     def __init__(self, decks: dict[str, Circuit], space: DesignSpace, metrics: list[str],
                  flicker: dict[str, float], width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN,
-                 triode=()):
+                 triode=(), fingers: FingerRules | None = None):
         self.decks = decks
         self.space = space
         self.flicker = flicker
@@ -305,12 +311,18 @@ class ForwardModel:
                              "one copy on the bias testbench (the one reporting vout_v or isup_ua)")
         self.devices = None
         self.models = {m.cell: m.model for m in decks[self.bias_tb].mosfets if m.cell}
+        #: how each transistor is drawn: fingers and rows, from its width (``single``:
+        #: one finger, as models built before the finger plan had)
+        self.finger_rules = fingers or FingerRules(mode="single")
+        net = self.nets[self.bias_tb]
+        self.planner = FingerPlanner(self.finger_rules, [m.cell for m in net.mos],
+                                     [g.devices for g in space.groups], net.drawn_fingers())
 
     # -- construction --------------------------------------------------
     @classmethod
     def build(cls, design, out_dir: Path, space: DesignSpace, metrics: list[str],
               width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN, vds=None,
-              triode=(), vsb=None) -> "ForwardModel":
+              triode=(), vsb=None, fingers: FingerRules | None = None) -> "ForwardModel":
         """Build the decks through the framework (at the drawn sizes) and keep
         them, so the model can be reloaded without the container."""
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -323,7 +335,8 @@ class ForwardModel:
             decks[tb] = load_deck(keep, dut_subckt=f"{design.cell}_sized")
         models = {m.model for c in decks.values() for m in c.mosfets}
         flicker = flicker_exponents(models, design.container)
-        model = cls(decks, space, metrics, flicker, width_limits, sat_margin, triode)
+        model = cls(decks, space, metrics, flicker, width_limits, sat_margin, triode,
+                    fingers or FingerRules())
         (out_dir / "model.json").write_text(json.dumps(model.describe(design.cell), indent=2),
                                             encoding="utf-8", newline="\n")
         # level 0 at every width: one SPICE sweep per device type, at every length
@@ -348,7 +361,8 @@ class ForwardModel:
                 "bias_testbench": self.bias_tb, "metrics": self.metrics,
                 "testbench_of": self.testbench_of, "design": self.space.to_yaml(),
                 "flicker_exponent": self.flicker, "width_limits_um": list(self.width_limits),
-                "saturation_margin_v": self.sat_margin, "triode": list(self.triode)}
+                "saturation_margin_v": self.sat_margin, "triode": list(self.triode),
+                "fingers": self.finger_rules.to_yaml()}
 
     @classmethod
     def load(cls, model_dir: Path) -> "ForwardModel":
@@ -357,7 +371,8 @@ class ForwardModel:
                  for tb in info["testbenches"]}
         model = cls(decks, DesignSpace.from_yaml(info["design"]), info["metrics"],
                     info["flicker_exponent"], info["width_limits_um"],
-                    info.get("saturation_margin_v", SAT_MARGIN), info.get("triode", ()))
+                    info.get("saturation_margin_v", SAT_MARGIN), info.get("triode", ()),
+                    FingerRules.from_yaml(info.get("fingers"), default_mode="single"))
         if (model_dir / "devices.json").is_file():
             model.use_devices(DeviceTables.load(model_dir / "devices.json"))
         return model
@@ -435,6 +450,30 @@ class ForwardModel:
         src = {s.cell: i for i, s in enumerate(net.c.sources) if s.cell}
         return net, mos, src
 
+    def plan_fingers(self, W, Li) -> Fingers:
+        """The finger plan of N points of the bias testbench's transistors, from
+        their total widths and length indices, each (N, M)."""
+        net = self.nets[self.bias_tb]
+        L = np.column_stack([net.tables[k].lengths[Li[:, k]] for k in range(len(net.mos))])
+        return self.planner.plan(W, L)
+
+    def drawn_sizes(self) -> dict:
+        """Every transistor of the circuit as drawn: total W, L, nf, m."""
+        net = self.nets[self.bias_tb]
+        return {m.cell: {"W": m.W * m.m, "L": m.L, "nf": m.nf, "m": m.m} for m in net.mos if m.cell}
+
+    def _bench_fingers(self, n2, fingers: Fingers, mos: dict) -> Fingers:
+        """Another testbench's fingers: the circuit's from the bias bench's plan,
+        the bench's own transistors as drawn."""
+        N = fingers.nf.shape[0]
+        d = n2.drawn_fingers()
+        out = Fingers(np.tile(d.nf, (N, 1)), np.tile(d.m, (N, 1)))
+        for k2, m in enumerate(n2.mos):
+            if m.cell in mos:
+                out.nf[:, k2] = fingers.nf[:, mos[m.cell]]
+                out.m[:, k2] = fingers.m[:, mos[m.cell]]
+        return out
+
     def _base(self, net, N):
         W = np.tile([m.W * m.m for m in net.mos], (N, 1)).astype(float)
         Li = np.tile([t.length_index(m.L) for t, m in zip(net.tables, net.mos)], (N, 1))
@@ -493,7 +532,9 @@ class ForwardModel:
         targets = np.column_stack(targets) if targets else np.zeros((N, 0))
         pins = np.column_stack(pins) if pins else np.zeros((N, 0))
 
-        def solve(rows, offset, start=None, damped=False, maxit=100):
+        firsts = [ks[0] for ks, _ in groups]
+
+        def solve(rows, offset, start=None, damped=False, maxit=100, warm=None, fingers=None):
             sub = lambda a: a[rows] if a.ndim else a              # noqa: E731
             b = Binding([(ks, sub(r)) for ks, r in groups], solved, pinned=pinned,
                         density=[g.density for g in self.space.groups])
@@ -504,11 +545,17 @@ class ForwardModel:
                 for si in [si for _, si in solved] + [si for _, si in pinned]:
                     src[:, si] = start.src[0, si]
                 kw = dict(V0=np.repeat(start.V, rows.size, axis=0), guess_sources=False,
-                          lw0=np.log(np.maximum(start.W[0, [ks[0] for ks, _ in groups]], 1e-6)))
+                          lw0=np.log(np.maximum(start.W[0, firsts], 1e-6)))
+            elif warm is not None:                # from these points' own solution
+                src = src.copy()
+                for si in [si for _, si in solved] + [si for _, si in pinned]:
+                    src[:, si] = warm.src[rows, si]
+                kw = dict(V0=warm.V[rows], guess_sources=False,
+                          lw0=np.log(np.maximum(warm.W[rows][:, firsts], 1e-6)))
             return net.solve(Li=Li[rows], W=W[rows], src=src, binding=b, gm_id=gm_id[rows],
                              targets=targets[rows], pins=pins[rows], iscale=iscale[rows],
                              vgs_guess=vgs_guess[rows] + offset, damped=damped, maxit=maxit,
-                             rval=None if rval is None else rval[rows], **kw)
+                             rval=None if rval is None else rval[rows], fingers=fingers, **kw)
 
         op = solve(np.arange(N), 0.0)
 
@@ -533,6 +580,21 @@ class ForwardModel:
         again = unsolved()
         if again.size:                              # last: damped steps
             _merge(op, solve(again, 0.0, drawn, damped=True, maxit=RETRY_MAXIT), again)
+
+        # The finger plan, from the widths just solved (one finger each); the
+        # finger widths it gives shift each transistor's threshold and junctions,
+        # so its widths again -- solve once more from where it stands, and plan
+        # again until the plan holds. A point keeps the fingers it was last solved
+        # with, so the model and its SPICE deck always agree.
+        for _ in range(FINGER_ROUNDS):
+            plan = self.plan_fingers(op.W, op.Li)
+            redo = np.flatnonzero(op.converged & ((plan.nf != op.nf) | (plan.m != op.m)).any(axis=1))
+            if redo.size == 0:
+                break
+            _merge(op, solve(redo, 0.0, warm=op, fingers=plan[redo]), redo)
+            cold = redo[(plan.nf[redo] != op.nf[redo]).any(axis=1) | (plan.m[redo] != op.m[redo]).any(axis=1)]
+            if cold.size:                           # the warm start failed: from scratch
+                _merge(op, solve(cold, 0.0, fingers=plan[cold], maxit=RETRY_MAXIT), cold)
         return self._complete(op, iscale, points, unreachable)
 
     def _seed(self, n2: Network, op: OperatingPoint, s2: np.ndarray) -> np.ndarray:
@@ -565,12 +627,14 @@ class ForwardModel:
         mode), or None if it has none -- a starting point for design mode."""
         net = self.nets[self.bias_tb]
         W, Li, src = self._base(net, 1)
-        op = net.solve(Li=Li, W=W, src=src, iscale=np.full(1, 1e-5))
+        op = net.solve(Li=Li, W=W, src=src, iscale=np.full(1, 1e-5), fingers=net.drawn_fingers())
         return op if op.converged[0] else None
 
     def evaluate_sizes(self, sizes: dict[str, dict[str, np.ndarray]]) -> "Evaluation":
-        """Analysis mode: the circuit at given sizes (``{cell: {"W","L"} or {"value"}}``,
-        each an array over points) -> metrics. What SPICE is compared against."""
+        """Analysis mode: the circuit at given sizes (``{cell: {"W","L"[,"nf","m"]}
+        or {"value"}}``, each an array over points; W the total width) -> metrics.
+        What SPICE is compared against. A transistor without ``nf`` takes the
+        finger plan's."""
         N = next(np.atleast_1d(v).size for p in sizes.values() for v in p.values())
         net, mos, src = self._index(self.bias_tb)
         W, Li, srcv = self._base(net, N)
@@ -586,7 +650,12 @@ class ForwardModel:
                   if p.cell and p.cell in sizes and "value" in sizes[p.cell]}
         iscale = np.full(N, 1e-5)
         rval = net.resistor_values(rcells, N)
-        op = net.solve(Li=Li, W=W, src=srcv, iscale=iscale, rval=rval)
+        fingers = self.plan_fingers(W, Li)
+        for cell, k in mos.items():
+            if cell in sizes and "nf" in sizes[cell]:
+                fingers.nf[:, k] = sizes[cell]["nf"]
+                fingers.m[:, k] = sizes[cell].get("m", 1)
+        op = net.solve(Li=Li, W=W, src=srcv, iscale=iscale, rval=rval, fingers=fingers)
         # points the DC walk leaves unsolved start again from the drawn circuit's
         # operating point (a bandgap's walk can stall short of its working state),
         # then with damped steps -- as design mode does
@@ -600,7 +669,8 @@ class ForwardModel:
             if "V0" in kw and kw["V0"].shape[0] != again.size:
                 kw = dict(V0=np.repeat(drawn.V, again.size, axis=0))
             _merge(op, net.solve(Li=Li[again], W=W[again], src=srcv[again], iscale=iscale[again],
-                                 rval=None if rval is None else rval[again], **kw), again)
+                                 rval=None if rval is None else rval[again], fingers=fingers[again],
+                                 **kw), again)
         return self._complete(op, iscale, {})
 
     def _complete(self, op: OperatingPoint, iscale, points, unreachable=None) -> "Evaluation":
@@ -610,17 +680,20 @@ class ForwardModel:
         ops = {self.bias_tb: op}
         converged = op.converged.copy()
         sizes: dict[str, dict[str, np.ndarray]] = {}
+        fingers = op.fingers
         for cell, k in mos.items():
-            sizes[cell] = {"W": op.W[:, k], "L": net.tables[k].lengths[op.Li[:, k]]}
+            sizes[cell] = {"W": op.W[:, k], "L": net.tables[k].lengths[op.Li[:, k]],
+                           "nf": fingers.nf[:, k], "m": fingers.m[:, k]}
         for cell, i in src.items():
             sizes[cell] = {"value": op.src[:, i]}
         rcells = {}
-        if op.rval is not None:                     # the resistors this design varies
-            varied = {c.resistor for c in self.space.currents if c.resistor}
-            for r, p in enumerate(net.resistors):
-                if p.cell in varied:
-                    rcells[p.cell] = op.rval[:, r]
-                    sizes[p.cell] = {"value": op.rval[:, r]}
+        varied = {c.resistor for c in self.space.currents if c.resistor}
+        for r, p in enumerate(net.resistors):          # the resistors this design varies
+            if p.cell in varied:
+                # as solved, or -- for sizes that leave them out -- as drawn
+                value = op.rval[:, r] if op.rval is not None else np.full(op.V.shape[0], p.value)
+                rcells[p.cell] = value
+                sizes[p.cell] = {"value": value}
 
         for tb in self.decks:                       # the same circuit on every bench a metric needs
             if tb == self.bias_tb or tb not in self.testbench_of.values():
@@ -638,7 +711,8 @@ class ForwardModel:
                     s2[:, i2] = op.src[:, src[s.cell]]
             V0 = self._seed(n2, op, s2)
             r2 = n2.resistor_values(rcells, N)
-            ops[tb] = n2.solve(Li=L2, W=W2, src=s2, iscale=iscale, V0=V0, rval=r2)
+            f2 = self._bench_fingers(n2, fingers, mos)
+            ops[tb] = n2.solve(Li=L2, W=W2, src=s2, iscale=iscale, V0=V0, rval=r2, fingers=f2)
             # a copy far from the bias point (no load, low supply) may need another
             # start: the bench's own DC walk, then damped steps
             for kw in (dict(), dict(V0=V0, damped=True)):
@@ -648,7 +722,7 @@ class ForwardModel:
                 kw = {k: (v[again] if isinstance(v, np.ndarray) else v) for k, v in kw.items()}
                 _merge(ops[tb], n2.solve(Li=L2[again], W=W2[again], src=s2[again],
                                          iscale=iscale[again], rval=None if r2 is None else r2[again],
-                                         **kw), again)
+                                         fingers=f2[again], **kw), again)
             converged &= ops[tb].converged
 
         metrics: dict[str, np.ndarray] = {}
@@ -670,7 +744,8 @@ class ForwardModel:
         margin_ok = np.ones(N, dtype=bool)
         for cell, k in mos.items():
             t = net.tables[k]
-            vgs = op.vgs[:, k] - net.shift(k, op.W[:, k], op.Li[:, k], op.vgs[:, k], op.vds[:, k], op.vsb[:, k])
+            vgs = op.vgs[:, k] - net.shift(k, op.W[:, k], op.Li[:, k], op.vgs[:, k], op.vds[:, k], op.vsb[:, k],
+                                           fingers[:, k])
             g = t.gm_id(op.Li[:, k], vgs, np.maximum(op.vds[:, k], 1e-9), op.vsb[:, k])
             margin = op.vds[:, k] - 2.0 / np.maximum(g, 1e-3)
             if cell not in self.triode:
@@ -724,8 +799,7 @@ class ForwardModel:
         """One circuit (default: as drawn), analysis mode -- the baseline check."""
         sizes = {c: {k: np.array([float(v)]) for k, v in p.items()} for c, p in (sizes or {}).items()}
         if not sizes:
-            net, mos, _ = self._index(self.bias_tb)
-            sizes = {m.cell: {"W": np.array([m.W * m.m]), "L": np.array([m.L])} for m in net.mos if m.cell}
+            sizes = {c: {k: np.array([float(v)]) for k, v in p.items()} for c, p in self.drawn_sizes().items()}
         ev = self.evaluate_sizes(sizes)
         return {k: float(v[0]) for k, v in ev.metrics.items()}
 
@@ -738,7 +812,7 @@ class ForwardModel:
 
         net, mos, _ = self._index(self.bias_tb)
         if sizes is None:
-            sizes = {m.cell: {"W": m.W * m.m, "L": m.L} for m in net.mos if m.cell}
+            sizes = self.drawn_sizes()
         ev = self.evaluate_sizes({c: {k: np.array([float(v)]) for k, v in p.items()}
                                   for c, p in sizes.items()})
         out = {"metrics": {k: float(v[0]) for k, v in ev.metrics.items()},

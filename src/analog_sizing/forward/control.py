@@ -154,6 +154,7 @@ def dc_temperature(net: Network, op: OperatingPoint, rows: slice, temps: np.ndar
     grid = np.unique(np.concatenate([np.arange(np.ceil(lo / step) * step, hi + 1e-9, step), [lo, hi, t0]]))
     grid = grid[(grid >= lo) & (grid <= hi)] if t0 < lo or t0 > hi else grid
     W, Li, src = op.W[rows], op.Li[rows], op.src[rows]
+    fingers = op.fingers[rows]
     rval = None if op.rval is None else op.rval[rows]
     sol = {}
     n2 = copy.copy(net)
@@ -161,7 +162,8 @@ def dc_temperature(net: Network, op: OperatingPoint, rows: slice, temps: np.ndar
         V = op.V[rows]
         for t in side:
             n2.temp_c = float(t)
-            o = n2.solve(Li=Li, W=W, src=src, iscale=np.full(W.shape[0], 1e-5), V0=V, rval=rval)
+            o = n2.solve(Li=Li, W=W, src=src, iscale=np.full(W.shape[0], 1e-5), V0=V, rval=rval,
+                         fingers=fingers)
             sol[float(t)] = np.concatenate([o.V, o.J], axis=1)
             V = o.V
     ts = np.array(sorted(sol))

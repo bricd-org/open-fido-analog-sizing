@@ -28,6 +28,7 @@ import numpy as np
 
 from .circuit import GROUND
 from .dc import Network, OperatingPoint
+from .lut import TRANSCAPS
 
 K_BOLTZMANN = 1.380649e-23
 Q_ELECTRON = 1.602176634e-19
@@ -42,13 +43,20 @@ class SmallSignal:
         N, M = op.W.shape
         self.N = N
         q = {name: np.zeros((N, M)) for name in
-             ("gm", "gmb", "gds", "cgs", "cgd", "cgb", "cdb", "csb", "sth", "sfl")}
+             ("gm", "gmb", "gds", "cgs", "cgd", "cgb", "cdb", "csb", "sth", "sfl",
+              "cdg", "csg", "cds", "csd", "cdd", "css")}
+        #: devices whose table holds the whole capacitance matrix (lut.TRANSCAPS)
+        self.full = np.array([net.tables[k].transcap for k in range(M)], dtype=bool)
+        fingers = op.fingers
         for k in range(M):
             at = (op.W[:, k], op.Li[:, k], op.vgs[:, k], op.vds[:, k], op.vsb[:, k])
-            vgs = op.vgs[:, k] - net.shift(k, *at)
+            fk = fingers[:, k]
+            vgs = op.vgs[:, k] - net.shift(k, *at, fingers=fk)
             r = net.tables[k].ratios(op.Li[:, k], vgs, np.maximum(op.vds[:, k], 1e-9), op.vsb[:, k])
-            for name in ("GDS", "CGS", "CGD", "CGB", "CDD", "CSS"):   # measured at this width
-                r[name] = r[name] * net.factor(k, name, *at)
+            names = ("GDS", "GM", "GMB", "CGS", "CGD", "CGB", "CDD", "CSS") + (TRANSCAPS if self.full[k] else ())
+            flip = net.terminal(op.V, k)[3] < 0
+            for name in names:                                         # measured on its finger
+                r[name] = r[name] * net.factor(k, name, *at, fingers=fk, flip=flip)
             i = op.ids[:, k]
             q["gm"][:, k] = r["GM"] * i
             q["gmb"][:, k] = r["GMB"] * i
@@ -60,6 +68,11 @@ class SmallSignal:
             q["csb"][:, k] = np.maximum(r["CSS"] - r["CGS"], 0.0) * i
             q["sth"][:, k] = r["STH"] * i
             q["sfl"][:, k] = r["SFL"] * i
+            if self.full[k]:
+                q["cdd"][:, k] = r["CDD"] * i
+                q["css"][:, k] = r["CSS"] * i
+                for name in TRANSCAPS:
+                    q[name.lower()][:, k] = r[name] * i
         self.q = q
         # bipolars: the table's small-signal quantities at their bias (x m)
         self.qb = {}
@@ -109,9 +122,49 @@ class SmallSignal:
                     add(G, row, ib, sign * gmb)
                     add(G, row, idd, sign * gds)
                     add(G, row, iss, -sign * (gm + gmb + gds))
+                if self.full[k]:
+                    # BSIM's charge derivatives C_xy = dQx/dVy, rows g, d, s (the
+                    # table's entries are minus the off-diagonal ones); every row
+                    # sums to zero over its columns (g, d, s, b), and the bulk row
+                    # makes every column sum to zero -- charge is conserved
+                    qq = {n: q[n][:, k] * w for n in ("cgs", "cgd", "cgb", "cdg", "cdd", "cds",
+                                                      "csg", "csd", "css")}
+                    rows = {
+                        "g": {"d": -qq["cgd"], "s": -qq["cgs"], "b": -qq["cgb"]},
+                        "d": {"g": -qq["cdg"], "d": qq["cdd"], "s": -qq["cds"]},
+                        "s": {"g": -qq["csg"], "d": -qq["csd"], "s": qq["css"]},
+                    }
+                    rows["g"]["g"] = -(rows["g"]["d"] + rows["g"]["s"] + rows["g"]["b"])
+                    rows["d"]["b"] = -(rows["d"]["g"] + rows["d"]["d"] + rows["d"]["s"])
+                    rows["s"]["b"] = -(rows["s"]["g"] + rows["s"]["d"] + rows["s"]["s"])
+                    rows["b"] = {c: -(rows["g"][c] + rows["d"][c] + rows["s"][c]) for c in "gdsb"}
+                    node = {"g": ig, "d": idd, "s": iss, "b": ib}
+                    for rn, row in rows.items():
+                        for cn, v in row.items():
+                            add(C, node[rn], node[cn], v)
+                    continue
                 for a, b, cname in ((m.g, sn, "cgs"), (m.g, dn, "cgd"), (m.g, m.b, "cgb"),
                                     (dn, m.b, "cdb"), (sn, m.b, "csb")):
                     conductance(C, a, b, q[cname][:, k] * w)
+        if net.isub_types:
+            # the drain-to-bulk current: its derivatives at the operating point, by
+            # the same finite differences the DC Newton stamps
+            n_ = net.n
+            v = net.terminals(self.op.V)
+            idb, isb = net.bulk_currents(*v, self.op.W, self.op.Li, self.op.fingers)
+            h = 1e-6
+            dDB, dSB = [], []
+            for t in range(3):
+                vp = list(v)
+                vp[t] = v[t] + h
+                bp, sp = net.bulk_currents(*vp, self.op.W, self.op.Li, self.op.fingers)
+                dDB.append((bp - idb) / h)
+                dSB.append((sp - isb) / h)
+            dDB.append(-(dDB[0] + dDB[1] + dDB[2]))
+            dSB.append(-(dSB[0] + dSB[1] + dSB[2]))
+            for t in range(4):
+                G[:, :n_, :n_] += np.tensordot(dDB[t], net.Pdb[t], axes=(1, 0))
+                G[:, :n_, :n_] += np.tensordot(dSB[t], net.Psb[t], axes=(1, 0))
         rv = self.op.rval
         for r, p in enumerate(net.resistors):
             conductance(G, p.a, p.b, np.full(N, 1.0 / p.value) if rv is None else 1.0 / rv[:, r])

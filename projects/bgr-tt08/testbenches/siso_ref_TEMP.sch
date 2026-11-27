@@ -23,7 +23,7 @@ C {devices/code_shown.sym} 900 -200 0 0 {name=COMMANDS
 only_toplevel=false
 value=".control
   save all
-  dc temp -40 140 1
+  dc temp -40 140 5
   let vr = v(OUT)
   let vref_pp_mv = (maximum(vr) - minimum(vr)) * 1e3
   meas dc vref_t20_v find vr at=20

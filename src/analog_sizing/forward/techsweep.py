@@ -12,7 +12,23 @@ as those tables do::
     CGD = cgdo - cgd               CGS = cgso - cgs
     CDD = cdd + cgdo + capbd       CSS = css + cgso + capbs
 
-(checked against ``nfet_01v8.mat`` point by point: :func:`check`).
+(checked against ``nfet_01v8.mat`` point by point: :func:`check`). Four more
+complete BSIM's capacitance matrix, which is not reciprocal -- in saturation the
+drain's charge follows the gate (dQd/dVg ~ 0.4 x the channel's) while the gate's
+does not follow the drain (dQg/dVd ~ the overlap alone)::
+
+    CDG = cgdo - cdg               CSG = cgso - csg
+    CDS = -cds                     CSD = -csd
+
+each, like CGD and CGS, minus the derivative of a terminal's charge by another
+terminal's voltage, overlap included. And one current that is not the channel's::
+
+    ISUB = |isub| + |igidl|
+
+what flows from drain to bulk -- impact ionization and gate-induced drain
+leakage. ``ID`` (``@m[id]``) is the channel alone; ISUB rises steeply with VDS,
+so for a 5 V device at a few volts its slope can exceed gds. Tables without
+these (the 1.8 V ones) give the model the reciprocal network and no ISUB.
 
 Each length is a separate ngspice run, in parallel in the container. A run
 steps (VGS, VDS, VSB) and takes a one-point noise analysis at 1 Hz at each
@@ -32,7 +48,7 @@ from .lut import PDK_PREFIX
 
 #: ngspice operating-point quantities the table is built from
 OP = ("id", "vth", "gm", "gmbs", "gds", "cgg", "cgb", "cgd", "cgs", "cgdo", "cgso",
-      "cdd", "css", "capbd", "capbs")
+      "cdd", "css", "capbd", "capbs", "cdg", "cds", "csg", "csd", "isub", "igidl")
 WIDTH = 5.0          # um, the tables' width
 DIFF = 0.29          # um, Xschem's diffusion extension for sky130 symbols (ad = 0.29 W)
 
@@ -125,6 +141,9 @@ def read_sweep(path: Path, device: str, shape: tuple[int, int, int]) -> dict[str
         "CGS": op("cgso") - op("cgs"),
         "CDD": op("cdd") + op("cgdo") + op("capbd"),
         "CSS": op("css") + op("cgso") + op("capbs"),
+        "CDG": op("cgdo") - op("cdg"), "CSG": op("cgso") - op("csg"),
+        "CDS": -op("cds"), "CSD": -op("csd"),
+        "ISUB": np.abs(op("isub")) + np.abs(op("igidl")),
         "STH": noise("id"), "SFL": noise("1overf"),
     }
 
@@ -181,7 +200,10 @@ def check(table_path: Path, swept: Path) -> dict[str, float]:
     idx = [np.searchsorted(np.round(getattr(a, ax), 6), np.round(np.atleast_1d(getattr(b, ax)), 6))
            for ax in ("L", "VGS", "VDS", "VSB")]
     out = {}
-    for q in ("ID", "VT", "GM", "GMB", "GDS", "CGG", "CGB", "CGD", "CGS", "CDD", "CSS", "STH", "SFL"):
+    for q in ("ID", "VT", "GM", "GMB", "GDS", "CGG", "CGB", "CGD", "CGS", "CDD", "CSS", "STH", "SFL",
+              "CDG", "CSG", "CDS", "CSD", "ISUB"):
+        if not (hasattr(a, q) and hasattr(b, q)):
+            continue
         ref = getattr(a, q)[np.ix_(*idx)]
         new = np.asarray(getattr(b, q)).reshape(ref.shape)
         out[q] = float(np.max(np.abs(new / ref - 1)))

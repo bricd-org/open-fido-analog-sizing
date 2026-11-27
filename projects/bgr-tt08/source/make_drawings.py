@@ -169,13 +169,17 @@ def testbenches() -> None:
   let line_mv_per_v = (v(OUTh) - v(OUTl)) * 1e3 / (v(VHI) - v(VLO))
   echo MEAS line_mv_per_v $&line_mv_per_v""")
 
-    # TEMP -- devstdin's sweep, -40 to 140 C: curvature (peak to peak), the
-    # reference and its slope at 20 C
+    # TEMP -- devstdin's range, -40 to 140 C: curvature (peak to peak), the
+    # reference and its slope at 20 C. In 5 C steps where devstdin steps 1 C:
+    # ngspice falls back to gmin stepping at many of the 181 points (6 min a
+    # deck), and the forward and inverse flows run this deck at every point.
+    # At the drawn sizes 5 C gives tc20 -3.08 against -3.10 uV/C and the
+    # curvature 7.39 against 7.60 mV.
     d = Drawing()
     d.source("Vsup", "vsource", "VDD", "0", "'VDD_V'", at=(-400, 0))
     bgr(d, "", 0, vdd="VDD")
     write(d, "siso_ref_TEMP", """
-  dc temp -40 140 1
+  dc temp -40 140 5
   let vr = v(OUT)
   let vref_pp_mv = (maximum(vr) - minimum(vr)) * 1e3
   meas dc vref_t20_v find vr at=20

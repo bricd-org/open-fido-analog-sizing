@@ -179,6 +179,10 @@ design:
     V_cas:  {range: [0.8, 1.3], source: V4}              # V4's value, set directly
   ratios:                  # optional: width ratios, for a bias current the testbench supplies
     B: {range: [2, 8], of: [MO, MMIRR]}                  # W(MO)/W(MMIRR), used in a group's ratios
+  fingers:                 # optional: how each transistor is drawn (default: auto, as below)
+    mode: auto             # auto | drawn | single
+    finger_w: [1, 20]      # um, the finger width range
+    fixed: {M1: 8, M2: 8}  # a transistor's nf (or [nf, m]) the plan must use
 ```
 
 | key | meaning |
@@ -194,6 +198,28 @@ design:
 | `design.voltages.<v>.node` + `.solve` | the voltage at a transistor terminal, `<device>.<d\|g\|s\|b>`, held there by solving the bias source `solve` — a cascode's gate, so the transistor under it sits at a chosen VDS |
 | `design.voltages.<v>.source` | the voltage is that bias source's value, set directly |
 | `design.ratios.<r>.range` + `.of` | a width ratio W(`of[0]`)/W(`of[1]`) (searched in log), applied by the groups' `ratios` that name it. For a circuit whose bias current comes from outside (CS1's IB): its currents are then mirror gains, not sources to solve |
+
+**The finger plan** (`design.fingers`) decides, for every point, how each
+transistor is drawn — nf fingers to an instance, m instances (rows) — from its
+total width and length, so the layout is compact; the model then looks each
+transistor up at its *finger* width (what sky130's binned cards see) with the
+junction its shared strips save, and every deck SPICE runs carries the same nf
+and m. The rule (`auto`): the most nearly square block, nf (L + 0.29) + 0.29
+long against W/nf high; finger width inside `finger_w`; an even count beyond
+one finger (drain inside, sources outside, a pair interdigitates); a block that
+the finger limit leaves over 3:1 folded into rows; and matched transistors
+alike — a group's transistor of another width takes the first one's finger as
+its unit, so a 1:2:3 mirror is 1, 2 and 3 fingers of one width. The method:
+[the finger plan](../src/analog_sizing/forward/fingers.py).
+
+| key | meaning |
+| --- | --- |
+| `design.fingers` | `auto` (default), `drawn` — every transistor keeps its drawn nf and m, its finger width following W — or `single`: one finger, as few instances as the bins allow (the model before the plan; a model saved without a plan loads as this) |
+| `design.fingers.finger_w` | `[min, max]` finger width, µm (default `[1, 20]`) |
+| `design.fingers.aspect` | the block's length over its height the plan aims for (default 1) |
+| `design.fingers.max_aspect` | a block longer than this, once the finger limit binds, folds into rows (default 3) |
+| `design.fingers.even` | even finger counts beyond one (default true) |
+| `design.fingers.fixed.<device>` | that transistor's nf, or `[nf, m]`, whatever its width |
 
 Transistors in no group keep their drawn size. Widths and every bias source not
 declared as a variable are never inputs — the model solves them. Prefer a

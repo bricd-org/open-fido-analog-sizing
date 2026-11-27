@@ -108,7 +108,10 @@ it was — a local, output-space-mapping correction [2], at most `max_rounds` ti
 
 **5 · Confirm.** The chosen design goes through the framework (`Design.measure`):
 the sized schematic is written, every testbench is run, and the plots are drawn —
-the same path `asz run` takes.
+the same path `asz run` takes. Each transistor is written as the forward model's
+finger plan drew it (`W` per instance, `nf`, `mult`): the search, the SPICE check
+and the schematic all see the fingers the layout will hold
+([the finger plan](../forward/fingers.py)).
 
 ## Settings
 

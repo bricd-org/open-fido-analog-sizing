@@ -18,9 +18,9 @@
       "line_mv_per_v": 3.67707
     },
     "siso_ref_TEMP": {
-      "vref_pp_mv": 7.40961,
+      "vref_pp_mv": 7.40632,
       "vref_t20_v": 1.22601,
-      "tc20_uv_per_c": -3.16277
+      "tc20_uv_per_c": -3.13937
     },
     "siso_ref_PSRR": {
       "psrr_db": 48.8196

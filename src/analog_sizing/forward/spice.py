@@ -2,9 +2,9 @@
 
 For a batch of design points, each testbench deck the model reads is copied
 with the topology's devices and bias sources rewritten to the point's sizes
--- drain/source areas and perimeters recomputed exactly as Xschem (and the
-lookup-table sweep) compute them -- and all decks run in the container in
-parallel. The bias testbench also reports every transistor's SPICE operating
+-- drawn as the finger plan has them (nf fingers, m instances), with drain/source
+areas and perimeters recomputed exactly as Xschem (and the lookup-table sweep)
+compute them -- and all decks run in the container in parallel. The bias testbench also reports every transistor's SPICE operating
 point (gm, gds, ID, VDSsat, Vth), so a model error can be traced to a device.
 
 Nothing here touches the drawings: the decks are copies under
@@ -22,6 +22,7 @@ import numpy as np
 from ..connector import parse_measurements
 from ..container import Container
 from .circuit import Circuit, cell_of, xhigh_po_length
+from .fingers import MAX_INSTANCE_W, geometry
 from .model import Evaluation
 
 PROBES = ("id", "gm", "gds", "gmbs", "vdsat", "vth", "vgs", "vds", "vbs")
@@ -30,10 +31,10 @@ PROBES = ("id", "gm", "gds", "gmbs", "vdsat", "vth", "vgs", "vds", "vbs")
 NO_CONVERGENCE = re.compile(r"source stepping failed|timestep too small|singular matrix|"
                             r"no convergence|iteration limit reached", re.I)
 SANE_ID_RATIO = 3.0   # a probed |ID| this far from the model's means SPICE's bias is not the circuit's
-
-
-#: the widest single instance sky130's model bins cover (wmax 1.01 mm), um
-MAX_INSTANCE_W = 1000.0
+#: ... among the transistors that conduct: one carrying less than this fraction of
+#: the point's largest current in both model and SPICE is off (a bandgap's startup
+#: device: 1e-18 A against 1e-30 A), and its ratio says nothing
+SANE_ID_FLOOR = 1e-6
 
 
 def split_width(W: float) -> tuple[float, int]:
@@ -43,13 +44,16 @@ def split_width(W: float) -> tuple[float, int]:
     return W / m, m
 
 
-def _device_line(name, nodes, model, L, W) -> str:
-    """A PDK transistor line, with Xschem's (and the tables') geometry rules for nf=1;
-    a total width beyond one instance's reach is split into ``m`` parallel ones."""
-    W, m = split_width(W)
-    area, perim, sq = 0.29 * W, 2 * (W + 0.29), 0.29 / W
-    return (f"{name} {' '.join(nodes)} {model} L={L:.6g} W={W:.6g} nf=1 ad={area:.6g} as={area:.6g} "
-            f"pd={perim:.6g} ps={perim:.6g} nrd={sq:.6g} nrs={sq:.6g} sa=0 sb=0 sd=0 mult={m} m={m}")
+def _device_line(name, nodes, model, L, W, nf=None, m=None) -> str:
+    """A PDK transistor line W wide in total, drawn as m instances of nf fingers
+    with Xschem's (and the tables') geometry rules; without nf, one finger, a
+    width beyond one instance's reach split into ``m`` parallel ones."""
+    if nf is None:
+        nf, (_, m) = 1, split_width(W)
+    x = geometry(float(W), int(round(nf)), int(round(m or 1)))
+    return (f"{name} {' '.join(nodes)} {model} L={L:.6g} W={x['W']:.6g} nf={x['nf']} ad={x['ad']:.6g} "
+            f"as={x['as']:.6g} pd={x['pd']:.6g} ps={x['ps']:.6g} nrd={x['nrd']:.6g} nrs={x['nrs']:.6g} "
+            f"sa=0 sb=0 sd=0 mult={x['m']} m={x['m']}")
 
 
 def supply_probe(source: str, node: str, metrics) -> list[str]:
@@ -98,7 +102,7 @@ def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
                 elif name[0].upper() == "R" and "value" in s:
                     line = f"{name} {tok[1]} {tok[2]} {float(s['value']):.9g}"
                 elif name[0].upper() == "X":
-                    line = _device_line(name, tok[1:5], tok[5], s["L"], s["W"])
+                    line = _device_line(name, tok[1:5], tok[5], s["L"], s["W"], s.get("nf"), s.get("m"))
                 elif name[0].upper() in "VI":
                     line = f"{name} {tok[1]} {tok[2]} {s['value']:.9g}"
         if low == "write" or low.startswith("write ") or low == "set appendwrite":
@@ -173,12 +177,17 @@ class SpiceBatch:
                     status[i] = 1
                 for k, v in parse_measurements(text).items():
                     out.setdefault(k, np.full(N, np.nan))[i] = v
-        for cell, d in ev.devices.items():               # the silent failure: a bias SPICE settled on wrongly
+        # the silent failure: a bias SPICE settled on wrongly (a transistor that
+        # conducts -- in the model or in SPICE -- far from the model's current)
+        on = SANE_ID_FLOOR * np.max([np.abs(d["id"]) for d in ev.devices.values()], axis=0) \
+            if ev.devices else np.zeros(N)
+        for cell, d in ev.devices.items():
             sid = out.get(f"dev_{cell}_id".lower())
             if sid is not None:
                 with np.errstate(all="ignore"):
                     ratio = np.abs(sid) / np.maximum(d["id"], 1e-18)
-                bad = np.isfinite(ratio) & ((ratio > SANE_ID_RATIO) | (ratio < 1 / SANE_ID_RATIO))
+                conducts = (np.abs(d["id"]) > on) | (np.abs(sid) > on)
+                bad = conducts & np.isfinite(ratio) & ((ratio > SANE_ID_RATIO) | (ratio < 1 / SANE_ID_RATIO))
                 status[(status == 0) & bad] = 2
         # the gate area of what SPICE simulated -- geometry, so exact
         cells = [c for c, p in ev.sizes.items() if "W" in p and "L" in p]

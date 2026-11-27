@@ -333,14 +333,22 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
     plots = out / "plots"
     plots.mkdir(exist_ok=True)
 
-    named = set(model.cells) | {s.cell for s in model.decks[model.bias_tb].sources if s.cell}
+    named = (set(model.cells) | {s.cell for s in model.decks[model.bias_tb].sources if s.cell}
+             | {p.cell for p in model.decks[model.bias_tb].passives if p.kind == "R" and p.cell})
     sizes: dict = {}
     for r in rows:
         for key, v in r.items():
             cell, _, param = key.partition(".")
-            if cell in named and param in ("W", "L", "value"):
+            if cell in named and param in ("W", "L", "value", "nf", "m"):   # as SPICE drew them
                 sizes.setdefault(cell, {}).setdefault(param, []).append(v)
     sizes = {c: {p: np.array(v) for p, v in d.items()} for c, d in sizes.items()}
+    drawn_as = {}                 # the finger plan, as SPICE ran it: cell -> {W, L, nf, m}
+    for r in rows:
+        for key, v in r.items():
+            cell, _, param = key.partition(".")
+            if cell in model.cells and param in ("W", "L", "nf", "m"):
+                drawn_as.setdefault(cell, {}).setdefault(param, []).append(v)
+    drawn_as = {c: {p: np.array(v, float) for p, v in d.items()} for c, d in drawn_as.items()}
     final_pred = surrogate.predict_sizes(sizes).metrics
     dev_path = out / "model" / "devices.json"
     devices = json.loads(dev_path.read_text()) if dev_path.is_file() else {}
@@ -412,7 +420,7 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
       "model at the same sizes, so each layer's contribution shows separately:\n")
     w("| version | what it is |\n| --- | --- |")
     w("| **bare tables** | the lookup tables as swept (W = 5 µm) |")
-    w("| **+ widths** | + tier 1: each transistor's measured VGS shift, gds and capacitance factors at its own W, L, VDS, VSB |")
+    w("| **+ widths** | + tier 1: each transistor's measured VGS shift, gm, gmb, gds and capacitance factors at its own finger width, L, VDS, VSB, and the junction its shared strips save |")
     w("| **surrogate** | + tier 2: the per-metric residual model fitted after the previous pass |")
     w("")
 
@@ -433,6 +441,30 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
         w(f"\n- `{c.name}`: {span} ({how})")
     w("\nWhere each pass sampled (grey band: the declared range):\n")
     w("![Design-space coverage by pass](plots/coverage.png)\n")
+    w("### How each transistor is drawn — the finger plan\n")
+    w(f"{model.finger_rules.describe()[0].upper()}{model.finger_rules.describe()[1:]}. The plan is made "
+      "from each point's solved widths, the point solved again with it, and every deck SPICE "
+      "runs carries the same fingers (nf) and rows (m) — so model and SPICE both see the "
+      "transistor the layout will hold. Across the points SPICE ran:\n")
+    w("| device | as drawn | fingers × rows (median, range) | finger width [µm] (median, range) | block [µm] (median) |")
+    w("| --- | --- | --- | --- | --- |")
+    sd = model.finger_rules.sd
+    drawn = model.drawn_sizes()
+    for cell in model.cells:
+        d0 = drawn[cell]
+        wf0 = d0["W"] / (d0["nf"] * d0["m"])
+        txt0 = f"{d0['nf']} × {d0['m']} of {wf0:.3g}"
+        d = drawn_as.get(cell)
+        if not d or "nf" not in d:
+            w(f"| {cell} | {txt0} | — | — | — |")
+            continue
+        F = d["nf"] * d["m"]
+        wf = d["W"] / F
+        X, Y = d["nf"] * (d["L"] + sd) + sd, d["m"] * wf
+        w(f"| {cell} | {txt0} | {np.median(d['nf']):.0f} × {np.median(d['m']):.0f} "
+          f"({d['nf'].min():.0f}–{d['nf'].max():.0f} × {d['m'].min():.0f}–{d['m'].max():.0f}) | "
+          f"{np.median(wf):.3g} ({wf.min():.3g}–{wf.max():.3g}) | {np.median(X):.3g} × {np.median(Y):.3g} |")
+    w("")
 
     # 3 baseline
     w("## 3 · Baseline — the circuit as drawn\n")
@@ -462,15 +494,22 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
       "operating-point sweep per device type measures, at every width bin, every length the "
       "design space uses, three inversion levels, three VDS and two VSB, the VGS shift that "
       "makes the table carry SPICE's current, and SPICE's gds and capacitances over the "
-      "table's. The model interpolates within a bin, never across an edge.\n")
+      "table's. The model interpolates within a bin, never across an edge. Every width is a "
+      "finger's — ngspice bins a multi-finger transistor by W/nf — and the same transistor "
+      "drawn as three fingers gives the share of Cdd and Css one diffusion strip carries, which "
+      "a plan's shared strips save (JD, JS).\n")
     qs = ("GDS", "CGS", "CGD", "CDD")
+    js = ("JD", "JS")
     w("| device | grid (W × L × VGS × VDS × VSB) | VGS shift [mV] | " + " | ".join(f"{q.lower()} factor" for q in qs)
-      + " |\n| --- | --- | --- | " + " | ".join("---" for _ in qs) + " |")
+      + " | " + " | ".join(f"{q} strip share" for q in js)
+      + " |\n| --- | --- | --- | " + " | ".join("---" for _ in qs + js) + " |")
     for name, d in sorted(devices.items()):
         dv = np.asarray(d["dvth"]) * 1e3
         grid = " × ".join(str(s) for s in (dv.shape[1], dv.shape[0], *dv.shape[2:]))
         fs = " | ".join(f"{np.min(d['factors'][q]):.2f} … {np.max(d['factors'][q]):.2f}" for q in qs)
-        w(f"| {name.removeprefix('sky130_fd_pr__')} | {grid} | {dv.min():+.1f} … {dv.max():+.1f} | {fs} |")
+        jn = d.get("junction", {})
+        fj = " | ".join(f"{np.min(jn[q]):.2f} … {np.max(jn[q]):.2f}" if q in jn else "—" for q in js)
+        w(f"| {name.removeprefix('sky130_fd_pr__')} | {grid} | {dv.min():+.1f} … {dv.max():+.1f} | {fs} | {fj} |")
     if has_devices:
         w("\n![What the width characterization measured](plots/devices.png)\n")
 

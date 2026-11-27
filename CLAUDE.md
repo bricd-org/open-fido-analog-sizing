@@ -53,14 +53,23 @@ There is **no test suite**. Verify with:
    plotting path.
 4. For the forward model: `ForwardModel.load("projects/5t-ota/results/forward/model").analyze()`
    on the drawn 5T OTA (tables + width characterization) gives 38.34 dB,
-   17.71 MHz, 88.06°, 13.04 µA, 0.596 V, 860.0 nV/√Hz — within 0.35 % of SPICE.
-   With `use_devices(None)` (bare tables): 37.96 dB, 17.88 MHz, 88.09°, 13.21 µA,
-   0.590 V, 858.9 nV/√Hz. If either drifts, a model level broke.
+   17.72 MHz, 88.08°, 13.04 µA, 0.596 V, 859.8 nV/√Hz — within 0.35 % of SPICE.
+   With `use_devices(None)` (bare tables): 37.96 dB, 17.89 MHz, 88.11°, 13.21 µA,
+   0.590 V, 858.8 nV/√Hz. If either drifts, a model level broke. (They moved by
+   0.02 % when capacitances began to be interpolated per width, not per amp.)
 5. `characterize()` refuses to finish if the shift at the table's own width
    exceeds 3 mV — it must reproduce the table there.
 6. SPICE can fail silently: ngspice may run AC on an operating point that did
    not converge and print numbers. `SpiceBatch` flags such points
-   (`spice_status`); never score or fit on them.
+   (`spice_status`); never score or fit on them. Its "settled on a bias far from
+   the circuit's" check compares only transistors that conduct
+   (`SANE_ID_FLOOR`) — an off startup device once flagged 39 of 40 points.
+7. The finger plan (`forward/fingers.py`, `design: fingers:`) is part of every
+   evaluation: a model is looked up at each transistor's *finger* width and its
+   decks carry nf and m. A `model.json` saved before the plan has no `fingers`
+   key and loads as `single` (one finger), which is why the 5T OTA anchors above
+   do not move; a new build defaults to `auto`. `ForwardModel.analyze()` with no
+   sizes uses the drawn nf and m.
 
 `asz forward` is slow (~100 SPICE points × 3 testbenches, ~10 min) and its
 output buffers badly through `conda run` when redirected — run it with
@@ -204,6 +213,15 @@ added to `cs_amp`. Bound the operating point when a circuit can run away.
 - The table's capacitances are compositions of BSIM4 op values
   (`Cgs = -cgs + cgso`, `Cdd = cdd + cgdo + capbd`, ... — `COMPOSITION` in
   `characterize.py`). A bare `@m[cgd]` is the intrinsic part only (~0 in saturation).
+- BSIM's capacitance matrix is **not reciprocal**: in saturation dQd/dVg is
+  ~0.4 of the channel's charge while dQg/dVd is the overlap alone. A table swept
+  by `techsweep.py` also holds `CDG`, `CSG`, `CDS`, `CSD` (`Table.transcap`), and
+  `smallsignal.py` then stamps the full matrix; the 1.8 V tables predate them and
+  get the reciprocal network. It matters once a device runs near its fT — a wide
+  pair at low current puts a right-half-plane zero at ~gm/Cdg (CS1: 30° of PM).
+- Ratios are interpolated in the form that is smooth in voltage
+  (`lut.DENSITY_POWER`): a capacitance per width, not per amp — C/ID moves a
+  decade per ~0.1 V of VSB in weak inversion.
 - ngspice gets quadratically slow with many `let @m...[]` probes in one deck;
   keep characterization decks to a few hundred devices and run them in parallel.
 - The calibration loop scores each pass on fresh points **before** fitting on
@@ -257,8 +275,13 @@ Xschem passes it through verbatim.
   differential testbenches, node-voltage design variables, SPICE-only CMRR/PSRR;
   `projects/ldo/` is a textbook PMOS LDO, also drawn by script — multi-copy
   testbenches (regulation), a loop broken at FB, a SPICE-only transient;
-  `projects/bgr/` is a proposal only (a Banba bandgap: topology and DESIGN.md) —
-  the model has no BJT or temperature support yet, so no flow runs on it.
+  `projects/bgr/` is a proposal only (a Banba bandgap: topology and DESIGN.md);
+  `projects/ldo-tt08/`, `ota-tt08/` and `bgr-tt08/` are devstdin's silicon-proven
+  Tiny Tapeout 8 LDO, OTA and bandgap (case studies CS1, CS2, CS4a —
+  `docs/case-studies.md`), imported by `source/make_drawings.py` from the
+  Xschem sources kept in `source/devstdin/`: 5 V devices, width-ratio and
+  current-density design variables, PDK resistors as variables, substrate PNPs
+  and a `dc temp` testbench.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
 - Do not edit a project's `topology/` or `testbenches/` without being asked:

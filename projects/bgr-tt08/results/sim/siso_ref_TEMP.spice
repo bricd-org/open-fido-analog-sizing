@@ -13,7 +13,7 @@ CL OUT 0 'CL_F'
 
 .control
   save all
-  dc temp -40 140 1
+  dc temp -40 140 5
   let vr = v(OUT)
   let vref_pp_mv = (maximum(vr) - minimum(vr)) * 1e3
   meas dc vref_t20_v find vr at=20

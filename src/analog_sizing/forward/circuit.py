@@ -57,9 +57,10 @@ class Mosfet:
     b: str
     model: str           # sky130_fd_pr__nfet_01v8
     L: float             # um
-    W: float             # um, total of all fingers
-    m: int = 1
+    W: float             # um, one instance: the total of its fingers
+    m: int = 1           # instances in parallel (the transistor is W * m wide)
     cell: str = ""       # the schematic instance it came from (M1), if in the DUT
+    nf: int = 1          # fingers of each instance
 
     @property
     def polarity(self) -> int:
@@ -402,7 +403,7 @@ def parse_deck(text: str, *, dut_subckt: str | None = None, title: str = "") -> 
                     circuit.mosfets.append(Mosfet(
                         flat, d, g, s, b, sub.lower(),
                         L=spice_number(kv["l"], params), W=spice_number(kv["w"], params),
-                        m=mult * (1 if nf else 1), cell=cell))
+                        m=mult, cell=cell, nf=max(1, nf)))
                     continue
                 if sub.lower() not in subckts:
                     raise CircuitError(f"{name}: subcircuit {sub!r} is not in the deck")

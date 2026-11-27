@@ -253,8 +253,11 @@ class InverseFlow:
         d = self.design
         d.reset_sizes()
         sizes = ev.sizes_of(i)
-        for p in sizes.values():               # W is the total: split it as the PDK's bins need
-            if "W" in p:
+        for p in sizes.values():               # W is the total: drawn as the finger plan has it
+            if "W" in p and "nf" in p:
+                m = int(round(p.pop("m", 1)))
+                p["W"], p["nf"], p["mult"] = p["W"] / m, int(round(p["nf"])), m
+            elif "W" in p:                     # (a model from before the plan: split as the bins need)
                 p["W"], p["mult"] = split_width(p["W"])
         for cell, p in list(sizes.items()):    # a resistor's value is its length in the drawing
             inst = next((x for x in d.schematic.devices if x.name == cell), None)

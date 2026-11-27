@@ -14,7 +14,21 @@ own lengths, given as an index. Voltages are interpolated:
 * the current density as ``exp`` of a bilinear interpolation of ``log(ID/W)``
   in (VGS, VSB) -- exact for the exponential of weak inversion -- then linearly
   in VDS, so that it still goes to zero at VDS = 0;
-* every ratio trilinearly, as PyGMID does.
+* every ratio in the form that is smooth in (VGS, VSB), then linearly in VDS.
+  gm/ID, gds/ID and the thermal noise per amp are smooth as they stand. A
+  capacitance per amp is not: in weak inversion the current changes by a decade
+  per ~0.1 V of VSB, so C/ID does too, and a straight line between two grid
+  points of it lands far off (2x, between VSB = 0 and 0.4 V of the 5 V nfet).
+  A capacitance is interpolated per width (C/W = C/ID x ID/W) and divided by the
+  interpolated density; flicker noise, ~ID^2/W, as SFL/ID / (ID/W). The
+  exponent of the density each quantity carries is :data:`DENSITY_POWER`.
+
+A table swept with BSIM's non-reciprocal capacitances (:data:`TRANSCAPS`, see
+:mod:`.techsweep`) carries them as four more ratios; ``Table.transcap`` says so,
+and the small-signal model then stamps the full capacitance matrix. A table
+with ``ISUB`` -- the current from drain to bulk (impact ionization, GIDL) --
+gives it as a density of its own (``Table.has_isub``), ``exp`` of a trilinear
+interpolation of its logarithm: it is exponential in VDS as well as VGS.
 
 pfet tables are in magnitudes (VSG, VSD, VBS), as PyGMID writes them.
 """
@@ -30,6 +44,14 @@ from ..config import get_config
 
 #: Ratios to the drain current that the small-signal model and noise need.
 RATIOS = ("GM", "GMB", "GDS", "CGS", "CGD", "CGB", "CDD", "CSS", "STH", "SFL")
+#: The rest of BSIM's capacitance matrix, in tables swept with it (:mod:`.techsweep`)
+TRANSCAPS = ("CDG", "CSG", "CDS", "CSD")
+#: How each ratio scales with the current density ID/W at a fixed geometry:
+#: ``ratio / (ID/W)**p`` is what is smooth to interpolate in (VGS, VSB).
+#: 0 -- per amp already (gm, gds, the shot/thermal noise); -1 -- a capacitance,
+#: a per-width quantity; +1 -- flicker noise, ~gm^2 / (W L).
+DENSITY_POWER = {"GM": 0, "GMB": 0, "GDS": 0, "CGS": -1, "CGD": -1, "CGB": -1, "CDD": -1,
+                 "CSS": -1, "STH": 0, "SFL": 1, "CDG": -1, "CSG": -1, "CDS": -1, "CSD": -1}
 PDK_PREFIX = "sky130_fd_pr__"
 _TINY = 1e-30
 #: A/um: below this current density a table's gm/ID is leakage, not the channel.
@@ -69,10 +91,28 @@ class Table:
         with np.errstate(all="ignore"):
             self._logj = np.log(np.maximum(ids / self.width, _TINY))
             ratios = []
-            for q in RATIOS:
+            self.quantities = RATIOS
+            try:
+                for q in TRANSCAPS:
+                    lk[q]
+                self.quantities = RATIOS + TRANSCAPS
+            except ValueError:            # an older table: the reciprocal capacitances only
+                pass
+            for q in self.quantities:
                 r = np.asarray(lk[q], dtype=float) / ids
                 r[~np.isfinite(r)] = 0.0
                 ratios.append(r)
+        #: the full (non-reciprocal) capacitance matrix is in the table
+        self.transcap = self.quantities != RATIOS
+        #: the drain-to-bulk current is in the table (A/um, as log)
+        try:
+            isub = np.asarray(lk["ISUB"], dtype=float)
+            with np.errstate(all="ignore"):
+                self._logisub = np.log(np.maximum(np.abs(isub) / self.width, _TINY))
+            self.has_isub = True
+        except ValueError:
+            self._logisub, self.has_isub = None, False
+        self._power = np.array([DENSITY_POWER[q] for q in self.quantities], dtype=float)
         self._ratios = np.stack(ratios, axis=-1)          # (L, VGS, VDS, VSB, Q)
         for axis in (self.vgs, self.vds, self.vsb):
             steps = np.diff(axis)
@@ -118,16 +158,39 @@ class Table:
             out = out + wj * np.exp(logj)
         return out
 
-    def ratios(self, li, vgs, vds, vsb) -> dict[str, np.ndarray]:
-        """Every quantity in :data:`RATIOS`, per amp of drain current."""
+    def isub_density(self, li, vgs, vds, vsb) -> np.ndarray:
+        """The drain-to-bulk current per width, A/um (impact ionization and GIDL;
+        0 for a table without it)."""
+        if not self.has_isub:
+            return np.zeros(np.broadcast(li, vgs, vds, vsb).shape)
         li, (i, ti), (j, tj), (k, tk) = self._cells(li, vgs, vds, vsb)
         acc = 0.0
         for di, wi in ((0, 1 - ti), (1, ti)):
             for dj, wj in ((0, 1 - tj), (1, tj)):
                 for dk, wk in ((0, 1 - tk), (1, tk)):
-                    w = (wi * wj * wk)[..., None]
-                    acc = acc + w * self._ratios[li, i + di, j + dj, k + dk]
-        return {q: acc[..., n] for n, q in enumerate(RATIOS)}
+                    acc = acc + wi * wj * wk * self._logisub[li, i + di, j + dj, k + dk]
+        return np.exp(acc)
+
+    def ratios(self, li, vgs, vds, vsb) -> dict[str, np.ndarray]:
+        """Every quantity in ``self.quantities`` (:data:`RATIOS`, and
+        :data:`TRANSCAPS` if swept), per amp of drain current: each as
+        ``ratio / J**p`` bilinearly in (VGS, VSB), times ``J**p`` at the point
+        (J = ID/W interpolated as :meth:`current_density` does), then linearly
+        in VDS. For p = 0 this is plain trilinear interpolation."""
+        li, (i, ti), (j, tj), (k, tk) = self._cells(li, vgs, vds, vsb)
+        p = self._power
+        acc = 0.0
+        for dj, wj in ((0, 1 - tj), (1, tj)):
+            g = 0.0
+            logj = 0.0
+            for di, wi in ((0, 1 - ti), (1, ti)):
+                for dk, wk in ((0, 1 - tk), (1, tk)):
+                    w = wi * wk
+                    lj = self._logj[li, i + di, j + dj, k + dk][..., None]
+                    g = g + w[..., None] * self._ratios[li, i + di, j + dj, k + dk] * np.exp(-p * lj)
+                    logj = logj + w[..., None] * lj
+            acc = acc + wj[..., None] * g * np.exp(p * logj)
+        return {q: acc[..., n] for n, q in enumerate(self.quantities)}
 
     def gm_id(self, li, vgs, vds, vsb) -> np.ndarray:
         n = RATIOS.index("GM")

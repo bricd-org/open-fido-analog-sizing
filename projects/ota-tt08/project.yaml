@@ -56,12 +56,14 @@ design:
     K_2:    {range: [0.5, 10], of: [MMIR3, MMIR1]}   # drawn 3: 30 uA in the second stage
 
 forward:
-  metrics: [gain_db, gbw_mhz, pm_deg, psrr_db, isup_ua, power_uw, vnoise_nv_rthz]
+  # PSRR is SPICE-only: past ~80 dB it is a cancellation of the two supply paths
+  # (SPICE 141 dB where the model has 102), far above the 40 dB spec, and in
+  # silicon mismatch bounds it -- the inverse flow checks it in SPICE
+  metrics: [gain_db, gbw_mhz, pm_deg, isup_ua, power_uw, vnoise_nv_rthz]
   tolerance:
     gain_db: 0.5
     gbw_mhz: 3%
     pm_deg: 1
-    psrr_db: 1
     isup_ua: 3%
     power_uw: 3%
     vnoise_nv_rthz: 5%

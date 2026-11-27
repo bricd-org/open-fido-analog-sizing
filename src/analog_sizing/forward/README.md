@@ -92,11 +92,12 @@ W, L, bias values · gain, GBW, PM, ...`"]
 | Level | Module | What it does |
 | --- | --- | --- |
 | deck | [circuit.py](circuit.py) | Flattens a testbench deck — PDK transistors, PDK xhigh_po resistors and MIM capacitors (as an ideal R or C of the model's nominal value, within 0.01 % of SPICE), V/I sources, R, C, L, the XSPICE `limit` servo — with every DUT element keeping its schematic name (`XM1` → `M1`). Also reads the deck's `.control` block: sweeps, output probe (a node, or `v(OP) - v(ON)`), `fspot`, MEAS keys |
-| 0 · device | [lut.py](lut.py) | The tables (`lookup_tables/sky130_lookup/*.mat`, W = 5 µm). Current density as `exp` of a bilinear interpolation of log(ID/W) in (VGS, VSB), linear in VDS; every ratio trilinear. Lengths are never interpolated — a design's L is one of the table's own. Also reads each model card's flicker exponent `ef` from the PDK |
-| 0 · the tables themselves | [techsweep.py](techsweep.py) | Sweeps a transistor type in SPICE into a table of the same format (`asz tables`): one ngspice run per length, a one-point noise analysis at each (VGS, VDS, VSB). Matches the original 1.8 V tables to their 4-digit rounding; it made the 5 V tables (`nfet_g5v0d10v5`, `pfet_g5v0d10v5`) |
-| 0 · device, at its width | [characterize.py](characterize.py) | Tier 1 of the calibration, below: the measured VGS shift, gds factor and capacitance factors of every transistor at its own W, L, VDS and VSB |
+| 0 · device | [lut.py](lut.py) | The tables (`lookup_tables/sky130_lookup/*.mat`, W = 5 µm). Current density as `exp` of a bilinear interpolation of log(ID/W) in (VGS, VSB), linear in VDS; every ratio in the form that is smooth in (VGS, VSB) — gm/ID, gds/ID and thermal noise as they stand, a capacitance per width (C/W), flicker noise as SFL/ID ÷ ID/W (`DENSITY_POWER`) — then linear in VDS. Lengths are never interpolated — a design's L is one of the table's own. Also reads each model card's flicker exponent `ef` from the PDK |
+| 0 · the tables themselves | [techsweep.py](techsweep.py) | Sweeps a transistor type in SPICE into a table of the same format (`asz tables`): one ngspice run per length, a one-point noise analysis at each (VGS, VDS, VSB). Matches the original 1.8 V tables to their 4-digit rounding; it made the 5 V tables (`nfet_g5v0d10v5`, `pfet_g5v0d10v5`), which also hold the transcapacitances (CDG, CSG, CDS, CSD) and the drain-to-bulk current (ISUB) |
+| 0 · device, at its width | [characterize.py](characterize.py) | Tier 1 of the calibration, below: the measured VGS shift and gm, gmb, gds and capacitance factors of every transistor at its own finger width, L, VDS and VSB, and the share of Cdd and Css one diffusion strip carries |
+| the finger plan | [fingers.py](fingers.py) | How each transistor is drawn — nf fingers to an instance, m rows — from its total W and L: the most nearly square block, finger width in range, even counts, matched devices on one unit finger. Every transistor is looked up at its finger width, its Cdd and Css less what its shared strips save; every deck carries the same nf and m |
 | 1 · bias | [dc.py](dc.py) | Newton on KCL with table currents — MOS and bipolar — vectorised over design points. **Design mode**: unknowns are node voltages, one width per group and every solved bias source; equations add "the group's first transistor is at its gm/ID", "each solved current is met" and "each pinned node is at its voltage". **Analysis mode**: widths and sources given (the drawn circuit, or a SPICE point). The Jacobian is stamped as SPICE stamps it — each transistor differentiated at its own terminals, all of one device type in one table read — so an iteration costs five table reads whatever the circuit's size |
-| 2 · small signal | [smallsignal.py](smallsignal.py) | At the operating point, every transistor's gm, gmb, gds, Cgs, Cgd, Cgb, Cdb, Csb and noise (Sth + Sfl/f^ef) from the tables; the rest of the deck stamped as SPICE would. One complex MNA solve per frequency for AC; one adjoint solve per frequency for noise |
+| 2 · small signal | [smallsignal.py](smallsignal.py) | At the operating point, every transistor's gm, gmb, gds, Cgs, Cgd, Cgb, Cdb, Csb — or, where the table has the transcapacitances, BSIM's whole non-reciprocal capacitance matrix — the drain-to-bulk current's conductances, and noise (Sth + Sfl/f^ef) from the tables; the rest of the deck stamped as SPICE would. One complex MNA solve per frequency for AC; one adjoint solve per frequency for noise |
 | 3 · metrics | [control.py](control.py) | An `op`, `ac` or `dc temp` testbench's own `.control` code — `let`, `meas ac/dc ... find/when`, `maximum`/`minimum`/`deriv`, `echo MEAS` — run on the model's operating point, AC solution or temperature sweep, interpolating as ngspice does. Any measurement a testbench writes is measured on the model the same way, with nothing to register |
 | 3 · metrics | [measure.py](measure.py) | A noise testbench: its sweep, output (a node or a differential pair), input source and `fspot` read from the deck; the density at `fspot` and the integral as a power law between points, as ngspice integrates |
 | 4 · calibration | [calibrate.py](calibrate.py) | Tier 2, below: the per-metric residual, and the `Surrogate` |
@@ -104,7 +105,22 @@ W, L, bias values · gain, GBW, PM, ...`"]
 | | [spice.py](spice.py) | The reference: the same decks at a point's sizes, run in parallel in the container, with every transistor's SPICE operating point probed |
 | | [flow.py](flow.py) · [report.py](report.py) | The loop, `surrogate.json`, `samples.csv`, `report.md` and its plots |
 
-Two details that matter more than they look:
+Three details that matter more than they look:
+
+- **The finger plan comes before the final solve.** Design mode solves each
+  point with one finger per transistor, plans the fingers from the widths that
+  gives, and solves again from there with them (twice more if the plan moves;
+  `FINGER_ROUNDS`). The finger width matters: ngspice bins and scales a
+  multi-finger transistor by W/nf, so a 160 µm pair drawn as 8 × 20 µm is eight
+  20 µm transistors — against one 160 µm instance, CS2's drawn OTA came out 11 %
+  low in GBW, 4.6° high in PM; looked up at its drawn finger, 1.1 % and 0.8°.
+  And fingers share diffusion: an inner strip serves two gates, so at 8 fingers
+  the drain junction falls to 40 % of 8 separate fingers', the source's to 60 %.
+  A junction is `strips × S + fingers × G` (S: a strip's area and outer
+  sidewall, G: the gate-edge sidewall) — exact in BSIM4 (`permod = 1`), and the
+  PSP junction (IHP) has the same form — so one and three fingers in the
+  characterization fix S for any count. The plan adds one warm-started solve
+  per point (4.1 s against 3.9 s for 200 points of the 5T OTA).
 
 - **The flicker exponent.** The tables hold flicker noise at 1 Hz only. sky130's
   `nfet_01v8` has `ef = 0.84`, not 1, so scaling it as 1/f puts the 1 kHz noise
@@ -152,16 +168,21 @@ and two VSB. Against the table at the same terminal voltages, each one gives
 
 ```
 ΔVth      the VGS shift that makes the table carry SPICE's current      (bisection)
-factor_q  SPICE's q over the table's, for q = gds, Cgs, Cgd, Cgb, Cdd, Css
+factor_q  SPICE's q over the table's, for q = gds, gm, gmb, Cgs, Cgd, Cgb, Cdd, Css
+          (and Cdg, Csg, Cds, Csd for a table with the transcapacitances)
 ```
 
 with the capacitances composed exactly as the tables compose them
 (intrinsic + overlap, + junction for Cdd and Css — checked against the table at
-5 µm). The model shifts every table lookup by ΔVth and scales gds and every
-capacitance by its factor, interpolating in 1/W **within** a bin — never across
+5 µm). The model shifts every table lookup by ΔVth and scales gm, gmb, gds and
+every capacitance by its factor, interpolating in 1/W **within** a bin — never across
 an edge — linearly in VGS, VDS and VSB, and exactly in L. The capacitance factors
 turn out to be ≈ 1 (the tables' capacitance per amp hardly depends on W); the
-VGS shift and the gds factor are what matter.
+VGS shift and the gds factor are what matter, and at short L the gm factor: there
+the bins differ in more than threshold, and a 21 µm × 0.5 µm 5 V PMOS at the
+shifted VGS has 5 % less gm/ID than SPICE's — CS2's GBW error, one for one. (A
+table with the drain-to-bulk current has its shift fitted to the channel's
+current, `@m[id]`; the others to the drain terminal's.)
 
 **Tier 2 — the metrics, fitted** ([calibrate.py](calibrate.py), *output space
 mapping*). What remains is fitted per metric as a residual of the tier-1 model,
@@ -281,10 +302,13 @@ What it still has to correct says where the physics is incomplete: noise (6.4 %
 before it — flicker noise is binned and not yet characterized) and phase margin
 (1.9° — the transcapacitances the tables cannot hold). See *Limits* below.
 
-Two bugs the reports made visible on the way, both fixed: the characterization
+Three bugs the reports made visible on the way, all fixed: the characterization
 once interpolated along a falling VGS axis (device currents 5 % off at SPICE's own
 bias, 12 % for short tails), and the diode load's VDS sat above the top of the
-VDS grid. The device-level check that found them — the characterized table's
+VDS grid; and the tables interpolated C/ID straight between VSB points, where in
+weak inversion the current falls by a decade per ~0.1 V — the 5 V nfet's Cgs came
+out 2.2x at VSB = 0.2 V, and the LDO's phase margin 30° optimistic at its widest
+loop bandwidths. The device-level check that found them — the characterized table's
 current at SPICE's own terminal voltages, per transistor — now reads 2–3 % p90.
 
 **The cs-amp** converged at pass 3 — gain 0.06 dB, GBW 0.66 %, PM 0.995° (p90 on
@@ -340,12 +364,36 @@ the bias bench's solution, copy by copy.
 What each one would buy is visible in the report's per-pass tables and its
 *Where the error is left* section.
 
-- **Transcapacitances.** The tables store the five reciprocal capacitances; BSIM's
-  intrinsic charge model is non-reciprocal (Cdg ≠ Cgd, a few fF here). The
-  drawn 5T OTA's phase leaves SPICE's above ~100 MHz — 6× its unity-gain
-  frequency, but within reach of fast designs, where it costs a degree or two of
-  phase margin. Characterizing Cdg (and Cds) beside the other factors and
-  stamping them would remove it.
+- **Transcapacitances, in the 1.8 V tables.** BSIM's intrinsic charge model is
+  non-reciprocal (Cdg ≠ Cgd). Tables swept by `techsweep.py` (the 5 V ones) hold
+  the rest of the matrix — CDG, CSG, CDS, CSD — and the model stamps it whole;
+  the 1.8 V tables predate them and get the five reciprocal capacitances. There
+  the drawn 5T OTA's phase leaves SPICE's above ~100 MHz, 6× its unity-gain
+  frequency — a degree or two of phase margin. On CS1's LDO, a 1 mm input pair at
+  a few µA (fT ≈ 2 MHz under an 8 MHz loop) had put SPICE's phase margin 30° below
+  the reciprocal model's; with the matrix, p90 on fresh points fell from 11.5° to
+  1.2° (1.9° at the load step's top, from 16.8°) — before any metric calibration.
+  Re-sweeping the 1.8 V tables would bring them in line (and move the 5T OTA
+  anchors).
+- **Drain-to-bulk current** (impact ionization, GIDL) is in the tables swept with
+  `ISUB`: a current of its own from drain to bulk, in DC and AC alike, since it
+  rises steeply with VDS — for a 5 V device at 2.5 V its slope is twice gds.
+  `@m[gds]` holds the channel only, so without it CS1's supply rejection came
+  out up to 5 dB optimistic (p90 1.36 dB; with it 0.62 dB, and line regulation
+  4.9 % from 6.1 %). The 1.8 V tables have none.
+- **Temperature reaches the bipolars only.** A `dc temp` sweep re-solves the
+  network with the PNP tables at each temperature; the MOS tables are at 27 °C.
+  A bandgap whose TC is its PNPs' (CS4a) gets the trend, but its OTA's
+  systematic offset reaches VREF times R_out/R_ptat (~10×), so a millivolt of
+  offset error — or of offset drift the 27 °C tables cannot express — is 10 mV
+  of VREF and hundreds of µV/°C of tc20. MOS tables over temperature (and, for
+  CS4b's all-CMOS bandgap, they are the whole TC) are the next level.
+- **The finger plan is a rule, not a layout.** It knows a finger's pitch (L +
+  0.29 µm) and nothing of guard rings, dummies, well spacing or routing; it makes
+  each transistor's block compact and matched devices alike, and leaves
+  placement to the layout step. It does not search: a plan that served a metric
+  better (fewer fingers for less drain capacitance) is not considered. Gate
+  resistance, which grows with the finger width, is not modelled.
 - **Flicker noise is not characterized per bin.** The flicker coefficient is
   binned like everything else; tier 2 absorbs it today. A noise sweep in the
   characterization (one `.noise` per bias point) would measure it.

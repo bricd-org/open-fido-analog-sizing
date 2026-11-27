@@ -17,6 +17,10 @@ Two modes share one Newton solver:
   effect are exact rather than assumed -- the iteration Jespers & Murmann
   (Ex. 3.12) do by hand, done to convergence for any topology.
 
+Each transistor is looked up at its *finger* width -- W / (nf m), from the
+finger plan (:mod:`.fingers`) -- which is what sky130's binned cards see; its
+current is the whole width's.
+
 Everything is vectorised over design points; each point may have its own
 lengths. A KCL residual is in units of the point's current scale, so the
 tolerance is relative.
@@ -30,6 +34,7 @@ import numpy as np
 
 from .bjt import bjt_table
 from .circuit import GROUND, Circuit
+from .fingers import Fingers
 from .lut import table
 
 VDS_FLOOR = 1e-9
@@ -71,6 +76,13 @@ class OperatingPoint:
     worst: list = field(default_factory=list)
     #: (N, resistors) every resistor's value, where a design varies them; else None
     rval: np.ndarray | None = None
+    #: (N, M) each transistor's fingers per instance and instances (the finger plan)
+    nf: np.ndarray | None = None
+    m: np.ndarray | None = None
+
+    @property
+    def fingers(self) -> Fingers:
+        return Fingers(self.nf, self.m) if self.nf is not None else Fingers.ones(self.W.shape)
 
 
 class Network:
@@ -124,10 +136,22 @@ class Network:
         onehot = [np.eye(n + 1)[self.term[:, t]][:, :n] for t in range(4)]
         #: d(KCL)/dV of i_ds's derivative with respect to each terminal t: (M, n, n)
         self.P = [self.A[:, :, None] * onehot[t][:, None, :] for t in range(4)]
+        # the drain-to-bulk current (tables with ISUB): it leaves whichever of drain
+        # and source conducts as the drain, and enters the bulk
+        Adb = np.zeros((M, n + 1))
+        Adb[np.arange(M), self.term[:, 0]] += 1.0
+        Adb[np.arange(M), self.term[:, 3]] -= 1.0
+        Asb = np.zeros((M, n + 1))
+        Asb[np.arange(M), self.term[:, 2]] += 1.0
+        Asb[np.arange(M), self.term[:, 3]] -= 1.0
+        self.Adb, self.Asb = Adb[:, :n], Asb[:, :n]
+        self.Pdb = [self.Adb[:, :, None] * onehot[t][:, None, :] for t in range(4)]
+        self.Psb = [self.Asb[:, :, None] * onehot[t][:, None, :] for t in range(4)]
         types: dict[str, list[int]] = {}
         for k, m in enumerate(self.mos):
             types.setdefault(m.model, []).append(k)
         self.types = [(model, self.tables[ks[0]], np.array(ks)) for model, ks in types.items()]
+        self.isub_types = [(model, t, ks) for model, t, ks in self.types if t.has_isub]
         # linear elements: KCL in amps, branch equations in volts
         self.G = np.zeros((n + 1, n + 1))         # resistors
         for p in self.resistors:
@@ -195,17 +219,37 @@ class Network:
         vds = np.abs(vds)
         return vgs, vds, vsb, np.where(flip, -1.0, 1.0)
 
-    def shift(self, k, W, Li, vgs, vds, vsb):
-        """Transistor k's VGS shift at width W (0 without a characterization)."""
+    def drawn_fingers(self) -> Fingers:
+        """Every transistor's fingers and instances as drawn, (M,)."""
+        return Fingers(np.array([float(m.nf) for m in self.mos]), np.array([float(m.m) for m in self.mos]))
+
+    @staticmethod
+    def _wf(W, fingers):
+        return W if fingers is None else fingers.width(W)
+
+    def shift(self, k, W, Li, vgs, vds, vsb, fingers=None):
+        """Transistor k's VGS shift at total width W drawn as ``fingers`` (its
+        column; None: one finger) -- 0 without a characterization."""
         if self.devices is None:
             return 0.0
-        return self.devices.dvth(self.mos[k].model, W, self.tables[k].lengths[Li], vgs, vds, vsb)
+        return self.devices.dvth(self.mos[k].model, self._wf(W, fingers), self.tables[k].lengths[Li],
+                                 vgs, vds, vsb)
 
-    def factor(self, k, q, W, Li, vgs, vds, vsb):
-        """Transistor k's quantity q (GDS, CGS, ...) over the table's, at width W."""
+    def factor(self, k, q, W, Li, vgs, vds, vsb, fingers=None, flip=None):
+        """Transistor k's quantity q (GDS, CGS, ...) over the table's, at total
+        width W drawn as ``fingers``: measured on one finger, and for Cdd and Css
+        less the junction that shared strips save (``flip``: where the device
+        conducts reversed, so its oriented drain is the drawn source)."""
         if self.devices is None:
             return 1.0
-        return self.devices.factor(self.mos[k].model, q, W, self.tables[k].lengths[Li], vgs, vds, vsb)
+        model, L = self.mos[k].model, self.tables[k].lengths[Li]
+        wf = self._wf(W, fingers)
+        f = self.devices.factor(model, q, wf, L, vgs, vds, vsb)
+        if fingers is not None and q in ("CDD", "CSS"):
+            saved = fingers.shared(flip)[0 if q == "CDD" else 1]
+            j = self.devices.junction(model, "JD" if q == "CDD" else "JS", wf, L, vgs, vds, vsb)
+            f = f * (1.0 - saved * j)
+        return f
 
     def terminals(self, V):
         """The four terminal voltages of every transistor, each (N, M)."""
@@ -219,24 +263,56 @@ class Network:
         return (np.where(flip, vgs - vds, vgs), np.abs(vds), np.where(flip, vsb + vds, vsb),
                 np.where(flip, -1.0, 1.0))
 
-    def currents(self, vd, vg, vs, vb, W, Li):
+    def currents(self, vd, vg, vs, vb, W, Li, fingers=None):
         """Every transistor at once, from its terminal voltages (each (N, M)):
         the signed current drain -> source, and |ID|. One table read per device type."""
         vgs, vds, vsb, orient = self._oriented(vd, vg, vs, vb)
         mag = np.empty(W.shape)
+        wf = self._wf(W, fingers)
         for model, t, ks in self.types:
             w, li, g, d, b = W[:, ks], Li[:, ks], vgs[:, ks], vds[:, ks], vsb[:, ks]
             if self.devices is not None:
-                g = g - self.devices.dvth(model, w, t.lengths[li], g, d, b)
+                g = g - self.devices.dvth(model, wf[:, ks], t.lengths[li], g, d, b)
             mag[:, ks] = w * t.current_density(li, g, np.maximum(d, VDS_FLOOR), b)
         return self.pol * orient * mag, mag
 
-    def gm_ids(self, vd, vg, vs, vb, W, Li, ks):
-        """gm/ID of transistors ks (terminal voltages and W given for those only)."""
+    def bulk_currents(self, vd, vg, vs, vb, W, Li, fingers=None):
+        """The drain-to-bulk current of every transistor whose table has one
+        (impact ionization, GIDL), signed as it leaves its node for the bulk: from
+        the drain (``idb``), or from the source where the two have swapped roles
+        (``isb``). Each (N, M); zero for the rest."""
+        idb, isb = np.zeros(W.shape), np.zeros(W.shape)
+        if not self.isub_types:
+            return idb, isb
+        vgs, vds, vsb, orient = self._oriented(vd, vg, vs, vb)
+        wf = self._wf(W, fingers)
+        for model, t, ks in self.isub_types:
+            w, li, g, d, b = W[:, ks], Li[:, ks], vgs[:, ks], vds[:, ks], vsb[:, ks]
+            if self.devices is not None:
+                g = g - self.devices.dvth(model, wf[:, ks], t.lengths[li], g, d, b)
+            i = self.pol[ks] * w * t.isub_density(li, g, np.maximum(d, VDS_FLOOR), b)
+            fwd = orient[:, ks] > 0
+            idb[:, ks] = np.where(fwd, i, 0.0)
+            isb[:, ks] = np.where(fwd, 0.0, i)
+        return idb, isb
+
+    def mos_kcl(self, v, W, Li, fingers=None):
+        """The transistors' KCL contribution (amps leaving each node), (N, n), and
+        their (signed i_ds, |ID|, idb, isb)."""
+        i_ds, mag = self.currents(*v, W, Li, fingers)
+        F = i_ds @ self.A
+        idb, isb = self.bulk_currents(*v, W, Li, fingers)
+        if self.isub_types:
+            F = F + idb @ self.Adb + isb @ self.Asb
+        return F, (i_ds, mag, idb, isb)
+
+    def gm_ids(self, vd, vg, vs, vb, W, Li, ks, fingers=None):
+        """gm/ID of transistors ks (terminal voltages, W and fingers given for those only)."""
         vgs, vds, vsb, _ = self._oriented(vd, vg, vs, vb, ks)
         out = np.empty(vgs.shape)
         for j, k in enumerate(ks):
-            g = vgs[:, j] - self.shift(k, W[:, j], Li[:, j], vgs[:, j], vds[:, j], vsb[:, j])
+            g = vgs[:, j] - self.shift(k, W[:, j], Li[:, j], vgs[:, j], vds[:, j], vsb[:, j],
+                                       None if fingers is None else fingers[:, j])
             out[:, j] = self.tables[k].gm_id(Li[:, j], g, np.maximum(vds[:, j], VDS_FLOOR), vsb[:, j])
         return out
 
@@ -281,9 +357,9 @@ class Network:
                 Jq += np.einsum("nk,ki,kj->nij", dI[:, :, s], self.Q[s], self.Q[t])
         return F, Jq
 
-    def device_currents(self, V, W, Li):
+    def device_currents(self, V, W, Li, fingers=None):
         """|ID| of every transistor, and the signed current from drain to source."""
-        i_ds, mag = self.currents(*self.terminals(V), W, Li)
+        i_ds, mag = self.currents(*self.terminals(V), W, Li, fingers)
         return mag, i_ds
 
     @staticmethod
@@ -311,11 +387,11 @@ class Network:
                 B[:, self.lim_rows + j] -= self.limit_out(lim, Vx[:, a] - Vx[:, b])
         return F, B
 
-    def residual(self, V, J, W, Li, src, iscale):
+    def residual(self, V, J, W, Li, src, iscale, fingers=None):
         """KCL and branch equations, KCL divided by the current scale."""
-        i_ds, _ = self.currents(*self.terminals(V), W, Li)
+        Fm, _ = self.mos_kcl(self.terminals(V), W, Li, fingers)
         F, B = self._linear(V, J, src)
-        return np.concatenate([(F + i_ds @ self.A + self.bjt_kcl(V)) / iscale[:, None], B], axis=1)
+        return np.concatenate([(F + Fm + self.bjt_kcl(V)) / iscale[:, None], B], axis=1)
 
     # -- initial guess -------------------------------------------------
     def initial_voltages(self, src, vgs_guess):
@@ -372,7 +448,7 @@ class Network:
 
     def solve(self, *, Li, W=None, src, binding: Binding | None = None, gm_id=None,
               targets=None, pins=None, iscale=None, V0=None, vgs_guess=None, maxit=100, tol=1e-9,
-              lw0=None, guess_sources=True, damped=False, rval=None):
+              lw0=None, guess_sources=True, damped=False, rval=None, fingers=None):
         """Solve N points. Analysis mode when ``binding`` is None (W given);
         design mode otherwise (``gm_id`` (N, groups), ``targets`` (N, solved),
         ``pins`` (N, pinned) node voltages). ``V0``, ``lw0`` (N, groups) log widths
@@ -381,7 +457,9 @@ class Network:
         DC walk and the tables' guesses. ``damped``: Levenberg-Marquardt steps in
         place of Newton's -- slower, but it walks a high-gain loop from a far
         start (a regulator at no load, its pass device all but off) where Newton
-        stalls; the retry for points Newton leaves unsolved.
+        stalls; the retry for points Newton leaves unsolved. ``fingers``
+        (:class:`.fingers.Fingers`, (N, M)): how each transistor is drawn; default
+        one finger each.
 
         The Jacobian is stamped as SPICE stamps it: each transistor's current is
         differentiated with respect to its own terminals (and, in design mode, its
@@ -390,6 +468,9 @@ class Network:
         N, M = Li.shape
         n, nb = self.n, self.nb
         src = np.array(src, dtype=float)
+        Fg = Fingers.ones((N, M)) if fingers is None else Fingers(
+            np.broadcast_to(np.asarray(fingers.nf, float), (N, M)).copy(),
+            np.broadcast_to(np.asarray(fingers.m, float), (N, M)).copy())
         # resistors a design varies: the change in conductance from the drawn value
         dg = None if rval is None else 1.0 / np.asarray(rval, float) - 1.0 / self.r0
         iscale = np.full(N, 1e-5) if iscale is None else np.asarray(iscale, dtype=float)
@@ -434,17 +515,19 @@ class Network:
         def F(u, rows, jac=False):
             V, J, Wd, s = unpack(u, rows)
             L, isc = Li[rows], iscale[rows]
+            fr = Fg[rows]
+            ff = fr[:, firsts]
             v = self.terminals(V)
-            i_ds, mag = self.currents(*v, Wd, L)
+            Fm, (i_ds, mag, idb, isb) = self.mos_kcl(v, Wd, L, fr)
             Fl, B = self._linear(V, J, s)
             if dg is not None:
                 Fl = Fl + ((V @ self.Rinc.T) * dg[rows]) @ self.Rinc
             if self.bjts:
                 Fq, Jq = self.bjt_kcl(V, jac=True) if jac else (self.bjt_kcl(V), None)
                 Fl = Fl + Fq
-            parts = [(Fl + i_ds @ self.A) / isc[:, None], B]
+            parts = [(Fl + Fm) / isc[:, None], B]
             if design:
-                gk = self.gm_ids(*(x[:, firsts] for x in v), Wd[:, firsts], L[:, firsts], firsts)
+                gk = self.gm_ids(*(x[:, firsts] for x in v), Wd[:, firsts], L[:, firsts], firsts, ff)
                 if dens.any():
                     gk = np.where(dens, mag[:, firsts] / Wd[:, firsts], gk)
                 parts.append(gk / gm_id[rows] - 1.0)
@@ -475,18 +558,25 @@ class Network:
                     if b < n:
                         Jm[:, n + self.lim_rows + j, b] += sl
             h = 1e-6
-            dI, dM, dG = [], [], []
+            dI, dM, dG, dDB, dSB = [], [], [], [], []
             for t in range(3):                      # drain, gate, source; bulk by invariance
                 vp = list(v)
                 vp[t] = v[t] + h
-                ip, mp = self.currents(*vp, Wd, L)
+                ip, mp = self.currents(*vp, Wd, L, fr)
                 dI.append((ip - i_ds) / h)
                 dM.append((mp - mag) / h)
+                if self.isub_types:
+                    bp, sp = self.bulk_currents(*vp, Wd, L, fr)
+                    dDB.append((bp - idb) / h)
+                    dSB.append((sp - isb) / h)
                 if design:
-                    dG.append((self.gm_ids(*(x[:, firsts] for x in vp), Wd[:, firsts], L[:, firsts], firsts)
+                    dG.append((self.gm_ids(*(x[:, firsts] for x in vp), Wd[:, firsts], L[:, firsts], firsts, ff)
                                - gk) / h)
             dI.append(-(dI[0] + dI[1] + dI[2]))
             dM.append(-(dM[0] + dM[1] + dM[2]))
+            if self.isub_types:
+                dDB.append(-(dDB[0] + dDB[1] + dDB[2]))
+                dSB.append(-(dSB[0] + dSB[1] + dSB[2]))
             if design:
                 dG.append(-(dG[0] + dG[1] + dG[2]))
                 if dens.any():
@@ -494,16 +584,22 @@ class Network:
                         dG[t] = np.where(dens, dM[t][:, firsts] / Wd[:, firsts], dG[t])
             for t in range(4):
                 Jm[:, :n, :n] += np.tensordot(dI[t] / isc[:, None], self.P[t], axes=(1, 0))
+                if self.isub_types:
+                    Jm[:, :n, :n] += np.tensordot(dDB[t] / isc[:, None], self.Pdb[t], axes=(1, 0))
+                    Jm[:, :n, :n] += np.tensordot(dSB[t] / isc[:, None], self.Psb[t], axes=(1, 0))
             if design:
-                ip, mp = self.currents(*v, Wd * np.exp(h), L)
+                ip, mp = self.currents(*v, Wd * np.exp(h), L, fr)
                 dIw, dMw = (ip - i_ds) / h, (mp - mag) / h
-                gw = (self.gm_ids(*(x[:, firsts] for x in v), Wd[:, firsts] * np.exp(h), L[:, firsts], firsts)
+                gw = (self.gm_ids(*(x[:, firsts] for x in v), Wd[:, firsts] * np.exp(h), L[:, firsts], firsts, ff)
                       - gk) / h
                 if dens.any():                       # d(ID/W)/d(log W) = (dID/d(log W) - ID) / W
                     gw = np.where(dens, (dMw[:, firsts] - mag[:, firsts]) / Wd[:, firsts], gw)
                 for g in range(ng):
                     sel = group_of == g
                     Jm[:, :n, n + nb + g] = (dIw[:, sel] / isc[:, None]) @ self.A[sel]
+                    if self.isub_types:             # proportional to W: d/d(log W) is itself
+                        Jm[:, :n, n + nb + g] += ((idb[:, sel] / isc[:, None]) @ self.Adb[sel]
+                                                  + (isb[:, sel] / isc[:, None]) @ self.Asb[sel])
                     row = n + nb + g
                     k = firsts[g]
                     for t in range(4):
@@ -635,7 +731,7 @@ class Network:
         vgs = np.zeros((N, M)); vds = np.zeros((N, M)); vsb = np.zeros((N, M))
         for k in range(M):
             vgs[:, k], vds[:, k], vsb[:, k], _ = self.terminal(V, k)
-        _, ids = self.currents(*self.terminals(V), Wd, Li)
+        _, ids = self.currents(*self.terminals(V), Wd, Li, Fg)
         f = np.abs(F(u, rows))
         conv = f.max(axis=1) < max(tol * 100, 1e-7)
         names = ([f"KCL {x}" for x in self.nodes]
@@ -646,4 +742,5 @@ class Network:
         worst = [names[j] for j in f.argmax(axis=1)]
         return OperatingPoint(V=V, J=J, W=Wd, Li=Li, src=s, vgs=vgs, vds=vds, vsb=vsb,
                               ids=ids, converged=conv, residual=res_norm, worst=worst,
-                              rval=None if rval is None else np.array(rval, dtype=float))
+                              rval=None if rval is None else np.array(rval, dtype=float),
+                              nf=Fg.nf, m=Fg.m)
