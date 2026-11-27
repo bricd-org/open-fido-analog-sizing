@@ -1,0 +1,81 @@
+* ota-tt08 on diso_ota_AC
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=3.3 VCM_V=0.7 VOUT_V=2.0 IB_A=10u CL_F=100f CL_SLEW_F=500f
+.temp 27
+
+** sch_path: /foss/designs/projects/ota-tt08/testbenches/diso_ota_AC.sch
+**.subckt diso_ota_AC
+Vsup VDD 0 'VDD_V'
+Vsupb VDDb 0 dc 'VDD_V' ac 1
+Vcm CM 0 'VCM_V'
+xa CM INNa IBa OUTa VDD 0 dut_ota_tt08
+Iba IBa 0 'IB_A'
+CLa OUTa 0 'CL_F'
+LFBa OUTa FBa 4G
+Vsha FBa INNa 'VOUT_V - VCM_V'
+CINa INNa ACa 4G
+Vaca ACa 0 dc 0 ac 1
+xb CM INNb IBb OUTb VDDb 0 dut_ota_tt08
+Ibb IBb 0 'IB_A'
+CLb OUTb 0 'CL_F'
+LFBb OUTb FBb 4G
+Vshb FBb INNb 'VOUT_V - VCM_V'
+CINb INNb ACb 4G
+Vacb ACb 0 0
+**** begin user architecture code
+
+.control
+  save all
+  ac dec 20 0.1 10g
+  * open-loop gain [dB] at 1 Hz, unity-gain frequency [MHz], phase margin [deg]
+  * relative to the low-frequency phase (the input drives INN: inverting)
+  let ad = v(OUTa)
+  let gph = 180/pi * cph(ad)
+  meas ac gain_db find vdb(OUTa) at=1
+  meas ac gbw_hz when vdb(OUTa)=0
+  meas ac ph_dc find gph at=1
+  meas ac ph_u find gph when vdb(OUTa)=0
+  let gbw_mhz = gbw_hz / 1e6
+  let pm_deg = 180 + (ph_u - ph_dc)
+  * positive-supply rejection at 10 Hz [dB]: differential gain over supply gain
+  let psr = db(v(OUTa)) - db(v(OUTb))
+  meas ac psrr_db find psr at=10
+  echo MEAS gain_db $&gain_db
+  echo MEAS gbw_mhz $&gbw_mhz
+  echo MEAS pm_deg $&pm_deg
+  echo MEAS psrr_db $&psrr_db
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_ota_tt08.sym # of pins=6
+** sym_path: /foss/designs/projects/ota-tt08/testbenches/dut_ota_tt08.sym
+** sch_path: /foss/designs/projects/ota-tt08/testbenches/dut_ota_tt08.sch
+.subckt dut_ota_tt08 INP INN IB OUT VDD VSS
+XDUT INP INN IB OUT VDD VSS ota_tt08_sized
+.ends
+
+.subckt ota_tt08_sized INP INN IB VOUT VDD VSS
+XMMIR1 IB IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=1
+XMMIR2 VT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=2 m=2
+XMMIR3 VOUT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=3 m=3
+XMDL VL INN VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=8 m=8
+XMDR VR INP VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=8 m=8
+XMMIRL VL VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=4 m=4
+XMMIRR VR VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=4 m=4
+XMO VOUT VR VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0 sd=0
++ mult=4 m=4
+XR1 VR CZ VSS sky130_fd_pr__res_xhigh_po_1p41 L=7 mult=1
+XC1 CZ VOUT sky130_fd_pr__cap_mim_m3_1 W=16 L=30 MF=1
+.ends
+.end
