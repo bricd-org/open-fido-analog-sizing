@@ -28,6 +28,13 @@ Every width here is a *finger* width: ngspice bins and scales a multi-finger
 transistor by W/nf, so nf fingers of width w are nf transistors of width w but
 for their shared strips.
 
+**Over temperature** (``temps``, for a project that sweeps it): the shift
+again at each of the temperature tables' temperatures, against the table at
+that temperature, on three of the VDS points -- the bins' temperature
+coefficients (kt1, ute, ua1) are their own, so a 20 um finger does not drift as
+the 5 um table does. The model adds the shift's change from the nominal
+temperature to the nominal shift.
+
 The model then interpolates both in 1/W *within* a bin, never across an edge,
 linearly in VGS, VDS and VSB, and exactly in L. The bin edges are read from the
 PDK, not assumed.
@@ -44,7 +51,7 @@ import numpy as np
 
 from ..container import Container
 from .fingers import geometry
-from .lut import PDK_PREFIX, table
+from .lut import PDK_PREFIX, table_at, temperature_weights
 
 VDS = (0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.7)   # V, |VDS| points: dense where tails sit, up to a diode at VDD
 VSB_DEFAULT = (0.0, 0.3)     # V, |VSB| points
@@ -114,17 +121,33 @@ def _device(name, d, g, model, L, W, nf=1):
 JUNCTION_NF = 3
 
 
+def _shift(tbl, li, v, vds, vsb, js):
+    """The VGS shift that makes ``tbl`` carry current density ``js``, by bisection."""
+    lo, hi = np.full(js.size, -0.3), np.full(js.size, 0.3)
+    for _ in range(50):                            # current falls as the shift grows
+        mid = 0.5 * (lo + hi)
+        below = tbl.current_density(li, v - mid, vds, vsb) < js
+        hi = np.where(below, mid, hi)
+        lo = np.where(below, lo, mid)
+    return 0.5 * (lo + hi)
+
+
 def characterize(model: str, lengths, container: Container, workdir: Path,
-                 corner: str = "tt", temp_c: float = 27.0, vds=None, vsb=None) -> dict:
+                 corner: str = "tt", temp_c: float = 27.0, vds=None, vsb=None, temps=None) -> dict:
     """Run the sweep for one device type; return its correction tables.
     ``vds``: the |VDS| points (default :data:`VDS`) -- denser for a circuit whose
     metrics hang on how current changes with VDS (a regulator's line regulation).
     ``vsb``: the |VSB| points (default :data:`VSB_DEFAULT`) -- wider for a transistor whose
-    body sits far from its source (a 5 V PMOS pair on VDD)."""
+    body sits far from its source (a 5 V PMOS pair on VDD).
+    ``temps``: temperatures (C) to measure the shift at too -- the temperature
+    tables' own, for a project that sweeps temperature."""
     VDS_ = tuple(vds) if vds else VDS
     VSB = tuple(vsb) if vsb else VSB_DEFAULT
     model = model if model.startswith(PDK_PREFIX) else PDK_PREFIX + model
-    t = table(model)
+    t = table_at(model, temp_c)
+    temps = [float(x) for x in temps] if temps else []
+    #: the VDS points the temperature decks take: the ends and the middle
+    jT = sorted({0, len(VDS_) // 2, len(VDS_) - 1})
     pfet = "pfet" in model
     sign = -1.0 if pfet else 1.0
     factor_q = FACTORS + (FACTORS_TRANSCAP if t.transcap else ())
@@ -148,6 +171,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
         old.unlink()
     index = []
     decks = []
+    tdecks = []          # (deck, temperature index, local)
     for a, L in enumerate(lengths):
         for j, vd in enumerate(VDS_):
             pair = []
@@ -179,6 +203,25 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
                 pair.append(deck)
             decks.append((pair[0], pair[1], local))
             index += local
+            if j in jT:
+                for ti, T in enumerate(temps):
+                    lines = [f"* {model}: width characterization at L = {L:g} um, |VDS| = {vd:g} V, T = {T:g} C",
+                             f".lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice {corner}",
+                             f".temp {T:g}", f"Vd d 0 {sign * vd:.6g}"]
+                    lines += [f"Vb{s} b{s} 0 {-sign * v:.6g}" for s, v in enumerate(VSB)]
+                    lines += [f"Vg{k} g{k} 0 {sign * vgs[a, k]:.6g}" for k in range(len(levels))]
+                    for n, (_, b, k, _, s) in enumerate(local):
+                        lines.append(f"Vm{n} d dm{n} 0")
+                        lines.append(_device(f"XC{n}", f"dm{n}", f"g{k}", model, L, widths[b]).replace(
+                            f" 0 0 {model}", f" 0 b{s} {model}"))
+                    lines += [".control", "op"]
+                    for n in range(len(local)):
+                        q = f"@m.xc{n}.m{model}[id]" if t.has_isub else f"i(vm{n})"
+                        lines += [f"let i{n} = {q}", f"echo MEAS i{n} $&i{n}"]
+                    lines += ["quit 0", ".endc", ".end"]
+                    deck = workdir / f"{stem}_L{a:02d}_D{j}_T{ti}.spice"
+                    deck.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+                    tdecks.append((deck, ti, local))
     jobs = max(1, int(container.run_script("nproc", check=False).stdout.strip() or 4))
     script = (f"ls {stem}_L*.spice | xargs -P {jobs} -I{{}} sh -c "
               + shlex.quote("ngspice -b {} > {}.out 2>&1"))
@@ -210,13 +253,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     vsb = np.array(VSB)[idx[:, 4]]
     js = np.abs(i_s) / W
     ok = np.isfinite(js) & (js > 0)
-    lo, hi = np.full(js.size, -0.3), np.full(js.size, 0.3)
-    for _ in range(50):                            # current falls as the shift grows
-        mid = 0.5 * (lo + hi)
-        below = t.current_density(li, v - mid, vds, vsb) < js
-        hi = np.where(below, mid, hi)
-        lo = np.where(below, lo, mid)
-    dv = np.where(ok, 0.5 * (lo + hi), np.nan)
+    dv = np.where(ok, _shift(t, li, v, vds, vsb, js), np.nan)
     r = t.ratios(li, v - np.nan_to_num(dv), vds, vsb)
     factors = {}
     with np.errstate(all="ignore"):
@@ -242,9 +279,40 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
         return grid.tolist()
 
     result = {"model": model, "lengths": lengths, "gm_id_levels": list(levels), "vgs": vgs.tolist(),
-              "vds": list(VDS_), "vsb": list(VSB), "bins": [g.tolist() for g in bins],
+              "vds": list(VDS_), "vsb": list(VSB), "bins": [g.tolist() for g in bins], "temp_c": temp_c,
               "dvth": place(dv, 0.0), "factors": {q: place(f, 1.0) for q, f in factors.items()},
               "junction": {q: place(f, 0.0) for q, f in junction.items()}}
+    if temps:
+        # the shift at each temperature, against the table there: (T, L, W, level, VDS of jT, VSB)
+        tshape = (len(temps), len(lengths), widths.size, len(levels), len(jT), len(VSB))
+        grid = np.zeros(tshape)
+        for ti, T in enumerate(temps):
+            rows, cur = [], []
+            for deck, tj, local in tdecks:
+                if tj != ti:
+                    continue
+                found = read(deck)
+                for n, key in enumerate(local):
+                    rows.append(key)
+                    cur.append(found.get(f"i{n}", np.nan))
+            ix = np.array(rows)
+            cur = np.abs(np.array(cur, float))
+            Wt = widths[ix[:, 1]]
+            jst = cur / Wt
+            okt = np.isfinite(jst) & (jst > 0)
+            if (~okt).mean() > 0.2:
+                raise RuntimeError(f"width characterization of {model} at {T:g} C failed; "
+                                   f"see {workdir}/{stem}_L*_T{ti}.spice.out")
+            dvt = _shift(table_at(model, T), np.array(lis)[ix[:, 0]], vgs[ix[:, 0], ix[:, 2]],
+                         np.array(VDS_)[ix[:, 3]], np.array(VSB)[ix[:, 4]], np.where(okt, jst, 1e-30))
+            # a value missing: the nominal shift's change is taken as none there
+            g = grid[ti]
+            g[ix[:, 0], ix[:, 1], ix[:, 2], [jT.index(j) for j in ix[:, 3]], ix[:, 4]] = np.where(okt, dvt, np.nan)
+        # where a node failed, the nominal temperature's shift (no change)
+        sel, w = temperature_weights(temps, temp_c)
+        nominal = sum(wk * np.nan_to_num(grid[k]) for k, wk in zip(sel, w))
+        grid = np.where(np.isfinite(grid), grid, nominal[None])
+        result["temperature"] = {"temps": temps, "vds": [VDS_[j] for j in jT], "dvth": grid.tolist()}
     # Self-check: at the table's own width the transistor *is* the table's, so the
     # shift must vanish there (VSB = 0; small residue is VGS interpolation).
     at_table = np.flatnonzero(np.isclose(widths, t.width))
@@ -272,6 +340,13 @@ class DeviceTables:
             arrays = {"dvth": np.asarray(d["dvth"]),
                       **{q: np.asarray(f) for q, f in d.get("factors", {}).items()},
                       **{q: np.asarray(f) for q, f in d.get("junction", {}).items()}}
+            tdata = d.get("temperature")
+            extra = {}
+            if tdata:                     # the shift at each temperature: dT<i>, on its own VDS points
+                for i, g in enumerate(np.asarray(tdata["dvth"])):
+                    arrays[f"dT{i}"] = g
+                extra = dict(temps=np.asarray(tdata["temps"], float), vds_t=np.asarray(tdata["vds"], float),
+                             temp_c=float(d.get("temp_c", 27.0)))
             # The levels rise in gm/ID, so VGS *falls* along them; interpolation needs
             # a rising grid, so flip that axis (axis 2 of (L, W, level, VDS, VSB)).
             if vgs[0, 0] > vgs[0, -1]:
@@ -279,7 +354,7 @@ class DeviceTables:
                 arrays = {k: v[:, :, ::-1] for k, v in arrays.items()}
             self._prep[model] = dict(
                 lengths=np.asarray(d["lengths"]), x=1.0 / widths[order], vgs=vgs,
-                vds=np.asarray(d["vds"]), vsb=np.asarray(d["vsb"]),
+                vds=np.asarray(d["vds"]), vsb=np.asarray(d["vsb"]), **extra,
                 **{k: np.ascontiguousarray(v[:, order]) for k, v in arrays.items()})
 
     def _interp(self, model, which, W, L, vgs, vds, vsb):
@@ -297,10 +372,22 @@ class DeviceTables:
         i = np.clip(np.searchsorted(x, xw) - 1, 0, x.size - 2)
         tw = np.clip((xw - x[i]) / (x[i + 1] - x[i]), 0.0, 1.0)[:, None, None, None]
         per = arr[a, i] * (1.0 - tw) + arr[a, i + 1] * tw            # (n, k, j, s): width done
-        return _trilinear(per, p["vgs"][a], vgs, p["vds"], vds, p["vsb"], vsb).reshape(shape)
+        vds_axis = p["vds_t"] if which.startswith("dT") else p["vds"]
+        return _trilinear(per, p["vgs"][a], vgs, vds_axis, vds, p["vsb"], vsb).reshape(shape)
 
-    def dvth(self, model, W, L, vgs, vds, vsb):
-        return self._interp(model, "dvth", W, L, vgs, vds, vsb)
+    def dvth(self, model, W, L, vgs, vds, vsb, temp=None):
+        """The VGS shift at finger width W; at ``temp`` (C), plus its change from
+        the nominal temperature, where the characterization measured it."""
+        base = self._interp(model, "dvth", W, L, vgs, vds, vsb)
+        p = self._prep.get(model)
+        if temp is None or p is None or "temps" not in p or abs(float(temp) - p["temp_c"]) < 1e-9:
+            return base
+        delta = 0.0
+        for T, sign in ((float(temp), 1.0), (p["temp_c"], -1.0)):
+            for k, wk in zip(*temperature_weights(p["temps"], T)):
+                if wk:
+                    delta = delta + sign * wk * self._interp(model, f"dT{k}", W, L, vgs, vds, vsb)
+        return base + delta
 
     def factor(self, model, q, W, L, vgs, vds, vsb):
         # Where the table's own value is ~0 (deep triode, the grid's corners) the

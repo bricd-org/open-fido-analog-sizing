@@ -35,7 +35,7 @@ import numpy as np
 from .bjt import bjt_table
 from .circuit import GROUND, Circuit
 from .fingers import Fingers
-from .lut import table
+from .lut import table_at
 
 VDS_FLOOR = 1e-9
 
@@ -93,7 +93,8 @@ class Network:
         self.nodes = circuit.nodes
         self.ix = {n: i for i, n in enumerate(self.nodes)}
         self.mos = circuit.mosfets
-        self.tables = [table(m.model) for m in self.mos]
+        #: at the deck's temperature: the tables' currents over temperature, where swept
+        self.tables = [table_at(m.model, circuit.temp_c) for m in self.mos]
         self.pol = np.array([m.polarity for m in self.mos], dtype=float)
         #: per transistor, the model card's flicker exponent; set by the model
         self.flicker_exponent = np.ones(len(self.mos))
@@ -152,6 +153,7 @@ class Network:
             types.setdefault(m.model, []).append(k)
         self.types = [(model, self.tables[ks[0]], np.array(ks)) for model, ks in types.items()]
         self.isub_types = [(model, t, ks) for model, t, ks in self.types if t.has_isub]
+
         # linear elements: KCL in amps, branch equations in volts
         self.G = np.zeros((n + 1, n + 1))         # resistors
         for p in self.resistors:
@@ -219,6 +221,19 @@ class Network:
         vds = np.abs(vds)
         return vgs, vds, vsb, np.where(flip, -1.0, 1.0)
 
+    def at_temperature(self, temp_c: float) -> "Network":
+        """The same network at another temperature: the bipolars' tables read
+        there, and the transistors' currents (and their width shift) too, where
+        their tables were swept over temperature."""
+        import copy
+
+        n2 = copy.copy(self)
+        n2.temp_c = float(temp_c)
+        n2.tables = [table_at(m.model, temp_c) for m in self.mos]
+        n2.types = [(model, n2.tables[ks[0]], ks) for model, _, ks in self.types]
+        n2.isub_types = [(model, t, ks) for model, t, ks in n2.types if t.has_isub]
+        return n2
+
     def drawn_fingers(self) -> Fingers:
         """Every transistor's fingers and instances as drawn, (M,)."""
         return Fingers(np.array([float(m.nf) for m in self.mos]), np.array([float(m.m) for m in self.mos]))
@@ -233,7 +248,7 @@ class Network:
         if self.devices is None:
             return 0.0
         return self.devices.dvth(self.mos[k].model, self._wf(W, fingers), self.tables[k].lengths[Li],
-                                 vgs, vds, vsb)
+                                 vgs, vds, vsb, self.temp_c)
 
     def factor(self, k, q, W, Li, vgs, vds, vsb, fingers=None, flip=None):
         """Transistor k's quantity q (GDS, CGS, ...) over the table's, at total
@@ -272,7 +287,7 @@ class Network:
         for model, t, ks in self.types:
             w, li, g, d, b = W[:, ks], Li[:, ks], vgs[:, ks], vds[:, ks], vsb[:, ks]
             if self.devices is not None:
-                g = g - self.devices.dvth(model, wf[:, ks], t.lengths[li], g, d, b)
+                g = g - self.devices.dvth(model, wf[:, ks], t.lengths[li], g, d, b, self.temp_c)
             mag[:, ks] = w * t.current_density(li, g, np.maximum(d, VDS_FLOOR), b)
         return self.pol * orient * mag, mag
 
@@ -289,7 +304,7 @@ class Network:
         for model, t, ks in self.isub_types:
             w, li, g, d, b = W[:, ks], Li[:, ks], vgs[:, ks], vds[:, ks], vsb[:, ks]
             if self.devices is not None:
-                g = g - self.devices.dvth(model, wf[:, ks], t.lengths[li], g, d, b)
+                g = g - self.devices.dvth(model, wf[:, ks], t.lengths[li], g, d, b, self.temp_c)
             i = self.pol[ks] * w * t.isub_density(li, g, np.maximum(d, VDS_FLOOR), b)
             fwd = orient[:, ks] > 0
             idb[:, ks] = np.where(fwd, i, 0.0)

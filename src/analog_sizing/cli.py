@@ -316,6 +316,16 @@ def cmd_tables(args: argparse.Namespace) -> int:
     # lookup_tables/ is read-only to the framework: the table lands in scratch/,
     # and copying it in is a deliberate step
     work = REPO_ROOT / "scratch" / "techsweep"
+    if args.temperatures is not None:          # the currents of an existing table, over temperature
+        temps = args.temperatures or techsweep.TEMPS
+        out = Path(args.out) if args.out else work / f"{args.device}_temp.npz"
+        path = techsweep.sweep_temperatures(args.device, out, temps, work=work, container=_container(),
+                                            jobs=args.jobs)
+        print(f"currents over temperature: {path}")
+        print(f"to use them, copy the file into {table_dir()}, beside {args.device}.mat")
+        return 0
+    if not args.lengths:
+        raise SystemExit("tables: --lengths is required (except with --temperatures)")
     out = Path(args.out) if args.out else work / f"{args.device}.mat"
     path = techsweep.sweep(args.device, args.lengths, techsweep.grid(*args.vgs), techsweep.grid(*args.vds),
                            techsweep.grid(*args.vsb), out, work=work, container=_container(),
@@ -464,7 +474,10 @@ def build_parser() -> argparse.ArgumentParser:
     tb = sub.add_parser(
         "tables", help="sweep a PDK transistor in SPICE into a gm/ID lookup table (level 0)")
     tb.add_argument("device", help="e.g. nfet_g5v0d10v5")
-    tb.add_argument("--lengths", type=float, nargs="+", required=True, metavar="um")
+    tb.add_argument("--lengths", type=float, nargs="+", metavar="um")
+    tb.add_argument("--temperatures", type=float, nargs="*", metavar="C",
+                    help="instead of a table: the currents of the existing one, on its grid, at these "
+                         "temperatures (none given: -55 -20 27 60 95 130 165), into <device>_temp.npz")
     tb.add_argument("--vgs", type=float, nargs=3, default=(0, 1.8, 0.025), metavar=("START", "STOP", "STEP"),
                     help="|VGS| grid [V] (default 0 1.8 0.025)")
     tb.add_argument("--vds", type=float, nargs=3, default=(0, 1.8, 0.025), metavar=("START", "STOP", "STEP"),

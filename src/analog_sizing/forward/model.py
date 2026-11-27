@@ -29,7 +29,7 @@ from .characterize import DeviceTables, characterize
 from .circuit import Circuit, load_deck
 from .dc import Binding, Network, OperatingPoint
 from .fingers import FingerPlanner, FingerRules, Fingers
-from .lut import flicker_exponents, table
+from .lut import flicker_exponents, table, temperature_data
 from .measure import NOISE_KEYS, measure
 
 def compact(data: dict) -> dict:
@@ -349,8 +349,18 @@ class ForwardModel:
             drawn = next(m.L for m in decks[model.bias_tb].mosfets if m.cell == cell)
             lengths.setdefault(name, set()).add(float(table(name).lengths[table(name).length_index(drawn)]))
         conditions = dict(design.topology.conditions)
+        # a project that sweeps temperature (or runs a bench away from 27 C) gets the
+        # shift over temperature too, where the tables were swept over it
+        hot = any(re.search(r"\bdc\s+temp\b", c.control or "", re.I) or abs(c.temp_c - 27.0) > 1e-9
+                  for c in decks.values())
+
+        def temps(name):
+            td = temperature_data(name) if hot else None
+            return None if td is None else [float(x) for x in td["TEMP"]]
+
         data = {name: characterize(name, sorted(ls), design.container, out_dir / "characterize",
-                                   str(conditions.get("corner", "tt")), float(conditions.get("temp", 27)), vds, vsb)
+                                   str(conditions.get("corner", "tt")), float(conditions.get("temp", 27)), vds, vsb,
+                                   temps(name))
                 for name, ls in lengths.items()}
         (out_dir / "devices.json").write_text(json.dumps(compact(data)), encoding="utf-8", newline="\n")
         model.use_devices(DeviceTables(data))

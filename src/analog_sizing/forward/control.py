@@ -146,9 +146,8 @@ def dc_temperature(net: Network, op: OperatingPoint, rows: slice, temps: np.ndar
                    step: float = 10.0) -> np.ndarray:
     """The DC solution of ``rows`` at each of ``temps`` (N, T, nodes + branches):
     solved every ``step`` C from the deck's own solution, outwards, each from the
-    last, then interpolated. Only the bipolar tables see the temperature."""
-    import copy
-
+    last, then interpolated. The bipolars' tables see the temperature, and the
+    transistors' currents where their tables were swept over it."""
     lo, hi = float(temps[0]), float(temps[-1])
     t0 = net.temp_c
     grid = np.unique(np.concatenate([np.arange(np.ceil(lo / step) * step, hi + 1e-9, step), [lo, hi, t0]]))
@@ -157,11 +156,10 @@ def dc_temperature(net: Network, op: OperatingPoint, rows: slice, temps: np.ndar
     fingers = op.fingers[rows]
     rval = None if op.rval is None else op.rval[rows]
     sol = {}
-    n2 = copy.copy(net)
     for side in (grid[grid >= t0], grid[grid < t0][::-1]):
         V = op.V[rows]
         for t in side:
-            n2.temp_c = float(t)
+            n2 = net.at_temperature(t)
             o = n2.solve(Li=Li, W=W, src=src, iscale=np.full(W.shape[0], 1e-5), V0=V, rval=rval,
                          fingers=fingers)
             sol[float(t)] = np.concatenate([o.V, o.J], axis=1)

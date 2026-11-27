@@ -31,6 +31,14 @@ gives it as a density of its own (``Table.has_isub``), ``exp`` of a trilinear
 interpolation of its logarithm: it is exponential in VDS as well as VGS.
 
 pfet tables are in magnitudes (VSG, VSD, VBS), as PyGMID writes them.
+
+**Temperature.** The tables are swept at 27 C. Where ``<device>_temp.npz``
+sits beside one (:func:`.techsweep.sweep_temperatures`), its currents -- ID and
+ISUB on the table's own grid at a set of temperatures -- give
+:func:`table_at` the transistor at any temperature: ``log(ID/W)`` and
+``log(ISUB/W)`` as a cubic through the four nearest temperatures (straight
+beyond the ends), interpolated in voltage as above. The small-signal ratios
+stay the table's: a temperature sweep needs the DC solution only.
 """
 
 from __future__ import annotations
@@ -60,6 +68,10 @@ _TINY = 1e-30
 J_FLOOR = 1e-10
 
 
+#: C, the temperature the tables are swept at (ngspice's default)
+TABLE_TEMP = 27.0
+
+
 def table_dir() -> Path:
     return get_config().repo_root / "lookup_tables" / "sky130_lookup"
 
@@ -70,8 +82,64 @@ def table(model: str) -> "Table":
     return Table(model.removeprefix(PDK_PREFIX))
 
 
+@lru_cache(maxsize=None)
+def temperature_data(model: str) -> dict | None:
+    """A table's currents over temperature (``<device>_temp.npz``), or None."""
+    device = model.removeprefix(PDK_PREFIX)
+    path = table_dir() / f"{device}_temp.npz"
+    if not path.is_file():
+        return None
+    with np.load(path) as d:
+        data = {k: d[k] for k in d.files}
+    base = table(device)
+    for axis, mine in (("L", base.lengths), ("VGS", base.vgs), ("VDS", base.vds), ("VSB", base.vsb)):
+        if data[axis].shape != mine.shape or not np.allclose(data[axis], mine):
+            raise ValueError(f"{path}: its {axis} grid is not the table's")
+    return data
+
+
+def temperature_weights(nodes, temp_c: float) -> tuple[list[int], list[float]]:
+    """Which nodes, and with what weights, give a value at ``temp_c``: a cubic
+    (Lagrange) through the four nearest, a straight line beyond the ends."""
+    nodes = np.asarray(nodes, float)
+    n = nodes.size
+    if n == 1:
+        return [0], [1.0]
+    if temp_c <= nodes[0] or temp_c >= nodes[-1]:
+        a, b = (0, 1) if temp_c <= nodes[0] else (n - 2, n - 1)
+        f = (temp_c - nodes[a]) / (nodes[b] - nodes[a])
+        return [a, b], [1.0 - f, f]
+    i = int(np.searchsorted(nodes, temp_c, side="right")) - 1
+    lo = max(0, min(i - 1, n - 4))
+    sel = list(range(lo, min(n, lo + 4)))
+    w = [float(np.prod([(temp_c - nodes[m]) / (nodes[k] - nodes[m]) for m in sel if m != k])) for k in sel]
+    return sel, w
+
+
+def table_at(model: str, temp_c: float):
+    """The table for ``model`` at ``temp_c``: the table itself at its own
+    temperature, or where it has no currents over temperature (then at 27 C,
+    whatever ``temp_c``)."""
+    return _table_at(model.removeprefix(PDK_PREFIX), round(float(temp_c), 6))
+
+
+@lru_cache(maxsize=32)
+def _table_at(device: str, temp_c: float):
+    base = table(device)
+    data = temperature_data(device)
+    if data is None or abs(temp_c - TABLE_TEMP) < 1e-9:
+        return base
+    sel, w = temperature_weights(data["TEMP"], temp_c)
+    logj = sum(wk * data["LOGJ"][k].astype(float) for k, wk in zip(sel, w))
+    logisub = (sum(wk * data["LOGISUB"][k].astype(float) for k, wk in zip(sel, w))
+               if base.has_isub else None)
+    return TableAtTemperature(base, logj, logisub, temp_c)
+
+
 class Table:
     """One device type's lookup table."""
+
+    temp_c = TABLE_TEMP
 
     def __init__(self, device: str):
         from pygmid import Lookup
@@ -245,6 +313,23 @@ class Table:
         out = np.array([np.interp(np.log(d), np.maximum.accumulate(row), self.vgs)
                         for d, row in zip(density, logj)])
         return out.reshape(shape)
+
+
+class TableAtTemperature:
+    """A table's transistor at another temperature: its currents (ID/W, ISUB/W)
+    from the temperature sweep; its axes and small-signal ratios the table's."""
+
+    def __init__(self, base: Table, logj, logisub, temp_c: float):
+        self.base = base
+        self._logj = logj
+        self._logisub = logisub
+        self.temp_c = temp_c
+
+    def __getattr__(self, name):
+        return getattr(self.base, name)
+
+    current_density = Table.current_density
+    isub_density = Table.isub_density
 
 
 def flicker_exponents(models, container=None) -> dict[str, float]:

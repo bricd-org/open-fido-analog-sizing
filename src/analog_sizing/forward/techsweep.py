@@ -34,6 +34,14 @@ Each length is a separate ngspice run, in parallel in the container. A run
 steps (VGS, VDS, VSB) and takes a one-point noise analysis at 1 Hz at each
 step, which gives the operating point and both noise densities of the drain
 current (thermal ``STH`` and flicker-at-1-Hz ``SFL``, A^2/Hz).
+
+**Over temperature** (:func:`sweep_temperatures`): the currents again -- ``ID``
+and ``ISUB`` on the table's own grid -- at each of a set of temperatures, into
+``<device>_temp.npz`` beside the table. What a temperature sweep's DC solution
+needs, and nothing more: a nested ``dc`` sweep per (length, temperature, VSB)
+takes seconds where the noise steps take minutes, and two arrays per
+temperature are a tenth of a table. The small-signal ratios stay the table's
+(27 C).
 """
 
 from __future__ import annotations
@@ -112,6 +120,118 @@ def deck(device: str, length: float, vgs, vds, vsb, out: str, *, lib: str, corne
         ".end",
         "",
     ])
+
+
+#: the temperatures the current tables are swept at, C: -55..165 in ~35 C steps,
+#: the table's own 27 among them
+TEMPS = (-55.0, -20.0, 27.0, 60.0, 95.0, 130.0, 165.0)
+TEMP_OP = ("id", "isub", "igidl")
+
+
+def temp_deck(device: str, length: float, temp_c: float, vgs, vds, vsb, out: str, *, lib: str,
+              corner: str = "tt", width: float = WIDTH) -> str:
+    """The deck for one (length, temperature) of the current tables: a nested DC
+    sweep of VGS (inner) and VDS at each VSB, the probes written per point."""
+    model = PDK_PREFIX + device
+    p = "pfet" in device
+    a = (lambda n: f"0 {n}") if p else (lambda n: f"{n} 0")
+    area, perim, sq = DIFF * width, 2 * (width + DIFF), DIFF / width
+    probe = f"m.xm1.m{model}"
+    g0, g1, gs = vgs[0], vgs[-1], vgs[1] - vgs[0]
+    d0, d1, ds = vds[0], vds[-1], vds[1] - vds[0]
+    return "\n".join([
+        f"* techsweep {device} L={length:g} T={temp_c:g}: currents",
+        f"vg {a('g')} 0",
+        f"vd {a('d')} 0",
+        f"vb {a('b')} 0",
+        f"XM1 d g 0 b {model} L={length:g} W={width:g} nf=1 ad={area:g} as={area:g} "
+        f"pd={perim:g} ps={perim:g} nrd={sq:g} nrs={sq:g} sa=0 sb=0 sd=0 mult=1 m=1",
+        f".lib {lib} {corner}",
+        f".temp {temp_c:g}",
+        *[f".save @{probe}[{q}]" for q in TEMP_OP],
+        ".control",
+        "option numdgt=8",
+        "set wr_singlescale",
+        "set wr_vecnames",
+        "compose vb_vec values " + " ".join(f"({-v:g})" for v in vsb),
+        "foreach vbv $&vb_vec",
+        "  alter vb $vbv",
+        f"  dc vg {g0:g} {g1 + gs / 4:g} {gs:g} vd {d0:g} {d1 + ds / 4:g} {ds:g}",
+        f"  wrdata {out} " + " ".join(f"@{probe}[{q}]" for q in TEMP_OP),
+        "  destroy all",
+        "  set appendwrite",
+        "  unset wr_vecnames",
+        "end",
+        "quit",
+        ".endc",
+        ".end",
+        "",
+    ])
+
+
+def sweep_temperatures(device: str, out: Path, temps=TEMPS, *, work: Path, lengths=None,
+                       container: Container | None = None, jobs: int | None = None,
+                       corner: str = "tt") -> Path:
+    """The currents of ``device``'s table, on its own grid (L, VGS, VDS, VSB), at
+    each of ``temps``, into ``out`` (``<device>_temp.npz``; copy it beside the
+    table by hand): ``TEMP`` (C), the axes, and ``LOGJ`` and ``LOGISUB`` -- log of
+    the density, A/um -- as (T, L, VGS, VDS, VSB). ``lengths``: a subset of the
+    table's (a check)."""
+    from ..config import get_config
+    from .lut import TABLE_TEMP, Table
+
+    base = Table(device)
+    lengths = base.lengths if lengths is None else np.asarray(lengths, float)
+    vgs, vds, vsb = base.vgs, base.vds, base.vsb
+    out = get_config().check_writable(out)      # lookup_tables/ is curated
+    c = container or Container()
+    lib = f"{c.pdk_path}/libs.tech/combined/sky130.lib.spice"
+    work.mkdir(parents=True, exist_ok=True)
+    for old in work.glob(f"{device}_T*"):
+        old.unlink()
+    names = {}
+    for a, T in enumerate(temps):
+        if abs(T - TABLE_TEMP) < 1e-9 and np.array_equal(lengths, base.lengths):
+            continue                    # the table's own temperature: its currents, as they are
+        for b, L in enumerate(lengths):
+            stem = f"{device}_T{a}_L{b:02d}"
+            (work / f"{stem}.spice").write_text(
+                temp_deck(device, L, T, vgs, vds, vsb, f"{stem}.txt", lib=lib, corner=corner), encoding="utf-8")
+            names[(a, b)] = stem
+    if jobs is None:
+        jobs = max(1, int(c.run_script("nproc", check=False).stdout.strip() or 4))
+    script = (f"ls {device}_T*.spice | xargs -P {jobs} -I{{}} sh -c "
+              f"{shlex.quote('ngspice -b {} > {}.out 2>&1')}")
+    c.run_script(script, workdir=work, check=False)
+    model = PDK_PREFIX + device
+    shape = (len(temps), len(lengths), len(vgs), len(vds), len(vsb))
+    logj = np.empty(shape, np.float32)
+    logisub = np.empty(shape, np.float32)
+    for a, T in enumerate(temps):
+        if abs(T - TABLE_TEMP) < 1e-9 and np.array_equal(lengths, base.lengths):
+            logj[a] = base._logj
+            logisub[a] = base._logisub if base.has_isub else np.log(1e-30)
+    for (a, b), stem in names.items():
+        path = work / f"{stem}.txt"
+        if not path.is_file():
+            raise RuntimeError(f"{work / stem}.spice wrote nothing; see its .out")
+        lines = path.read_text().splitlines()
+        cols = lines[0].split()
+        data = np.array([[float(x) for x in ln.split()] for ln in lines[1:] if ln.strip()])
+        if data.shape[0] != len(vsb) * len(vds) * len(vgs):
+            raise RuntimeError(f"{path}: {data.shape[0]} points, expected {len(vsb) * len(vds) * len(vgs)}")
+        col = {n: data[:, k] for k, n in enumerate(cols)}
+
+        def op(q):           # rows: VSB outer, VDS, VGS inner -> (VGS, VDS, VSB)
+            return col[f"@m.xm1.m{model}[{q}]"].reshape(len(vsb), len(vds), len(vgs)).transpose(2, 1, 0)
+
+        with np.errstate(all="ignore"):
+            logj[a, b] = np.log(np.maximum(np.abs(op("id")) / WIDTH, 1e-30))
+            logisub[a, b] = np.log(np.maximum((np.abs(op("isub")) + np.abs(op("igidl"))) / WIDTH, 1e-30))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out, TEMP=np.asarray(temps, float), L=lengths, VGS=vgs, VDS=vds, VSB=vsb,
+                        W=WIDTH, LOGJ=logj, LOGISUB=logisub)
+    return out
 
 
 def read_sweep(path: Path, device: str, shape: tuple[int, int, int]) -> dict[str, np.ndarray]:

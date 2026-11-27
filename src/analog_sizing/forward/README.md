@@ -93,7 +93,7 @@ W, L, bias values · gain, GBW, PM, ...`"]
 | --- | --- | --- |
 | deck | [circuit.py](circuit.py) | Flattens a testbench deck — PDK transistors, PDK xhigh_po resistors and MIM capacitors (as an ideal R or C of the model's nominal value, within 0.01 % of SPICE), V/I sources, R, C, L, the XSPICE `limit` servo — with every DUT element keeping its schematic name (`XM1` → `M1`). Also reads the deck's `.control` block: sweeps, output probe (a node, or `v(OP) - v(ON)`), `fspot`, MEAS keys |
 | 0 · device | [lut.py](lut.py) | The tables (`lookup_tables/sky130_lookup/*.mat`, W = 5 µm). Current density as `exp` of a bilinear interpolation of log(ID/W) in (VGS, VSB), linear in VDS; every ratio in the form that is smooth in (VGS, VSB) — gm/ID, gds/ID and thermal noise as they stand, a capacitance per width (C/W), flicker noise as SFL/ID ÷ ID/W (`DENSITY_POWER`) — then linear in VDS. Lengths are never interpolated — a design's L is one of the table's own. Also reads each model card's flicker exponent `ef` from the PDK |
-| 0 · the tables themselves | [techsweep.py](techsweep.py) | Sweeps a transistor type in SPICE into a table of the same format (`asz tables`): one ngspice run per length, a one-point noise analysis at each (VGS, VDS, VSB). Matches the original 1.8 V tables to their 4-digit rounding; it made the 5 V tables (`nfet_g5v0d10v5`, `pfet_g5v0d10v5`), which also hold the transcapacitances (CDG, CSG, CDS, CSD) and the drain-to-bulk current (ISUB) |
+| 0 · the tables themselves | [techsweep.py](techsweep.py) | Sweeps a transistor type in SPICE into a table of the same format (`asz tables`): one ngspice run per length, a one-point noise analysis at each (VGS, VDS, VSB). Matches the original 1.8 V tables to their 4-digit rounding; it made the 5 V tables (`nfet_g5v0d10v5`, `pfet_g5v0d10v5`), which also hold the transcapacitances (CDG, CSG, CDS, CSD) and the drain-to-bulk current (ISUB). `asz tables <device> --temperatures` sweeps an existing table's currents (ID, ISUB) on its own grid at −55 … 165 °C into `<device>_temp.npz`, which `lut.table_at` reads: the transistor at any temperature, as a cubic through the four nearest |
 | 0 · device, at its width | [characterize.py](characterize.py) | Tier 1 of the calibration, below: the measured VGS shift and gm, gmb, gds and capacitance factors of every transistor at its own finger width, L, VDS and VSB, and the share of Cdd and Css one diffusion strip carries |
 | the finger plan | [fingers.py](fingers.py) | How each transistor is drawn — nf fingers to an instance, m rows — from its total W and L: the most nearly square block, finger width in range, even counts, matched devices on one unit finger. Every transistor is looked up at its finger width, its Cdd and Css less what its shared strips save; every deck carries the same nf and m |
 | 1 · bias | [dc.py](dc.py) | Newton on KCL with table currents — MOS and bipolar — vectorised over design points. **Design mode**: unknowns are node voltages, one width per group and every solved bias source; equations add "the group's first transistor is at its gm/ID", "each solved current is met" and "each pinned node is at its voltage". **Analysis mode**: widths and sources given (the drawn circuit, or a SPICE point). The Jacobian is stamped as SPICE stamps it — each transistor differentiated at its own terminals, all of one device type in one table read — so an iteration costs five table reads whatever the circuit's size |
@@ -381,13 +381,15 @@ What each one would buy is visible in the report's per-pass tables and its
   `@m[gds]` holds the channel only, so without it CS1's supply rejection came
   out up to 5 dB optimistic (p90 1.36 dB; with it 0.62 dB, and line regulation
   4.9 % from 6.1 %). The 1.8 V tables have none.
-- **Temperature reaches the bipolars only.** A `dc temp` sweep re-solves the
-  network with the PNP tables at each temperature; the MOS tables are at 27 °C.
-  A bandgap whose TC is its PNPs' (CS4a) gets the trend, but its OTA's
-  systematic offset reaches VREF times R_out/R_ptat (~10×), so a millivolt of
-  offset error — or of offset drift the 27 °C tables cannot express — is 10 mV
-  of VREF and hundreds of µV/°C of tc20. MOS tables over temperature (and, for
-  CS4b's all-CMOS bandgap, they are the whole TC) are the next level.
+- **Temperature is DC only.** A `dc temp` sweep re-solves the network at each
+  temperature — the PNP tables there, and every transistor's current from its
+  table's currents over temperature (`<device>_temp.npz`, where swept), shifted
+  by its finger width's own drift: sky130's bins each have their own kt1, ute and
+  ua1, so the width characterization of a project that sweeps temperature
+  measures the shift at every temperature of the tables too. The small-signal
+  ratios stay at 27 °C, so an AC or noise bench run hot or cold is the
+  27 °C transistor at the hot current. A bandgap's OTA offset reaches VREF
+  times R_out/R_ptat (~10×) — CS4a's case for all of this.
 - **The finger plan is a rule, not a layout.** It knows a finger's pitch (L +
   0.29 µm) and nothing of guard rings, dummies, well spacing or routing; it makes
   each transistor's block compact and matched devices alike, and leaves
