@@ -1,0 +1,105 @@
+{
+  "design": "5t-ota-corners",
+  "source": "/Users/kithminrw/BRICD/llm-analog-sizing/scratch/worktrees/multicorner/projects/5t-ota-corners/topology/ota_5t.sch",
+  "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/scratch/worktrees/multicorner/projects/5t-ota-corners/results/sim/ota_5t_sized.sch",
+  "written": "2026-11-28T05:02:39",
+  "original_sizes": {
+    "M3": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M4": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M1": {
+      "W": "4",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M2": {
+      "W": "4",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M5": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    }
+  },
+  "applied_sizes": {
+    "M3": {
+      "W": "1.78874",
+      "L": "0.6",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M4": {
+      "W": "1.78874",
+      "L": "0.6",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M1": {
+      "W": "22.1636",
+      "L": "0.7",
+      "nf": "4",
+      "mult": "1"
+    },
+    "M2": {
+      "W": "22.1636",
+      "L": "0.7",
+      "nf": "4",
+      "mult": "1"
+    },
+    "M5": {
+      "W": "1.92307",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "V1": {
+      "value": "0.810473"
+    }
+  },
+  "final_sizes": {
+    "M3": {
+      "W": "1.78874",
+      "L": "0.6",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M4": {
+      "W": "1.78874",
+      "L": "0.6",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M1": {
+      "W": "22.1636",
+      "L": "0.7",
+      "nf": "4",
+      "mult": "1"
+    },
+    "M2": {
+      "W": "22.1636",
+      "L": "0.7",
+      "nf": "4",
+      "mult": "1"
+    },
+    "M5": {
+      "W": "1.92307",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    }
+  }
+}

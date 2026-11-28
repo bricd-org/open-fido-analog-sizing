@@ -161,6 +161,7 @@ Measurement gotchas worth knowing:
 | `interface.ports` | testbench port → this topology's port, or `NC`. Every port the symbol has must be mapped |
 | `analyses` | e.g. `[AC, OP, NOISE]` → `testbenches/<prefix>_<kind>_<analysis>.sch` |
 | `conditions` | `VDD_V`, `VCM_V`, `CL_F`, ... → `.param`; plus `temp` (°C) and `corner` |
+| `corners` | process corners the forward model and the inverse flow cover, e.g. `[tt, ss, ff]` (absent: `conditions.corner` alone). Design mode and the objective are at `conditions.corner`; every other corner evaluates the same sizes with its own tables (`lookup_tables/<pdk>/<corner>/`, from `asz tables <device> --corner <c>`), width characterization and tier 2, and a spec holds only if it holds at every corner. `asz run` and `asz campaign` stay at `conditions.corner` ([`docs/multicorner.md`](../docs/multicorner.md)) |
 
 ### The forward flow — `asz forward`
 

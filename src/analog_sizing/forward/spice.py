@@ -125,12 +125,28 @@ def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
     return "\n".join(out) + "\n"
 
 
+def swap_corner(text: str, old: str, new: str) -> str:
+    """A deck's ``.lib`` sections moved from one process corner to another --
+    sky130's ``... sky130.lib.spice tt`` (or the fixed library's), IHP's
+    ``... mos_tt`` -- every other line as it is."""
+    out = []
+    for line in text.splitlines(keepends=True):
+        tok = line.split()
+        if tok and tok[0].lower() == ".lib" and tok[-1] in (old, f"mos_{old}"):
+            tok[-1] = tok[-1][: len(tok[-1]) - len(old)] + new
+            line = " ".join(tok) + "\n"
+        out.append(line)
+    return "".join(out)
+
+
 class SpiceBatch:
-    """Runs a model evaluation's points through SPICE."""
+    """Runs a model evaluation's points through SPICE -- at the decks' own
+    process corner (``corner``), or another one per run."""
 
     def __init__(self, model_dir: Path, work_dir: Path, dut_subckt: str,
                  decks: dict[str, Circuit], bias_tb: str, container: Container | None = None,
-                 testbenches=None):
+                 testbenches=None, corner: str = "tt"):
+        self.corner = corner
         self.model_dir = model_dir
         self.work_dir = work_dir
         self.dut = dut_subckt
@@ -145,7 +161,8 @@ class SpiceBatch:
         #: control lines to run first in a testbench (e.g. a supply probe), per testbench
         self.inject: dict[str, list[str]] = {}
 
-    def run(self, ev: Evaluation, label: str, jobs: int | None = None) -> dict[str, np.ndarray]:
+    def run(self, ev: Evaluation, label: str, jobs: int | None = None,
+            corner: str | None = None) -> dict[str, np.ndarray]:
         """Every testbench at every point of ``ev``. Returns ``{key: (N,)}`` with
         NaN where SPICE reported nothing, the device probes as ``dev_<cell>_<p>``,
         and ``spice_status`` (0 ok, 1 no DC convergence, 2 a bias SPICE cannot have
@@ -162,6 +179,8 @@ class SpiceBatch:
             point.mkdir(exist_ok=True)
             sizes = ev.sizes_of(i)
             for tb, text in self.texts.items():
+                if corner not in (None, self.corner):
+                    text = swap_corner(text, self.corner, corner)
                 probes = self.probes if tb == self.bias_tb else ()
                 (point / f"{tb}.spice").write_text(
                     rewrite_deck(text, self.dut, sizes, probes, self.inject.get(tb, ())),

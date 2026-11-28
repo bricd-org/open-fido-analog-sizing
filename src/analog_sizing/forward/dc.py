@@ -88,13 +88,15 @@ class OperatingPoint:
 class Network:
     """A circuit's DC equations."""
 
-    def __init__(self, circuit: Circuit):
+    def __init__(self, circuit: Circuit, corner: str = "tt"):
         self.c = circuit
         self.nodes = circuit.nodes
         self.ix = {n: i for i, n in enumerate(self.nodes)}
         self.mos = circuit.mosfets
+        #: the process corner the transistors' tables are at (:meth:`at_corner`)
+        self.corner = corner
         #: at the deck's temperature: the tables' currents over temperature, where swept
-        self.tables = [table_at(m.model, circuit.temp_c) for m in self.mos]
+        self.tables = [table_at(m.model, circuit.temp_c, corner) for m in self.mos]
         self.pol = np.array([m.polarity for m in self.mos], dtype=float)
         #: per transistor, the model card's flicker exponent; set by the model
         self.flicker_exponent = np.ones(len(self.mos))
@@ -242,10 +244,26 @@ class Network:
 
         n2 = copy.copy(self)
         n2.temp_c = float(temp_c)
-        n2.tables = [table_at(m.model, temp_c) for m in self.mos]
+        n2.tables = [table_at(m.model, temp_c, self.corner) for m in self.mos]
         n2.types = [(model, n2.tables[ks[0]], ks) for model, _, ks in self.types]
         n2.isub_types = [(model, t, ks) for model, t, ks in n2.types if t.has_isub]
         n2._resistor_temperature(temp_c)
+        return n2
+
+    def at_corner(self, corner: str) -> "Network":
+        """The same network at another process corner: every transistor read from
+        that corner's table (at this network's temperature). The width
+        characterization is the model's to install (it is per corner too);
+        resistors, capacitors and bipolars stay as they are -- sky130's MOS
+        corners (tt/ss/ff/sf/fs) keep the nominal passives."""
+        import copy
+
+        n2 = copy.copy(self)
+        n2.corner = corner
+        n2.tables = [table_at(m.model, self.temp_c, corner) for m in self.mos]
+        n2.types = [(model, n2.tables[ks[0]], ks) for model, _, ks in self.types]
+        n2.isub_types = [(model, t, ks) for model, t, ks in n2.types if t.has_isub]
+        n2.devices = None
         return n2
 
     def _resistor_temperature(self, temp_c: float) -> None:

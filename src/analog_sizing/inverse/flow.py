@@ -37,12 +37,19 @@ from ..workflow import PROJECT_FILE, Design
 from ..forward.flow import load_surrogate, metric_kind
 from ..forward.model import DERIVED, EXACT
 from ..forward.circuit import rppd_length
+from ..forward.calibrate import at_corner_key
 from ..forward.spice import SpiceBatch, split_width, supply_probe
 from ..forward.circuit import xhigh_po_length
-from .search import Objective, Problem, Spec, distinct_best, optimise, screen
+from .search import Objective, Problem, Spec, distinct_best, optimise, screen, worst_met, worst_violation
 
 DEFAULT_MARGIN = {"abs": 0.0, "rel": 0.02}     # for a metric the forward flow has no tolerance for
 
+
+
+def _at(metrics: dict, metric: str, corner: str, i: int) -> float:
+    """One point's value of ``metric`` at a non-reference corner (NaN if absent)."""
+    v = metrics.get(at_corner_key(metric, corner))
+    return float(np.asarray(v)[i]) if v is not None else float("nan")
 
 
 def drawing_sizes(d, sizes: dict) -> dict:
@@ -149,6 +156,8 @@ class InverseFlow:
         doc = self._save(problem, ev, i, sp, final, res["rounds"], res["checked"], time.time() - t0)
         from .report import write_report
         write_report(self, problem, doc)
+        if self._others():
+            self._corner_report(doc)
         self.log(f"\ndesign  : {self.out / 'design.json'}")
         self.log(f"schematic: {final['schematic']}")
         self.log(f"report  : {self.out / 'report.md'}")
@@ -175,7 +184,9 @@ class InverseFlow:
         candidate checked."""
         model = self.surrogate.model
         batch = SpiceBatch(self.design.results_dir / "forward" / "model", self.out / "spice",
-                           f"{self.design.cell}_sized", model.decks, model.bias_tb, self.design.container)
+                           f"{self.design.cell}_sized", model.decks, model.bias_tb, self.design.container,
+                           corner=model.corners[0])
+        others = list(getattr(self.surrogate, "corners", [model.corners[0]]))[1:]
         if model.derived:
             _, name, node = model.supply
             batch.inject = {model.bias_tb: supply_probe(name, node, model.derived)}
@@ -186,12 +197,20 @@ class InverseFlow:
             X = problem.history.arrays()[0][idx]
             ev = self.surrogate.predict(problem.decode(X))
             sp = batch.run(ev, f"round-{r}", jobs)
+            # every other corner: the same sizes, SPICE at that corner, merged in as
+            # <metric>@<corner>; a point SPICE failed at any corner counts as failed
+            for c in others:
+                spc = batch.run(self.surrogate.at(ev, c), f"round-{r}@{c}", jobs, corner=c)
+                for key, v in spc.items():
+                    if key == "spice_status":
+                        sp["spice_status"] = np.maximum(sp.get("spice_status", np.zeros(len(ev), int)), v)
+                    else:
+                        sp[at_corner_key(key, c)] = v
             ok_spice = sp.get("spice_status", np.zeros(len(ev), int)) == 0
             passes = np.ones(len(ev), bool) & ok_spice
             per_spec = {}
             for s in self.specs:
-                y = sp.get(s.metric, np.full(len(ev), np.nan))
-                per_spec[s.metric] = s.met(y)
+                per_spec[s.metric] = worst_met(s, sp, len(ev))       # at every corner
                 passes &= per_spec[s.metric]
             obj_pred = self.objective(ev, model)
             obj_spice = (np.asarray(sp.get(self.objective.what, obj_pred), float)
@@ -232,8 +251,7 @@ class InverseFlow:
             # counting as none), so one far-off candidate does not move the margin
             # for the rest; a SPICE-only spec has no margin to widen
             for s in self.specs:
-                y = sp.get(s.metric, np.full(len(ev), np.nan))
-                miss = s.violation(y, with_margin=False)
+                miss = worst_violation(s, sp, len(ev), with_margin=False)     # the worst corner's
                 if s.spice_only:
                     if np.any(miss > 0):
                         self.log(f"  {s.metric}: missed in SPICE, and not modelled -- nothing to re-anchor")
@@ -247,7 +265,7 @@ class InverseFlow:
                     self.log(f"  re-anchor: {s.metric} margin += {step:.4g} "
                              f"({'units' if s.kind == 'abs' else 'fraction'}) -> {s.margin:.4g}")
             X_all, obj, _, valid, _, seen = problem.history.arrays()
-            viol = np.sum([s.violation(seen[s.metric]) for s in self.searched], axis=0)   # new margins
+            viol = np.sum([worst_violation(s, seen, len(obj)) for s in self.searched], axis=0)   # new margins
             optimise(problem, X_all, problem.fvalue(obj, viol, valid), max(10, generations // 2),
                      seed + r + 1, self.log, size=self.population)
         else:                                  # no round passed: the closest SPICE came
@@ -255,11 +273,36 @@ class InverseFlow:
         return {"chosen": chosen, "rounds": log_rounds, "checked": checked}
 
     # ------------------------------------------------------------------
+    def _others(self) -> list[str]:
+        """The process corners besides the reference (none for a one-corner model)."""
+        return list(getattr(self.surrogate, "corners", [None]))[1:]
+
+    def _corner_report(self, doc: dict) -> None:
+        """report.md's section on the corners: every spec of the chosen design in
+        SPICE at each corner -- the reference's through the project's testbenches
+        (confirmed), the others' from the same decks the SPICE check ran."""
+        cs = [self.surrogate.model.corners[0], *self._others()]
+        lines = ["", "## Process corners", "",
+                 f"Sized at **{cs[0]}** (design mode) for every spec at its **worst** corner: each "
+                 "spec's margin applies at every corner, and a candidate passes only if SPICE meets "
+                 f"every spec at {', '.join(cs)}.", "",
+                 "| spec | bound | " + " | ".join(f"{c} SPICE" for c in cs) + " | every corner |",
+                 "| --- | --- | " + " | ".join("---:" for _ in cs) + " | --- |"]
+        for s in doc["specs"]:
+            bound = " … ".join(x for x in (f"≥ {s['min']:g}" if s["min"] is not None else "",
+                                           f"≤ {s['max']:g}" if s["max"] is not None else "") if x)
+            vals = [s.get("spice")] + [s.get("corners", {}).get(c, {}).get("spice") for c in cs[1:]]
+            cells = ["–" if v is None or v != v else f"{v:.4g}" for v in vals]
+            lines.append(f"| {s['metric']} | {bound} | " + " | ".join(cells)
+                         + f" | {'yes' if s.get('met') else '**no**'} |")
+        report = self.out / "report.md"
+        write_text(report, report.read_text(encoding="utf-8") + "\n".join(lines) + "\n")
+
     def _closest(self, ev, sp) -> int:
         """The candidate SPICE put nearest to meeting every spec: the least total
         shortfall, in units of each spec's tolerance (or 1 %)."""
-        miss = np.sum([np.nan_to_num(s.violation(sp.get(s.metric, np.full(len(ev), np.nan)),
-                                                 with_margin=False), nan=1e9, posinf=1e9)
+        miss = np.sum([np.nan_to_num(worst_violation(s, sp, len(ev), with_margin=False),
+                                     nan=1e9, posinf=1e9)
                        for s in self.specs], axis=0)
         return int(np.argmin(miss))
 
@@ -274,6 +317,9 @@ class InverseFlow:
         for s in self.specs:
             row[f"surrogate.{s.metric}"] = float(ev.metrics[s.metric][i]) if s.metric in ev.metrics else float("nan")
             row[f"spice.{s.metric}"] = float(sp.get(s.metric, np.full(len(ev), np.nan))[i])
+            for c in self._others():
+                row[f"surrogate.{s.metric}@{c}"] = _at(ev.metrics, s.metric, c, i)
+                row[f"spice.{s.metric}@{c}"] = _at(sp, s.metric, c, i)
             row[f"meets.{s.metric}"] = bool(per_spec[s.metric][i])
         for cell, p in ev.sizes.items():
             for param, v in p.items():
@@ -330,7 +376,11 @@ class InverseFlow:
                        "surrogate": float(ev.metrics[s.metric][i]) if s.metric in ev.metrics else None,
                        "spice": float(sp.get(s.metric, [np.nan] * len(ev))[i]),
                        "confirmed": final["measurements"].get(s.metric),
-                       "met": bool(s.met(np.array([sp.get(s.metric, [np.nan] * len(ev))[i]]))[0])}
+                       "met": bool(worst_met(s, {k: np.asarray(v)[[i]] for k, v in sp.items()
+                                                  if k != "spice_status"}, 1)[0]),
+                       **({"corners": {c: {"surrogate": _at(ev.metrics, s.metric, c, i),
+                                           "spice": _at(sp, s.metric, c, i)}
+                                       for c in self._others()}} if self._others() else {})}
                       for s in self.specs],
             "design_point": {n: float(v[i]) for n, v in ev.points.items()},
             "sizes": ev.sizes_of(i),
@@ -340,7 +390,8 @@ class InverseFlow:
                        "seconds": round(seconds, 1)},
             "rounds": rounds,
             "confirmed": final,
-            "all_specs_met": bool(all(s.met(np.array([sp.get(s.metric, [np.nan] * len(ev))[i]]))[0]
+            "all_specs_met": bool(all(worst_met(s, {k: np.asarray(v)[[i]] for k, v in sp.items()
+                                                     if k != "spice_status"}, 1)[0]
                                       for s in self.specs)),
         }
         write_text(self.out / "design.json", json.dumps(doc, indent=2, default=float))

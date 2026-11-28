@@ -159,7 +159,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     pdk, stem = resolve(model)
     model = pdk.model(stem)
     composition = pdk.composition
-    t = table_at(model, temp_c)
+    t = table_at(model, temp_c, corner)
     temps = [float(x) for x in temps] if temps else []
     #: the VDS points the temperature decks take: the ends and the middle
     jT = sorted({0, len(VDS_) // 2, len(VDS_) - 1})
@@ -321,7 +321,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
             if (~okt).mean() > 0.2:
                 raise RuntimeError(f"width characterization of {model} at {T:g} C failed; "
                                    f"see {workdir}/{stem}_L*_T{ti}.spice.out")
-            dvt = _shift(table_at(model, T), np.array(lis)[ix[:, 0]], vgs[ix[:, 0], ix[:, 2]],
+            dvt = _shift(table_at(model, T, corner), np.array(lis)[ix[:, 0]], vgs[ix[:, 0], ix[:, 2]],
                          np.array(VDS_)[ix[:, 3]], np.array(VSB)[ix[:, 4]], np.where(okt, jst, 1e-30))
             # a value missing: the nominal shift's change is taken as none there
             g = grid[ti]

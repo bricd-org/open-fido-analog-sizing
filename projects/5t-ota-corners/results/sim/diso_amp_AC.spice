@@ -1,0 +1,64 @@
+* 5t-ota-corners on diso_amp_AC
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=1.8 VCM_V=0.9 CL_F=1p
+.temp 27
+
+** sch_path: /foss/designs/scratch/worktrees/multicorner/projects/5t-ota-corners/testbenches/diso_amp_AC.sch
+**.subckt diso_amp_AC
+x1 INP INN net1 VDD 0 OUT dut_amp
+Vsup VDD 0 'VDD_V'
+Vinp INP 0 dc 'VCM_V' ac 0.5
+Vinn INN 0 dc 'VCM_V' ac -0.5
+Cload OUT 0 'CL_F'
+* noconn #net1
+**** begin user architecture code
+
+.control
+  save all
+  ac dec 40 1 1G
+
+  * open-loop gain [dB], gain-bandwidth product [MHz], phase margin [deg].
+  * Phase is measured RELATIVE to its low-frequency value, so an inverting
+  * stage -- whose phase starts at 180 deg -- reports the same margin as a
+  * non-inverting one. cph is the unwrapped phase, so a sweep that crosses
+  * +/-180 deg does not jump.
+  let gph_deg = 180/pi * cph(v(OUT))
+  meas ac gain_db find vdb(OUT) at=1
+  meas ac gbw_hz  when vdb(OUT)=0
+  meas ac ph_dc   find gph_deg at=1
+  meas ac ph_ugb  find gph_deg when vdb(OUT)=0
+  let gbw_mhz = gbw_hz / 1e6
+  let pm_deg  = 180 + (ph_ugb - ph_dc)
+
+  echo MEAS gain_db $&gain_db
+  echo MEAS gbw_mhz $&gbw_mhz
+  echo MEAS pm_deg $&pm_deg
+
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_amp.sym # of pins=6
+** sym_path: /foss/designs/scratch/worktrees/multicorner/projects/5t-ota-corners/testbenches/dut_amp.sym
+** sch_path: /foss/designs/scratch/worktrees/multicorner/projects/5t-ota-corners/testbenches/dut_amp.sch
+.subckt dut_amp INP INN OUTN VDD VSS OUTP
+XDUT VDD OUTP INP INN VSS ota_5t_sized
+.ends
+
+.subckt ota_5t_sized VDD OUTP INP INN VSS
+XM3 net3 net3 VDD VDD sky130_fd_pr__pfet_01v8 L=0.6 W=1.78874 nf=1 ad=0.5187346 as=0.5187346 pd=4.15748 ps=4.15748
++ nrd=0.162125294900321 nrs=0.162125294900321 sa=0 sb=0 sd=0 mult=1
+XM4 OUTP net3 VDD VDD sky130_fd_pr__pfet_01v8 L=0.6 W=1.78874 nf=1 ad=0.5187346 as=0.5187346 pd=4.15748 ps=4.15748
++ nrd=0.162125294900321 nrs=0.162125294900321 sa=0 sb=0 sd=0 mult=1
+XM1 net3 INP net1 VSS sky130_fd_pr__nfet_01v8 L=0.7 W=22.1636 nf=4 ad=3.213722 as=4.820583 pd=23.3236 ps=34.9854
++ nrd=0.0130845169557292 nrs=0.0130845169557292 sa=0 sb=0 sd=0 mult=1
+XM2 OUTP INN net1 VSS sky130_fd_pr__nfet_01v8 L=0.7 W=22.1636 nf=4 ad=3.213722 as=4.820583 pd=23.3236 ps=34.9854
++ nrd=0.0130845169557292 nrs=0.0130845169557292 sa=0 sb=0 sd=0 mult=1
+XM5 net1 net2 VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=1.92307 nf=1 ad=0.5576903 as=0.5576903 pd=4.42614 ps=4.42614
++ nrd=0.150800542881954 nrs=0.150800542881954 sa=0 sb=0 sd=0 mult=1
+V1 net2 VSS 0.810473
+.ends
+.end

@@ -316,6 +316,13 @@ def cmd_tables(args: argparse.Namespace) -> int:
     # lookup_tables/ is read-only to the framework: the table lands in scratch/,
     # and copying it in is a deliberate step
     work = REPO_ROOT / "scratch" / "techsweep"
+    if args.corner and args.temperatures is None:   # an existing table, at another process corner
+        out = Path(args.out) if args.out else work / args.corner / f"{args.device}.mat"
+        path = techsweep.sweep_like(args.device, out, corner=args.corner, work=work / args.corner,
+                                    lengths=args.lengths or None, container=_container(), jobs=args.jobs)
+        print(f"table at {args.corner}: {path}")
+        print(f"to use it, copy it into {table_dir(corner=args.corner)}")
+        return 0
     if args.temperatures is not None:          # the currents of an existing table, over temperature
         temps = args.temperatures or techsweep.TEMPS
         out = Path(args.out) if args.out else work / f"{args.device}_temp.npz"
@@ -486,6 +493,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="|VSB| grid [V] (default 0 0.4 0.2)")
     tb.add_argument("--out", help="the .mat to write (default: scratch/techsweep/<device>.mat; copy it "
                                   "into lookup_tables/sky130_lookup/ to use it)")
+    tb.add_argument("--corner", help="instead of a new table: the existing one, at this process corner "
+                                     "(ss, ff, sf, fs), on its own grid and quantities, into "
+                                     "scratch/techsweep/<corner>/<device>.mat; with --lengths, only those "
+                                     "(a check: --corner tt must reproduce the table)")
     tb.add_argument("--jobs", type=int, help="parallel ngspice runs (default: the container's CPUs)")
     tb.set_defaults(func=cmd_tables)
 
