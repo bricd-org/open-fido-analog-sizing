@@ -1,0 +1,112 @@
+case,temp_c,isink_ua,isource_ua
+"drawn, ngspice as is (no resistor TC)",-40,9.96316,9.96791
+"drawn, ngspice as is (no resistor TC)",-35,9.89514,9.90038
+"drawn, ngspice as is (no resistor TC)",-30,9.82751,9.83324
+"drawn, ngspice as is (no resistor TC)",-25,9.76023,9.76645
+"drawn, ngspice as is (no resistor TC)",-20,9.69327,9.69996
+"drawn, ngspice as is (no resistor TC)",-15,9.62657,9.63375
+"drawn, ngspice as is (no resistor TC)",-10,9.56013,9.56777
+"drawn, ngspice as is (no resistor TC)",-5,9.49389,9.50201
+"drawn, ngspice as is (no resistor TC)",0,9.42785,9.43643
+"drawn, ngspice as is (no resistor TC)",5,9.36196,9.371
+"drawn, ngspice as is (no resistor TC)",10,9.29621,9.30571
+"drawn, ngspice as is (no resistor TC)",15,9.23058,9.24052
+"drawn, ngspice as is (no resistor TC)",20,9.16504,9.17543
+"drawn, ngspice as is (no resistor TC)",25,9.09957,9.1104
+"drawn, ngspice as is (no resistor TC)",30,9.03416,9.04543
+"drawn, ngspice as is (no resistor TC)",35,8.96878,8.98049
+"drawn, ngspice as is (no resistor TC)",40,8.90343,8.91557
+"drawn, ngspice as is (no resistor TC)",45,8.83808,8.85065
+"drawn, ngspice as is (no resistor TC)",50,8.77273,8.78571
+"drawn, ngspice as is (no resistor TC)",55,8.70735,8.72075
+"drawn, ngspice as is (no resistor TC)",60,8.64194,8.65575
+"drawn, ngspice as is (no resistor TC)",65,8.57648,8.5907
+"drawn, ngspice as is (no resistor TC)",70,8.51096,8.52559
+"drawn, ngspice as is (no resistor TC)",75,8.44537,8.4604
+"drawn, ngspice as is (no resistor TC)",80,8.37969,8.39512
+"drawn, ngspice as is (no resistor TC)",85,8.31393,8.32975
+"drawn, ngspice as is (no resistor TC)",90,8.24806,8.26427
+"drawn, ngspice as is (no resistor TC)",95,8.18209,8.19869
+"drawn, ngspice as is (no resistor TC)",100,8.11601,8.13299
+"drawn, ngspice as is (no resistor TC)",105,8.04981,8.06717
+"drawn, ngspice as is (no resistor TC)",110,7.98351,8.00124
+"drawn, ngspice as is (no resistor TC)",115,7.9171,7.9352
+"drawn, ngspice as is (no resistor TC)",120,7.85061,7.86908
+"drawn, ngspice as is (no resistor TC)",125,7.78406,7.80289
+"drawn, ngspice as is (no resistor TC)",130,7.7175,7.73669
+"drawn, ngspice as is (no resistor TC)",135,7.65101,7.67055
+"drawn, ngspice as is (no resistor TC)",140,7.58467,7.60456
+"drawn, open_pdks card (tc1 = -2.47e-3)",-40,8.41651,8.42527
+"drawn, open_pdks card (tc1 = -2.47e-3)",-35,8.46515,8.47407
+"drawn, open_pdks card (tc1 = -2.47e-3)",-30,8.51449,8.52359
+"drawn, open_pdks card (tc1 = -2.47e-3)",-25,8.56453,8.57379
+"drawn, open_pdks card (tc1 = -2.47e-3)",-20,8.61525,8.62467
+"drawn, open_pdks card (tc1 = -2.47e-3)",-15,8.66663,8.67621
+"drawn, open_pdks card (tc1 = -2.47e-3)",-10,8.71865,8.72839
+"drawn, open_pdks card (tc1 = -2.47e-3)",-5,8.7713,8.7812
+"drawn, open_pdks card (tc1 = -2.47e-3)",0,8.82456,8.83462
+"drawn, open_pdks card (tc1 = -2.47e-3)",5,8.87842,8.88864
+"drawn, open_pdks card (tc1 = -2.47e-3)",10,8.93287,8.94324
+"drawn, open_pdks card (tc1 = -2.47e-3)",15,8.98788,8.99841
+"drawn, open_pdks card (tc1 = -2.47e-3)",20,9.04346,9.05414
+"drawn, open_pdks card (tc1 = -2.47e-3)",25,9.09957,9.1104
+"drawn, open_pdks card (tc1 = -2.47e-3)",30,9.15621,9.16719
+"drawn, open_pdks card (tc1 = -2.47e-3)",35,9.21336,9.2245
+"drawn, open_pdks card (tc1 = -2.47e-3)",40,9.27101,9.2823
+"drawn, open_pdks card (tc1 = -2.47e-3)",45,9.32913,9.34057
+"drawn, open_pdks card (tc1 = -2.47e-3)",50,9.38773,9.39932
+"drawn, open_pdks card (tc1 = -2.47e-3)",55,9.44677,9.45851
+"drawn, open_pdks card (tc1 = -2.47e-3)",60,9.50624,9.51812
+"drawn, open_pdks card (tc1 = -2.47e-3)",65,9.56612,9.57815
+"drawn, open_pdks card (tc1 = -2.47e-3)",70,9.62639,9.63858
+"drawn, open_pdks card (tc1 = -2.47e-3)",75,9.68704,9.69937
+"drawn, open_pdks card (tc1 = -2.47e-3)",80,9.74804,9.76052
+"drawn, open_pdks card (tc1 = -2.47e-3)",85,9.80937,9.82199
+"drawn, open_pdks card (tc1 = -2.47e-3)",90,9.871,9.88377
+"drawn, open_pdks card (tc1 = -2.47e-3)",95,9.93293,9.94584
+"drawn, open_pdks card (tc1 = -2.47e-3)",100,9.99511,10.0082
+"drawn, open_pdks card (tc1 = -2.47e-3)",105,10.0575,10.0708
+"drawn, open_pdks card (tc1 = -2.47e-3)",110,10.1202,10.1336
+"drawn, open_pdks card (tc1 = -2.47e-3)",115,10.1831,10.1966
+"drawn, open_pdks card (tc1 = -2.47e-3)",120,10.2462,10.2598
+"drawn, open_pdks card (tc1 = -2.47e-3)",125,10.3095,10.3233
+"drawn, open_pdks card (tc1 = -2.47e-3)",130,10.373,10.3869
+"drawn, open_pdks card (tc1 = -2.47e-3)",135,10.4367,10.4508
+"drawn, open_pdks card (tc1 = -2.47e-3)",140,10.5008,10.5151
+"drawn, SkyWater card (tc1 = -1.47e-3)",-40,8.94285,8.9503
+"drawn, SkyWater card (tc1 = -1.47e-3)",-35,8.95842,8.96612
+"drawn, SkyWater card (tc1 = -1.47e-3)",-30,8.97358,8.98154
+"drawn, SkyWater card (tc1 = -1.47e-3)",-25,8.98828,8.99649
+"drawn, SkyWater card (tc1 = -1.47e-3)",-20,9.00247,9.01094
+"drawn, SkyWater card (tc1 = -1.47e-3)",-15,9.0161,9.02483
+"drawn, SkyWater card (tc1 = -1.47e-3)",-10,9.02913,9.03811
+"drawn, SkyWater card (tc1 = -1.47e-3)",-5,9.0415,9.05075
+"drawn, SkyWater card (tc1 = -1.47e-3)",0,9.05318,9.06269
+"drawn, SkyWater card (tc1 = -1.47e-3)",5,9.06412,9.07389
+"drawn, SkyWater card (tc1 = -1.47e-3)",10,9.07427,9.0843
+"drawn, SkyWater card (tc1 = -1.47e-3)",15,9.08359,9.09389
+"drawn, SkyWater card (tc1 = -1.47e-3)",20,9.09204,9.1026
+"drawn, SkyWater card (tc1 = -1.47e-3)",25,9.09957,9.1104
+"drawn, SkyWater card (tc1 = -1.47e-3)",30,9.10614,9.11725
+"drawn, SkyWater card (tc1 = -1.47e-3)",35,9.11172,9.12309
+"drawn, SkyWater card (tc1 = -1.47e-3)",40,9.11625,9.1279
+"drawn, SkyWater card (tc1 = -1.47e-3)",45,9.1197,9.13162
+"drawn, SkyWater card (tc1 = -1.47e-3)",50,9.12202,9.13422
+"drawn, SkyWater card (tc1 = -1.47e-3)",55,9.12317,9.13566
+"drawn, SkyWater card (tc1 = -1.47e-3)",60,9.12312,9.13589
+"drawn, SkyWater card (tc1 = -1.47e-3)",65,9.12183,9.13488
+"drawn, SkyWater card (tc1 = -1.47e-3)",70,9.11924,9.13258
+"drawn, SkyWater card (tc1 = -1.47e-3)",75,9.11533,9.12896
+"drawn, SkyWater card (tc1 = -1.47e-3)",80,9.11005,9.12397
+"drawn, SkyWater card (tc1 = -1.47e-3)",85,9.10337,9.11758
+"drawn, SkyWater card (tc1 = -1.47e-3)",90,9.09526,9.10976
+"drawn, SkyWater card (tc1 = -1.47e-3)",95,9.08566,9.10047
+"drawn, SkyWater card (tc1 = -1.47e-3)",100,9.07456,9.08967
+"drawn, SkyWater card (tc1 = -1.47e-3)",105,9.06193,9.07734
+"drawn, SkyWater card (tc1 = -1.47e-3)",110,9.04773,9.06345
+"drawn, SkyWater card (tc1 = -1.47e-3)",115,9.03196,9.04798
+"drawn, SkyWater card (tc1 = -1.47e-3)",120,9.01459,9.03093
+"drawn, SkyWater card (tc1 = -1.47e-3)",125,8.99564,9.0123
+"drawn, SkyWater card (tc1 = -1.47e-3)",130,8.97513,8.9921
+"drawn, SkyWater card (tc1 = -1.47e-3)",135,8.9531,8.97039
+"drawn, SkyWater card (tc1 = -1.47e-3)",140,8.92962,8.94724

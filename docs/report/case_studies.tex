@@ -1,0 +1,533 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx,booktabs,array,xcolor,hyperref,tabularx}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}\sloppy
+\title{Analog sizing on silicon-proven designs\\\large Six case studies of the gm/ID forward model and inverse flow, on SKY130 and IHP SG13G2}
+\author{llm-analog-sizing, branch \texttt{forward-inverse-flow}}
+\date{27 November 2026}
+\begin{document}\maketitle
+
+
+
+\section{Summary}
+
+Six case studies --- five circuits, the bandgap in both PDKs --- each a design
+someone else drew and taped out, were taken through the same flow: import, SPICE
+baseline against the designer's numbers, a forward model scored on fresh SPICE
+points, inverse sizing against the designer's specifications, and SPICE
+confirmation of the sized design. Every number in this report is read from the
+projects' result files.
+
+\begin{itemize}\itemsep0pt
+\item \textbf{Forward models.} The amplifier and regulator cases converged on the
+  physics model alone --- CS1 and CS2 at pass 0, before any metric calibration,
+  CS3 at pass 1. The two bandgaps model their drawn circuits to within a
+  millivolt of reference but do not converge over their design spaces, by
+  tolerances 10 to 200 times tighter than the specifications they were sized to.
+\item \textbf{Inverse sizing.} Every case with a forward model produced a design
+  that \textbf{met every one of its specifications in SPICE} (the designer's;
+  for CS4b, whose source states none, limits set around IHP's own design) --- CS1
+  (with a loop-bandwidth proxy for its line-step transient), CS2, CS4a and CS4b
+  in their first SPICE round --- except CS3, whose own spec set lies outside its
+  design space (as its campaign had shown). Against the taped-out designs: CS2 at
+  47\,\% less power, CS4a with 4.4$\times$ less curvature and 9\,\% less current,
+  CS4b at 30\,\% less current, CS1 at 1/20 of the gate area.
+\item \textbf{CS5}, a 2.4\,GHz PLL, has no published schematic: its taped-out
+  netlist was recovered from the GDS and its VCO measured in SPICE. Its figures of
+  merit are transient-only, and the model has no transient analysis, so it is not
+  sized.
+\end{itemize}
+
+
+\begin{center}\small\begin{tabularx}{\linewidth}{l>{\raggedright}X l>{\raggedright}X>{\raggedright\arraybackslash}X}\toprule case & circuit & PDK & forward model & inverse sizing \\ \midrule
+
+CS1 & Low-dropout regulator & SKY130 & converged, pass 0 & all specs met in SPICE; gate area 67.44 $\mu$m$^2$ \\
+
+CS2 & Two-stage OTA & SKY130 & converged, pass 0 & all specs met in SPICE; power 104.1 $\mu$W \\
+
+CS3 & FDDA (instrumentation-amplifier core) & SKY130 & converged, pass 1 & not every spec met; power 39.86 $\mu$W \\
+
+CS4a & Bandgap reference (PNP) & SKY130 & not converged (4 passes) & all specs met in SPICE; curvature (pk-pk) 1.681 mV \\
+
+CS4b & Bandgap reference (all-CMOS) & IHP SG13G2 & not converged (4 passes) & all specs met in SPICE; supply current 128.3 $\mu$A \\
+
+CS5 & 2.4\,GHz ring-VCO PLL & SKY130 & not applicable (transient-only metrics) & VCO recovered from the GDS and measured in SPICE \\
+
+\bottomrule\end{tabularx}\end{center}
+
+
+\textbf{What the case studies changed in the framework}, each verified on the
+5T-OTA regression anchors (unchanged to four digits):
+\begin{itemize}\itemsep0pt
+\item a \textbf{finger plan} --- the layout's fingers decided before the final
+  solve, and modelled (CS2's drawn OTA: GBW error 11\,\% $\rightarrow$ 1.1\,\%);
+\item \textbf{MOS temperature tables} and per-width temperature drift (CS4a's
+  drawn bandgap exact over $-40\ldots140^\circ$C);
+\item a \textbf{second PDK}, IHP SG13G2 with PSP through OSDI (CS4b: VREF on the
+  bare tables 29\,mV off, with the width characterization 0.6\,mV);
+\item two \textbf{inverse-flow fixes}: margins re-anchored by the candidates'
+  median shortfall rather than the worst one's, and the confirmation drawn in the
+  project's PDK.
+\end{itemize}
+
+
+
+\section{The method, and what changed in this round}
+
+Each case study is a circuit someone else designed and taped out, imported into
+the framework from its own sources (Xschem schematics, or --- for CS5 --- the
+layout itself), with testbenches that measure what the original designer
+specified. Every case then goes through the same steps:
+
+\begin{enumerate}\itemsep0pt
+\item \textbf{SPICE baseline.} The drawn circuit through the framework's
+  testbenches, against the designer's own numbers --- the check that the import
+  is the circuit.
+\item \textbf{Forward model.} Design variables (one gm/ID and one L per group of
+  matched transistors, bias currents, resistor values) go in; the model solves the
+  DC operating point from gm/ID lookup tables, builds the small-signal network and
+  runs each testbench's own measurements on it. Each transistor is looked up at its
+  own finger width through a per-device-type SPICE characterization (tier 1). The
+  model is then scored pass by pass on \emph{fresh} SPICE points it has never seen,
+  and a per-metric residual (tier 2) is refitted after each pass; it stops when
+  every metric's 90th-percentile error is inside its tolerance.
+\item \textbf{Inverse sizing.} The specs are searched on that surrogate (a
+  global screen, then local optimisation, each spec designed to with the forward
+  model's tolerance as margin); the best candidates are simulated in SPICE, and
+  the chosen design is rerun through the project's testbenches.
+\end{enumerate}
+
+Four capabilities were added to make the set possible:
+\begin{itemize}\itemsep0pt
+\item \textbf{Device physics for 5\,V and low-current devices.} Capacitances
+  interpolated per width rather than per amp; BSIM's non-reciprocal capacitance
+  matrix stamped whole (CS1's phase-margin error fell from 11.5$^\circ$ to
+  0.8$^\circ$); the drain-to-bulk current (CS1's PSRR error from 5 to 0.14\,dB);
+  gm and gmb width factors (CS2's GBW error from 5 to 1.8\,\%).
+\item \textbf{A finger plan.} Every transistor is drawn as $n_f$ fingers in $m$
+  rows chosen for a square, matched layout (fingers 1--20\,$\mu$m, even counts,
+  matched devices on one unit finger), decided before the final operating point;
+  the model looks each transistor up at its finger width --- ngspice bins by
+  $W/n_f$ --- with the junction its shared diffusions save, and every deck carries
+  the same $n_f$ and $m$. On CS2's drawn OTA the model's GBW error fell from 11\,\%
+  to 1.1\,\% and its PM error from 4.6$^\circ$ to 0.8$^\circ$; fingered drain and
+  source capacitances match SPICE to 0.04\,\%.
+\item \textbf{MOS temperature tables.} Each table's currents swept at
+  $-55\ldots165^\circ$C and interpolated as a cubic in temperature; the width
+  characterization measures each finger width's own drift (sky130's bins carry
+  their own temperature coefficients), and resistors carry theirs.
+\item \textbf{A second PDK.} IHP SG13G2 (PSP\,103 through OSDI) alongside SKY130
+  (BSIM4): instance units, finger parameter, model libraries, operating-point
+  names and table composition are per PDK; SG13G2's tables come from DC sweeps
+  alone, PSP reporting its noise in the operating point.
+\end{itemize}
+
+
+\section{CS1: Low-dropout regulator (SKY130)}
+\textbf{Gold standard.} devstdin, Tiny Tapeout 8 (\texttt{tt\_um\_devstdin\_LDO\_OSC}), silicon proven. \textbf{Published reference.} devstdin's LDO artefacts: 1.8\,V out of 3.3\,V, PM $\geq 45^\circ$ at 50\,pF, PSRR $\geq 40$\,dB at 10\,Hz. \textbf{Project.} \texttt{projects/ldo-tt08}.\par\medskip
+
+devstdin's LDO: a symmetrical OTA (NMOS pair, PMOS loads mirrored 1:5) drives a
+PMOS pass device (20 units of $20\times0.5\,\mu$m), a Miller RC compensates the
+loop, and a divider sets 1.8\,V out of 3.3\,V with 50\,pF on the output; every
+transistor is a 5\,V device. The SPICE baseline reproduces devstdin's figures at
+3.3\,V.
+
+The forward model --- rebuilt with the finger plan --- \textbf{converged at pass
+0, before any metric calibration}: on 60 fresh points every metric is inside its
+tolerance, the phase margin to 0.78$^\circ$, the supply rejection to 0.18\,dB, the
+loop's unity-gain frequency to 1.7\,\%. Two physics corrections made this
+possible: BSIM's non-reciprocal capacitances (a 1\,mm input pair at a few
+$\mu$A had put SPICE's phase margin 30$^\circ$ below a reciprocal model's) and the
+drain-to-bulk current of 5\,V devices, whose slope at 2.5\,V is twice $g_{ds}$.
+
+The inverse flow minimised gate area. Its first run met seven of the eight
+specs in SPICE at about 40\,$\mu$m$^2$ but missed the 1\,V line-step dip --- 102\,mV
+against 50 --- a transient the model does not predict: minimum area had slowed
+the loop to 0.71\,MHz from the taped-out design's 3.85. (The same run exposed a
+fault in the flow's re-anchoring, which widened margins by the worst candidate's
+shortfall until they passed the specs; it now uses the candidates' median.) With
+the loop's bandwidth as a modelled proxy for the step ($\geq 2$\,MHz; the dip
+scales roughly as its inverse), the second run met \textbf{every spec in SPICE
+with all four of its first-round candidates}: a 31.7\,mV line step, a 6.4\,mV load
+step, 66$^\circ$ of phase margin, 44.8\,dB of PSRR --- at 67\,$\mu$m$^2$ of gate area
+against the taped-out design's roughly 1400\,$\mu$m$^2$ (it is drawn in
+$20\times2\,\mu$m units throughout).
+
+\subsection*{The drawn circuit: model against SPICE}
+\begin{center}\small \begin{tabular}{lrrr}\toprule metric & model & SPICE & error \\ \midrule
+V$_\mathrm{out}$ & 1.772 & 1.772 & +0.00 V \\
+supply current & 139.9 & 139.9 & -0.01 \% \\
+quiescent current & 89.87 & 89.88 & -0.01 \% \\
+load regulation & 2.43 & 2.334 & +2.41 \% \\
+line regulation & 4.384 & 4.318 & +1.09 \% \\
+PSRR & 47.3 & 47.43 & -0.13 dB \\
+loop gain & 76.99 & 77.11 & -0.13 dB \\
+unity-gain freq. & 3821 & 3846 & -0.65 \% \\
+phase margin & 72.77 & 71.64 & +1.13 $^\circ$ \\
+PM at load-step top & 92.88 & 91.67 & +1.21 $^\circ$ \\
+input noise & 69.85 & 68.88 & +1.41 \% \\
+\bottomrule\end{tabular}\end{center}
+\subsection*{The forward model on fresh points (pass 0, p90 of $|$error$|$)}
+60 SPICE points in 1 pass(es); finger plan: auto. \emph{Bare tables}: the lookup tables alone; \emph{+ widths}: with the width characterization; \emph{surrogate}: with the metric calibration fitted on earlier passes.
+\begin{center}\small \begin{tabular}{lrrrrc}\toprule metric & bare tables & + widths & surrogate & tolerance & inside \\ \midrule
+V$_\mathrm{out}$ & 0.00888 & 0.000997 & 0.000997 & 0.003 V & yes \\
+supply current & 1.52 & 0.111 & 0.111 & 3 \% & yes \\
+quiescent current & 2.18 & 0.156 & 0.156 & 3 \% & yes \\
+load regulation & 16.7 & 4.57 & 4.57 & 5\% + 0.2 & yes \\
+line regulation & 19.1 & 3.66 & 3.66 & 5\% + 0.3 & yes \\
+PSRR & 2.42 & 0.179 & 0.179 & 1 dB & yes \\
+loop gain & 2.02 & 0.165 & 0.165 & 1 dB & yes \\
+unity-gain freq. & 7.01 & 1.67 & 1.67 & 5 \% & yes \\
+phase margin & 1.67 & 0.782 & 0.782 & 2 $^\circ$ & yes \\
+PM at load-step top & 1.88 & 1.16 & 1.16 & 2 $^\circ$ & yes \\
+input noise & 6.82 & 1.56 & 1.56 & 5 \% & yes \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.62\linewidth]{fig/ldo-tt08_parity.png}\end{center}
+\subsection*{Inverse sizing: the specs, searched on the surrogate, confirmed in SPICE}
+Objective: minimise gate area --- surrogate 67.44, SPICE 67.44 $\mu$m$^2$. Search: 3000 screened, 6396 optimised, 1 SPICE round(s).
+\begin{center}\small \begin{tabular}{llrrc}\toprule metric & spec & surrogate & SPICE & met \\ \midrule
+V$_\mathrm{out}$ & 1.7 -- 1.9 V & 1.766 & 1.766 & yes \\
+load regulation & $\leq$ 10 mV/mA & 8.748 & 8.446 & yes \\
+line regulation & $\leq$ 20 mV/V & 6.2 & 6.14 & yes \\
+PSRR & $\geq$ 40 dB & 44.72 & 44.82 & yes \\
+phase margin & $\geq$ 45 $^\circ$ & 66.5 & 66.25 & yes \\
+PM at load-step top & $\geq$ 45 $^\circ$ & 85.37 & 85.05 & yes \\
+load-step dip & $\leq$ 50 mV & SPICE only & 6.361 & yes \\
+line-step dip & $\leq$ 50 mV & SPICE only & 31.72 & yes \\
+unity-gain freq. & $\geq$ 2000 kHz & 2100 & 2108 & yes \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.72\linewidth]{fig/ldo-tt08_specs.png}\end{center}
+
+\section{CS2: Two-stage OTA (SKY130)}
+\textbf{Gold standard.} devstdin, Tiny Tapeout 8 (the bandgap's OTA), silicon proven. \textbf{Published reference.} devstdin: 96.4\,dB and 97$^\circ$ at their conditions. \textbf{Project.} \texttt{projects/ota-tt08}.\par\medskip
+
+devstdin's two-stage Miller OTA (PMOS input pair $8\times20\,\mu$m, NMOS mirror
+load, NMOS second stage, $5\,\mu$m unit mirrors) at 3.3\,V. The drawn circuit in
+SPICE matches devstdin's figures at their conditions (96.4\,dB, 97$^\circ$); at
+this project's conditions it reads 89.7\,dB --- just under devstdin's own 90\,dB
+specification.
+
+The forward model, with every point drawn by the finger plan, \textbf{converged
+at pass 0 on the physics model alone}: no metric needed calibration. Drawn at its
+own fingers ($8\times20\,\mu$m as eight 20\,$\mu$m transistors) it is within
+1.1\,\% of SPICE in GBW and 0.8$^\circ$ in phase margin; drawn as one 160\,$\mu$m
+transistor, as the model had it before the finger plan, it was 11\,\% and
+4.6$^\circ$ off. PSRR, above 80\,dB a near-cancellation in a symmetric circuit,
+is checked in SPICE only.
+
+The inverse flow, minimising power, met \textbf{every spec in SPICE in its first
+round} --- including PSRR and both slew rates, which the model does not predict.
+The design draws 104\,$\mu$W against the taped-out design's 197\,$\mu$W, 47\,\%
+less, with 92.0\,dB of gain where the taped-out design has 89.7\,dB; the
+surrogate's predictions were within 0.04\,dB, 1.2\,\% and 0.13$^\circ$ of SPICE.
+
+\subsection*{The drawn circuit: model against SPICE}
+\begin{center}\small \begin{tabular}{lrrr}\toprule metric & model & SPICE & error \\ \midrule
+gain & 89.6 & 89.68 & -0.08 dB \\
+GBW & 77.19 & 78.01 & -1.05 \% \\
+phase margin & 79.28 & 78.46 & +0.81 $^\circ$ \\
+supply current & 59.69 & 59.69 & -0.00 \% \\
+power & 197 & 197 & -0.00 \% \\
+input noise & 988.9 & 980.9 & +0.82 \% \\
+\bottomrule\end{tabular}\end{center}
+\subsection*{The forward model on fresh points (pass 0, p90 of $|$error$|$)}
+60 SPICE points in 1 pass(es); finger plan: auto. \emph{Bare tables}: the lookup tables alone; \emph{+ widths}: with the width characterization; \emph{surrogate}: with the metric calibration fitted on earlier passes.
+\begin{center}\small \begin{tabular}{lrrrrc}\toprule metric & bare tables & + widths & surrogate & tolerance & inside \\ \midrule
+gain & 4.49 & 0.319 & 0.319 & 0.5 dB & yes \\
+GBW & 22.3 & 2.2 & 2.2 & 3 \% & yes \\
+phase margin & 13.3 & 0.929 & 0.929 & 1 $^\circ$ & yes \\
+supply current & 3.84 & 0.128 & 0.128 & 3 \% & yes \\
+power & 3.84 & 0.128 & 0.128 & 3 \% & yes \\
+input noise & 2.74 & 1.41 & 1.41 & 5 \% & yes \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.62\linewidth]{fig/ota-tt08_parity.png}\end{center}
+\subsection*{Inverse sizing: the specs, searched on the surrogate, confirmed in SPICE}
+Objective: minimise power --- surrogate 104.1, SPICE 104.1 $\mu$W. Search: 3000 screened, 4920 optimised, 1 SPICE round(s).
+\begin{center}\small \begin{tabular}{llrrc}\toprule metric & spec & surrogate & SPICE & met \\ \midrule
+gain & $\geq$ 90 dB & 91.96 & 92 & yes \\
+phase margin & $\geq$ 60 $^\circ$ & 64.28 & 64.15 & yes \\
+GBW & $\geq$ 25 MHz & 25.91 & 26.21 & yes \\
+PSRR & $\geq$ 40 dB & SPICE only & 108.6 & yes \\
+input noise & $\leq$ 1e+04 nV/$\sqrt{\mathrm{Hz}}$ & 1644 & 1650 & yes \\
+slew (up) & $\geq$ 10  & SPICE only & 45.06 & yes \\
+slew (down) & $\geq$ 10  & SPICE only & 47.99 & yes \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.72\linewidth]{fig/ota-tt08_specs.png}\end{center}
+
+\section{CS3: FDDA (instrumentation-amplifier core) (SKY130)}
+\textbf{Gold standard.} SkillSurf, SMACD 2026 (os-ina-pso-smacd\_2026). \textbf{Published reference.} the study's netlist and specs. \textbf{Project.} \texttt{projects/fdda-ina}.\par\medskip
+
+The study's 23-transistor fully differential FDDA with its CMFB was the first
+circuit taken through the whole flow (5 November). Its forward model converged at
+pass 1. Its own spec set is out of this design space's reach: the closest design
+meets gain, GBW, CMRR, PSRR, power and area but misses phase margin by 1.1$^\circ$
+and input noise by 43\,\% --- and the test campaign, 24 spec sets on the one
+surrogate, recognised that set as impossible on the surrogate before SPICE did.
+Of the 20 achievable spec sets in the campaign, \textbf{all 20 met every spec in
+SPICE}, 4 SPICE designs per case, in 64 minutes in all.
+
+\subsection*{The drawn circuit: model against SPICE}
+\begin{center}\small \begin{tabular}{lrrr}\toprule metric & model & SPICE & error \\ \midrule
+gain & 75.03 & 74.53 & +0.49 dB \\
+GBW & 2.174 & 2.146 & +1.29 \% \\
+phase margin & 73.93 & 73.42 & +0.51 $^\circ$ \\
+power & 37.8 & 37.79 & +0.01 \% \\
+output CM & 0.9473 & 0.9497 & -0.00 V \\
+input noise & 786.2 & 777 & +1.19 \% \\
+\bottomrule\end{tabular}\end{center}
+\subsection*{The forward model on fresh points (pass 1, p90 of $|$error$|$)}
+90 SPICE points in 2 pass(es); finger plan: single. \emph{Bare tables}: the lookup tables alone; \emph{+ widths}: with the width characterization; \emph{surrogate}: with the metric calibration fitted on earlier passes.
+\begin{center}\small \begin{tabular}{lrrrrc}\toprule metric & bare tables & + widths & surrogate & tolerance & inside \\ \midrule
+gain & 6.4 & 0.938 & 0.275 & 0.5 dB & yes \\
+GBW & 38 & 1.47 & 1.01 & 3 \% & yes \\
+phase margin & 6.43 & 2.93 & 0.735 & 1 $^\circ$ & yes \\
+power & 12 & 0.537 & 0.406 & 3 \% & yes \\
+output CM & 0.11 & 0.00175 & 0.00208 & 0.015 V & yes \\
+input noise & 101 & 2.08 & 1.98 & 3 \% & yes \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.62\linewidth]{fig/fdda-ina_parity.png}\end{center}
+\subsection*{Inverse sizing: the specs, searched on the surrogate, confirmed in SPICE}
+Objective: minimise power --- surrogate 39.76, SPICE 39.86 $\mu$W. Search: 3000 screened, 9840 optimised, 1 SPICE round(s).
+\begin{center}\small \begin{tabular}{llrrc}\toprule metric & spec & surrogate & SPICE & met \\ \midrule
+gain & $\geq$ 72 dB & 73.45 & 73.57 & yes \\
+GBW & $\geq$ 1 MHz & 2.331 & 2.315 & yes \\
+phase margin & $\geq$ 60 $^\circ$ & 59.77 & 58.91 & \textbf{no} \\
+CMRR & $\geq$ 120 dB & SPICE only & 210.1 & yes \\
+PSRR & $\geq$ 60 dB & SPICE only & 209.9 & yes \\
+input noise & $\leq$ 250 nV/$\sqrt{\mathrm{Hz}}$ & 348.2 & 356.6 & \textbf{no} \\
+power & $\leq$ 40 $\mu$W & 39.76 & 39.86 & yes \\
+gate area & $\leq$ 5000 $\mu$m$^2$ & 2238 & 2238 & yes \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.72\linewidth]{fig/fdda-ina_specs.png}\end{center}
+
+\section{CS4a: Bandgap reference (PNP) (SKY130)}
+\textbf{Gold standard.} devstdin, Tiny Tapeout 8 (\texttt{bmbg}), silicon proven. \textbf{Published reference.} devstdin: 1.226\,V, $-3.1\,\mu$V/$^\circ$C, 7.4\,mV over $-40\ldots140^\circ$C. \textbf{Project.} \texttt{projects/bgr-tt08}.\par\medskip
+
+devstdin's bandgap, with CS2's OTA inside: three equal PMOS sources on the
+OTA's output feed one substrate PNP and eight in parallel; the OTA holds their
+emitters equal, so a 10\,k$\Omega$ resistor carries a PTAT current that a fourth
+source copies into a 99\,k$\Omega$ resistor over a third PNP. The SPICE baseline
+reproduces devstdin's figures (1.226\,V, $-3.1\,\mu$V/$^\circ$C, 7.4\,mV over
+$-40\ldots140^\circ$C).
+
+This is the case that needed MOS tables over temperature. With them, and each
+finger width's own drift measured at every temperature, the drawn circuit is
+exact: every core node within 0.1\,mV of SPICE from $-40$ to $140^\circ$C, the
+reference within 1.6\,mV. Its temperature coefficient at 20$^\circ$C reads
+$+28.7$ against SPICE's $-3.1\,\mu$V/$^\circ$C --- but 20$^\circ$C is the top of the
+curve, where half a millivolt of reference moves the slope by 30\,$\mu$V/$^\circ$C,
+so that error is the 0.5\,mV the curve is off by, not a missing physics.
+
+Over the design space the model does \textbf{not converge} in four passes:
+supply current is inside its tolerance, but the reference is 6\,mV off at the
+90th percentile (2\,mV allowed), the curvature 21\,\% (15) and line sensitivity
+3.4\,mV/V (0.5). The cause is the OTA's systematic offset, which reaches the
+reference multiplied by the resistor ratio (about 10$\times$): a fraction of a
+millivolt of offset error, from small output-conductance and current errors in
+the OTA, is millivolts of reference. The tolerances are a precision reference's;
+devstdin's specs are a hundred times looser.
+
+The inverse flow, minimising the curvature within devstdin's specs, met
+\textbf{every spec in SPICE with three of its four candidates} (the fourth did
+not start up in SPICE). The chosen design's curvature is \textbf{1.69\,mV against
+the taped-out design's 7.41\,mV}, 4.4 times flatter, at 73.0\,$\mu$A against
+80.1, with 49.7\,dB of PSRR and a 4.5\,$\mu$s startup. A model that has not
+converged by its own tolerances still found, and SPICE confirmed, a better
+reference than the taped-out one.
+
+\subsection*{The drawn circuit: model against SPICE}
+\begin{center}\small \begin{tabular}{lrrr}\toprule metric & model & SPICE & error \\ \midrule
+V$_\mathrm{REF}$ & 1.227 & 1.226 & +0.00 V \\
+supply current & 80.05 & 80.06 & -0.01 \% \\
+line sensitivity & 3.164 & 3.677 & -0.51 mV/V \\
+PSRR & 48.68 & 48.82 & -0.14 dB \\
+curvature (pk-pk) & 9.435 & 7.406 & +27.40 \% \\
+TC at 20$^\circ$C & 28.71 & -3.139 & +31.84 $\mu$V/$^\circ$C \\
+\bottomrule\end{tabular}\end{center}
+\subsection*{The forward model on fresh points (pass 3, p90 of $|$error$|$)}
+100 SPICE points in 4 pass(es); finger plan: auto. \emph{Bare tables}: the lookup tables alone; \emph{+ widths}: with the width characterization; \emph{surrogate}: with the metric calibration fitted on earlier passes.
+\begin{center}\small \begin{tabular}{lrrrrc}\toprule metric & bare tables & + widths & surrogate & tolerance & inside \\ \midrule
+V$_\mathrm{REF}$ & 0.0108 & 0.00577 & 0.00577 & 0.002 V & no \\
+supply current & 1.95 & 0.311 & 0.311 & 3 \% & yes \\
+line sensitivity & 3.04 & 3.42 & 3.42 & 0.5 mV/V & no \\
+PSRR & 2.92 & 1.25 & 1.25 & 1 dB & no \\
+curvature (pk-pk) & 18.4 & 21 & 21 & 15\% + 1 & no \\
+TC at 20$^\circ$C & 129 & 101 & 101 & 20 $\mu$V/$^\circ$C & no \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.62\linewidth]{fig/bgr-tt08_parity.png}\end{center}
+\subsection*{Inverse sizing: the specs, searched on the surrogate, confirmed in SPICE}
+Objective: minimise curvature (pk-pk) --- surrogate 2.71, SPICE 1.681 mV. Search: 3000 screened, 6888 optimised, 1 SPICE round(s).
+\begin{center}\small \begin{tabular}{llrrc}\toprule metric & spec & surrogate & SPICE & met \\ \midrule
+V$_\mathrm{REF}$ & 1 -- 1.4 V & 1.207 & 1.208 & yes \\
+curvature (pk-pk) & $\leq$ 250 mV & 2.71 & 1.687 & yes \\
+TC at 20$^\circ$C & -1200 -- 1200 $\mu$V/$^\circ$C & 1.418 & 4.754 & yes \\
+line sensitivity & -20 -- 20 mV/V & 3.643 & 3.331 & yes \\
+supply current & 70 -- 85 $\mu$A & 72.97 & 72.99 & yes \\
+PSRR & $\geq$ 40 dB & 49.46 & 49.7 & yes \\
+startup & $\leq$ 50 $\mu$s & SPICE only & 4.505 & yes \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.72\linewidth]{fig/bgr-tt08_specs.png}\end{center}
+
+\section{CS4b: Bandgap reference (all-CMOS) (IHP SG13G2)}
+\textbf{Gold standard.} IHP-AnalogAcademy, module 1. \textbf{Published reference.} none stated in IHP's text; its design in SPICE is the reference. \textbf{Project.} \texttt{projects/bgr-ihp}.\par\medskip
+
+IHP's all-CMOS reference from its analog academy, on SG13G2 at 1.2\,V --- the
+case that needed a second PDK. Its OTA holds two nodes equal; M1 (4 fingers,
+$7.14\times5\,\mu$m) and the diode M2 (8 fingers, $21\times5\,\mu$m, under a
+101\,k$\Omega$ rppd resistor) run in weak inversion at different densities, so the
+resistor carries a PTAT current $\Delta V_{GS}/R$ while another carries a CTAT one
+$V_{GS}/R$; a PMOS copies their sum into a third resistor for a reference near
+$V_{DD}/2$. It was imported from IHP's own schematics, checked device by device
+(IHP drew every NMOS turned through 180$^\circ$; PSP is symmetric, so they are
+drawn here the usual way round). Through the framework on SG13G2 it measures
+0.602\,V, 1.94\,mV over $-50\ldots100^\circ$C, 19.2\,$\mu$V/$^\circ$C at 20$^\circ$C,
+5.0\,mV/V and 46.4\,dB at 184\,$\mu$A. IHP's text states no limits, so its own
+design in SPICE is the reference. One finding: in a startup transient IHP's
+design does not settle --- a relaxation of about 60\,$\mu$s after a 10\,$\mu$s
+supply ramp, and a 10\,ms ramp ends in a non-converging transient.
+
+On the bare SG13G2 tables the drawn reference reads 0.573\,V: its narrow fingers
+(1.8 and 2.6\,$\mu$m against the tables' 5) sit 15--20\,mV higher in threshold.
+The width characterization measures exactly that, and with it the drawn reference
+is within 0.6\,mV of SPICE, its supply current within 0.13\,\% and its PSRR
+0.03\,dB. Over the design space the model does not converge in four passes: the
+reference (2\,mV), supply current, PSRR and curvature are inside their
+tolerances, line sensitivity (2.4\,mV/V against 0.5) and the slope at the curve's
+top (39\,$\mu$V/$^\circ$C against 5) are not. The first forward run had to be
+stopped: its design space gave the OTA's tail transistor a gm/ID of its own,
+although it mirrors the bias diode from the same gate --- an equation no DC
+solution meets, so one point in 24 was realisable. Folded into the diode's group
+as a ratio, 11 in 24 were.
+
+
+The inverse flow minimised the supply current within limits set around IHP's
+design (its text states none): reference 0.57--0.63\,V, curvature $\leq 4$\,mV,
+$|$TC$_{20}| \leq 50\,\mu$V/$^\circ$C, $|$line$| \leq 10$\,mV/V, PSRR $\geq 40$\,dB.
+\textbf{All four SPICE candidates met every spec}; the chosen design draws
+\textbf{128.3\,$\mu$A against IHP's 183.5\,$\mu$A} (30\,\% less), with 0.618\,V,
+3.29\,mV of curvature over $-50\ldots100^\circ$C, 33.7\,$\mu$V/$^\circ$C, 4.3\,mV/V and
+47.8\,dB. (The run also caught the inverse flow writing a sized IHP schematic in
+SKY130's attribute names and units; the confirmation is now drawn per PDK.)
+
+\subsection*{The drawn circuit: model against SPICE}
+\begin{center}\small \begin{tabular}{lrrr}\toprule metric & model & SPICE & error \\ \midrule
+V$_\mathrm{REF}$ & 0.6011 & 0.6017 & -0.00 V \\
+supply current & 183.3 & 183.5 & -0.13 \% \\
+line sensitivity & 3.971 & 5.005 & -1.03 mV/V \\
+PSRR & 46.42 & 46.4 & +0.03 dB \\
+curvature (pk-pk) & 1.633 & 1.936 & -15.12 \% \\
+TC at 20$^\circ$C & 50.29 & 19.23 & +31.06 $\mu$V/$^\circ$C \\
+\bottomrule\end{tabular}\end{center}
+\subsection*{The forward model on fresh points (pass 3, p90 of $|$error$|$)}
+100 SPICE points in 4 pass(es); finger plan: auto. \emph{Bare tables}: the lookup tables alone; \emph{+ widths}: with the width characterization; \emph{surrogate}: with the metric calibration fitted on earlier passes.
+\begin{center}\small \begin{tabular}{lrrrrc}\toprule metric & bare tables & + widths & surrogate & tolerance & inside \\ \midrule
+V$_\mathrm{REF}$ & 0.0456 & 0.00296 & 0.0017 & 0.002 V & yes \\
+supply current & 1.41 & 0.7 & 0.482 & 3 \% & yes \\
+line sensitivity & 4.11 & 2.41 & 2.41 & 0.5 mV/V & no \\
+PSRR & 3.25 & 0.178 & 0.178 & 1 dB & yes \\
+curvature (pk-pk) & 34.2 & 12.2 & 12.2 & 15\% + 0.3 & yes \\
+TC at 20$^\circ$C & 64.7 & 40.5 & 39.2 & 5 $\mu$V/$^\circ$C & no \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.62\linewidth]{fig/bgr-ihp_parity.png}\end{center}
+\subsection*{Inverse sizing: the specs, searched on the surrogate, confirmed in SPICE}
+Objective: minimise supply current --- surrogate 127.4, SPICE 128.3 $\mu$A. Search: 1500 screened, 4284 optimised, 1 SPICE round(s).
+\begin{center}\small \begin{tabular}{llrrc}\toprule metric & spec & surrogate & SPICE & met \\ \midrule
+V$_\mathrm{REF}$ & 0.57 -- 0.63 V & 0.6172 & 0.6181 & yes \\
+curvature (pk-pk) & $\leq$ 4 mV & 2.843 & 3.285 & yes \\
+TC at 20$^\circ$C & -50 -- 50 $\mu$V/$^\circ$C & -6.728 & 33.7 & yes \\
+line sensitivity & -10 -- 10 mV/V & 4.814 & 4.346 & yes \\
+supply current & $\leq$ 190 $\mu$A & 127.4 & 128.3 & yes \\
+PSRR & $\geq$ 40 dB & 47.96 & 47.83 & yes \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=0.72\linewidth]{fig/bgr-ihp_specs.png}\end{center}
+
+
+\section{CS5: 2.4\,GHz ring-oscillator PLL (SKY130)}
+
+\textbf{Gold standard.} N.\,F.~Assaify's integer-N PLL on Tiny Tapeout's
+TTSKY25a shuttle (\texttt{tt\_um\_assaify\_mssf\_pll}), described in
+N.\,F.~Assaify, A.\,N.~Irfansyah, T.~Mujiono, \emph{A Ring-Oscillator-Based
+2.4\,GHz Integer-N PLL Design in SkyWater 130nm Open-Source Technology}, ISPACS
+2025, doi:10.1109/ISPACS68724.2025.11383160. \textbf{Project.}
+\texttt{projects/pll-ttsky25a} (not a framework project).
+
+\textbf{The circuit.} A type-I PLL: a three-stage ring VCO with NMOS varactors
+on VCON and 16 switched MIM capacitors per stage for coarse tuning, a
+master-slave sampling filter as loop filter, an XOR phase detector at 20\,MHz, a
+pulse-swallow divider ($N' = 96 + 2(S+1)$), and $\div100$ at the output. The paper
+reports post-layout simulation only --- 11.63\,mW, $-53.75$\,dBc reference spur,
+and $-167.88$\,dBc/Hz at 1\,MHz offset, a figure far below what ring oscillators
+reach and quoted here as the paper's.
+
+\textbf{Recovering it.} The paper gives no device sizes, and the design's
+repository holds only its GDS, LEF and a Verilog stub. The netlist was extracted
+from the GDS with Magic; the hierarchy came through with the author's cell names
+(VCO, tuning banks, sampling filter, XOR detector, divider). The ring's inverters
+are $10\times4\,\mu$m at $L = 0.17\,\mu$m, the varactors $8.5\times1\,\mu$m; the
+taped-out filter uses C1 = 16.2\,pF and C2 = 1.62\,pF --- the paper's 10:1 ratio
+at half its 33 and 3.3\,pF.
+
+\textbf{The VCO in SPICE.} With its wiring capacitance extracted, the taped-out
+VCO tunes from 2.31\,GHz (top code, VCON\,=\,0) to 3.64\,GHz, $K_\mathrm{VCO}$
+250--490\,MHz/V, drawing 10.3--10.9\,mW --- consistent with the paper's
+11.63\,mW for the whole PLL. 2.4\,GHz is reached only near the top tuning code; at
+the paper's typical-corner setting (code 6) the VCO bottoms out at 2.80\,GHz. Wire
+resistance, not extracted, would lower every curve somewhat. The chip's specified
+output, 19.2--25.2\,MHz after $\div100$, overlaps only the top of this range.
+
+\begin{center}\includegraphics[width=0.8\linewidth]{fig/cs5_vco.png}\end{center}
+
+\textbf{Why it is not sized.} The PLL's figures of merit --- lock, phase noise,
+spurs --- exist only in the time domain. The forward model has DC, AC, noise and
+DC-temperature analyses but no transient, and ngspice needs days for a 200\,$\mu$s
+transient of the extracted loop at 2.4\,GHz. Sizing CS5 needs a transient-capable
+model (or a SPICE-in-the-loop search on the VCO and filter alone) and a faster
+phase-noise method.
+
+
+
+\section{Limits, and what comes next}
+\begin{itemize}\itemsep0pt
+\item \textbf{Offset in bandgaps.} A bandgap's OTA offset reaches its output
+  multiplied by the resistor ratio (about $10\times$ in CS4a): a fraction of a
+  millivolt of offset error is millivolts of reference. The model is exact for a
+  symmetric circuit's nominal operating point, but the systematic offset depends on
+  small output-conductance and current differences, and its error dominates CS4a's
+  over the design space. A mismatch-aware small-signal analysis (Pelgrom
+  $\sigma$ per device, through the same network) would also give the
+  statistical offset.
+\item \textbf{Temperature is DC-only.} The small-signal ratios stay at
+  27$^\circ$C; an AC or noise testbench run hot or cold is approximate.
+\item \textbf{The temperature coefficient at the peak.} A reference's slope near
+  the top of its curve swings by tens of $\mu$V/$^\circ$C for a fraction of a
+  millivolt of output; the tolerance on such a metric should follow the output's.
+\item \textbf{No transient analysis} (CS1's load step, CS4's startup, all of CS5):
+  checked in SPICE only.
+\item \textbf{The finger plan is a rule, not a layout}: it knows a finger's pitch,
+  not guard rings, dummies or routing, and does not search for a better plan.
+\item \textbf{Layout} of every sized design, and comparison with the taped-out
+  layouts, through \texttt{bricd-org/llm-automated-layout}.
+\end{itemize}
+
+
+
+\appendix
+\section{Reproducing these results}
+Each project's files are under \texttt{projects/<name>/}; the forward model's
+report is \texttt{results/forward/report.md}, the inverse result
+\texttt{results/inverse/report.md}. With the IIC-OSIC-TOOLS container running:
+\begin{verbatim}
+asz run <project>          # SPICE baseline of the drawn circuit
+asz forward <project>      # forward model, scored on fresh SPICE points
+asz inverse <project>      # specs in, sizes out, confirmed in SPICE
+asz tables <device> --temperatures   # a table's currents over temperature
+python docs/report/make_report.py    # this report
+\end{verbatim}
+CS4b's import: \texttt{python projects/bgr-ihp/source/make\_drawings.py}; CS5's
+extraction and VCO decks: \texttt{projects/pll-ttsky25a/source/}.
+
+
+\end{document}
