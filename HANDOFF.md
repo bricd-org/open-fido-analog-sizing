@@ -1,6 +1,6 @@
 # Handoff — the six case studies
 
-*Updated 2026-11-28 03:40 (MST). **All six case studies done**; final PDF `docs/case-studies-report.pdf`; the silicon case-study section and its three figures are in Overleaf (compiles). Next: multicorner prototype on the `multicorner` worktree (ss/ff tables swept).*
+*Updated 2026-11-28 05:15 (MST). **All six case studies done**; final PDF `docs/case-studies-report.pdf`; the silicon case-study section and its three figures are in Overleaf (compiles). **Multicorner done and merged** (`6da06a3`): on `5t-ota-corners` every spec met at tt/ss/ff in SPICE, where the single-corner design fails GBW at ss — `docs/multicorner.md` §6. Pushed; `main` fast-forwarded. Open: the Overleaf text edits (awaiting the user), SpiceBatch per-deck timeout, CS2 candidate 1.*
 *Earlier: 2026-11-27 21:50 (MST). CS5's drawn-design baseline was dead in the model; fixed (gmin stepping, below). The CS5 forward run is being redone on the fix — see the CS5 row and **Runs**.*
 
 ## The request
@@ -16,7 +16,9 @@ after `a541794`, up to `61eec9e`); `main` fast-forwarded to it. 28 Nov ~03:45
 (user's request: "push the updates and merge after everything here is done"):
 CS5's forward and inverse results, the speed fix, the figures, the report and
 this file committed, pushed, `main` fast-forwarded. The `multicorner` branch
-follows once its prototype runs.
+followed 28 Nov ~05:10: committed (`02a50ef`), merged into
+`forward-inverse-flow` (`6da06a3`), pushed, `main` fast-forwarded. The worktree
+`scratch/worktrees/multicorner` can be removed (`git worktree remove`).
 
 ## Where each case stands
 
@@ -209,14 +211,30 @@ follows once its prototype runs.
   - **Done:** the like-for-like test — `asz tables nfet_01v8 --corner tt
     --lengths 0.15 1` reproduces the table: median 0.01 %, p99 < 0.07 % on every
     quantity where it is not ~0 (`techsweep.check` itself shows NaN there: 0/0).
-  - **Running (started ~00:05, 28 Nov, 3 jobs, beside the CS5 screen which is
-    host-only):** ss/ff tables for nfet_01v8 and pfet_01v8 into the worktree's
-    `scratch/techsweep/{ss,ff}/` → check, then copy into the worktree's
-    `lookup_tables/sky130_lookup/{ss,ff}/`.
-  - **Next (never two flows at once):**
-    (3) evidence: the existing 5t-ota inverse design simulated at ss/ff
-    (expect GBW < 20 MHz at ss); (4) `asz forward 5t-ota-corners`, then
-    `asz inverse 5t-ota-corners`.
+  - **Done:** ss/ff tables for nfet_01v8 and pfet_01v8 swept and checked, copied
+    into the worktree's `lookup_tables/sky130_lookup/{ss,ff}/` (committed with the
+    branch like the tt tables, ~58 MB; `asz tables <dev> --corner <c>` re-sweeps
+    them).
+  - **Forward `5t-ota-corners` (28 Nov 03:23–04:55, log
+    `scratch/mc/forward.log` in the worktree):** drawn design per corner within
+    0.03 dB / 0.5 % / 0.2° / 0.06 % of SPICE at tt, ss and ff (tt = the 5T OTA
+    anchors: SPICE 38.35 dB, 17.66 MHz, 87.87°, 0.596 V, 858.8 nV/√Hz). After
+    pass 4 (136 points): tt and ff inside every tolerance; ss outside on GBW
+    (p90 3.8 % vs 3 %) and isup (4.6 %).
+  - **Evidence, single-corner design at ss/ff** (`scratch/mc/old_design_corners.py`):
+    the 5t-ota inverse design (tt: 20.34 MHz, 21.3 µW — reproduces its confirm
+    exactly) gives **15.77 MHz at ss: fails GBW ≥ 20**; ff 25.7 MHz, 27.5 µW. Gain,
+    PM, noise met at every corner. (V1 is a fixed voltage: ss's current drops 24 %.)
+  - **Inverse `5t-ota-corners` (04:58–05:03, log `scratch/mc/inverse.log` in the
+    worktree): all 4 candidates met every spec at every corner, round 0.**
+    Chosen: 26.9 µW (vs 21.3 single-corner), GBW 24.8 / 20.2 / 29.9 MHz at
+    tt / ss / ff, gain ≥ 38.8 dB, PM ≥ 86.9°, noise ≤ 379 nV/√Hz. Rerun through
+    `Design.measure` at each corner (`scratch/mc/new_design_corners.py`):
+    identical. After the merge: `asz doctor` passes, the 5T OTA anchors (SPICE,
+    model, bare) exact, cs-amp at its committed sizes identical.
+  - **Not done:** `asz campaign` at the reference corner only; ss/ff tables for
+    the 1.8 V nfet/pfet only (no 5 V, LVT, IHP or temperature tables), so no
+    silicon case study runs at corners yet (CS2's OTA would be next).
   - **Open question found on the way:** CS2's inverse candidate 1 came back from
     SPICE with GBW 0.4 kHz, PM 0.13° (surrogate: 26.3 MHz, 61.6°); rejected by the
     flow, cause not investigated (the inverse batch has no "bias far from the

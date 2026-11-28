@@ -1,6 +1,8 @@
 # Process corners — design proposal
 
-*Status: proposal for review, 27 Nov 2026. Nothing here is implemented yet.*
+*Status: implemented as proposed (28 Nov 2026), on the user's choices — tt/ss/ff,
+objective at tt, full calibration per corner, prototyped on the 5T OTA. The
+proposal below is kept as written; what was built and measured is in §6.*
 
 Today the forward model and the inverse flow work at one process corner, the
 project's `conditions.corner` (typical in every project). This note proposes how
@@ -127,3 +129,30 @@ times today's.
      case (CS2's OTA)?
   4. **Cost:** acceptable that the forward run costs × *k*, or calibrate the
      non-reference corners with fewer points (tier-2 offsets only)?
+
+## 6 · What was built, and what it measured
+
+Merged from the `multicorner` branch. Code as in §2: `lut` tables per corner
+(`lookup_tables/<pdk>/<corner>/`), `Network.at_corner()`,
+`ForwardModel(corners=…)` with per-corner networks and `devices_<corner>.json`,
+`CornerSurrogate` (`metric@corner` keys), `SpiceBatch` swapping the `.lib`
+section, per-corner baseline, scoring, tier 2 and convergence in the forward
+flow, worst-corner specs in the inverse search, SPICE check, re-anchoring and
+report, and `asz tables <device> --corner <c>` (the reference table's grid).
+Not done: `asz campaign` stays at the reference corner; tables exist only for
+sky130's `nfet_01v8`/`pfet_01v8` at ss and ff (no temperature tables).
+
+On `projects/5t-ota-corners` (the 5T OTA, `corners: [tt, ss, ff]`):
+
+| check | result |
+| --- | --- |
+| tables | `asz tables nfet_01v8 --corner tt` reproduces the table: median 0.01 %, p99 < 0.07 % |
+| no regression | the 5T OTA anchors (SPICE, model, bare tables) unchanged; `asz doctor` passes |
+| drawn design per corner | model within 0.03 dB, 0.5 %, 0.2°, 0.06 % of SPICE at tt, ss and ff |
+| forward, 4 passes (136 points per corner) | tt and ff inside every tolerance; ss p90 3.8 % on GBW and 4.6 % on supply current (tolerance 3 %) |
+| single-corner design at ss/ff | the 5t-ota inverse design (21.3 µW, 20.34 MHz at tt) gives **15.8 MHz at ss — fails GBW ≥ 20** |
+| multicorner inverse | all 4 candidates met every spec at every corner in SPICE, round 0; chosen: 26.9 µW, GBW **24.8 / 20.2 / 29.9 MHz** at tt / ss / ff, PM ≥ 86.9°, noise ≤ 379 nV/√Hz |
+
+The price of holding GBW at ss is 26 % more power at tt (26.9 against 21.3 µW).
+The forward run took 92 min and the inverse 5 min, against ~10 min and ~2 min
+at one corner.
