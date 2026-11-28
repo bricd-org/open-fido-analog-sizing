@@ -115,9 +115,49 @@ the step collapses to picoseconds; 100\,$\mu$s ran for hours. At 1\,nA and
 """
 
 CS5 = CS5_IMPORT + r"""
-%FORWARD%
+\textbf{The forward model, and the dead state.} The first forward run converged
+at pass 0, but on a baseline with every current near zero: from its DC walk,
+Newton settles on the reference's other state, the one the startup diode exists
+to remove. Where every transistor is deep in subthreshold, the nodes between them
+all but float and the Jacobian is singular; source stepping stalls there too
+(at $V_{DD} \approx 0.6$\,V). The fix is SPICE's own: \textbf{gmin stepping} ---
+a conductance from every node to ground, cut from 1\,mS to 1\,pS step by step
+(by $10\times$ where a step converges, by its square root where it does not), each
+step started from the last, then removed. It replaces source stepping as the
+last retry, for every project. With it the drawn reference is within 0.1\,\% of
+SPICE on all three currents (9.095 against 9.102\,$\mu$A sink), 0.001\,\%/V on
+line sensitivity, and its drift reads 0.205 against 0.194\,$\mu$A. The second run
+converged at pass 0 on the width characterization alone: p90 on 40 fresh points
+0.15\,\% on the currents, 0.026\,\%/V on line sensitivity and 3.2\,\% on drift
+(bare tables: 0.86\,\%, 0.10\,\%/V, 5.7\,\%); the metric calibration fitted
+nothing.
 
-%INVERSE%
+\textbf{Inverse sizing.} Minimising the sink current's drift within devstdin's
+specs (9--11\,$\mu$A from both outputs, drift $\leq 1\,\mu$A, startup $\leq 20$\,ms),
+\textbf{all four SPICE candidates met every spec SPICE measured}, but the search
+found \textbf{no design that drifts less than the taped-out one}: the chosen
+design drifts 0.197\,$\mu$A against 0.194, at 9.23 and 9.29\,$\mu$A, 53.8\,$\mu$A of
+supply and 2.03\,\%/V of line sensitivity (taped out: 1.29, not specified). The
+four candidates differ in every group's density and by $2\times$ in gate area, yet
+drift 0.195--0.199\,$\mu$A in SPICE (0.185 predicted for each). The drift is set by
+how $V_{GS}$(MVTH) and RREF1's coefficient cancel, which sizing within this design
+space barely moves, and the differences between designs are below the
+surrogate's resolution (its tolerance on drift: 15\,\% + 0.1\,$\mu$A). The surrogate
+was within 0.1\,\% of SPICE on the three currents, 0.03\,\%/V on line sensitivity
+and 6.5\,\% low on drift.
+
+\textbf{Startup is unverified, not met.} For every candidate, ngspice's startup
+transient stalls while the supply ramps through about 1--1.5\,V: after 75 minutes
+the four had reached 2.9--4.7\,$\mu$s of 100. Gear integration, looser tolerances,
+100 Newton iterations per time point, a 20\,ns step limit, a 1\,T$\Omega$ shunt, a
+larger gmin and the PDK's own library all stall at the same place; the
+taped-out design passes through it on the same testbench and starts in
+7.9\,$\mu$s. The runs were stopped, so the flow records the startup spec as
+missed. The inverse search itself, with a fix made for this run, took
+36 minutes: points whose operating point never converged are no longer swept
+over temperature or solved on the other testbenches (they are invalid whatever
+those say), which made CS5's evaluation 12 times faster with every valid
+point's numbers unchanged.
 """
 
 LIMITS = r"""
@@ -301,9 +341,9 @@ confirmation of the sized design. Every number in this report is read from the
 projects' result files.
 
 \begin{itemize}\itemsep0pt
-\item \textbf{Forward models.} The amplifier and regulator cases converged on the
-  physics model alone --- CS1 and CS2 at pass 0, before any metric calibration,
-  CS3 at pass 1. The two bandgaps model their drawn circuits to within a
+\item \textbf{Forward models.} The amplifier, regulator and current-source cases
+  converged on the physics model alone --- CS1, CS2 and CS5 at pass 0, before any
+  metric calibration, CS3 at pass 1. The two bandgaps model their drawn circuits to within a
   millivolt of reference but do not converge over their design spaces, by
   tolerances 10 to 200 times tighter than the specifications they were sized to.
 \item \textbf{Inverse sizing.} Every case with a forward model produced a design
@@ -311,13 +351,17 @@ projects' result files.
   for CS4b, whose source states none, limits set around IHP's own design) --- CS1
   (with a loop-bandwidth proxy for its line-step transient), CS2, CS4a and CS4b
   in their first SPICE round --- except CS3, whose own spec set lies outside its
-  design space (as its campaign had shown). Against the taped-out designs: CS2 at
+  design space (as its campaign had shown), and CS5, whose startup SPICE could not
+  simulate (every spec it measured was met). Against the taped-out designs: CS2 at
   47\,\% less power, CS4a with 4.4$\times$ less curvature and 9\,\% less current,
   CS4b at 30\,\% less current, CS1 at 1/20 of the gate area.
-\item \textbf{CS5}, a 2.4\,GHz PLL, has no published schematic: its taped-out
-  netlist was recovered from the GDS and its VCO measured in SPICE. Its figures of
-  merit are transient-only, and the model has no transient analysis, so it is not
-  sized.
+\item \textbf{CS5}, a threshold-referenced current source drawn from its published
+  schematic, needed gmin stepping to find its working state in the model, then
+  converged at pass 0. Its inverse design met every spec SPICE measured but drifts
+  no less than the taped-out design (0.197 against 0.194\,$\mu$A): the drift is set
+  by a cancellation sizing in this design space barely moves. Its startup could not
+  be simulated for the sized candidates (SPICE's transient stalls) and is
+  unverified.
 \end{itemize}
 """
 

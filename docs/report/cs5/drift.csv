@@ -110,3 +110,40 @@ case,temp_c,isink_ua,isource_ua
 "drawn, SkyWater card (tc1 = -1.47e-3)",130,8.97513,8.9921
 "drawn, SkyWater card (tc1 = -1.47e-3)",135,8.9531,8.97039
 "drawn, SkyWater card (tc1 = -1.47e-3)",140,8.92962,8.94724
+"sized, SkyWater card",-40,9.05961,9.10673
+"sized, SkyWater card",-35,9.07577,9.1236
+"sized, SkyWater card",-30,9.09155,9.1401
+"sized, SkyWater card",-25,9.10692,9.1562
+"sized, SkyWater card",-20,9.12178,9.1718
+"sized, SkyWater card",-15,9.13613,9.18689
+"sized, SkyWater card",-10,9.1499,9.20142
+"sized, SkyWater card",-5,9.16304,9.21533
+"sized, SkyWater card",0,9.17552,9.22859
+"sized, SkyWater card",5,9.18728,9.24114
+"sized, SkyWater card",10,9.19831,9.25297
+"sized, SkyWater card",15,9.20848,9.26395
+"sized, SkyWater card",20,9.21782,9.27412
+"sized, SkyWater card",25,9.22628,9.28341
+"sized, SkyWater card",30,9.2338,9.29178
+"sized, SkyWater card",35,9.24035,9.29919
+"sized, SkyWater card",40,9.24588,9.3056
+"sized, SkyWater card",45,9.25034,9.31095
+"sized, SkyWater card",50,9.25371,9.31523
+"sized, SkyWater card",55,9.25593,9.31837
+"sized, SkyWater card",60,9.25697,9.32035
+"sized, SkyWater card",65,9.25679,9.32112
+"sized, SkyWater card",70,9.25535,9.32065
+"sized, SkyWater card",75,9.2526,9.31889
+"sized, SkyWater card",80,9.24852,9.31582
+"sized, SkyWater card",85,9.24305,9.31138
+"sized, SkyWater card",90,9.23617,9.30555
+"sized, SkyWater card",95,9.22783,9.29829
+"sized, SkyWater card",100,9.21805,9.28959
+"sized, SkyWater card",105,9.20666,9.27933
+"sized, SkyWater card",110,9.19375,9.26756
+"sized, SkyWater card",115,9.17925,9.25422
+"sized, SkyWater card",120,9.16312,9.23929
+"sized, SkyWater card",125,9.14533,9.22273
+"sized, SkyWater card",130,9.12586,9.20451
+"sized, SkyWater card",135,9.10467,9.1846
+"sized, SkyWater card",140,9.08176,9.163

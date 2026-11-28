@@ -10,20 +10,18 @@
   },
   "measurements": {
     "siso_ref_OP": {
-      "isink_ua": 9.10232,
-      "isource_ua": 9.11326,
-      "isup_ua": 53.1146
+      "isink_ua": 9.2294,
+      "isource_ua": 9.28687,
+      "isup_ua": 53.7855
     },
     "siso_ref_LINE": {
-      "isink_line_pct_per_v": 1.29067
+      "isink_line_pct_per_v": 2.02983
     },
     "siso_ref_TEMP": {
-      "isink_pp_ua": 0.193551,
-      "isource_pp_ua": 0.188647
+      "isink_pp_ua": 0.197367,
+      "isource_pp_ua": 0.214394
     },
-    "siso_ref_START": {
-      "startup_us": 7.91751
-    }
+    "siso_ref_START": {}
   },
   "specs": {
     "isink_ua": {
@@ -48,8 +46,7 @@
     "isink_ua": true,
     "isource_ua": true,
     "isink_pp_ua": true,
-    "isource_pp_ua": true,
-    "startup_us": true
+    "isource_pp_ua": true
   },
   "units": {
     "isink_ua": "uA",
@@ -57,7 +54,6 @@
     "isup_ua": "uA",
     "isink_line_pct_per_v": "%/V",
     "isink_pp_ua": "uA",
-    "isource_pp_ua": "uA",
-    "startup_us": "us"
+    "isource_pp_ua": "uA"
   }
 }

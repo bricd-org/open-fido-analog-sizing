@@ -12,12 +12,15 @@ Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Warning: x1.xdut.xdsu:pdiode_h: IKR too small - model effect disabled!
 Using SPARSE 1.3 as Direct Linear Solver
+Error: -9.01192e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 1
-MEAS isink_ua 9.10232
-MEAS isource_ua 9.11326
-MEAS isup_ua 53.1146
+MEAS isink_ua 9.2294
+MEAS isource_ua 9.28687
+MEAS isup_ua 53.7855
 binary raw file "/foss/designs/projects/vthref-tt08/results/sim/siso_ref_OP.raw"
 ngspice-47 done

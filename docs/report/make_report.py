@@ -95,20 +95,27 @@ def inverse_table(project: str):
     d = load(REPO / "projects" / project / "results/inverse/design.json")
     if d is None:
         return "", {}
-    rows = []
+    rows, unverified, failed = [], [], []
     for sp in d["specs"]:
+        # a SPICE-only spec SPICE reported nothing for (CS5's startup: the transient
+        # stalls) is unverified, not failed
+        c = sp.get("confirmed")
+        blank = sp.get("spice_only") and (c is None or (isinstance(c, float) and c != c))
+        if not sp.get("met"):
+            (unverified if blank else failed).append(sp["metric"])
         lo, hi = sp.get("min"), sp.get("max")
         bound = (f"$\\geq$ {fmt(lo)}" if lo is not None and hi is None else f"$\\leq$ {fmt(hi)}" if hi is not None and lo is None
                  else f"{fmt(lo)} -- {fmt(hi)}")
         rows.append(f"{nice(sp['metric'])} & {bound} {unit(sp['metric'])} & "
                     f"{fmt(sp.get('surrogate')) if not sp.get('spice_only') else 'SPICE only'} & {fmt(sp.get('confirmed'))} & "
-                    f"{'yes' if sp.get('met') else '\\textbf{no}'} \\\\")
+                    f"{'yes' if sp.get('met') else 'unverified' if blank else '\\textbf{no}'} \\\\")
     obj = d["objective"]
     key = obj.get("minimize") or obj.get("maximize")
     tab = ("\\begin{tabular}{llrrc}\\toprule metric & spec & surrogate & SPICE & met \\\\ \\midrule\n"
            + "\n".join(rows) + "\n\\bottomrule\\end{tabular}")
     return tab, {"objective": key, "surrogate": obj.get("surrogate"), "spice": obj.get("spice"),
-                 "all_met": d.get("all_specs_met"), "search": d.get("search", {}), "rounds": len(d.get("rounds", []))}
+                 "all_met": d.get("all_specs_met"), "unverified": unverified, "failed": failed,
+                 "search": d.get("search", {}), "rounds": len(d.get("rounds", []))}
 
 
 def copy_fig(project: str, rel: str, name: str) -> str | None:
@@ -158,7 +165,9 @@ def status_row(cid, title, project, pdk_name, *_):
     else:
         fw = "--"
     if inv:
-        iv = "all specs met in SPICE" if inv["all_met"] else "not every spec met"
+        iv = ("all specs met in SPICE" if inv["all_met"] else
+              f"every spec SPICE measured met; {', '.join(nice(m) for m in inv['unverified'])} unverified"
+              if inv["unverified"] and not inv["failed"] else "not every spec met")
         iv += f"; {nice(inv['objective'])} {fmt(inv['spice'])} {unit(inv['objective'])}"
     else:
         iv = "--"
