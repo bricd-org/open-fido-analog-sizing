@@ -6,10 +6,14 @@ the stimulus, the load, any bias loop the testbench closes and the circuit
 itself are exactly SPICE's, for any topology. Only the transistors are
 replaced: by the lookup tables at DC, and by their small-signal model in AC.
 
-Supported elements: PDK transistors (``X... sky130_fd_pr__nfet_01v8``), PDK
-xhigh_po resistors and MIM capacitors (as an ideal R or C of the model's nominal
-value: :func:`pdk_passive`), V and I sources, R, C, L, and the XSPICE ``limit``
-block testbenches use as a DC servo. Subcircuits are expanded with dotted names
+PDK diodes are DC junctions where :data:`PDK_DIODES` has their card (a startup
+diode decides which DC solution a self-biased circuit settles in), open otherwise.
+Supported elements: PDK transistors (``X... sky130_fd_pr__nfet_01v8``, ``X...
+sg13_lv_nmos`` -- any PDK of :mod:`analog_sizing.pdk`, sizes kept in um), PDK
+resistors and MIM capacitors (sky130's xhigh_po and cap_mim_m3, IHP's rppd and
+cap_cmim, as an ideal R or C of the model's nominal value: :func:`pdk_passive`,
+a resistor with its temperature coefficients), V and I sources, R, C, L, and
+the XSPICE ``limit`` block testbenches use as a DC servo. Subcircuits are expanded with dotted names
 (``x1.xdut.xm1``).
 """
 
@@ -20,6 +24,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..pdk import pdk_of
 from .lut import PDK_PREFIX
 
 GROUND = "0"
@@ -65,7 +70,8 @@ class Mosfet:
     @property
     def polarity(self) -> int:
         """+1 for an nfet, -1 for a pfet."""
-        return -1 if "pfet" in self.model else 1
+        p = pdk_of(self.model)
+        return -1 if p is not None and p.is_pmos(self.model) else 1
 
 
 @dataclass
@@ -104,6 +110,32 @@ class Passive:
     b: str
     value: float
     cell: str = ""       # the schematic instance it came from (RREF2), if in the DUT
+    #: a resistor's temperature coefficients, R(T) = R (1 + tc1 dT + tc2 dT^2), dT from
+    #: tnom -- ``value`` is the resistance at tnom
+    tc1: float = 0.0
+    tc2: float = 0.0
+    tnom: float = 27.0
+
+
+@dataclass
+class Diode:
+    """A PDK junction diode, anode a to cathode c: I = Is (exp(V / (n Vt)) - 1)."""
+    name: str
+    a: str
+    c: str
+    i_s: float           # A: the card's js x area + jsw x perimeter, times m
+    n: float             # emission coefficient
+    cell: str = ""
+
+
+#: PDK diodes the network models, DC only -- the cards' js (A per um^2 of the
+#: instance's area), jsw (A per um of perimeter) and n (models_diodes.spice); a
+#: startup diode, which decides which of a self-biased circuit's DC solutions
+#: SPICE finds (CS5's pd2nw: without it SPICE's reference never starts either).
+#: The cards' high-injection knee, series resistance and temperature scaling are
+#: left out: once the circuit runs such a diode is reverse-biased. Other PDK
+#: diodes stay open.
+PDK_DIODES = {"diode_pd2nw_11v0": dict(js=2.1483e-17, jsw=4.02e-18, n=1.3632)}
 
 
 def cell_of(name: str) -> str:
@@ -138,6 +170,9 @@ class Circuit:
     passives: list[Passive] = field(default_factory=list)
     limiters: list[Limiter] = field(default_factory=list)
     control: str = ""
+    #: PDK diodes the network models (PDK_DIODES), and those it leaves open
+    diodes: list[Diode] = field(default_factory=list)
+    open_diodes: list[str] = field(default_factory=list)
 
     # -- topology ------------------------------------------------------
     @property
@@ -150,6 +185,8 @@ class Circuit:
         for q in self.bjts:
             for n in (q.c, q.b, q.e):
                 seen[n] = None
+        for dd in self.diodes:
+            seen[dd.a] = seen[dd.c] = None
         for s in self.sources:
             seen[s.pos] = seen[s.neg] = None
         for p in self.passives:
@@ -286,8 +323,14 @@ def _model_params(text: str) -> dict[str, float]:
 #: sky130's xhigh_po resistor at the tt corner (models_resistors.spice): the
 #: body's sheet resistance. Its model cards carry temperature coefficients, but
 #: ngspice does not apply them to the behavioural body -- the value SPICE uses
-#: moves by < 0.1 % from 27 to 77 C -- so neither does this.
+#: moves by < 0.1 % from 27 to 77 C -- so neither does this, unless the deck was
+#: built with PDK fix ``xhigh_po_tc`` (pdk.FIXES), which applies them in SPICE.
 XHIGH_PO_RS = 2000.0
+#: its coefficients under that fix (pdk.py: FIXES), (tc1, tc2) about tnom = 25 C:
+#: the body's (SkyWater's -1.47e-3 at nominal; it moves with the sheet
+#: resistance's deviation from 2 kohm/sq) and the heads'
+XHIGH_PO_TC = dict(body=(-1.47e-3 - 5e-7 * (XHIGH_PO_RS - 2000.0), 2.7e-6), head=(-4.3e-4, -1.3e-5), tnom=25.0)
+XHIGH_PO_TC_PARAM = "asz_xhigh_po_tc"        # pdk.XHIGH_PO_TC_PARAM: the deck's flag
 #: sky130's MIM capacitor (models_capacitors.spice, parameters_cap_nom.spice):
 #: F/um^2 and the drawn-to-effective growth of each side, um
 CAP_MIM = dict(ca=2e-15, dw=0.15)
@@ -303,6 +346,65 @@ def xhigh_po_length(sub: str, R: float) -> float:
     return (R - 2 * head) * weff / XHIGH_PO_RS + 0.0592
 
 
+#: IHP SG13G2's rppd at res_typ (resistors_mod.lib, cornerRES.lib): ohm/sq, the
+#: contact resistance (rzspec / w, ohm m), the bend rule, and the r3_cmc
+#: model's temperature coefficients -- body tc1 and tc2, contacts tc1rc -- which,
+#: unlike sky130's behavioural xhigh_po body, ngspice applies
+RPPD = dict(rsh=260.0, rzspec=35e-6, kappa=1.85, ps=0.18e-6, tc1=170e-6, tc2=0.4e-6, tc1rc=-950e-6)
+#: IHP's cmim (capacitors_mod.lib, cornerCAP.lib): F/um^2 and F/um of perimeter
+CMIM = dict(ca=1.5e-15, cp=40e-18)
+
+
+def _rppd(kv, params):
+    """(body, contacts) resistance of one rppd stripe, ohm."""
+    w = spice_number(kv.get("w", "0.5e-6"), params)
+    length = spice_number(kv.get("l", "0.5e-6"), params)
+    b = spice_number(kv.get("b", "0"), params)
+    r = RPPD
+    leff = (b + 1) * length + (2 / r["kappa"] * w + r["ps"]) * b
+    return r["rsh"] * leff / w, 2 * r["rzspec"] / w
+
+
+def rppd_length(kv: dict[str, str], R: float, params=None) -> float:
+    """The length (m) of an rppd of the instance's width and bends that has value R
+    -- :func:`pdk_passive` inverted."""
+    params = params or {}
+    w = spice_number(kv.get("w", "0.5e-6"), params)
+    b = spice_number(kv.get("b", "0"), params)
+    m = spice_number(kv.get("m", "1"), params)
+    r = RPPD
+    leff = (R * m - 2 * r["rzspec"] / w) * w / r["rsh"]
+    return (leff - (2 / r["kappa"] * w + r["ps"]) * b) / (b + 1)
+
+
+def _xhigh_po(low: str, kv, params) -> tuple[float, float]:
+    """(body, both heads) resistance of one xhigh_po resistor at tnom, ohm."""
+    w_tags = {"0p35": 0.35, "0p69": 0.69, "1p41": 1.41, "2p85": 2.85, "5p73": 5.73}
+    tag = low.removeprefix("res_xhigh_po").lstrip("_")
+    w = w_tags[tag] if tag in w_tags else spice_number(kv["w"], params)
+    length = spice_number(kv.get("l", "1"), params)
+    leff, weff = length - 0.0592, w - 0.056
+    crowd = 0.0672 * max(0.69 - w, 0.0)                  # current crowding below w = 0.69
+    head = 188.2 / (weff - crowd + 1.41)
+    return XHIGH_PO_RS * leff / (weff - crowd), 2 * head
+
+
+def pdk_passive_tc(sub: str, kv: dict[str, str], params: dict[str, float]) -> tuple[float, float, float]:
+    """A PDK resistor's (tc1, tc2, tnom) as SPICE applies them; (0, 0, 27) for the rest."""
+    low = sub.lower().removeprefix(PDK_PREFIX)
+    if low == "rppd":
+        body, contacts = _rppd(kv, params)
+        r = RPPD
+        return ((body * r["tc1"] + contacts * r["tc1rc"]) / (body + contacts),
+                body * r["tc2"] / (body + contacts), 27.0)
+    if low.startswith("res_xhigh_po") and params.get(XHIGH_PO_TC_PARAM):
+        body, heads = _xhigh_po(low, kv, params)      # each part's quadratic, summed: exact
+        (b1, b2), (h1, h2) = XHIGH_PO_TC["body"], XHIGH_PO_TC["head"]
+        return ((body * b1 + heads * h1) / (body + heads), (body * b2 + heads * h2) / (body + heads),
+                XHIGH_PO_TC["tnom"])
+    return 0.0, 0.0, 27.0
+
+
 def pdk_passive(sub: str, kv: dict[str, str], params: dict[str, float]) -> tuple[str, float] | None:
     """A PDK resistor or capacitor instance as ``("R"|"C", value)`` -- the model's
     nominal value, without its voltage coefficients or substrate parasitics -- or
@@ -310,16 +412,16 @@ def pdk_passive(sub: str, kv: dict[str, str], params: dict[str, float]) -> tuple
     divides a resistor."""
     low = sub.lower().removeprefix(PDK_PREFIX)
     m = spice_number(kv.get("m", kv.get("mult", "1")), params)
-    w_tags = {"0p35": 0.35, "0p69": 0.69, "1p41": 1.41, "2p85": 2.85, "5p73": 5.73}
+    if low == "rppd":
+        body, contacts = _rppd(kv, params)
+        return "R", (body + contacts) / m
+    if low == "cap_cmim":
+        w = spice_number(kv.get("w", "7u"), params) * 1e6
+        length = spice_number(kv.get("l", "7u"), params) * 1e6
+        return "C", (CMIM["ca"] * w * length + CMIM["cp"] * 2 * (w + length)) * m
     if low.startswith("res_xhigh_po"):
-        tag = low.removeprefix("res_xhigh_po").lstrip("_")
-        w = w_tags[tag] if tag in w_tags else spice_number(kv["w"], params)
-        length = spice_number(kv.get("l", "1"), params)
-        leff, weff = length - 0.0592, w - 0.056
-        crowd = 0.0672 * max(0.69 - w, 0.0)                  # current crowding below w = 0.69
-        head = 188.2 / (weff - crowd + 1.41)
-        body = XHIGH_PO_RS * leff / (weff - crowd)
-        return "R", (body + 2 * head) / m
+        body, heads = _xhigh_po(low, kv, params)
+        return "R", (body + heads) / m
     if low.startswith("cap_mim_m3"):
         w = spice_number(kv.get("w", "1"), params)
         length = spice_number(kv.get("l", "1"), params)
@@ -388,21 +490,36 @@ def parse_deck(text: str, *, dut_subckt: str | None = None, title: str = "") -> 
                 passive = pdk_passive(sub, kv, params)
                 if passive is not None:
                     pkind, value = passive
-                    circuit.passives.append(Passive(flat, pkind, node(pos[0]), node(pos[1]), value, cell))
+                    tc1, tc2, tnom = pdk_passive_tc(sub, kv, params)
+                    circuit.passives.append(Passive(flat, pkind, node(pos[0]), node(pos[1]), value, cell,
+                                                    tc1, tc2, tnom))
                     continue
                 low = sub.lower().removeprefix(PDK_PREFIX)
+                if sub.lower().startswith(PDK_PREFIX) and low.startswith("diode_"):
+                    card = PDK_DIODES.get(low)
+                    if card is None:
+                        circuit.open_diodes.append(flat)
+                        continue
+                    area = spice_number(kv.get("area", "1"), params)
+                    perim = spice_number(kv.get("perim", kv.get("pj", "1")), params)
+                    mult = spice_number(kv.get("m", kv.get("mult", "1")), params)
+                    circuit.diodes.append(Diode(flat, node(pos[0]), node(pos[1]),
+                                                (card["js"] * area + card["jsw"] * perim) * mult,
+                                                card["n"], cell))
+                    continue
                 if sub.lower().startswith(PDK_PREFIX) and low.startswith(("pnp_", "npn_")):
                     c, bb, e = (node(n) for n in pos[:3])
                     mult = spice_number(kv.get("m", kv.get("mult", "1")), params)
                     circuit.bjts.append(Bjt(flat, c, bb, e, sub.lower(), mult, cell))
                     continue
-                if sub.lower().startswith(PDK_PREFIX):
+                pdk = pdk_of(sub)
+                if pdk is not None:
                     d, g, s, b = (node(n) for n in pos[:4])
-                    nf = int(spice_number(kv.get("nf", "1"), params))
+                    nf = int(spice_number(kv.get(pdk.finger, "1"), params))
                     mult = int(spice_number(kv.get("mult", kv.get("m", "1")), params))
                     circuit.mosfets.append(Mosfet(
                         flat, d, g, s, b, sub.lower(),
-                        L=spice_number(kv["l"], params), W=spice_number(kv["w"], params),
+                        L=spice_number(kv["l"], params) * pdk.unit, W=spice_number(kv["w"], params) * pdk.unit,
                         m=mult, cell=cell, nf=max(1, nf)))
                     continue
                 if sub.lower() not in subckts:

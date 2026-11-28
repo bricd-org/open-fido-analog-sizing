@@ -135,7 +135,10 @@ class Ngspice:
         raw_path.parent.mkdir(parents=True, exist_ok=True)
         log_path = raw_path.with_suffix(".log")
         run_dir = Path(workdir) if workdir else netlist.parent
+        from .pdk import PDKS
 
+        if self.cfg.pdk.name in PDKS:          # a PDK whose models ngspice must load first
+            PDKS[self.cfg.pdk.name].prepare(run_dir)
         c = self.container
         argv = [
             self.cfg.tools.ngspice,

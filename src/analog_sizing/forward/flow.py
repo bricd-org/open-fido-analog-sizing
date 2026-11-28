@@ -143,7 +143,7 @@ class ForwardFlow:
         self.cfg = dict(self.raw.get("forward") or {})
         self.space = DesignSpace.from_yaml(self.raw["design"])
         #: how each transistor is to be drawn (fingers, rows) -- default: the auto rule
-        self.fingers = FingerRules.from_yaml(self.raw["design"].get("fingers"))
+        self.fingers = FingerRules.from_yaml(self.raw["design"].get("fingers"), sd=self.design.pdk.sd)
         self.out = self.design.results_dir / "forward"
         self.log = log
         tol = self.cfg.get("tolerance") or {}
@@ -162,9 +162,15 @@ class ForwardFlow:
         initial = initial or int(samples.get("initial", 40))
         per_pass = per_pass or int(samples.get("per_pass", 20))
         seed = int(self.cfg.get("seed", 1))
+        # the previous build's width characterization survives the clean-out: the
+        # build reuses each device's where it was made for the same inputs
+        previous = self.out / "model" / "devices.json"
+        kept = previous.read_text(encoding="utf-8") if previous.is_file() else None
         if self.out.exists():
             shutil.rmtree(self.out)
         (self.out / "model").mkdir(parents=True)
+        if kept is not None:
+            previous.write_text(kept, encoding="utf-8", newline="\n")
 
         self.log(f"forward model: {self.design.name}  ({self.design.cell}, "
                  f"testbenches {', '.join(self.design.testbenches)})")
@@ -172,7 +178,8 @@ class ForwardFlow:
         vds = self.cfg.get("characterize_vds")
         model = ForwardModel.build(self.design, self.out / "model", self.space, self.metrics,
                                    sat_margin=float(self.cfg.get("saturation_margin", 0.0)),
-                                   width_limits=tuple(float(w) for w in self.cfg.get("width_limits", WIDTH_LIMITS)),
+                                   width_limits=tuple(float(w) for w in self.cfg.get("width_limits",
+                                                                                     self.design.pdk.width_range)),
                                    vds=tuple(float(v) for v in vds) if vds else None,
                                    triode=[str(d) for d in self.cfg.get("triode") or []],
                                    vsb=tuple(float(v) for v in self.cfg["characterize_vsb"])

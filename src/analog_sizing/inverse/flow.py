@@ -13,8 +13,10 @@
    testbenches -- every spec, including those on metrics the forward model does
    not predict (``spice_only``: searched blind, checked here).
 4. **Re-anchor if none passes**: every spec SPICE missed gets its margin widened
-   by the shortfall SPICE measured, and the search continues from where it was
-   -- a local output space mapping, at most ``max_rounds`` times.
+   by the typical shortfall SPICE measured over the candidates (their median), and
+   the search continues from where it was -- a local output space mapping, at
+   most ``max_rounds`` times. A candidate that meets every modelled spec and misses
+   only SPICE-only ones ends the search: no margin can move for those.
 5. **Confirm** the chosen design through the framework -- the sized schematic,
    every testbench, the plots -- into ``results/inverse/``.
 """
@@ -34,12 +36,35 @@ from ..fsutil import write_text
 from ..workflow import PROJECT_FILE, Design
 from ..forward.flow import load_surrogate, metric_kind
 from ..forward.model import DERIVED, EXACT
+from ..forward.circuit import rppd_length
 from ..forward.spice import SpiceBatch, split_width, supply_probe
 from ..forward.circuit import xhigh_po_length
 from .search import Objective, Problem, Spec, distinct_best, optimise, screen
 
 DEFAULT_MARGIN = {"abs": 0.0, "rel": 0.02}     # for a metric the forward flow has no tolerance for
 
+
+
+def drawing_sizes(d, sizes: dict) -> dict:
+    """A design's sizes (the model's: total W, L, nf, m; a resistor's value) as the
+    schematic of Design ``d`` takes them: each transistor in its PDK's attribute
+    names and units, drawn as the finger plan has it; a PDK resistor as its length."""
+    sizes = {cell: dict(p) for cell, p in sizes.items()}
+    for cell, p in list(sizes.items()):    # W is the total: drawn as the finger plan has it
+        if "W" in p:
+            nf, m = p.get("nf"), p.get("m")
+            if nf is None:                 # (a model from before the plan: split as the bins need)
+                _, m = split_width(p["W"])
+            sizes[cell] = d.pdk.schematic_sizes(p["W"], p["L"], nf, m)
+    for cell, p in list(sizes.items()):    # a resistor's value is its length in the drawing
+        inst = next((x for x in d.schematic.devices if x.name == cell), None)
+        model = str(inst.get("model") or "") if inst is not None else ""
+        if "value" in p and model.startswith("res_xhigh_po"):
+            sizes[cell] = {"L": round(xhigh_po_length(model, p["value"]), 3)}
+        elif "value" in p and model == "rppd":
+            kv = {k: str(inst.get(k)) for k in ("w", "b", "m") if inst.get(k) is not None}
+            sizes[cell] = {"l": f"{rppd_length(kv, p['value']):.6g}"}
+    return sizes
 
 class InverseFlow:
     """One spec set, sized. By default the project's own ``specs:`` and
@@ -191,15 +216,21 @@ class InverseFlow:
                          "the specs may be out of this design space's reach")
                 chosen = (ev, self._closest(ev, sp), sp)
                 break
-            if all(per_spec[s.metric].all() for s in self.searched):
-                # only specs the model does not predict were missed: another round
-                # has no margin to move, and would only push the objective further
-                self.log("  only SPICE-only specs were missed -- the search cannot act on them; "
-                         "taking the closest candidate")
-                chosen = (ev, self._closest(ev, sp), sp)
+            modelled = np.all([per_spec[s.metric] for s in self.searched], axis=0) & ok_spice \
+                if self.searched else ok_spice
+            if modelled.any():
+                # a candidate meets every spec the model predicts and misses only
+                # SPICE-only ones: another round has no margin to move for those,
+                # and would only push the objective further
+                self.log("  only SPICE-only specs were missed by the candidates that meet the "
+                         "modelled ones -- the search cannot act on them; taking the closest of those")
+                rows = np.flatnonzero(modelled)
+                chosen = (ev, int(rows[self._closest(ev.select(rows), {k: v[rows] for k, v in sp.items()})]), sp)
                 break
-            # re-anchor: widen each missed spec's margin by what SPICE fell short
-            # (a SPICE-only spec has no margin to widen: the search cannot see it)
+            # re-anchor: widen each missed spec's margin by what SPICE fell short --
+            # the typical shortfall over the candidates (their median, a met spec
+            # counting as none), so one far-off candidate does not move the margin
+            # for the rest; a SPICE-only spec has no margin to widen
             for s in self.specs:
                 y = sp.get(s.metric, np.full(len(ev), np.nan))
                 miss = s.violation(y, with_margin=False)
@@ -207,9 +238,10 @@ class InverseFlow:
                     if np.any(miss > 0):
                         self.log(f"  {s.metric}: missed in SPICE, and not modelled -- nothing to re-anchor")
                     continue
-                if np.any(miss > 0):
-                    worst = float(np.nanmax(miss[np.isfinite(miss)])) if np.isfinite(miss).any() else 0.0
-                    step = worst * (s.unit_scale if s.kind == "abs" else 0.01) + (
+                short = np.maximum(np.nan_to_num(miss[ok_spice], nan=0.0, posinf=0.0), 0.0)
+                typical = float(np.median(short)) if short.size else 0.0
+                if typical > 0:
+                    step = typical * (s.unit_scale if s.kind == "abs" else 0.01) + (
                         0.25 * s.unit_scale if s.kind == "abs" else 0.005)
                     s.margin += step
                     self.log(f"  re-anchor: {s.metric} margin += {step:.4g} "
@@ -252,19 +284,7 @@ class InverseFlow:
         """The chosen design through the framework: sized schematic, every testbench, plots."""
         d = self.design
         d.reset_sizes()
-        sizes = ev.sizes_of(i)
-        for p in sizes.values():               # W is the total: drawn as the finger plan has it
-            if "W" in p and "nf" in p:
-                m = int(round(p.pop("m", 1)))
-                p["W"], p["nf"], p["mult"] = p["W"] / m, int(round(p["nf"])), m
-            elif "W" in p:                     # (a model from before the plan: split as the bins need)
-                p["W"], p["mult"] = split_width(p["W"])
-        for cell, p in list(sizes.items()):    # a resistor's value is its length in the drawing
-            inst = next((x for x in d.schematic.devices if x.name == cell), None)
-            model = str(inst.get("model") or "") if inst is not None else ""
-            if "value" in p and model.startswith("res_xhigh_po"):
-                sizes[cell] = {"L": round(xhigh_po_length(model, p["value"]), 3)}
-        d.set_sizes(sizes)
+        d.set_sizes(drawing_sizes(d, ev.sizes_of(i)))
         measured = d.measure(check=False)
         if any(s.metric == "area_um2" for s in self.specs):    # geometry: no testbench reports it
             measured["area_um2"] = float(sum(p["W"] * p["L"] for p in ev.sizes_of(i).values()

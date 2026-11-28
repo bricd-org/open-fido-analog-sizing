@@ -147,6 +147,8 @@ Measurement gotchas worth knowing:
 | `name` | the project's name (normally its folder's) |
 | `description` | one paragraph: what the circuit is |
 | `topology` | the cell, i.e. `topology/<cell>.sch` (optional when there is only one `.sch`) |
+| `pdk` | `sky130A` (default) or `ihp-sg13g2`: the symbols the netlister finds, the model libraries a deck loads (IHP's: its MOS, resistor and capacitor corners, `tt` → `mos_tt`), and the `.spiceinit` that loads IHP's OSDI models in every run directory. A transistor's PDK otherwise follows from its model name ([`pdk.py`](../src/analog_sizing/pdk.py)); its tables live in `lookup_tables/<pdk's>/` (`sky130_lookup`, `sg13g2_lookup`) |
+| `pdk_fixes` | fixes to the PDK's models, from `pdk.FIXES` — `[xhigh_po_tc]` (sky130A): xhigh_po with its model cards' temperature coefficients, which ngspice 47 does not apply to the resistor's behavioural body (in SPICE it does not move with temperature at all). The decks then load a fixed copy of the PDK's library, made from the container's PDK on first use (`src/analog_sizing/models/`), and carry `.param asz_xhigh_po_tc=1`, by which the forward model applies the same coefficients. For a circuit whose behaviour over temperature hangs on an xhigh_po resistor (CS5) |
 
 ### How it meets its testbenches — used by every flow
 

@@ -31,6 +31,7 @@ PINS = {
     "pnp": {"C": (20, 30), "B": (-20, 0), "E": (20, -30)},      # sky130_fd_pr/pnp_05v5.sym
     "pres": {"P": (0, -30), "M": (0, 30), "B": (-20, 0)},        # sky130_fd_pr/res_*_po_*.sym
     "mim": {"c0": (0, -30), "c1": (0, 30)},                       # sky130_fd_pr/cap_mim_m3_*.sym
+    "diode": {"d0": (0, 30), "d1": (0, -30)},                     # sky130_fd_pr/lvsdiode.sym
 }
 TWO_TERMINAL = {"vsource": "vsource.sym", "isource": "isource.sym", "res": "res.sym",
                 "capa": "capa.sym", "ind": "ind.sym"}
@@ -135,6 +136,40 @@ class Drawing:
             placed.append(pins)
             bot_prev = bot
         return placed
+
+    def diode(self, name: str, model: str, *, d0: str, d1: str, area: str = "1e12", perim: str = "4e6",
+              at=None, flip: bool = False, label: set | None = None) -> dict[str, tuple[float, float]]:
+        """A sky130 junction diode (``lvsdiode.sym``) -- ``model`` e.g.
+        ``diode_pd2nw_11v0``; d0 its p side (anode), d1 its n side."""
+        attrs = f"name={name}\nmodel={model}\narea={area}\nperim={perim}\nspiceprefix=X"
+        return self.instance("sky130_fd_pr/lvsdiode.sym", attrs, PINS["diode"], {"d0": d0, "d1": d1},
+                             at, flip, label)
+
+    # -- IHP SG13G2 ---------------------------------------------------------
+    def mos_ihp(self, name: str, model: str, *, d: str, g: str, s: str, b: str, L: float, W: float,
+                ng: int = 1, m: int = 1, at=None, flip: bool = False,
+                label: set | None = None) -> dict[str, tuple[float, float]]:
+        """An IHP SG13G2 transistor -- ``model`` e.g. ``sg13_lv_nmos``; W the total of
+        its ``ng`` fingers and L in um, ``m`` in parallel."""
+        kind = "pmos" if model.endswith("pmos") else "nmos"
+        attrs = (f"name={name}\nl={L:g}u\nw={W:g}u\nng={ng}\nm={m}\nmodel={model}\n"
+                 f"spiceprefix=X")
+        return self.instance(f"sg13g2_pr/{model}.sym", attrs, PINS[kind],
+                             {"D": d, "G": g, "S": s, "B": b}, at, flip, label)
+
+    def rppd(self, name: str, *, p: str, m: str, W: float, L: float, b: int = 0, mult: int = 1,
+             body: str = "sub!", at=None, label: set | None = None) -> dict[str, tuple[float, float]]:
+        """An IHP rppd poly resistor, W x L um, ``b`` bends."""
+        attrs = (f"name={name}\nw={W:g}e-6\nl={L:g}e-6\nmodel=rppd\nbody={body}\nspiceprefix=X\n"
+                 f"b={b}\nm={mult}")
+        return self.instance("sg13g2_pr/rppd.sym", attrs, PINS["two"], {"p": p, "m": m}, at, False, label)
+
+    def cmim(self, name: str, *, c0: str, c1: str, W: float, L: float, m: int = 1, at=None,
+             label: set | None = None) -> dict[str, tuple[float, float]]:
+        """An IHP MIM capacitor, W x L um."""
+        attrs = f"name={name}\nmodel=cap_cmim\nw={W:g}e-6\nl={L:g}e-6\nm={m}\nspiceprefix=X"
+        return self.instance("sg13g2_pr/cap_cmim.sym", attrs, PINS["mim"], {"c0": c0, "c1": c1},
+                             at, False, label)
 
     def source(self, name: str, kind: str, p: str, m: str, value: str, at=None) -> None:
         """A V/I source, R, C or L: ``kind`` in vsource, isource, res, capa, ind."""

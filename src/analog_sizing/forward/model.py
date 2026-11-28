@@ -358,9 +358,12 @@ class ForwardModel:
             td = temperature_data(name) if hot else None
             return None if td is None else [float(x) for x in td["TEMP"]]
 
+        # a previous build's characterization, where it was made for the same inputs
+        old = out_dir / "devices.json"
+        previous = json.loads(old.read_text(encoding="utf-8")) if old.is_file() else {}
         data = {name: characterize(name, sorted(ls), design.container, out_dir / "characterize",
                                    str(conditions.get("corner", "tt")), float(conditions.get("temp", 27)), vds, vsb,
-                                   temps(name))
+                                   temps(name), reuse=previous.get(name))
                 for name, ls in lengths.items()}
         (out_dir / "devices.json").write_text(json.dumps(compact(data)), encoding="utf-8", newline="\n")
         model.use_devices(DeviceTables(data))
@@ -634,11 +637,19 @@ class ForwardModel:
 
     def _drawn_op(self):
         """The drawn circuit's operating point on the bias testbench (analysis
-        mode), or None if it has none -- a starting point for design mode."""
+        mode), or None if it has none -- a starting point for design mode.
+        Kept for the width characterization it was solved with."""
+        cache = self.__dict__.setdefault("_drawn_cache", {})   # id -> (characterization, op)
+        if id(self.devices) in cache:
+            return cache[id(self.devices)][1]
         net = self.nets[self.bias_tb]
         W, Li, src = self._base(net, 1)
-        op = net.solve(Li=Li, W=W, src=src, iscale=np.full(1, 1e-5), fingers=net.drawn_fingers())
-        return op if op.converged[0] else None
+        kw = dict(Li=Li, W=W, src=src, iscale=np.full(1, 1e-5), fingers=net.drawn_fingers())
+        op = net.solve(**kw)
+        if not op.converged[0]:             # a self-biased circuit's walk can stall in subthreshold
+            op = net.solve_gmin_stepped(**kw)
+        cache[id(self.devices)] = (self.devices, op if op.converged[0] else None)
+        return cache[id(self.devices)][1]
 
     def evaluate_sizes(self, sizes: dict[str, dict[str, np.ndarray]]) -> "Evaluation":
         """Analysis mode: the circuit at given sizes (``{cell: {"W","L"[,"nf","m"]}
@@ -681,6 +692,12 @@ class ForwardModel:
             _merge(op, net.solve(Li=Li[again], W=W[again], src=srcv[again], iscale=iscale[again],
                                  rval=None if rval is None else rval[again], fingers=fingers[again],
                                  **kw), again)
+        # and what is still unsolved by gmin stepping, as SPICE would
+        again = np.flatnonzero(~op.converged)
+        if again.size:
+            _merge(op, net.solve_gmin_stepped(Li=Li[again], W=W[again], src=srcv[again], iscale=iscale[again],
+                                              rval=None if rval is None else rval[again],
+                                              fingers=fingers[again]), again)
         return self._complete(op, iscale, {})
 
     def _complete(self, op: OperatingPoint, iscale, points, unreachable=None) -> "Evaluation":

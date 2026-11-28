@@ -35,3 +35,12 @@ docs/figures/*.log
 docs/figures/*.fls
 docs/figures/*.fdb_latexmk
 docs/figures/*.synctex.gz
+
+# The case-study report's LaTeX build files (case_studies.tex and the PDF copy in
+# docs/ are committed), and the SPICE scratch of its CS5 figure (drift.csv is kept)
+docs/report/*.aux
+docs/report/*.log
+docs/report/*.out
+docs/report/case_studies.pdf
+docs/report/cs5/*
+!docs/report/cs5/drift.csv

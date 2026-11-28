@@ -21,8 +21,9 @@ import numpy as np
 
 from ..connector import parse_measurements
 from ..container import Container
-from .circuit import Circuit, cell_of, xhigh_po_length
-from .fingers import MAX_INSTANCE_W, geometry
+from ..pdk import SKY130, pdk_of
+from .circuit import Circuit, cell_of, rppd_length, xhigh_po_length, _kv
+from .fingers import MAX_INSTANCE_W
 from .model import Evaluation
 
 PROBES = ("id", "gm", "gds", "gmbs", "vdsat", "vth", "vgs", "vds", "vbs")
@@ -46,14 +47,9 @@ def split_width(W: float) -> tuple[float, int]:
 
 def _device_line(name, nodes, model, L, W, nf=None, m=None) -> str:
     """A PDK transistor line W wide in total, drawn as m instances of nf fingers
-    with Xschem's (and the tables') geometry rules; without nf, one finger, a
-    width beyond one instance's reach split into ``m`` parallel ones."""
-    if nf is None:
-        nf, (_, m) = 1, split_width(W)
-    x = geometry(float(W), int(round(nf)), int(round(m or 1)))
-    return (f"{name} {' '.join(nodes)} {model} L={L:.6g} W={x['W']:.6g} nf={x['nf']} ad={x['ad']:.6g} "
-            f"as={x['as']:.6g} pd={x['pd']:.6g} ps={x['ps']:.6g} nrd={x['nrd']:.6g} nrs={x['nrs']:.6g} "
-            f"sa=0 sb=0 sd=0 mult={x['m']} m={x['m']}")
+    (sky130: with Xschem's, and the tables', geometry rules; without nf, one
+    finger, a width beyond one instance's reach split into ``m`` parallel ones)."""
+    return (pdk_of(model) or SKY130).device_line(name, nodes, model, L, W, nf, m)
 
 
 def supply_probe(source: str, node: str, metrics) -> list[str]:
@@ -94,15 +90,19 @@ def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
             cell = cell_of(name)
             if cell in sizes:
                 s = sizes[cell]
-                model = next((t for t in tok[1:] if t.lower().startswith("sky130_fd_pr__")), "")
+                pos, kv = _kv(tok[1:])
+                model = pos[-1] if pos else ""
                 if "res_xhigh_po" in model.lower() and "value" in s:
                     # a resistor the design varies: the length that gives its value
                     pins = tok[1:tok.index(model)]
                     line = f"{name} {' '.join(pins)} {model} L={xhigh_po_length(model, float(s['value'])):.6g} mult=1 m=1"
+                elif model.lower() == "rppd" and "value" in s:
+                    kv["l"] = f"{rppd_length(kv, float(s['value'])):.6g}"
+                    line = f"{name} {' '.join(pos)} " + " ".join(f"{k}={v}" for k, v in kv.items())
                 elif name[0].upper() == "R" and "value" in s:
                     line = f"{name} {tok[1]} {tok[2]} {float(s['value']):.9g}"
-                elif name[0].upper() == "X":
-                    line = _device_line(name, tok[1:5], tok[5], s["L"], s["W"], s.get("nf"), s.get("m"))
+                elif name[0].upper() == "X" and pdk_of(model) is not None:
+                    line = _device_line(name, pos[:4], model, s["L"], s["W"], s.get("nf"), s.get("m"))
                 elif name[0].upper() in "VI":
                     line = f"{name} {tok[1]} {tok[2]} {s['value']:.9g}"
         if low == "write" or low.startswith("write ") or low == "set appendwrite":
@@ -113,9 +113,13 @@ def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
             continue
         if probes and low.startswith("quit"):
             for cell, flat, model in probes:
+                pdk = pdk_of(model) or SKY130
                 for p in PROBES:
                     var = f"dev_{cell}_{p}".lower()
-                    out.append(f"  let {var} = @m.{flat}.m{model}[{p}]")
+                    q = pdk.op[p]
+                    # PSP reports VSB where BSIM reports VBS
+                    sign = "-" if p == "vbs" and q == "vsb" else ""
+                    out.append(f"  let {var} = {sign}{pdk.probe_of(flat, model, q)}")
                     out.append(f"  echo MEAS {var} $&{var}")
         out.append(line)
     return "\n".join(out) + "\n"
@@ -148,6 +152,8 @@ class SpiceBatch:
         meant). A point that is not ok has every measurement set to NaN."""
         run_dir = self.work_dir / label
         run_dir.mkdir(parents=True, exist_ok=True)
+        mos = self.decks[self.bias_tb].mosfets
+        (pdk_of(mos[0].model) if mos else SKY130).prepare(run_dir)
         for old in run_dir.glob("p*/*"):
             old.unlink()
         N = len(ev)

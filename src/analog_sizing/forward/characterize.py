@@ -50,8 +50,9 @@ from pathlib import Path
 import numpy as np
 
 from ..container import Container
+from ..pdk import SKY130
 from .fingers import geometry
-from .lut import PDK_PREFIX, table_at, temperature_weights
+from .lut import resolve, table_at, temperature_weights
 
 VDS = (0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.7)   # V, |VDS| points: dense where tails sit, up to a diode at VDD
 VSB_DEFAULT = (0.0, 0.3)     # V, |VSB| points
@@ -62,43 +63,34 @@ VGS_AT = 0.5                 # V, the |VDS| at which the inversion levels' VGS a
 FACTORS = ("GDS", "GM", "GMB", "CGS", "CGD", "CGB", "CDD", "CSS")
 #: ... and the transcapacitances, for a table that has them (lut.TRANSCAPS)
 FACTORS_TRANSCAP = ("CDG", "CSG", "CDS", "CSD")
-#: The BSIM4 operating-point values each table quantity is built from -- the gm/ID
-#: starter kit's convention (intrinsic + overlap, + junction for Cdd and Css),
-#: checked against the tables at W = 5 um: (probe, sign) pairs, summed.
-COMPOSITION = {
-    "GDS": (("gds", 1),),
-    "GM": (("gm", 1),),
-    "GMB": (("gmbs", 1),),
-    "CGS": (("cgs", -1), ("cgso", 1)),
-    "CGD": (("cgd", -1), ("cgdo", 1)),
-    "CGB": (("cgb", -1), ("cgbo", 1)),
-    "CDD": (("cdd", 1), ("cgdo", 1), ("capbd", 1)),
-    "CSS": (("css", 1), ("cgso", 1), ("capbs", 1)),
-    "CDG": (("cdg", -1), ("cgdo", 1)),
-    "CSG": (("csg", -1), ("cgso", 1)),
-    "CDS": (("cds", -1),),
-    "CSD": (("csd", -1),),
-}
-PROBES = sorted({p for q in FACTORS for p, _ in COMPOSITION[q]})
+#: The operating-point values each table quantity is built from are the PDK's
+#: (:attr:`analog_sizing.pdk.Pdk.composition`): for sky130's BSIM4 the gm/ID starter
+#: kit's convention (intrinsic + overlap, + junction for Cdd and Css), checked
+#: against the tables at W = 5 um -- (probe, sign) pairs, summed.
+COMPOSITION = SKY130.composition
 LEVELS = {"nfet": (6.0, 12.0, 20.0), "pfet": (5.0, 9.0, 13.0)}   # gm/ID, S/A
-WIDTH_RANGE = (0.42, 500.0)  # um
+WIDTH_RANGE = SKY130.width_range  # um
 SELF_CHECK_V = 0.003         # V: the largest shift allowed at the table's own width
 
 
 def width_bins(model: str, container: Container) -> list[float]:
-    """The model card's width bin edges in um, from the PDK."""
-    name = model if model.startswith(PDK_PREFIX) else PDK_PREFIX + model
-    path = f"{container.pdk_path}/libs.tech/combined/continuous/models_fet/{name}.spice"
+    """The model card's width bin edges in um, from the PDK (a PDK whose model is
+    not binned: the edges it gives the characterization)."""
+    pdk, device = resolve(model)
+    if pdk.width_edges is not None:
+        return list(pdk.width_edges)
+    name = pdk.model(device)
+    path = f"{container.pdk_root.rstrip('/')}/{pdk.name}/libs.tech/combined/continuous/models_fet/{name}.spice"
     text = container.run_script(f"cat {path} 2>/dev/null", check=False).stdout
     edges = {round(float(v) * 1e6, 6) for v in re.findall(r"\bw(?:min|max)\s*=\s*([0-9.]+e[+-]?\d+)", text, re.I)}
     edges = sorted(e for e in edges if e > 0)
-    return edges or [WIDTH_RANGE[0], WIDTH_RANGE[1]]
+    return edges or list(pdk.width_range)
 
 
-def width_grid(edges: list[float]) -> list[np.ndarray]:
-    """Per bin inside WIDTH_RANGE, the widths to characterize: its lower edge,
+def width_grid(edges: list[float], width_range=WIDTH_RANGE) -> list[np.ndarray]:
+    """Per bin inside ``width_range``, the widths to characterize: its lower edge,
     interior points, and just below its upper edge (which is the next bin's)."""
-    lo_all, hi_all = WIDTH_RANGE
+    lo_all, hi_all = width_range
     cuts = sorted({lo_all, hi_all, *[e for e in edges if lo_all < e < hi_all]})
     bins = []
     for a, b in zip(cuts[:-1], cuts[1:]):
@@ -110,10 +102,13 @@ def width_grid(edges: list[float]) -> list[np.ndarray]:
     return bins
 
 
-def _device(name, d, g, model, L, W, nf=1):
-    """A transistor of nf fingers, each W wide, with Xschem's geometry."""
+def _device(name, d, g, b, model, L, W, nf=1, pdk=SKY130):
+    """A transistor of nf fingers, each W wide, source at ground: sky130's with
+    Xschem's geometry, another PDK's as its own device line writes it."""
+    if pdk is not SKY130:
+        return pdk.device_line(name, [d, g, "0", b], model, L, W * nf, nf, 1)
     x = geometry(W * nf, nf, 1)
-    return (f"{name} {d} {g} 0 0 {model} L={L:.6g} W={x['W']:.6g} nf={nf} ad={x['ad']:.6g} as={x['as']:.6g} "
+    return (f"{name} {d} {g} 0 {b} {model} L={L:.6g} W={x['W']:.6g} nf={nf} ad={x['ad']:.6g} as={x['as']:.6g} "
             f"pd={x['pd']:.6g} ps={x['ps']:.6g} nrd={x['nrd']:.6g} nrs={x['nrs']:.6g} sa=0 sb=0 sd=0 mult=1 m=1")
 
 
@@ -132,41 +127,67 @@ def _shift(tbl, li, v, vds, vsb, js):
     return 0.5 * (lo + hi)
 
 
+def _same_sweep(old: dict, model, lengths, vds, vsb, corner, temp_c, temps, vgs) -> bool:
+    """Whether an earlier characterization was made for this one's inputs: the
+    same device, lengths, VDS and VSB grids, corner and temperatures, and the same
+    tables (their VGS at each level, which a changed table moves)."""
+    def close(a, b, atol=1e-6):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        return a.shape == b.shape and np.allclose(a, b, rtol=0, atol=atol)
+    told = (old.get("temperature") or {}).get("temps") or []
+    return (old.get("model") == model and old.get("corner", "tt") == corner
+            and close(old.get("lengths", []), lengths) and close(old.get("vds", []), vds)
+            and close(old.get("vsb", []), vsb) and close([old.get("temp_c", 27.0)], [temp_c])
+            and close(told, temps) and close(old.get("vgs", []), vgs, atol=1e-5))
+
+
 def characterize(model: str, lengths, container: Container, workdir: Path,
-                 corner: str = "tt", temp_c: float = 27.0, vds=None, vsb=None, temps=None) -> dict:
+                 corner: str = "tt", temp_c: float = 27.0, vds=None, vsb=None, temps=None,
+                 reuse: dict | None = None) -> dict:
     """Run the sweep for one device type; return its correction tables.
     ``vds``: the |VDS| points (default :data:`VDS`) -- denser for a circuit whose
     metrics hang on how current changes with VDS (a regulator's line regulation).
     ``vsb``: the |VSB| points (default :data:`VSB_DEFAULT`) -- wider for a transistor whose
     body sits far from its source (a 5 V PMOS pair on VDD).
     ``temps``: temperatures (C) to measure the shift at too -- the temperature
-    tables' own, for a project that sweeps temperature."""
+    tables' own, for a project that sweeps temperature. ``reuse``: an earlier
+    result for this device (a previous build's devices.json), returned as it is
+    when it was measured for the same lengths, grids, corner and temperatures on
+    the same tables -- the sweep is the build's slowest step."""
     VDS_ = tuple(vds) if vds else VDS
     VSB = tuple(vsb) if vsb else VSB_DEFAULT
-    model = model if model.startswith(PDK_PREFIX) else PDK_PREFIX + model
+    pdk, stem = resolve(model)
+    model = pdk.model(stem)
+    composition = pdk.composition
     t = table_at(model, temp_c)
     temps = [float(x) for x in temps] if temps else []
     #: the VDS points the temperature decks take: the ends and the middle
     jT = sorted({0, len(VDS_) // 2, len(VDS_) - 1})
-    pfet = "pfet" in model
+    pfet = pdk.is_pmos(model)
     sign = -1.0 if pfet else 1.0
     factor_q = FACTORS + (FACTORS_TRANSCAP if t.transcap else ())
-    probes = sorted({p for q in factor_q for p, _ in COMPOSITION[q]})
+    jd, js = pdk.junctions
+    probes = sorted({p for q in factor_q for p, _ in composition[q]} | {jd, js})
     # A table with the drain-to-bulk current models it on its own, so the shift is
-    # fitted to the channel's current (@m[id]), not the drain terminal's
-    if t.has_isub:
-        probes = sorted(set(probes) | {"id"})
+    # fitted to the channel's current (@m[id]), not the drain terminal's -- and a
+    # PSP transistor's drain also carries gate leakage
+    channel = t.has_isub or pdk is not SKY130
+    if channel:
+        probes = sorted(set(probes) | {pdk.channel})
     levels = LEVELS["pfet" if pfet else "nfet"]
     lengths = sorted({float(L) for L in lengths})
-    bins = width_grid(width_bins(model, container))
+    bins = width_grid(width_bins(model, container), pdk.width_range)
     widths = np.concatenate(bins)
     lis = [int(t.length_index(L)) for L in lengths]
     vgs = np.array([[float(t.vgs_for_gm_id(li, g, VGS_AT, 0.0)) for g in levels] for li in lis])
+    if reuse is not None and _same_sweep(reuse, model, lengths, VDS_, VSB, corner, temp_c, temps, vgs):
+        return reuse
 
     # one deck per length, run in parallel: ngspice's per-device lookups in a
     # .control block grow with the square of the device count
     workdir.mkdir(parents=True, exist_ok=True)
-    stem = model.removeprefix(PDK_PREFIX)
+    pdk.prepare(workdir)
+    libs = pdk.lib_lines(corner)
     for old in workdir.glob(f"{stem}_L*.spice*"):
         old.unlink()
     index = []
@@ -176,10 +197,9 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
         for j, vd in enumerate(VDS_):
             pair = []
             # one finger (everything), then three (their junctions only)
-            for nf, wanted, tag in ((1, probes, ""), (JUNCTION_NF, ("capbd", "capbs"), f"_nf{JUNCTION_NF}")):
+            for nf, wanted, tag in ((1, probes, ""), (JUNCTION_NF, (jd, js), f"_nf{JUNCTION_NF}")):
                 lines = [f"* {model}: width characterization at L = {L:g} um, |VDS| = {vd:g} V, nf = {nf}",
-                         f".lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice {corner}",
-                         f".temp {temp_c:g}", f"Vd d 0 {sign * vd:.6g}"]
+                         *libs, f".temp {temp_c:g}", f"Vd d 0 {sign * vd:.6g}"]
                 lines += [f"Vb{s} b{s} 0 {-sign * v:.6g}" for s, v in enumerate(VSB)]
                 lines += [f"Vg{k} g{k} 0 {sign * vgs[a, k]:.6g}" for k in range(len(levels))]
                 local = []
@@ -188,15 +208,14 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
                         for s in range(len(VSB)):
                             n = len(local)
                             lines.append(f"Vm{n} d dm{n} 0")
-                            lines.append(_device(f"XC{n}", f"dm{n}", f"g{k}", model, L, W, nf).replace(
-                                f" 0 0 {model}", f" 0 b{s} {model}"))
+                            lines.append(_device(f"XC{n}", f"dm{n}", f"g{k}", f"b{s}", model, L, W, nf, pdk))
                             local.append((a, b, k, j, s))
                 lines += [".control", "op"]
                 for n in range(len(local)):
                     if nf == 1:
                         lines += [f"let i{n} = i(vm{n})", f"echo MEAS i{n} $&i{n}"]
                     for q in wanted:
-                        lines += [f"let {q}{n} = @m.xc{n}.m{model}[{q}]", f"echo MEAS {q}{n} $&{q}{n}"]
+                        lines += [f"let {q}{n} = {pdk.probe_of(f'xc{n}', model, q)}", f"echo MEAS {q}{n} $&{q}{n}"]
                 lines += ["quit 0", ".endc", ".end"]
                 deck = workdir / f"{stem}_L{a:02d}_D{j}{tag}.spice"
                 deck.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -206,17 +225,15 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
             if j in jT:
                 for ti, T in enumerate(temps):
                     lines = [f"* {model}: width characterization at L = {L:g} um, |VDS| = {vd:g} V, T = {T:g} C",
-                             f".lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice {corner}",
-                             f".temp {T:g}", f"Vd d 0 {sign * vd:.6g}"]
+                             *libs, f".temp {T:g}", f"Vd d 0 {sign * vd:.6g}"]
                     lines += [f"Vb{s} b{s} 0 {-sign * v:.6g}" for s, v in enumerate(VSB)]
                     lines += [f"Vg{k} g{k} 0 {sign * vgs[a, k]:.6g}" for k in range(len(levels))]
                     for n, (_, b, k, _, s) in enumerate(local):
                         lines.append(f"Vm{n} d dm{n} 0")
-                        lines.append(_device(f"XC{n}", f"dm{n}", f"g{k}", model, L, widths[b]).replace(
-                            f" 0 0 {model}", f" 0 b{s} {model}"))
+                        lines.append(_device(f"XC{n}", f"dm{n}", f"g{k}", f"b{s}", model, L, widths[b], 1, pdk))
                     lines += [".control", "op"]
                     for n in range(len(local)):
-                        q = f"@m.xc{n}.m{model}[id]" if t.has_isub else f"i(vm{n})"
+                        q = pdk.probe_of(f"xc{n}", model, pdk.channel) if channel else f"i(vm{n})"
                         lines += [f"let i{n} = {q}", f"echo MEAS i{n} $&i{n}"]
                     lines += ["quit 0", ".endc", ".end"]
                     deck = workdir / f"{stem}_L{a:02d}_D{j}_T{ti}.spice"
@@ -236,11 +253,11 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
         found, found3 = read(deck), read(deck3)
         for n, key in enumerate(local):
             raw = {q: found.get(f"{q}{n}", np.nan) for q in probes}
-            values[key] = [raw["id"] if t.has_isub else found.get(f"i{n}", np.nan)] + [
-                sum(sign * raw[q] for q, sign in COMPOSITION[name]) for name in factor_q]
+            values[key] = [raw[pdk.channel] if channel else found.get(f"i{n}", np.nan)] + [
+                sum(sign * raw[q] for q, sign in composition[name]) for name in factor_q]
             # one strip's junction (area + outer sidewall): 3 C(1) - C(3), drain and source
             strips[key] = [3 * abs(raw.get(q, np.nan)) - abs(found3.get(f"{q}{n}", np.nan))
-                           for q in ("capbd", "capbs")]
+                           for q in (jd, js)]
     measured = np.array([values[key] for key in index], dtype=float)     # (n, 1 + factors)
     strip = np.array([strips[key] for key in index], dtype=float)        # (n, 2)
 
@@ -280,6 +297,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
 
     result = {"model": model, "lengths": lengths, "gm_id_levels": list(levels), "vgs": vgs.tolist(),
               "vds": list(VDS_), "vsb": list(VSB), "bins": [g.tolist() for g in bins], "temp_c": temp_c,
+              "corner": corner,
               "dvth": place(dv, 0.0), "factors": {q: place(f, 1.0) for q, f in factors.items()},
               "junction": {q: place(f, 0.0) for q, f in junction.items()}}
     if temps:

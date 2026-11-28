@@ -41,6 +41,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Mapping, Sequence
 
+from dataclasses import replace
+
+from . import pdk as pdks
 from .config import Config, get_config
 from .connector import (
     ConnectorError,
@@ -116,6 +119,18 @@ class Design:
         self.folder = self._find_folder(name)
         self.name = self.folder.name
         self.topology = TopologyConfig.load(self.folder / PROJECT_FILE)
+        # a project on another PDK (project.yaml's ``pdk:``): its symbols, its models
+        raw = TopologyConfig.raw(self.folder / PROJECT_FILE)
+        project_pdk = raw.get("pdk")
+        if project_pdk and project_pdk != self.cfg.pdk.name:
+            self.cfg = replace(self.cfg, pdk=replace(self.cfg.pdk, name=str(project_pdk)))
+        #: what the framework knows of this project's PDK
+        self.pdk = pdks.get(self.cfg.pdk.name)
+        #: fixes to the PDK's models this project asks for (``pdk_fixes:``; pdk.FIXES)
+        self.pdk_fixes = tuple(str(f) for f in (raw.get("pdk_fixes") or ()))
+        unknown = set(self.pdk_fixes) - set(pdks.FIXES)
+        if unknown:
+            raise DesignError(f"{self.name}: unknown pdk_fixes {sorted(unknown)}; known: {list(pdks.FIXES)}")
         self.topology_dir = self.folder / "topology"
         self.testbench_dir = self.folder / "testbenches"
         self.source = self._find_schematic()
@@ -369,10 +384,18 @@ class Design:
     # ------------------------------------------------------------------
     def _lib_line(self) -> str:
         corner = str(self.topology.conditions.get("corner", "tt"))
-        pdk = self.cfg.pdk.name
-        return (
-            f".lib $PDK_ROOT/{pdk}/libs.tech/{self.cfg.pdk.model_library} {corner}"
-        )
+        if self.pdk is pdks.SKY130:
+            pdk = self.cfg.pdk.name
+            if not self.pdk_fixes:
+                return f".lib $PDK_ROOT/{pdk}/libs.tech/{self.cfg.pdk.model_library} {corner}"
+            # a fixed copy of the PDK's library (pdk.FIXES), and a flag the forward model reads
+            (fix,) = self.pdk_fixes
+            lib = pdks.fixed_library(fix, self.container, pdk, self.cfg.pdk.model_library)
+            return (f".param {pdks.XHIGH_PO_TC_PARAM}=1\n"
+                    f".lib {self.container.to_container(lib)} {corner}")
+        if self.pdk_fixes:
+            raise DesignError(f"{self.name}: pdk_fixes {list(self.pdk_fixes)} are for sky130A")
+        return "\n".join(self.pdk.lib_lines(corner))
 
     def build_deck(self, testbench: str) -> Path:
         """Netlist the sized circuit and the testbench, and connect them."""

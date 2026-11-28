@@ -189,6 +189,9 @@ class Network:
             Rinc[r, self._node(p.b)] -= 1.0
         self.Rinc = Rinc[:, :n]
         self.r0 = np.array([p.value for p in self.resistors], dtype=float)
+        #: each resistor's value at this network's temperature, over its value at its tnom
+        self.rscale = np.ones(len(self.resistors))
+        self._resistor_temperature(self.temp_c)
         # bipolars: terminal columns (c, b, e), and per terminal its incidence
         K = len(self.bjts)
         self.qterm = np.array([[self._node(x) for x in (q.c, q.b, q.e)] for q in self.bjts],
@@ -200,6 +203,15 @@ class Network:
         for k, q in enumerate(self.bjts):
             qtypes.setdefault(q.model, []).append(k)
         self.qtypes = [(self.bjt_tables[ks[0]], np.array(ks)) for ks in qtypes.values()]
+        # junction diodes: incidence (anode minus cathode), saturation currents, n
+        self.diodes = self.c.diodes
+        Dinc = np.zeros((len(self.diodes), n + 1))
+        for k, dd in enumerate(self.diodes):
+            Dinc[k, self._node(dd.a)] += 1.0
+            Dinc[k, self._node(dd.c)] -= 1.0
+        self.Dinc = Dinc[:, :n]
+        self.d_is = np.array([dd.i_s for dd in self.diodes], dtype=float)
+        self.d_n = np.array([dd.n for dd in self.diodes], dtype=float)
 
     # -- helpers -------------------------------------------------------
     def _v(self, V: np.ndarray, node: str) -> np.ndarray:
@@ -224,7 +236,8 @@ class Network:
     def at_temperature(self, temp_c: float) -> "Network":
         """The same network at another temperature: the bipolars' tables read
         there, and the transistors' currents (and their width shift) too, where
-        their tables were swept over temperature."""
+        their tables were swept over temperature, and every resistor at its
+        temperature coefficients."""
         import copy
 
         n2 = copy.copy(self)
@@ -232,7 +245,22 @@ class Network:
         n2.tables = [table_at(m.model, temp_c) for m in self.mos]
         n2.types = [(model, n2.tables[ks[0]], ks) for model, _, ks in self.types]
         n2.isub_types = [(model, t, ks) for model, t, ks in n2.types if t.has_isub]
+        n2._resistor_temperature(temp_c)
         return n2
+
+    def _resistor_temperature(self, temp_c: float) -> None:
+        """Put every resistor at ``temp_c``: R (1 + tc1 dT + tc2 dT^2), dT from its
+        tnom (a resistor's value is its value at tnom) -- the conductance matrix,
+        and :attr:`rscale` for the values a design sets."""
+        dT = np.array([float(temp_c) - p.tnom for p in self.resistors], dtype=float)
+        s = np.array([1.0 + p.tc1 * d + p.tc2 * d * d for p, d in zip(self.resistors, dT)], dtype=float)
+        if not self.resistors or np.allclose(s, self.rscale):
+            return
+        base = self.r0 / self.rscale                      # the 27 C values
+        dg = 1.0 / (base * s) - 1.0 / self.r0
+        self.G = self.G + self.Rinc.T @ (dg[:, None] * self.Rinc)
+        self.r0 = base * s
+        self.rscale = s
 
     def drawn_fingers(self) -> Fingers:
         """Every transistor's fingers and instances as drawn, (M,)."""
@@ -349,6 +377,31 @@ class Network:
         p = self.qpol
         return np.stack([p * ic, p * ib, -p * (ic + ib)], axis=-1), (ic, ib)
 
+    #: a diode's exponential turns linear above this current (A), so a far Newton
+    #: start cannot overflow it
+    DIODE_I_LIN = 1e-2
+
+    def diode_currents(self, V):
+        """Every diode's current, anode to cathode, and its conductance, (N, D) each."""
+        vt = 8.617333e-5 * (self.temp_c + 273.15)
+        x = (V @ self.Dinc.T) / (self.d_n * vt)
+        xl = np.log(self.DIODE_I_LIN / self.d_is)            # where the exponential turns linear
+        e = np.exp(np.minimum(x, xl))
+        i = self.d_is * (e * (1.0 + np.maximum(x - xl, 0.0)) - 1.0)
+        return i, self.d_is * e / (self.d_n * vt)
+
+    def nonlinear_kcl(self, V, jac=False):
+        """The bipolars' and diodes' KCL contribution (amps leaving each node), and
+        with ``jac`` its Jacobian (N, n, n)."""
+        if not self.diodes:
+            return self.bjt_kcl(V, jac)
+        i, g = self.diode_currents(V)
+        Fd = i @ self.Dinc
+        if not jac:
+            return self.bjt_kcl(V) + Fd
+        Fq, Jq = self.bjt_kcl(V, jac=True)
+        return Fq + Fd, Jq + np.einsum("nk,ki,kj->nij", g, self.Dinc, self.Dinc)
+
     def bjt_kcl(self, V, jac=False):
         """The bipolars' KCL contribution (amps leaving each node), (N, n), and
         with ``jac`` its Jacobian (N, n, n), stamped per terminal."""
@@ -406,7 +459,7 @@ class Network:
         """KCL and branch equations, KCL divided by the current scale."""
         Fm, _ = self.mos_kcl(self.terminals(V), W, Li, fingers)
         F, B = self._linear(V, J, src)
-        return np.concatenate([(F + Fm + self.bjt_kcl(V)) / iscale[:, None], B], axis=1)
+        return np.concatenate([(F + Fm + self.nonlinear_kcl(V)) / iscale[:, None], B], axis=1)
 
     # -- initial guess -------------------------------------------------
     def initial_voltages(self, src, vgs_guess):
@@ -461,9 +514,53 @@ class Network:
                 rv[:, r] = cells[p.cell]
         return rv
 
+    #: gmin stepping: the shunt every node starts with (S), where the ramp ends,
+    #: and the largest and smallest factor one step cuts it by
+    GMIN_START, GMIN_END, GMIN_FACTOR, GMIN_FACTOR_MIN = 1e-3, 1e-12, 10.0, 1.01
+
+    def solve_gmin_stepped(self, *, Li, W, src, iscale=None, rval=None, fingers=None) -> "OperatingPoint":
+        """Analysis mode by gmin stepping, as SPICE does when its Newton fails: a
+        conductance from every node to ground, at first large enough that every
+        node sits near ground and Newton cannot miss, then cut step by step --
+        by 10x where a step converges, by its square root where one does not --
+        each step started from the last; and last the circuit without it.
+
+        Where every transistor is in deep subthreshold, the nodes between them
+        all but float and the Jacobian is singular. Source stepping stalls
+        there (CS5's reference, at VDD ~ 0.6 V); the shunt carries Newton
+        through, until the circuit's own startup path (CS5's diode) has it
+        running. Slower: the last retry for points nothing else solves. Points
+        it cannot carry to the end come back unconverged."""
+        N = Li.shape[0]
+        src = np.asarray(src, dtype=float)
+        iscale = np.full(N, 1e-5) if iscale is None else np.asarray(iscale, dtype=float)
+
+        def solve(rows, gmin, V0=None):
+            return self.solve(Li=Li[rows], W=W[rows], src=src[rows], iscale=iscale[rows],
+                              rval=None if rval is None else rval[rows],
+                              fingers=None if fingers is None else fingers[rows], V0=V0, gmin=gmin)
+
+        g = np.full(N, self.GMIN_START)
+        factor = np.full(N, self.GMIN_FACTOR)
+        op = solve(np.arange(N), g)
+        V = op.V.copy()
+        live = op.converged.copy()                  # points still on the ramp
+        while True:
+            rows = np.flatnonzero(live & (g > self.GMIN_END))
+            if rows.size == 0:
+                break
+            nxt = np.maximum(g[rows] / factor[rows], self.GMIN_END)
+            step = solve(rows, nxt, V[rows])
+            ok, bad = rows[step.converged], rows[~step.converged]
+            g[ok], V[ok] = nxt[step.converged], step.V[step.converged]
+            factor[ok] = np.minimum(factor[ok] ** 2, self.GMIN_FACTOR)
+            factor[bad] = np.sqrt(factor[bad])
+            live[bad] = factor[bad] > self.GMIN_FACTOR_MIN
+        return solve(np.arange(N), None, V)
+
     def solve(self, *, Li, W=None, src, binding: Binding | None = None, gm_id=None,
               targets=None, pins=None, iscale=None, V0=None, vgs_guess=None, maxit=100, tol=1e-9,
-              lw0=None, guess_sources=True, damped=False, rval=None, fingers=None):
+              lw0=None, guess_sources=True, damped=False, rval=None, fingers=None, gmin=None):
         """Solve N points. Analysis mode when ``binding`` is None (W given);
         design mode otherwise (``gm_id`` (N, groups), ``targets`` (N, solved),
         ``pins`` (N, pinned) node voltages). ``V0``, ``lw0`` (N, groups) log widths
@@ -474,7 +571,9 @@ class Network:
         start (a regulator at no load, its pass device all but off) where Newton
         stalls; the retry for points Newton leaves unsolved. ``fingers``
         (:class:`.fingers.Fingers`, (N, M)): how each transistor is drawn; default
-        one finger each.
+        one finger each. ``gmin`` (S, scalar or (N,)): a conductance from every
+        node to ground, as SPICE's -- the homotopy of :meth:`solve_gmin_stepped`,
+        never part of an answer.
 
         The Jacobian is stamped as SPICE stamps it: each transistor's current is
         differentiated with respect to its own terminals (and, in design mode, its
@@ -487,8 +586,10 @@ class Network:
             np.broadcast_to(np.asarray(fingers.nf, float), (N, M)).copy(),
             np.broadcast_to(np.asarray(fingers.m, float), (N, M)).copy())
         # resistors a design varies: the change in conductance from the drawn value
-        dg = None if rval is None else 1.0 / np.asarray(rval, float) - 1.0 / self.r0
+        # (a design's values are at 27 C: at this network's temperature, scaled)
+        dg = None if rval is None else 1.0 / (np.asarray(rval, float) * self.rscale) - 1.0 / self.r0
         iscale = np.full(N, 1e-5) if iscale is None else np.asarray(iscale, dtype=float)
+        gsh = None if gmin is None else np.broadcast_to(np.asarray(gmin, dtype=float), (N,))
         if vgs_guess is None:
             vgs_guess = np.full((N, M), 0.7)
         design = binding is not None
@@ -537,9 +638,11 @@ class Network:
             Fl, B = self._linear(V, J, s)
             if dg is not None:
                 Fl = Fl + ((V @ self.Rinc.T) * dg[rows]) @ self.Rinc
-            if self.bjts:
-                Fq, Jq = self.bjt_kcl(V, jac=True) if jac else (self.bjt_kcl(V), None)
+            if self.bjts or self.diodes:
+                Fq, Jq = self.nonlinear_kcl(V, jac=True) if jac else (self.nonlinear_kcl(V), None)
                 Fl = Fl + Fq
+            if gsh is not None:
+                Fl = Fl + gsh[rows, None] * V
             parts = [(Fl + Fm) / isc[:, None], B]
             if design:
                 gk = self.gm_ids(*(x[:, firsts] for x in v), Wd[:, firsts], L[:, firsts], firsts, ff)
@@ -557,8 +660,10 @@ class Network:
             # -- the Jacobian
             Jm = np.zeros((rows.size, nu, nu))
             Jm[:, :n, :n] = self.G / isc[:, None, None]
-            if self.bjts:
+            if self.bjts or self.diodes:
                 Jm[:, :n, :n] += Jq / isc[:, None, None]
+            if gsh is not None:
+                Jm[:, :n, :n] += (gsh[rows] / isc)[:, None, None] * np.eye(n)[None]
             if dg is not None:
                 Jm[:, :n, :n] += np.einsum("nr,ri,rj->nij", dg[rows], self.Rinc, self.Rinc) / isc[:, None, None]
             Jm[:, :n, n:n + nb] = self.Mb

@@ -281,7 +281,36 @@ Xschem passes it through verbatim.
   `docs/case-studies.md`), imported by `source/make_drawings.py` from the
   Xschem sources kept in `source/devstdin/`: 5 V devices, width-ratio and
   current-density design variables, PDK resistors as variables, substrate PNPs
-  and a `dc temp` testbench.
+  and a `dc temp` testbench. `projects/bgr-ihp/` (CS4b) is IHP's all-CMOS
+  bandgap from the IHP-AnalogAcademy on **SG13G2** (`pdk: ihp-sg13g2`), drawn by
+  `source/make_drawings.py` with IHP's symbols from copies in `source/ihp/`.
+  `projects/vthref-tt08/` (CS5) is devstdin's threshold-referenced 10 µA
+  current source, drawn from its published schematic PDF (no Xschem source is
+  published) and checked against its LVS device list; it runs with
+  `pdk_fixes: [xhigh_po_tc]`, its flatness being VGS(MVTH)'s and RREF1's
+  drifts cancelling. (CS5 was a PLL until 27 Nov 2026; that work is in
+  `scratch/cs5_pll_dropped/`, untracked.)
+- **Two PDKs.** `src/analog_sizing/pdk.py` holds what differs: transistor
+  model names (a model's PDK follows from its name), instance units (sky130 um,
+  IHP metres), the finger parameter (`nf` / `ng`), model-library lines, IHP's
+  `.spiceinit` (OSDI models, written into every run directory — ngspice reads a
+  local one in place of the home one), probe names (`@n.<x>.n<model>[...]` for
+  PSP) and the tables' composition from op parameters (PSP's matrix is
+  intrinsic: overlaps and junctions are added). IHP's tables
+  (`lookup_tables/sg13g2_lookup/`) come from `techsweep.sweep_dc` — DC sweeps
+  only, PSP reports `sid`/`sfl` in the operating point.
+- **MOS temperature tables.** `<device>_temp.npz` beside a table holds its ID
+  and ISUB at -55..165 C (`asz tables <device> --temperatures`); `table_at`
+  interpolates them, the network reads them in `dc temp` sweeps, and the width
+  characterization of a project that sweeps temperature adds each finger
+  width's drift. Resistors carry `tc1`/`tc2` (IHP's rppd: 170 ppm/C; sky130's
+  xhigh_po none — ngspice applies none to its behavioural body, unless a
+  project sets `pdk_fixes: [xhigh_po_tc]`: its decks then load a fixed copy of
+  the PDK's library (`pdk.fixed_library`, kept in `src/analog_sizing/models/`)
+  where body and heads carry their cards' TC through `temper`, and the model
+  applies the same, about tnom = 25 C — CS5's vthref). A later `.subckt` of the
+  same name cannot replace a PDK's: ngspice keeps the first and spills the
+  second's body into the netlist.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
   LF — they are consumed inside the Linux container. Write with `newline="\n"`.
 - Do not edit a project's `topology/` or `testbenches/` without being asked:

@@ -167,10 +167,14 @@ class SmallSignal:
                 G[:, :n_, :n_] += np.tensordot(dSB[t], net.Psb[t], axes=(1, 0))
         rv = self.op.rval
         for r, p in enumerate(net.resistors):
-            conductance(G, p.a, p.b, np.full(N, 1.0 / p.value) if rv is None else 1.0 / rv[:, r])
+            conductance(G, p.a, p.b, np.full(N, 1.0 / net.r0[r]) if rv is None else 1.0 / (rv[:, r] * net.rscale[r]))
         for p in net.c.passives:
             if p.kind == "C":
                 conductance(C, p.a, p.b, np.full(N, p.value))
+        if net.diodes:                       # a diode's conductance at the operating point
+            _, gd = net.diode_currents(self.op.V)
+            for k, dd in enumerate(net.diodes):
+                conductance(G, dd.a, dd.c, gd[:, k])
         qb = self.qb
         for k, bj in enumerate(net.bjts):
             # hybrid pi, in actual node voltages (the same stamps for either polarity)
@@ -288,7 +292,8 @@ class SmallSignal:
                 S[sl] += np.abs(zt(m.d) - zt(m.s)) ** 2 * psd
             rv = self.op.rval
             for r, p in enumerate(self.net.resistors):
-                g = 1.0 / p.value if rv is None else 1.0 / rv[sl, r, None]
+                # at the network's temperature, like its conductance
+                g = 1.0 / self.net.r0[r] if rv is None else 1.0 / (rv[sl, r, None] * self.net.rscale[r])
                 S[sl] += np.abs(zt(p.a) - zt(p.b)) ** 2 * kT4 * g
             for k, bj in enumerate(self.net.bjts):           # shot noise of IC and IB
                 S[sl] += np.abs(zt(bj.c) - zt(bj.e)) ** 2 * (2 * Q_ELECTRON * self.qb["IC"][sl, k, None])

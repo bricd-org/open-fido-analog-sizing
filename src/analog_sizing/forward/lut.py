@@ -72,21 +72,38 @@ J_FLOOR = 1e-10
 TABLE_TEMP = 27.0
 
 
-def table_dir() -> Path:
-    return get_config().repo_root / "lookup_tables" / "sky130_lookup"
+def table_dir(pdk=None) -> Path:
+    """Where a PDK's tables are (default sky130's)."""
+    from ..pdk import DEFAULT
+
+    return get_config().repo_root / "lookup_tables" / (pdk or DEFAULT).tables
+
+
+def resolve(model: str):
+    """(PDK, table name) of a model name -- ``sky130_fd_pr__nfet_01v8``,
+    ``nfet_01v8`` (sky130's, short) or ``sg13_lv_nmos``."""
+    from ..pdk import SKY130, pdk_of
+
+    low = model.lower()
+    p = pdk_of(low) or (SKY130 if pdk_of(PDK_PREFIX + low) is SKY130 else None)
+    if p is None:
+        raise ValueError(f"{model!r} is no PDK's transistor")
+    return p, p.device(low)
 
 
 @lru_cache(maxsize=None)
 def table(model: str) -> "Table":
-    """The table for a PDK model name (``sky130_fd_pr__nfet_01v8`` or ``nfet_01v8``)."""
-    return Table(model.removeprefix(PDK_PREFIX))
+    """The table for a PDK model name (``sky130_fd_pr__nfet_01v8``, ``nfet_01v8``,
+    ``sg13_lv_nmos``)."""
+    p, device = resolve(model)
+    return Table(device, p)
 
 
 @lru_cache(maxsize=None)
 def temperature_data(model: str) -> dict | None:
     """A table's currents over temperature (``<device>_temp.npz``), or None."""
-    device = model.removeprefix(PDK_PREFIX)
-    path = table_dir() / f"{device}_temp.npz"
+    p, device = resolve(model)
+    path = table_dir(p) / f"{device}_temp.npz"
     if not path.is_file():
         return None
     with np.load(path) as d:
@@ -120,7 +137,7 @@ def table_at(model: str, temp_c: float):
     """The table for ``model`` at ``temp_c``: the table itself at its own
     temperature, or where it has no currents over temperature (then at 27 C,
     whatever ``temp_c``)."""
-    return _table_at(model.removeprefix(PDK_PREFIX), round(float(temp_c), 6))
+    return _table_at(resolve(model)[1], round(float(temp_c), 6))
 
 
 @lru_cache(maxsize=32)
@@ -141,10 +158,10 @@ class Table:
 
     temp_c = TABLE_TEMP
 
-    def __init__(self, device: str):
+    def __init__(self, device: str, pdk=None):
         from pygmid import Lookup
 
-        path = table_dir() / f"{device}.mat"
+        path = table_dir(pdk) / f"{device}.mat"
         if not path.is_file():
             raise FileNotFoundError(f"no lookup table for {device}: {path}")
         lk = Lookup(str(path))
@@ -343,10 +360,16 @@ def flicker_exponents(models, container=None) -> dict[str, float]:
     from ..container import Container
 
     c = container or Container()
+    from ..pdk import SKY130
+
     out: dict[str, float] = {}
     for model in sorted(set(models)):
+        p, _ = resolve(model)
+        if p is not SKY130:              # PSP's flicker noise is 1/f
+            out[model] = 1.0
+            continue
         name = model if model.startswith(PDK_PREFIX) else PDK_PREFIX + model
-        path = f"{c.pdk_path}/libs.tech/combined/continuous/models_fet/{name}.spice"
+        path = f"{c.pdk_root.rstrip('/')}/sky130A/libs.tech/combined/continuous/models_fet/{name}.spice"
         res = c.run_script(f"cat {path} 2>/dev/null", check=False)
         values = re.findall(r"\bef\s*=\s*([0-9.]+(?:e[+-]?\d+)?)\b", res.stdout, re.I)
         values = [float(v) for v in values if 0.3 < float(v) < 3.0]

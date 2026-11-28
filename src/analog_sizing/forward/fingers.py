@@ -106,13 +106,13 @@ class FingerRules:
             raise ValueError(f"fingers: finger_w {list(self.finger_w)} must be 0 < lo <= hi (um)")
 
     @classmethod
-    def from_yaml(cls, data, default_mode: str = "auto") -> "FingerRules":
+    def from_yaml(cls, data, default_mode: str = "auto", sd: float = SD_UM) -> "FingerRules":
         """From project.yaml's ``design: fingers:`` -- a mode (``fingers: drawn``)
-        or a mapping; absent, ``default_mode``."""
+        or a mapping; absent, ``default_mode``. ``sd``: the PDK's strip, unless given."""
         if data is None:
-            return cls(mode=default_mode)
+            return cls(mode=default_mode, sd=sd)
         if isinstance(data, str):
-            return cls(mode=data)
+            return cls(mode=data, sd=sd)
         fixed = {}
         for cell, v in (data.get("fixed") or {}).items():
             nf, m = (v, 1) if isinstance(v, (int, float)) else v
@@ -120,7 +120,7 @@ class FingerRules:
         return cls(mode=str(data.get("mode", "auto")),
                    finger_w=tuple(float(x) for x in data.get("finger_w", (1.0, 20.0))),
                    aspect=float(data.get("aspect", 1.0)), max_aspect=float(data.get("max_aspect", 3.0)),
-                   even=bool(data.get("even", True)), sd=float(data.get("sd", SD_UM)), fixed=fixed)
+                   even=bool(data.get("even", True)), sd=float(data.get("sd", sd)), fixed=fixed)
 
     def to_yaml(self) -> dict:
         return {"mode": self.mode, "finger_w": list(self.finger_w), "aspect": self.aspect,

@@ -70,6 +70,7 @@ SUFFIX_UNITS: dict[str, Unit] = {
     "pa_rthz": Unit("pA/sqrt(Hz)", 1e-12, "A/sqrt(Hz)", "current noise density"),
     "uv_rms": Unit("uVrms", 1e-6, "V", "integrated noise"),
     "v_per_us": Unit("V/us", 1e6, "V/s", "slew rate"),
+    "us": Unit("us", 1e-6, "s", "time"),
     "ua": Unit("uA", 1e-6, "A", "current"),
     "ma": Unit("mA", 1e-3, "A", "current"),
     "v": Unit("V", 1.0, "V", "voltage"),
@@ -79,6 +80,7 @@ SUFFIX_UNITS: dict[str, Unit] = {
     "um2": Unit("um^2", 1e-12, "m^2", "area"),
     "mv_per_ma": Unit("mV/mA", 1.0, "V/A", "regulation"),
     "mv_per_v": Unit("mV/V", 1e-3, "V/V", "regulation"),
+    "pct_per_v": Unit("%/V", 1e-2, "1/V", "supply sensitivity"),
 }
 
 #: Units for specific measurement keys, where the name alone is not enough or a

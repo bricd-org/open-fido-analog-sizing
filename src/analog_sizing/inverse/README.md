@@ -71,9 +71,9 @@ the model derives from the bias testbench's own supply.
 A spec on a metric a testbench reports but `forward.metrics` does not model is
 **SPICE-only**: left out of the search, checked on every SPICE candidate, and
 never re-anchored (there is no margin the search could act on). A round in
-which only SPICE-only specs were missed ends the search — another round would
-only push the objective further — and the candidate SPICE put closest is
-taken. To steer such a spec, give the search a modelled proxy for it (a
+which some candidate meets every modelled spec and misses only SPICE-only ones
+ends the search — another round would only push the objective further — and
+the closest of those candidates is taken. To steer such a spec, give the search a modelled proxy for it (a
 loop bandwidth for a load-step undershoot, say). This is how
 fdda-ina's CMRR and PSRR are handled — in a symmetric nominal simulation both
 are unbounded (SPICE prints its ~200 dB floor), so the model has nothing to
@@ -103,8 +103,12 @@ than 8 % of the design space in any direction) go through the project's own
 testbench decks, with the same convergence checks as the forward flow.
 
 **4 · Re-anchor.** If none meets every spec in SPICE, each spec SPICE missed has its
-margin widened by the shortfall SPICE measured, and the search continues from where
-it was — a local, output-space-mapping correction [2], at most `max_rounds` times.
+margin widened by the typical shortfall SPICE measured — the median over the
+candidates, a met spec counting as none, so one far-off candidate does not move
+the margin for the rest — and the search continues from where it was — a local,
+output-space-mapping correction [2], at most `max_rounds` times. (Widening by the
+worst candidate's shortfall had grown CS1's margins past its specs within two
+rounds: line regulation designed to ≤ −175 mV/V.)
 
 **5 · Confirm.** The chosen design goes through the framework (`Design.measure`):
 the sized schematic is written, every testbench is run, and the plots are drawn —
