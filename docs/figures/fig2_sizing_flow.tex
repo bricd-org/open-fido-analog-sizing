@@ -53,12 +53,14 @@
   {\textbf{#5}\\[0.5pt]{\fontsize{6.3}{7.3}\selectfont #6}};}
 
 % geometry
-\def\H{7.6}\def\PW{3.55}\def\GW{1.333}
+\def\H{8.74}\def\PW{3.55}\def\GW{1.333}
 \pgfmathsetmacro{\xa}{0}
 \pgfmathsetmacro{\xb}{\PW+\GW}
 \pgfmathsetmacro{\xc}{2*(\PW+\GW)}
 \pgfmathsetmacro{\xd}{3*(\PW+\GW)}
-\def\yA{6.55}\def\yB{5.41}\def\yC{4.27}\def\yD{3.13}\def\yE{1.99}\def\yF{0.85}
+% Stage 1's seven rows (pitch 1.14); the other stages spread their rows over the same height
+\def\sA{7.69}\def\sB{6.55}\def\sC{5.41}\def\sD{4.27}\def\sE{3.13}\def\sF{1.99}\def\sG{0.85}
+\def\yA{7.69}\def\yB{6.322}\def\yC{4.954}\def\yD{3.586}\def\yE{2.218}\def\yF{0.85}
 
 % panels and headers
 \foreach \x/\c/\t in {\xa/fwd/{Stage 1: Analytical model},\xb/fwd/{Stage 2: Calibration},
@@ -69,14 +71,19 @@
 }
 
 % ---------------- Stage 1: analytical model (forward) ----------------
-\pgfmathsetmacro{\ca}{\xa+\PW/2}
-\st{a1}{\ca}{\yA}{Read the decks}{the decks SPICE simulates;\\ no templates or primitives}
-\st{a2}{\ca}{\yB}{Level 0 $\cdot$ device}{$\gmid$ tables, shifted to each\\ device's own $W$ (tier~1)}
-\st{a3}{\ca}{\yC}{Level 1 $\cdot$ bias}{Newton: $\gmid$, $L$, $I$ $\to$ all $W$,\\ bias sources, node voltages}
-\st{a4}{\ca}{\yD}{Level 2 $\cdot$ small signal}{$g_m$, $g_{ds}$, $C$, noise per device;\\ MNA for AC, adjoint for noise}
-\st{a5}{\ca}{\yE}{Level 3 $\cdot$ metrics}{each testbench's own \texttt{.control}\\ code, run on the model}
-\st[verify]{a6}{\ca}{\yF}{Baseline check}{the drawn circuit:\\ model vs.\ ngspice}
-\foreach \i/\j in {a1/a2,a2/a3,a3/a4,a4/a5,a5/a6} \draw[flow] (\i) -- (\j);
+% (shifted right a little, for the finger plan's loop back to level 0 on the left)
+\pgfmathsetmacro{\ca}{\xa+\PW/2+0.1}
+\tikzset{na/.style={box,text width=3.0cm}}
+\st[na]{a1}{\ca}{\sA}{Read the decks}{the decks SPICE simulates;\\ no templates or primitives}
+\st[na]{a2}{\ca}{\sB}{Level 0 $\cdot$ device}{$\gmid$ tables, shifted to each\\ finger's width $W/n_f$ (tier~1)}
+\st[na]{a3}{\ca}{\sC}{Level 1 $\cdot$ bias}{Newton: $\gmid$, $L$, $I$ $\to$ $W$,\\ bias sources, node voltages}
+\st[na]{af}{\ca}{\sD}{Finger plan}{$n_f$ fingers $\times$ $m$ rows from $W$, $L$;\\ re-solve until the plan holds}
+\st[na]{a4}{\ca}{\sE}{Level 2 $\cdot$ small signal}{$g_m$, $g_{ds}$, $C$, noise per device;\\ MNA for AC, adjoint for noise}
+\st[na]{a5}{\ca}{\sF}{Level 3 $\cdot$ metrics}{each testbench's \texttt{.control}\\ code, run on the model}
+\st[na,verify,text width=3.0cm]{a6}{\ca}{\sG}{Baseline check}{the drawn circuit:\\ model vs.\ ngspice}
+\foreach \i/\j in {a1/a2,a2/a3,a3/af,af/a4,a4/a5,a5/a6} \draw[flow] (\i) -- (\j);
+% the plan changes each finger's width, hence its threshold and junctions: back to level 0
+\draw[flow] (af.west) -- (\xa+0.09,\sD) |- (a2.west);
 
 % ---------------- Stage 2: calibration (forward) ----------------
 \pgfmathsetmacro{\cb}{\xb+\PW/2+0.15}
@@ -84,9 +91,9 @@
 \st[nv]{b2}{\cb}{\yB}{Simulate}{the same decks, at the sizes\\ the model solved}
 \st[nb]{b3}{\cb}{\yC}{Score before fitting}{p90 $|$error$|$ on these fresh\\ points, per metric}
 \st[nb]{b4}{\cb}{\yD}{Refit tier 2}{per-metric residual, from none\\ to quadratic, chosen by CV}
-\node[dec] (b5) at (\cb,1.6) {within\\ tolerance?};
+\node[dec] (b5) at (\cb,1.75) {within\\ tolerance?};
 \foreach \i/\j in {b1/b2,b2/b3,b3/b4,b4/b5} \draw[flow] (\i) -- (\j);
-\draw[flow] (b5.west) -- node[sml,above,pos=0.45] {no} (\xb+0.12,1.6) |- (b1.west);
+\draw[flow] (b5.west) -- node[sml,above,pos=0.45] {no} (\xb+0.12,1.75) |- (b1.west);
 
 % ---------------- Stage 3: search the surrogate (inverse) ----------------
 \pgfmathsetmacro{\cc}{\xc+\PW/2}
@@ -102,13 +109,13 @@
 \pgfmathsetmacro{\cd}{\xd+\PW/2-0.15}
 \st[nb]{d1}{\cd}{\yA}{Re-anchor}{add SPICE's shortfall to each\\ missed margin; search again}
 \st[nv]{d2}{\cd}{\yB}{Simulate in ngspice}{the $k$ candidates, on\\ every testbench}
-\node[dec] (d3) at (\cd,4.1) {all specs\\ met?};
-\st[nb]{d4}{\cd}{2.75}{Confirm}{sized schematic, every\\ testbench, plots}
-\node[outp,text width=3.0cm,minimum height=0.7cm] (d5) at (\cd,0.95) {Sized netlist $\to$ layout (Sec.~VII)};
+\node[dec] (d3) at (\cd,4.75) {all specs\\ met?};
+\st[nb]{d4}{\cd}{3.13}{Confirm}{sized schematic, every\\ testbench, plots}
+\node[outp,text width=3.0cm,minimum height=0.7cm] (d5) at (\cd,0.97) {Sized netlist ($W$, $L$, $n_f$, $m$)\\ $\to$ layout (Sec.~VII)};
 \draw[flow] (d2) -- (d3);
 \draw[flow] (d3) -- node[sml,right] {yes} (d4);
 \draw[hand] (d4) -- (d5);
-\draw[flow] (d3.east) -- node[sml,above,pos=0.6] {no} (\xd+\PW-0.12,4.1) |- (d1.east);
+\draw[flow] (d3.east) -- node[sml,above,pos=0.6] {no} (\xd+\PW-0.12,4.75) |- (d1.east);
 
 % ---------------- hand-offs and artefacts ----------------
 \pgfmathsetmacro{\ga}{\PW+\GW/2}
@@ -118,13 +125,13 @@
 \node[outp,text width=1.12cm,anchor=south] at (\gb,\yC+0.14) {Calibrated surrogate};
 \node[outp,text width=1.12cm,anchor=north] at (\gd-0.05,\yD-0.14) {Candidates $\mathbf{x}^{\star}$};
 \draw[hand] (\PW,\yC) -- (\xb,\yC);
-\draw[hand] (b5.south) -- (\cb,0.3) -| node[sml,above,pos=0.25] {yes} (\gb,\yC) -- (\xc,\yC);
+\draw[hand] (b5.south) -- (\cb,0.25) -| node[sml,above,pos=0.25] {yes} (\gb,\yC) -- (\xc,\yC);
 \draw[hand] (c4.east) -- (\gd+0.35,\yD) |- (d2.west);
 \draw[flow] (d1.west) -- (\gd-0.3,\yA) |- (c3.east);
 
 % ---------------- inputs ----------------
 \def\yI{\H+0.68}
-\foreach \x/\l/\r in {\xa/{Drawn topology,\\ \texttt{project.yaml}}/{SKY130 $\gmid$\\ lookup tables},
+\foreach \x/\l/\r in {\xa/{Drawn topology,\\ \texttt{project.yaml}}/{PDK $\gmid$\\ lookup tables},
                      \xb/{Testbench\\ measurements}/{Tolerance per\\ metric}}{
   \node[inp,minimum width=1.68cm,text width=1.6cm] (iL) at (\x+0.88,\yI) {\l};
   \node[inp,minimum width=1.68cm,text width=1.6cm] (iR) at (\x+\PW-0.88,\yI) {\r};
@@ -133,7 +140,7 @@
 }
 \node[inp,minimum width=3.35cm,text width=3.25cm] (iC) at (\cc,\yI) {Specs $+$ an objective (power, area, \ldots)};
 \draw[flow] (iC) -- (\cc,\H);
-\node[inp,minimum width=3.35cm,text width=3.25cm] (iD) at (\xd+\PW/2,\yI) {ngspice $+$ the SKY130 PDK};
+\node[inp,minimum width=3.35cm,text width=3.25cm] (iD) at (\xd+\PW/2,\yI) {ngspice $+$ the PDK\\ (SKY130 or IHP SG13G2)};
 \draw[flow] (iD) -- (\xd+\PW/2,\H);
 
 % ---------------- problem brackets ----------------

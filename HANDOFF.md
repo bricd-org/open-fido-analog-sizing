@@ -1,6 +1,7 @@
 # Handoff — the six case studies
 
-*Updated 2026-11-27 21:50 (MST). CS5's drawn-design baseline was dead in the model; fixed (gmin stepping, below). The CS5 forward run is being redone on the fix — see the CS5 row and **Runs**.*
+*Updated 2026-11-28 03:40 (MST). **All six case studies done**; final PDF `docs/case-studies-report.pdf`; the silicon case-study section and its three figures are in Overleaf (compiles). Next: multicorner prototype on the `multicorner` worktree (ss/ff tables swept).*
+*Earlier: 2026-11-27 21:50 (MST). CS5's drawn-design baseline was dead in the model; fixed (gmin stepping, below). The CS5 forward run is being redone on the fix — see the CS5 row and **Runs**.*
 
 ## The request
 
@@ -11,9 +12,11 @@ specs, SPICE confirmation, comparison with the taped-out design. Layout is out o
 scope (it belongs to `bricd-org/llm-automated-layout`).
 
 Branch `forward-inverse-flow`, committed and pushed 27 Nov ~21:50 (four commits
-after `a541794`, up to `61eec9e`); `main` fast-forwarded to it. Then, local and
-**not pushed**: CS5's forward results (run 2). Not committed: CS5's inverse
-results (running). Commit only when asked.
+after `a541794`, up to `61eec9e`); `main` fast-forwarded to it. 28 Nov ~03:45
+(user's request: "push the updates and merge after everything here is done"):
+CS5's forward and inverse results, the speed fix, the figures, the report and
+this file committed, pushed, `main` fast-forwarded. The `multicorner` branch
+follows once its prototype runs.
 
 ## Where each case stands
 
@@ -24,7 +27,7 @@ results (running). Commit only when asked.
 | CS3 FDDA (SkillSurf, SKY130) | `projects/fdda-ina` | forward, inverse, campaign done (Nov 5); the study's own spec set is out of reach (PM 58.9 vs 60°, noise 357 vs 250 nV/√Hz); 20/20 achievable campaign cases met in SPICE | nothing (report only) |
 | CS4a bandgap (devstdin, SKY130) | `projects/bgr-tt08` | forward with MOS temperature tables: drawn design exact over −40…140 °C (core nodes 0.1 mV, VREF ≤ 1.6 mV); over the space **not converged** (p90 VREF 6 mV, curvature 21 %, tc20 101 µV/°C, line 3.4 mV/V; isup ok). **Inverse (min. curvature): 3/4 candidates met every spec in SPICE**; confirmed: VREF 1.208 V, **curvature 1.69 mV vs the taped-out 7.41 mV (4.4× flatter)**, tc20 4.75 µV/°C, line 3.33 mV/V, isup 73.0 µA (taped-out 80.1), PSRR 49.7 dB, startup 4.5 µs. `results/forward/`, `results/inverse/` untracked | done |
 | CS4b bandgap (IHP, **SG13G2**) | `projects/bgr-ihp` (new) | imported; SPICE baseline 0.602 V, 1.94 mV, 19.2 µV/°C, 5.0 mV/V, 46.4 dB, 184 µA. Forward: drawn VREF 0.6 mV; over the space not converged (line 2.4 mV/V, tc20 39 µV/°C outside). **Inverse (min. isup): all 4 SPICE candidates met every spec** — 128.3 µA vs IHP's 183.5, 0.618 V, 3.29 mV, 33.7 µV/°C, 4.3 mV/V, 47.8 dB. Its *confirmation* was wrong (sky130 attribute names/units in an IHP schematic) — fixed (`Pdk.schematic_sizes`; verified: the confirm now equals the SPICE round); first run's files in `scratch/cs4b_inverse_run1/` | done (rerun with the fix: confirmed = SPICE on every metric) |
-| CS5 Vth current ref. (devstdin, SKY130) | `projects/vthref-tt08` (new; replaces the PLL, which moved to `scratch/cs5_pll_dropped/`, untracked) | drawn from devstdin's published schematic PDF (no Xschem source published), checked against its LVS device list (17 devices). Startup diode drawn as 1 µm² (the symbol's default area=1e12 is a 1 m² junction under sky130's scale: the reference never started). SPICE at 3.3 V, 27 °C: sink 9.10 µA, source 9.11 µA, supply 53.1 µA, line 1.29 %/V, startup 7.9 µs. **Temperature:** ngspice 47 applies none of xhigh_po's TC (its body is behavioural; 2.38 µA drift) — new `pdk_fixes: [xhigh_po_tc]` applies SkyWater's coefficients (body tc1 −1.47e-3 at nominal); drift **0.194 µA** pk-pk over −40…140 °C, devstdin's plot ~0.21. (open_pdks' combined library writes the body's tc1 as −1.47e-3 − 5e-7·rs = −2.47e-3, where SkyWater's source multiplies 5e-7 by a Monte Carlo deviation of mean 0 — a conversion slip; with it the drift is 2.08 µA.) **Startup bench:** ngspice's default abstol/vntol stall the transient near VDD ≈ 0.8 V (hours); `.option abstol=1e-9 vntol=1e-4` → 32 s. **Forward run 1 (19:40–21:14): converged at pass 0, but its baseline was dead** — see *CS5 baseline* below; copy in `scratch/vthref/forward_run1_dead_baseline/`. **Model at the drawn sizes, fixed:** isink 9.0945 µA (SPICE 9.102), isource 9.105 (9.113), isup 53.06 (53.11), line 1.292 %/V (1.291), drift 0.205 / 0.201 µA pk-pk (0.194 / 0.189). **Forward run 2 (21:45–22:11, on the fix): converged at pass 0** — baseline currents −0.09 %, line +0.001 %/V, drift +1.8 % (the metric's error form), every device's SPICE op filled in; p90 on 40 fresh points: currents 0.15 %, line 0.026 %/V, drift 3.2 % (bare tables 0.86 % / 0.10 / 5.7 %); tier 2 fitted nothing | inverse (min. sink drift, running); report section |
+| CS5 Vth current ref. (devstdin, SKY130) | `projects/vthref-tt08` (new; replaces the PLL, which moved to `scratch/cs5_pll_dropped/`, untracked) | drawn from devstdin's published schematic PDF (no Xschem source published), checked against its LVS device list (17 devices). Startup diode drawn as 1 µm² (the symbol's default area=1e12 is a 1 m² junction under sky130's scale: the reference never started). SPICE at 3.3 V, 27 °C: sink 9.10 µA, source 9.11 µA, supply 53.1 µA, line 1.29 %/V, startup 7.9 µs. **Temperature:** ngspice 47 applies none of xhigh_po's TC (its body is behavioural; 2.38 µA drift) — new `pdk_fixes: [xhigh_po_tc]` applies SkyWater's coefficients (body tc1 −1.47e-3 at nominal); drift **0.194 µA** pk-pk over −40…140 °C, devstdin's plot ~0.21. (open_pdks' combined library writes the body's tc1 as −1.47e-3 − 5e-7·rs = −2.47e-3, where SkyWater's source multiplies 5e-7 by a Monte Carlo deviation of mean 0 — a conversion slip; with it the drift is 2.08 µA.) **Startup bench:** ngspice's default abstol/vntol stall the transient near VDD ≈ 0.8 V (hours); `.option abstol=1e-9 vntol=1e-4` → 32 s. **Forward run 1 (19:40–21:14): converged at pass 0, but its baseline was dead** — see *CS5 baseline* below; copy in `scratch/vthref/forward_run1_dead_baseline/`. **Model at the drawn sizes, fixed:** isink 9.0945 µA (SPICE 9.102), isource 9.105 (9.113), isup 53.06 (53.11), line 1.292 %/V (1.291), drift 0.205 / 0.201 µA pk-pk (0.194 / 0.189). **Forward run 2 (21:45–22:11, on the fix): converged at pass 0** — baseline currents −0.09 %, line +0.001 %/V, drift +1.8 % (the metric's error form), every device's SPICE op filled in; p90 on 40 fresh points: currents 0.15 %, line 0.026 %/V, drift 3.2 % (bare tables 0.86 % / 0.10 / 5.7 %); tier 2 fitted nothing **Inverse (min. sink drift, 28 Nov 01:10–03:06, after the speed fix): all 4 candidates met every spec SPICE measured; none drifts less than the taped-out design** — confirmed 0.197 µA vs 0.194 (surrogate 0.185; candidates 0.195–0.199 in SPICE across 2× gate area: the drift is the VGS(MVTH)/RREF1 cancellation, below the surrogate's resolution of 15 % + 0.1 µA); 9.23/9.29 µA, isup 53.8 µA, line 2.03 %/V (taped-out 1.29, not a spec); surrogate within 0.1 % on currents, 0.03 %/V on line, −6.5 % on drift. **Startup unverified:** every candidate's START transient stalls while VDD ramps through ~1–1.5 V (2.9–4.7 µs of 100 after 75 min); gear, reltol/chgtol, itl4=100, 20 ns max step, rshunt, gmin=1e-10 and the stock PDK library all stall at the same place (`scratch/vthref/start2/`); the drawn design passes in 136 s. The four runs and the confirm's were killed, so the flow records startup as missed ("only SPICE-only specs missed"); the figures and report call it *unverified*. | done (startup unverified) |
 
 ## Runs
 
@@ -32,16 +35,193 @@ results (running). Commit only when asked.
   attempt died when Docker Desktop stopped — restart with `open -a Docker`, then
   `docker start iic-osic-tools_xserver`).
 - Done: CS5 forward run 2 (21:45–22:11), log `scratch/vthref/forward.log`.
-- Running (user's request, 27 Nov): `caffeinate -i python -u -m analog_sizing
-  inverse vthref-tt08`, log `scratch/vthref/inverse.log`.
+- Done (user's request, 27 Nov): `caffeinate -i python -u -m analog_sizing
+  inverse vthref-tt08`, log `scratch/vthref/inverse.log`. **Restarted 28 Nov
+  ~01:10 on the speed fix below** (the first run, 22:11–01:05, was still in its
+  3000-design screen: ~15 s per design); screen 10 min, DE 26 min, then the SPICE
+  check hung on the startup transients (see the CS5 row) until killed at 02:57.
+  **Open:** `SpiceBatch` has no per-deck time limit, so one stalled transient
+  hangs a whole inverse run; a `timeout` around each ngspice (a missing
+  measurement then reads as unverified) would be the fix.
+- Done: ss/ff tables for nfet/pfet_01v8 (00:07–02:41) in the worktree's
+  `scratch/techsweep/{ss,ff}/`; not yet copied into its `lookup_tables/`.
+- Done: final PDF `docs/case-studies-report.pdf` (`make_report.py`; CS5's text in
+  `narrative.py`, the PLL text gone; an unmeasured SPICE-only spec now reads
+  "unverified"). `si_case_studies.py`: a candidate passes if it meets every spec
+  SPICE measured (a SPICE-only spec with neither a model nor a SPICE value is
+  unverified) — changes only CS5's markers. Stray: an ngspice from the 27 Nov
+  startup-bench experiments (`scratch/vthref/start`) had run 7 h 50 min at 290 %
+  CPU; killed.
+- **CS5 inverse speed fix** (28 Nov, `forward/control.py`, `forward/model.py`;
+  uncommitted, also copied into the multicorner worktree). Profile: 85 % of an
+  evaluation was the dc-temp sweep, and nearly all of it the points whose
+  operating point did **not** converge — swept from a non-solution, Newton ran
+  to its 100-iteration limit at every one of 19 temperatures; the other two
+  benches did the same (plus two retries each). Those points are invalid
+  whatever the rest says (`valid` needs the bias op converged). Now:
+  `dc_temperature` sweeps converged rows only (NaN for the rest); `_complete`
+  solves the other benches only for rows whose bias converged (the rest keep
+  their seed, `maxit=0`); `_Context.eval` runs under `np.errstate(all="ignore")`
+  (a numpy warning inside the no-builtins `eval` died with
+  `KeyError: '__import__'`). **Verified:** 20 random CS5 designs 285 s → 24 s
+  (12×); validity, reasons and every valid design's metrics identical (≤ 6e-14);
+  5t-ota analyze() anchors unchanged (38.34 dB, 17.72 MHz, 88.08°, 13.04 µA,
+  0.596 V, 859.8 nV/√Hz). Only invalid points' metrics change (NaN, not junk).
 - Then (user's request, 27 Nov): the **final results PDF**, then **put the results
   into the user's Overleaf project**. The link given,
   `github.com/kithminrw/silicon-photonics-lasers-tutorial`, is the Open-Photonics
   tutorial *website* (Jekyll, no LaTeX) — wrong link, nothing written there. The
   Overleaf project is <https://www.overleaf.com/project/6a42203d0e035ab06a1179fe>;
-  `git clone https://git.overleaf.com/6a42203d0e035ab06a1179fe` fails
-  (no Overleaf git token in the keychain). The user is to set one up, or the
-  browser is used instead.
+  git access failed (Overleaf wants username `git` + a token; never in chat), so
+  it is edited **in the browser pane** (user signed in). It is the IEEE TCAD
+  manuscript *Open-FIDO* (`main.tex`, 1255 lines; `refs.bib`, `figures/`).
+  Its Sec. VII (setup) and VIII (results) report the *earlier* projects (5t-ota,
+  ldo, fdda-ina + 80-set campaigns); the BGR, layout and abstract's last sentence
+  are TODOs; Discussion limit (i) still says "tables hold one temperature".
+  None of the silicon-proven case studies is in it. **User chose: add them beside
+  the existing results** (keep everything already there; the paper's planned
+  "low-noise low-voltage BGR" TODOs stay — the authors decide whether the two
+  silicon bandgaps replace it). **Done in Overleaf (28 Nov ~03:35):** new
+  `silicon_case_studies.tex` (SHA `e343f530…` = `scratch/overleaf/`), new
+  `figures/fig_si_forward.tex` (`b81da60f…`), `fig_si_inverse.tex` (`f8c825d6…`),
+  `fig_si_gmid.tex` (`e466d74c…`) — all byte-identical to the repo — and
+  `\input{silicon_case_studies}` before "Layout Density…" in `main.tex`;
+  compiles (25 pp.; figures on pp. 16–18, no `??`; log 101 messages, was 93).
+  **Still to do in Overleaf** (planned, not done): the abstract's TODO
+  sentence; pointer sentences in Sec. VII-B and VIII's intro; Implementation
+  paragraph (5 V / SG13G2 / temperature tables); Discussion limit (i); Fig. 2's
+  caption and Sec. IV's level list (finger plan); Mosplot in Sec. II-B / SOTA;
+  the two `\todo{cite}` source citations (TT08 repositories, IHP).
+  - **Figures (user's request):** `docs/figures/si_case_studies.py` (gmid env)
+    writes `fig_si_forward.tex` (figure*, p90/tolerance per metric × 3 model
+    versions, grouped by case) and `fig_si_inverse.tex` (column: (a) objective vs
+    taped-out, (b) surrogate |error|/tol at every SPICE-checked candidate,
+    rejected candidates as ×); `build.sh fig_si_forward fig_si_inverse` → PDF/PNG.
+    pgfplots, the paper's fonts; palette checked with the data-viz validator.
+    pgfplots note: `xmode=log` must be an axis option, not inside a custom style.
+  - **Text draft:** `scratch/overleaf/silicon_case_studies.tex` — new subsection
+    `sec:cs-silicon` (summary table*, both figures, per-case paragraphs; every
+    number checked against the result files; source citations left as \todo).
+    Compiles in an IEEEtran harness. CS5's inverse numbers are \todo until its
+    run ends. Planned `main.tex` edits: `\input{silicon_case_studies}` before
+    "Layout Density…"; abstract's TODO sentence → results sentence (+ keep the
+    layout TODO); one pointer sentence each in Sec. VII-B and VIII's intro;
+    Implementation paragraph (5 V / SG13G2 / temperature tables); Discussion
+    limit (i) (temperature now covered; small-signal at 27 °C; corners not).
+  - **Fig. 2 updated (user's request, 27 Nov):** `docs/figures/fig2_sizing_flow.tex`
+    now has the **Finger plan** in Stage 1 (after Level 1; loop back to Level 0,
+    "re-solve until the plan holds"), Level 0 at the finger width W/nf, the
+    output "Sized netlist (W, L, nf, m) → layout", and PDK inputs naming SG13G2.
+    One row taller (H 7.6 → 8.74); stages 2–4 spread to the same rows. Rebuilt
+    (`build.sh fig2_sizing_flow`; README picks up the PNG). **In Overleaf
+    (27 Nov, user's request): `figures/fig2_sizing_flow.tex` replaced**, verified
+    byte-identical to the repo (SHA-256 `4cdf485f…`). Its compile then failed:
+    the project's *Main document* setting was **None**, so Overleaf picked the
+    figure (it has its own `\documentclass`) as root. **Fixed with the user's OK:
+    Settings → Compiler → Main document = `main.tex`**; the paper compiles and
+    shows the new Fig. 2 (93 log messages, apparently warnings, not triaged). Also to update: Sec. IV's level
+    list (Level 0 "shifted to each transistor's own width") and Fig. 2's caption
+    should mention the finger plan.
+    - Overleaf editing that works: open the file, click in the editor, Cmd+A,
+      then the browser's `type` action with the whole text (inserted verbatim —
+      no bracket auto-close or auto-indent); verify with a SHA-256 of
+      `document.querySelector('.cm-content').cmView.view.state.doc`. Synthetic
+      Cmd+V does not reach the clipboard.
+  - **New Fig. 1 (user's request; concept A "cost vs accuracy" chosen, 28 Nov):**
+    `docs/figures/fig1_cost_accuracy.py` → `fig1_cost_accuracy.tex` (single
+    column, 2.9×2.6 in). x: SPICE simulations per sizing task; y: error of the
+    model the search trusts vs SPICE; open = hand-derived model, filled =
+    generated; strip below = SPICE-in-the-loop (exact). Prior-work numbers only
+    as the papers report them (research agent read 10 of 13 in full; quotes in
+    the generator's source block); NEMESIS/White-Op left off (no per-task cost).
+    **Caveats:** Mosplot's point is from its *abstract only* (1 sign-off sim,
+    "within 3.5 %, typically under 2 %") — check the full text before
+    submission; Daems'03 and Lyu TCAS-I'18 could not be accessed; Bujana's sims
+    use the paper's N+1 rule (Table IV "Sims" may be rounds). This work: p90
+    0.11–4.6 % (median 1.2 %) over relative metrics of 6 converged models, ~4
+    sims/spec set, calibration 40–136. **In Overleaf (done, compiles):** new
+    `figures/fig1_cost_accuracy.tex` (byte-identical, SHA `71f6ead3…`), the figure
+    environment + caption after the intro paragraph ending "have proven
+    effective.", a reference sentence after "…when the specifications change.",
+    and `watfa2026residual` appended to `refs.bib`. Fig. 1 lands top of p. 2;
+    every caption citation resolves. **Simplified on the user's request (28 Nov):**
+    one labelled point per kind of method (no range bars, whiskers, dashed
+    calibration line or legend), one grey "SPICE in the loop: exact" bar, a
+    "better" arrow; the ranges and the one-time calibration moved into the
+    caption. Overleaf file replaced and caption rewritten. Then a key for the
+    shaded corner ("fast and accurate: < 10 runs, < 5 % error"); Overleaf file
+    SHA `9d34147a…` = repo. LLM-derived models: only Bujana et al. is placed
+    (the one LLM-equation paper reporting both a per-design SPICE count and an
+    error vs SPICE); NEMESIS (4.3–6.7 % avg error, SPICE count not reported) and
+    White-Op (error vs behavioural sim) cannot be placed without guessing.
+  - **Overleaf Main document:** setting it by script did not persist (compiles
+    kept picking the open standalone figure as root). Fixed by a real keyboard
+    change in Settings → Compiler (to another file and back to `main.tex`);
+    the raw log started `**main.tex` once — but the next compile (after editing
+    the figure file) was rooted at `fig1_cost_accuracy.tex` again, so the
+    setting is not persisting from the browser automation. **Asked the user to
+    set Main document = main.tex themselves.** If a compile fails with
+    `\abx@aux@refcontext` undefined in `output.aux`, check the root first.
+  - Fig. 1 final (28 Nov, user's choice): "(Mosplot)" removed from the label
+    ("hand-derived g_m/I_D eqs."; the caption still cites it); "this work
+    (generated from the netlist)" on one line; plot 5.6 cm wide; the arrow aimed
+    at the bottom-left corner, (5000,6)→(250,2.2), "better" at its start (the
+    user's preferred version). Overleaf file = repo (SHA `e335dd29…`).
+    **The user set Main document = `main.tex` (28 Nov, ~00:35); recompiled:
+    root `**main.tex`, no failure, Fig. 1 (label, key, caption) on p. 2.**
+  - **Related work to cite (user pointed to it, 27 Nov):** Mosplot,
+    github.com/medwatt/gmid (Apache-2.0) — Watfa, Garcia-Ortiz, Sassatelli,
+    "A Residual-Equation Framework for gm/ID Analog Circuit Design with Automated
+    Multicorner Sizing", IEEE TCAS-I 2026, doi 10.1109/TCSI.2026.3736902.
+    Hand-derived equations per topology (library: 5T, telescopic, folded cascode,
+    two-stage Miller, mirrors, constant-gm bias), no SPICE calibration, but **all
+    corners at once**. Ideas offered: cite + position in Sec. II/VIII-SOTA; a gm/ID
+    design-chart figure of the inverse designs vs taped-out; multicorner support;
+    optional Mosplot baseline. **User chose: cite + design-chart figure** —
+    `fig_si_gmid.tex` (ID/W vs gm/ID per case, taped-out → inverse arrows; built,
+    CS5 panel pending its inverse).
+  - **Multicorner** (user asked to run it here after its own session failed to
+    start): step 1 done — **`docs/multicorner.md`, a design proposal for the
+    user's review** (what exists, per-corner tables/characterization/networks,
+    worst-corner specs, cost × k, verification, 4 open questions). **User
+    approved as proposed (27 Nov ~23:20)**: tt/ss/ff, objective at tt, full
+    calibration per corner.
+  - **Prototype code: git worktree `scratch/worktrees/multicorner`, branch
+    `multicorner`** (from `65de4b8`; isolated so the running CS5 inverse's code
+    is untouched). Staged, **not committed**. Run its code with
+    `PYTHONPATH=<worktree>/src` (the gmid env's editable install points at the
+    main checkout). What it adds:
+    `lut` tables per corner (`lookup_tables/<pdk>/<corner>/<device>.mat`,
+    `REFERENCE_CORNER="tt"` stays top-level); `Network(corner)` + `at_corner()`;
+    `ForwardModel(corners=…)` with `at_corner()` context (per-corner networks and
+    `devices_<corner>.json`), `corners` in model.json; `Surrogate(corner=)` +
+    `CornerSurrogate` (design at the reference, the same sizes at each corner →
+    `metric@corner` keys; valid only if valid everywhere); `SpiceBatch(corner=)`,
+    `run(..., corner=)` via `swap_corner` (`.lib … tt|mos_tt`); forward flow
+    `corners:` key, per-corner baseline/scoring/tier 2/convergence, report
+    section; inverse `worst_violation`/`worst_met` (max over corners) in search,
+    screen cache, SPICE check, re-anchor, records; inverse report section;
+    `techsweep.sweep_like` + `asz tables <dev> --corner <c> [--lengths …]`
+    (reference grid and quantities only). Not done: `asz campaign` is still
+    reference-corner only. Checked so far (host only): 5T OTA anchors exact;
+    a single-corner inverse search on 5t-ota runs. Test project:
+    `projects/5t-ota-corners/` (copy of 5t-ota + `corners: [tt, ss, ff]`).
+  - **Done:** the like-for-like test — `asz tables nfet_01v8 --corner tt
+    --lengths 0.15 1` reproduces the table: median 0.01 %, p99 < 0.07 % on every
+    quantity where it is not ~0 (`techsweep.check` itself shows NaN there: 0/0).
+  - **Running (started ~00:05, 28 Nov, 3 jobs, beside the CS5 screen which is
+    host-only):** ss/ff tables for nfet_01v8 and pfet_01v8 into the worktree's
+    `scratch/techsweep/{ss,ff}/` → check, then copy into the worktree's
+    `lookup_tables/sky130_lookup/{ss,ff}/`.
+  - **Next (never two flows at once):**
+    (3) evidence: the existing 5t-ota inverse design simulated at ss/ff
+    (expect GBW < 20 MHz at ss); (4) `asz forward 5t-ota-corners`, then
+    `asz inverse 5t-ota-corners`.
+  - **Open question found on the way:** CS2's inverse candidate 1 came back from
+    SPICE with GBW 0.4 kHz, PM 0.13° (surrogate: 26.3 MHz, 61.6°); rejected by the
+    flow, cause not investigated (the inverse batch has no "bias far from the
+    model's" check like the forward's status 2?). CS4a's candidate 0 gave no
+    SPICE result at all.
 - The PDF: `python docs/report/cs5_drift.py`,
   `python docs/report/make_report.py`. The report is `docs/case-studies-report.pdf` (13 pages), built by
 `python docs/report/make_report.py` from the projects' result files plus the
