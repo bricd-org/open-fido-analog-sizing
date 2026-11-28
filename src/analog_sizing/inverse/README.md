@@ -282,8 +282,17 @@ answer came; and what it cost in SPICE runs.
   says no design meets them, and the ranges (and the forward model) must widen.
 - **The margin is the forward tolerance, a p90.** One candidate in ten can miss by
   up to it; checking several distinct candidates, and re-anchoring, covers that.
-- **Corners and mismatch** are not in the loop: sizing is at the typical corner and
-  nominal temperature in `conditions:`. Specs that only mismatch makes meaningful
+- **Process corners** are in the loop only when `project.yaml` lists `corners:`
+  (and the forward model was built with them): each spec is then met at its worst
+  corner — the margin applies at every corner, the SPICE check runs each
+  candidate at every corner and passes it only if all pass, and the report adds a
+  per-corner table. The objective is taken at `conditions.corner`. On
+  `5t-ota-corners` (tt/ss/ff, the 5T OTA's specs) all 4 candidates passed in
+  round 0 at 26.9 µW, GBW 24.8/20.2/29.9 MHz at tt/ss/ff; the single-corner
+  design (21.3 µW) gives 15.8 MHz at ss and fails. `asz campaign` stays at the
+  reference corner.
+- **Mismatch** is not in the loop, nor temperature beyond what the testbenches
+  sweep: sizing is at the nominal temperature in `conditions:`. Specs that only mismatch makes meaningful
   (CMRR, PSRR, offset) are checked in SPICE only, and a nominal SPICE run passes
   them trivially — a Monte Carlo testbench is what would test them.
 

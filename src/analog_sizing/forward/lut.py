@@ -72,11 +72,18 @@ J_FLOOR = 1e-10
 TABLE_TEMP = 27.0
 
 
-def table_dir(pdk=None) -> Path:
-    """Where a PDK's tables are (default sky130's)."""
+#: the process corner the tables in a PDK's own folder are at; another corner's
+#: tables sit in a subfolder named for it (``sky130_lookup/ss/nfet_01v8.mat``),
+#: swept on the reference table's grid (``asz tables <device> --corner ss``)
+REFERENCE_CORNER = "tt"
+
+
+def table_dir(pdk=None, corner: str = REFERENCE_CORNER) -> Path:
+    """Where a PDK's tables are (default sky130's) -- at ``corner``."""
     from ..pdk import DEFAULT
 
-    return get_config().repo_root / "lookup_tables" / (pdk or DEFAULT).tables
+    base = get_config().repo_root / "lookup_tables" / (pdk or DEFAULT).tables
+    return base if corner == REFERENCE_CORNER else base / corner
 
 
 def resolve(model: str):
@@ -92,23 +99,23 @@ def resolve(model: str):
 
 
 @lru_cache(maxsize=None)
-def table(model: str) -> "Table":
+def table(model: str, corner: str = REFERENCE_CORNER) -> "Table":
     """The table for a PDK model name (``sky130_fd_pr__nfet_01v8``, ``nfet_01v8``,
-    ``sg13_lv_nmos``)."""
+    ``sg13_lv_nmos``), at a process corner."""
     p, device = resolve(model)
-    return Table(device, p)
+    return Table(device, p, corner)
 
 
 @lru_cache(maxsize=None)
-def temperature_data(model: str) -> dict | None:
+def temperature_data(model: str, corner: str = REFERENCE_CORNER) -> dict | None:
     """A table's currents over temperature (``<device>_temp.npz``), or None."""
     p, device = resolve(model)
-    path = table_dir(p) / f"{device}_temp.npz"
+    path = table_dir(p, corner) / f"{device}_temp.npz"
     if not path.is_file():
         return None
     with np.load(path) as d:
         data = {k: d[k] for k in d.files}
-    base = table(device)
+    base = table(device, corner)
     for axis, mine in (("L", base.lengths), ("VGS", base.vgs), ("VDS", base.vds), ("VSB", base.vsb)):
         if data[axis].shape != mine.shape or not np.allclose(data[axis], mine):
             raise ValueError(f"{path}: its {axis} grid is not the table's")
@@ -133,17 +140,17 @@ def temperature_weights(nodes, temp_c: float) -> tuple[list[int], list[float]]:
     return sel, w
 
 
-def table_at(model: str, temp_c: float):
-    """The table for ``model`` at ``temp_c``: the table itself at its own
-    temperature, or where it has no currents over temperature (then at 27 C,
-    whatever ``temp_c``)."""
-    return _table_at(resolve(model)[1], round(float(temp_c), 6))
+def table_at(model: str, temp_c: float, corner: str = REFERENCE_CORNER):
+    """The table for ``model`` at ``temp_c`` and a process corner: the table
+    itself at its own temperature, or where it has no currents over temperature
+    (then at 27 C, whatever ``temp_c``)."""
+    return _table_at(resolve(model)[1], round(float(temp_c), 6), corner)
 
 
 @lru_cache(maxsize=32)
-def _table_at(device: str, temp_c: float):
-    base = table(device)
-    data = temperature_data(device)
+def _table_at(device: str, temp_c: float, corner: str = REFERENCE_CORNER):
+    base = table(device, corner)
+    data = temperature_data(device, corner)
     if data is None or abs(temp_c - TABLE_TEMP) < 1e-9:
         return base
     sel, w = temperature_weights(data["TEMP"], temp_c)
@@ -158,15 +165,18 @@ class Table:
 
     temp_c = TABLE_TEMP
 
-    def __init__(self, device: str, pdk=None):
+    def __init__(self, device: str, pdk=None, corner: str = REFERENCE_CORNER):
         from pygmid import Lookup
 
-        path = table_dir(pdk) / f"{device}.mat"
+        path = table_dir(pdk, corner) / f"{device}.mat"
         if not path.is_file():
-            raise FileNotFoundError(f"no lookup table for {device}: {path}")
+            hint = "" if corner == REFERENCE_CORNER else (
+                f" (sweep it with `asz tables {device} --corner {corner}`, then copy it there)")
+            raise FileNotFoundError(f"no lookup table for {device} at {corner}: {path}{hint}")
         lk = Lookup(str(path))
         self.device = device
         self.path = path
+        self.corner = corner
         self.lengths = np.asarray(lk["L"], dtype=float).ravel()
         self.vgs = np.asarray(lk["VGS"], dtype=float).ravel()
         self.vds = np.asarray(lk["VDS"], dtype=float).ravel()

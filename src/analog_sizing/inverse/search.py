@@ -80,6 +80,22 @@ class Spec:
         return " and ".join(parts)
 
 
+def worst_violation(spec: "Spec", metrics: dict, n: int | None = None, *, with_margin=True) -> np.ndarray:
+    """A spec's violation at its worst process corner: the largest over its metric
+    at the reference corner and at every other corner ``metrics`` holds
+    (``<metric>@<corner>``) -- exact for a one- and a two-sided spec alike. A
+    metric nowhere in ``metrics`` is an infinite violation (``n`` points)."""
+    keys = [k for k in metrics if k == spec.metric or k.startswith(spec.metric + "@")]
+    if not keys:
+        return np.full(n or 0, np.inf)
+    return np.max([spec.violation(np.asarray(metrics[k], float), with_margin=with_margin) for k in keys], axis=0)
+
+
+def worst_met(spec: "Spec", metrics: dict, n: int | None = None) -> np.ndarray:
+    """Whether a spec holds at every corner (no margin)."""
+    return worst_violation(spec, metrics, n, with_margin=False) == 0
+
+
 @dataclass
 class Objective:
     """``minimize: <metric>`` or ``minimize: area`` (the sum of W·L)."""
@@ -191,7 +207,7 @@ class Problem:
         X = np.atleast_2d(np.asarray(X, float))
         ev = self.s.predict(self.decode(X))
         obj = self.objective(ev, self.model)
-        viol = np.sum([sp.violation(ev.metrics[sp.metric]) for sp in self.specs], axis=0)
+        viol = np.sum([worst_violation(sp, ev.metrics, len(ev)) for sp in self.specs], axis=0)
         ok = ev.valid & np.isfinite(obj) & np.isfinite(viol)
         self.history.add(X, obj, viol, ok, stage, ev.metrics)
         return self.fvalue(obj, viol, ok), ev
@@ -218,7 +234,7 @@ def screen(problem: Problem, n: int, seed: int, log=print, cache: dict | None = 
         X = problem.encode(cache["points"])
         m = cache["metrics"]
         obj = cache["area"] if problem.objective.what == "area" else m[problem.objective.what]
-        viol = (np.sum([sp.violation(m[sp.metric]) for sp in problem.specs], axis=0)
+        viol = (np.sum([worst_violation(sp, m, len(X)) for sp in problem.specs], axis=0)
                 if problem.specs else np.zeros(len(X)))
         ok = cache["valid"] & np.isfinite(obj) & np.isfinite(viol)
         problem.history.add(X, obj, viol, ok, "screen", m)

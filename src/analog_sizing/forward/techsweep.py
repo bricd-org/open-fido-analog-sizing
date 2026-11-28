@@ -428,3 +428,47 @@ def extend(device: str, lengths, out: Path, *, work: Path, container: Container 
         struct[q] = np.concatenate([a, b])[order]
     savemat(out, {device: struct}, do_compression=True)
     return out
+
+
+def sweep_like(device: str, out: Path, *, corner: str, work: Path, lengths=None,
+               container: Container | None = None, jobs: int | None = None) -> Path:
+    """``device``'s table at another process corner, made to differ from the
+    reference table by the corner alone: swept by :func:`sweep` on the reference
+    table's own grid (its lengths, VGS, VDS and VSB), and keeping only the
+    quantities the reference holds -- a table swept today also has the
+    transcapacitances and ISUB, which the 1.8 V tables do not, and a corner table
+    with them would change the model's form, not just its devices. ``lengths``: a
+    subset of the reference's (a check: at ``corner="tt"`` the result must
+    reproduce the reference, :func:`check`). Written to ``out``; copy it into the
+    PDK's table folder's ``<corner>/`` by hand (``lookup_tables/`` is read-only)."""
+    from scipy.io import loadmat, savemat
+
+    from ..config import get_config
+    from ..pdk import SKY130
+    from .lut import resolve, table_dir
+
+    pdk, device = resolve(device)
+    if pdk is not SKY130:
+        raise NotImplementedError(f"{device}: corner tables are swept for sky130 only so far")
+    out = get_config().check_writable(out)
+    base = loadmat(table_dir(pdk) / f"{device}.mat", squeeze_me=True, struct_as_record=False)[device]
+    have = np.atleast_1d(np.asarray(base.L, float))
+    L = have if lengths is None else np.array(
+        [have[np.argmin(np.abs(have - float(x)))] for x in lengths], float)
+    vgs, vds, vsb = (np.atleast_1d(np.asarray(getattr(base, k), float)) for k in ("VGS", "VDS", "VSB"))
+    work.mkdir(parents=True, exist_ok=True)
+    swept = sweep(device, L, vgs, vds, vsb, work / f"{device}_{corner}_full.mat", work=work,
+                  container=container, jobs=jobs, corner=corner)
+    new = loadmat(swept, squeeze_me=True, struct_as_record=False)[device]
+    struct = {k: getattr(base, k) for k in ("INFO", "TEMP", "W", "NFING", "VGS", "VDS", "VSB")}
+    struct["L"] = L
+    struct["CORNER"] = "NOM" if corner == "tt" else corner.upper()
+    shape = (len(L), len(vgs), len(vds), len(vsb))
+    for q in base._fieldnames:
+        if q in struct:
+            continue
+        a = np.asarray(getattr(base, q))
+        struct[q] = np.asarray(getattr(new, q)).astype(a.dtype).reshape(shape)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    savemat(out, {device: struct}, do_compression=True)
+    return out

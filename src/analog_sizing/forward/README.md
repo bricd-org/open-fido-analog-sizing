@@ -407,6 +407,19 @@ What each one would buy is visible in the report's per-pass tables and its
   `smallsignal.py`; a new analysis kind (`tran`, `dc` sweeps, `.temp` loops)
   needs a solver beside `op`/`ac`/`noise` — slew rate, settling and temperature
   coefficients are out of reach until then.
+- **Process corners** (`corners: [tt, ss, ff]` in `project.yaml`,
+  [docs/multicorner.md](../../../docs/multicorner.md)). Design mode solves at
+  `conditions.corner`; every other corner evaluates the same sizes on its own
+  tables (`lookup_tables/<pdk>/<corner>/`), width characterization
+  (`devices_<corner>.json`) and tier 2, and every fresh point is simulated and
+  scored at every corner. The model has converged only when every corner is
+  inside tolerance. The cost is about × the corner count. Tables exist for
+  sky130's `nfet_01v8`/`pfet_01v8` at ss and ff so far (`asz tables <device>
+  --corner <c>`, no temperature tables), so `projects/5t-ota-corners` is the
+  only project that uses it: drawn design within 0.5 % of SPICE at each corner;
+  after four passes tt and ff inside every tolerance, ss at p90 3.8 % on GBW and
+  4.6 % on supply current (3 % tolerance). Voltage and temperature corners are
+  not in it.
 - **Mismatch.** The model, like a nominal SPICE run, is symmetric: CMRR, PSRR of
   a fully differential output and offset come out unbounded (SPICE: its ~200 dB
   floor). They need a mismatch analysis (Pelgrom σ per device, propagated through

@@ -26,6 +26,8 @@ left alone. It is refitted on every SPICE point after every pass.
 
 from __future__ import annotations
 
+from contextlib import nullcontext
+
 import numpy as np
 
 from .model import Evaluation, ForwardModel
@@ -133,14 +135,20 @@ class MetricCorrection:
 
 
 class Surrogate:
-    """The calibrated forward model -- what the inverse step will size with."""
+    """The calibrated forward model -- what the inverse step will size with --
+    at one process corner (``corner``; None: the model's reference)."""
 
     def __init__(self, model: ForwardModel, kinds: dict[str, str],
-                 metric: dict[str, MetricCorrection] | None = None, crossover: dict | None = None):
+                 metric: dict[str, MetricCorrection] | None = None, crossover: dict | None = None,
+                 corner: str | None = None):
         self.model = model
         self.kinds = kinds
         self.metric = metric or {}
         self.crossover = crossover or {}
+        self.corner = corner
+
+    def _at(self):
+        return self.model.at_corner(self.corner) if self.corner else nullcontext()
 
     def _calibrate(self, ev: Evaluation) -> Evaluation:
         ev.raw_metrics = dict(ev.metrics)
@@ -152,15 +160,18 @@ class Surrogate:
 
     def predict(self, points: dict[str, np.ndarray]) -> Evaluation:
         """Design point(s) -> sizes and calibrated metrics (``raw_metrics``: before tier 2)."""
-        return self._calibrate(self.model.evaluate(points))
+        with self._at():
+            return self._calibrate(self.model.evaluate(points))
 
     def predict_sizes(self, sizes) -> Evaluation:
         """Sized circuit(s) -> calibrated metrics."""
-        return self._calibrate(self.model.evaluate_sizes(sizes))
+        with self._at():
+            return self._calibrate(self.model.evaluate_sizes(sizes))
 
     def refit(self, sized: dict[str, dict[str, np.ndarray]], spice: dict[str, np.ndarray]) -> None:
         """Tier 2 from every SPICE run so far: the model's residuals at the simulated sizes."""
-        ev = self.model.evaluate_sizes(sized)
+        with self._at():
+            ev = self.model.evaluate_sizes(sized)
         X = self.model.features(ev)
         self.metric = {}
         for k in self.model.metrics:
@@ -173,5 +184,86 @@ class Surrogate:
         return {"metrics": {k: m.to_json() for k, m in self.metric.items()}, "kinds": self.kinds}
 
     @classmethod
-    def from_json(cls, model: ForwardModel, d: dict) -> "Surrogate":
-        return cls(model, d["kinds"], {k: MetricCorrection.from_json(m) for k, m in d["metrics"].items()})
+    def from_json(cls, model: ForwardModel, d: dict, corner: str | None = None) -> "Surrogate":
+        return cls(model, d["kinds"], {k: MetricCorrection.from_json(m) for k, m in d["metrics"].items()},
+                   corner=corner)
+
+
+def at_corner_key(metric: str, corner: str) -> str:
+    """The name a metric at a non-reference corner takes in an evaluation."""
+    return f"{metric}@{corner}"
+
+
+class CornerSurrogate:
+    """The surrogate over every process corner of its model: one tier-2
+    calibration per corner. A design point is solved at the reference corner
+    (design mode: its gm/ID and L are defined there); the sizes that gives are
+    then evaluated at every other corner (analysis mode) -- the same circuit,
+    other devices. Each other corner's metrics join the evaluation as
+    ``<metric>@<corner>``; the reference's keep their names, so whatever reads
+    one corner reads the reference. A design counts as realisable only where it
+    is at every corner."""
+
+    def __init__(self, model: ForwardModel, kinds: dict[str, str], by_corner: dict[str, "Surrogate"],
+                 crossover: dict | None = None):
+        self.model = model
+        self.kinds = kinds
+        self.by_corner = by_corner
+        self.crossover = crossover or {}
+
+    @property
+    def corners(self) -> list[str]:
+        return list(self.model.corners)
+
+    @property
+    def reference(self) -> "Surrogate":
+        return self.by_corner[self.model.corners[0]]
+
+    @property
+    def metric(self) -> dict:
+        return self.reference.metric
+
+    def at(self, ev: Evaluation, corner: str) -> Evaluation:
+        """``ev``'s sizes, every point, evaluated at ``corner``."""
+        return self.by_corner[corner].predict_sizes(ev.sizes)
+
+    def _spread(self, ev: Evaluation) -> Evaluation:
+        rows = np.flatnonzero(ev.valid)            # the others have no sizes worth solving
+        n = len(ev)
+        for c in self.corners[1:]:
+            if rows.size == 0:
+                for k in list(ev.metrics):
+                    ev.metrics[at_corner_key(k, c)] = np.full(n, np.nan)
+                continue
+            evc = self.by_corner[c].predict_sizes(
+                {cell: {k: np.asarray(v)[rows] for k, v in p.items()} for cell, p in ev.sizes.items()})
+            for src, dst in ((evc.metrics, ev.metrics), (evc.raw_metrics, ev.raw_metrics)):
+                for k, v in src.items():
+                    full = np.full(n, np.nan)
+                    full[rows] = v
+                    dst[at_corner_key(k, c)] = full
+            ok = np.zeros(n, bool)
+            ok[rows] = evc.valid
+            bad = ev.valid & ~ok
+            reason = list(ev.reason)
+            for j, r in zip(rows, range(rows.size)):
+                if bad[j]:
+                    reason[j] = f"at {c}: {evc.reason[r]}"
+            ev.reason = reason
+            ev.valid = ev.valid & ok
+        return ev
+
+    def predict(self, points: dict[str, np.ndarray]) -> Evaluation:
+        return self._spread(self.reference.predict(points))
+
+    def predict_sizes(self, sizes) -> Evaluation:
+        return self._spread(self.reference.predict_sizes(sizes))
+
+    def to_json(self) -> dict:
+        return {"corners": {c: s.to_json() for c, s in self.by_corner.items()}}
+
+    @classmethod
+    def from_json(cls, model: ForwardModel, d: dict, crossover: dict | None = None) -> "CornerSurrogate":
+        by = {c: Surrogate.from_json(model, s, corner=None if c == model.corners[0] else c)
+              for c, s in d["corners"].items()}
+        return cls(model, next(iter(by.values())).kinds, by, crossover)

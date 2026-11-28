@@ -37,7 +37,7 @@ from ..connector import TopologyConfig
 from ..fsutil import write_text
 from ..units import unit_for
 from ..workflow import PROJECT_FILE, Design
-from .calibrate import Surrogate
+from .calibrate import CornerSurrogate, Surrogate
 from .fingers import FingerRules
 from .model import WIDTH_LIMITS, Evaluation, DesignSpace, ForwardModel
 from .spice import SpiceBatch
@@ -154,6 +154,11 @@ class ForwardFlow:
         self.floor = {m: parsed[m][2] for m in self.metrics}
         #: a mixed tolerance's crossover, where it turns from absolute to relative
         self.crossover = {m: crossover(parsed[m][1], parsed[m][2]) for m in self.metrics}
+        #: the process corners (``corners:``); the first, the reference, is the
+        #: project's ``conditions.corner`` -- where design mode runs
+        self.reference = str(self.design.topology.conditions.get("corner", "tt"))
+        listed = [str(c) for c in (self.raw.get("corners") or [])]
+        self.corners = [self.reference] + [c for c in dict.fromkeys(listed) if c != self.reference]
 
     # ------------------------------------------------------------------
     def run(self, *, passes=None, initial=None, per_pass=None, jobs=None) -> Path:
@@ -164,13 +169,12 @@ class ForwardFlow:
         seed = int(self.cfg.get("seed", 1))
         # the previous build's width characterization survives the clean-out: the
         # build reuses each device's where it was made for the same inputs
-        previous = self.out / "model" / "devices.json"
-        kept = previous.read_text(encoding="utf-8") if previous.is_file() else None
+        kept = {p.name: p.read_text(encoding="utf-8") for p in (self.out / "model").glob("devices*.json")}
         if self.out.exists():
             shutil.rmtree(self.out)
         (self.out / "model").mkdir(parents=True)
-        if kept is not None:
-            previous.write_text(kept, encoding="utf-8", newline="\n")
+        for name, text in kept.items():
+            (self.out / "model" / name).write_text(text, encoding="utf-8", newline="\n")
 
         self.log(f"forward model: {self.design.name}  ({self.design.cell}, "
                  f"testbenches {', '.join(self.design.testbenches)})")
@@ -184,7 +188,7 @@ class ForwardFlow:
                                    triode=[str(d) for d in self.cfg.get("triode") or []],
                                    vsb=tuple(float(v) for v in self.cfg["characterize_vsb"])
                                    if self.cfg.get("characterize_vsb") else None,
-                                   fingers=self.fingers)
+                                   fingers=self.fingers, corners=self.corners)
         if not self.metrics:
             self.metrics = model.metrics
             self.kinds = {m: metric_kind(m, None) for m in self.metrics}
@@ -194,12 +198,25 @@ class ForwardFlow:
         self.log(f"  design variables: {', '.join(self.space.names)}")
         self.log(f"  finger plan: {self.fingers.describe()}")
         self.log(f"  flicker exponents from the PDK: {model.flicker}")
+        if len(self.corners) > 1:
+            self.log(f"  process corners: {', '.join(self.corners)} (design mode at {self.reference}; "
+                     "the others evaluate the same sizes, each with its own tables, width "
+                     "characterization and tier 2)")
 
         batch = SpiceBatch(self.out / "model", self.out / "spice", f"{self.design.cell}_sized",
                            model.decks, model.bias_tb, self.design.container,
-                           testbenches=set(model.testbench_of.values()))   # what the model measures
+                           testbenches=set(model.testbench_of.values()),   # what the model measures
+                           corner=self.reference)
         baseline = self._baseline(model, batch)
         surrogate = Surrogate(model, self.kinds, crossover=self.crossover)
+        others = self.corners[1:]
+        by_corner = {c: Surrogate(model, self.kinds, crossover=self.crossover, corner=c) for c in others}
+        if others:
+            baseline["corners"] = self._corner_baselines(model, batch)
+            drawer = CornerSurrogate(model, self.kinds, {self.reference: surrogate, **by_corner}, self.crossover)
+        else:
+            drawer = surrogate
+        corner_spice: dict[str, dict] = {c: {} for c in others}
 
         data_sizes, data_spice = {}, {}
         history, rows = [], []
@@ -208,7 +225,7 @@ class ForwardFlow:
             n = initial if k == 0 else per_pass
             self.log(f"\npass {k}: {n} fresh points, sized by the "
                      f"{'uncalibrated model' if k == 0 else 'surrogate of pass ' + str(k - 1)}")
-            ev, drawn = draw(surrogate, n, seed + 1000 * k)
+            ev, drawn = draw(drawer, n, seed + 1000 * k)
             self.log(f"  drew {drawn['candidates']} candidates, {drawn['realisable']} realisable; rejected: "
                      + (", ".join(f"{r} {c}" for r, c in drawn["rejected"].items()) or "none"))
             sp = batch.run(ev, f"pass-{k}", jobs)
@@ -236,26 +253,66 @@ class ForwardFlow:
                     "surrogate": stats(error(self.kinds[m], ev.metrics[m], ref, self.crossover[m]))}
             entry["within_tolerance"] = self._within(entry)
             self._log_pass(entry)
-            for i in range(len(ev)):
-                rows.append(self._row(k, i, ev, bare, sp))
+            new_rows = [self._row(k, i, ev, bare, sp) for i in range(len(ev))]
+            # the same points at every other corner: SPICE there, each scored before fitting
+            if others:
+                entry["corners"] = {}
+            for c in others:
+                evc = drawer.at(ev, c)
+                spc = batch.run(evc, f"pass-{k}@{c}", jobs, corner=c)
+                with model.at_corner(c):
+                    model.use_devices(None)
+                    barec = model.evaluate_sizes(ev.sizes)
+                sub = {"metrics": {}, "spice_failed": int(np.sum(spc.get("spice_status", 0) != 0))}
+                for m in self.metrics:
+                    ref = spc.get(m, np.full(len(ev), np.nan))
+                    sub["metrics"][m] = {
+                        "tables": stats(error(self.kinds[m], barec.metrics[m], ref, self.crossover[m])),
+                        "devices": stats(error(self.kinds[m], evc.raw_metrics[m], ref, self.crossover[m])),
+                        "surrogate": stats(error(self.kinds[m], evc.metrics[m], ref, self.crossover[m]))}
+                sub["within_tolerance"] = self._within(sub)
+                entry["corners"][c] = sub
+                self.log(f"  at {c}:" + (f" (SPICE gave no usable number for {sub['spice_failed']})"
+                                         if sub["spice_failed"] else ""))
+                self._log_pass(sub)
+                corner_spice[c] = _concat(corner_spice[c], dict(spc))
+                for i, row in enumerate(new_rows):
+                    for m in self.metrics:
+                        row[f"spice.{m}@{c}"] = float(spc.get(m, np.full(len(ev), np.nan))[i])
+                        row[f"surrogate.{m}@{c}"] = float(evc.metrics[m][i])
+                        row[f"devices.{m}@{c}"] = float(evc.raw_metrics[m][i])
+                        row[f"tables.{m}@{c}"] = float(barec.metrics[m][i])
+            rows.extend(new_rows)
 
             data_sizes = _concat(data_sizes, ev.sizes)
             data_spice = _concat(data_spice, dict(sp))
-            if all(entry["within_tolerance"].values()):
+            inside = all(entry["within_tolerance"].values()) and all(
+                all(entry["corners"][c]["within_tolerance"].values()) for c in others)
+            if inside:
                 converged_at = k
-                self.log("  every metric is inside its tolerance on fresh points -> converged")
+                self.log("  every metric is inside its tolerance on fresh points"
+                         + (" at every corner" if others else "") + " -> converged")
             surrogate.refit(data_sizes, data_spice)
             entry["refit"] = {m: {"form": c.form, "cv_rmse": c.cv_rmse, "points": c.n}
                               for m, c in surrogate.metric.items()}
             self._log_fit(surrogate)
+            for c in others:
+                by_corner[c].refit(data_sizes, corner_spice[c])
+                entry["corners"][c]["refit"] = {m: {"form": x.form, "cv_rmse": x.cv_rmse, "points": x.n}
+                                                for m, x in by_corner[c].metric.items()}
+                self.log(f"  at {c}:")
+                self._log_fit(by_corner[c])
             history.append(entry)
             if converged_at is not None:
                 break
 
         final = self._final(surrogate, data_sizes, data_spice)
-        path = self._save(surrogate, baseline, history, rows, final, converged_at)
+        final_corners = {c: self._final(by_corner[c], data_sizes, corner_spice[c]) for c in others}
+        path = self._save(surrogate, baseline, history, rows, final, converged_at, by_corner, final_corners)
         from .report import write_report
         write_report(self, model, surrogate, baseline, history, rows, final, converged_at)
+        if others:
+            self._corner_report(baseline, history, final, final_corners)
         self.log(f"\nsurrogate: {path}")
         self.log(f"report   : {self.out / 'report.md'}")
         return path
@@ -311,6 +368,59 @@ class ForwardFlow:
                                               "spice": np.real(plot["inoise_spectrum"]).tolist()}
         return out
 
+    def _corner_baselines(self, model: ForwardModel, batch: SpiceBatch) -> dict:
+        """The drawn circuit at every other corner: the model (that corner's tables
+        and characterization, no tier 2) against SPICE on the same decks there."""
+        drawn = {c: {k: np.array([float(v)]) for k, v in p.items()} for c, p in self._drawn_sizes(model).items()}
+        out = {}
+        for c in self.corners[1:]:
+            with model.at_corner(c):
+                ev = model.evaluate_sizes(drawn)
+            sp = batch.run(ev, f"baseline@{c}", corner=c)
+            self.log(f"\nbaseline at {c} -- the circuit as drawn:"
+                     + ("" if ev.valid[0] else f"  (outside the model's valid region: {ev.reason[0]})"))
+            out[c] = {}
+            for m in self.metrics:
+                if m in ev.metrics and m in sp and np.isfinite(sp[m][0]):
+                    mod, spi = float(ev.metrics[m][0]), float(sp[m][0])
+                    e = float(error(self.kinds[m], mod, spi, self.crossover.get(m)))
+                    out[c][m] = {"model": mod, "spice": spi, "error": e}
+                    self.log(f"  {m:18s} model {mod:11.4g}  spice {spi:11.4g}  error {e:+8.3f} {self._unit(m)}")
+        return out
+
+    def _corner_report(self, baseline, history, final, final_corners) -> None:
+        """A section of report.md for the corners: the drawn circuit at each, and
+        the last pass's p90 on fresh points per corner."""
+        cs = self.corners
+        base = baseline.get("metrics", {})
+        lines = ["", "## Process corners", "",
+                 f"Design mode runs at the reference corner, **{cs[0]}**; every other corner evaluates "
+                 "the same sizes on its own lookup tables and width characterization, with its own "
+                 "tier-2 calibration, and SPICE runs the same decks with the `.lib` section of that "
+                 "corner. The model has converged when every corner is inside tolerance.", "",
+                 "**The circuit as drawn** (model before tier 2, against SPICE):", "",
+                 "| metric | " + " | ".join(f"{c} model | {c} SPICE" for c in cs) + " |",
+                 "| --- | " + " | ".join("---: | ---:" for _ in cs) + " |"]
+        for m in self.metrics:
+            cells = []
+            for c in cs:
+                b = base.get(m) if c == cs[0] else baseline.get("corners", {}).get(c, {}).get(m)
+                cells += ([f"{b['model']:.4g}", f"{b['spice']:.4g}"] if b else ["–", "–"])
+            lines.append(f"| {m} | " + " | ".join(cells) + " |")
+        last = history[-1]
+        lines += ["", f"**p{PERCENTILE} |error| on the last pass's fresh points** (surrogate):", "",
+                  "| metric | tolerance | " + " | ".join(cs) + " |",
+                  "| --- | ---: | " + " | ".join("---:" for _ in cs) + " |"]
+        for m in self.metrics:
+            vals = [last["metrics"][m]["surrogate"].get(f"p{PERCENTILE}")]
+            vals += [last.get("corners", {}).get(c, {}).get("metrics", {}).get(m, {}).get("surrogate", {})
+                     .get(f"p{PERCENTILE}") for c in cs[1:]]
+            tol = self.tolerance.get(m)
+            lines.append(f"| {m} ({self._unit(m)}) | {'' if tol is None else f'{tol:g}'} | "
+                         + " | ".join("–" if v is None else f"{v:.3g}" for v in vals) + " |")
+        report = self.out / "report.md"
+        write_text(report, report.read_text(encoding="utf-8") + "\n".join(lines) + "\n")
+
     @staticmethod
     def _drawn_sizes(model: ForwardModel) -> dict:
         net = model.nets[model.bias_tb]
@@ -363,7 +473,8 @@ class ForwardFlow:
         ev = s.predict_sizes(sizes)
         return {m: stats(error(self.kinds[m], ev.metrics[m], spice[m], self.crossover.get(m))) for m in self.metrics}
 
-    def _save(self, surrogate, baseline, history, rows, final, converged_at) -> Path:
+    def _save(self, surrogate, baseline, history, rows, final, converged_at,
+              by_corner=None, final_corners=None) -> Path:
         with open(self.out / "samples.csv", "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
@@ -385,6 +496,9 @@ class ForwardFlow:
             "passes": history,
             "final_in_sample": final,
             "calibration": surrogate.to_json(),
+            "corners": self.corners,
+            **({"calibration_corners": {c: s.to_json() for c, s in by_corner.items()},
+                "final_in_sample_corners": final_corners} if by_corner else {}),
         }
         write_text(self.out / "baseline_curves.json", json.dumps(baseline.get("curves", {})))
         path = self.out / "surrogate.json"
@@ -399,7 +513,7 @@ class ForwardFlow:
 
         doc = json.loads((self.out / "surrogate.json").read_text(encoding="utf-8"))
         model = ForwardModel.load(self.out / "model")
-        surrogate = Surrogate.from_json(model, doc["calibration"])
+        surrogate = Surrogate.from_json(model, doc["calibration"])     # the report is the reference's
         baseline = dict(doc["baseline"])
         curves = self.out / "baseline_curves.json"
         baseline["curves"] = json.loads(curves.read_text(encoding="utf-8")) if curves.is_file() else {}
@@ -413,10 +527,28 @@ class ForwardFlow:
         return self.out / "report.md"
 
 
-def load_surrogate(project: str) -> Surrogate:
-    """The calibrated forward model a previous ``asz forward`` saved."""
+def surrogate_from_doc(model: ForwardModel, doc: dict, crossover: dict | None = None):
+    """The calibrated surrogate a ``surrogate.json`` holds: the reference corner's
+    :class:`Surrogate`, or -- for a model over several corners -- a
+    :class:`CornerSurrogate` with every corner's tier 2."""
+    reference = Surrogate.from_json(model, doc["calibration"])
+    reference.crossover = crossover or {}
+    corners = doc.get("calibration_corners")
+    if not corners or len(model.corners) < 2:
+        return reference
+    by = {model.corners[0]: reference}
+    for c, d in corners.items():
+        s = Surrogate.from_json(model, d, corner=c)
+        s.crossover = crossover or {}
+        by[c] = s
+    return CornerSurrogate(model, reference.kinds, by, crossover)
+
+
+def load_surrogate(project: str):
+    """The calibrated forward model a previous ``asz forward`` saved (over every
+    corner it was built for)."""
     design = Design(project)
     out = design.results_dir / "forward"
     doc = json.loads((out / "surrogate.json").read_text(encoding="utf-8"))
     model = ForwardModel.load(out / "model")
-    return Surrogate.from_json(model, doc["calibration"])
+    return surrogate_from_doc(model, doc)

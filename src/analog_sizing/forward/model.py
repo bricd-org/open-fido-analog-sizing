@@ -18,6 +18,8 @@ measurements.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import json
 import re
 from dataclasses import dataclass, field
@@ -286,7 +288,7 @@ def _merge(op: OperatingPoint, retry: OperatingPoint, rows: np.ndarray) -> None:
 class ForwardModel:
     def __init__(self, decks: dict[str, Circuit], space: DesignSpace, metrics: list[str],
                  flicker: dict[str, float], width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN,
-                 triode=(), fingers: FingerRules | None = None):
+                 triode=(), fingers: FingerRules | None = None, corners=("tt",)):
         self.decks = decks
         self.space = space
         self.flicker = flicker
@@ -296,7 +298,15 @@ class ForwardModel:
         #: transistors meant to be out of saturation -- a startup device, a switch --
         #: which the saturation check skips
         self.triode = tuple(triode)
-        self.nets = {tb: Network(c) for tb, c in decks.items()}
+        #: the process corners the model covers; the first is the reference, where
+        #: design mode runs (a design point's gm/ID and L are defined there) and
+        #: whose networks and characterization are installed outside :meth:`at_corner`
+        self.corners = list(corners) or ["tt"]
+        self._corner = self.corners[0]
+        self.nets = {tb: Network(c, self._corner) for tb, c in decks.items()}
+        #: per corner, its networks (built on first use) and width characterization
+        self._corner_nets = {self._corner: self.nets}
+        self._corner_devices: dict[str, DeviceTables | None] = {}
         for net in self.nets.values():
             net.flicker_exponent = np.array([flicker.get(m.model, 1.0) for m in net.mos])
         reports = {tb: set(c.reports) for tb, c in decks.items()}
@@ -322,7 +332,7 @@ class ForwardModel:
     @classmethod
     def build(cls, design, out_dir: Path, space: DesignSpace, metrics: list[str],
               width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN, vds=None,
-              triode=(), vsb=None, fingers: FingerRules | None = None) -> "ForwardModel":
+              triode=(), vsb=None, fingers: FingerRules | None = None, corners=None) -> "ForwardModel":
         """Build the decks through the framework (at the drawn sizes) and keep
         them, so the model can be reloaded without the container."""
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -335,8 +345,11 @@ class ForwardModel:
             decks[tb] = load_deck(keep, dut_subckt=f"{design.cell}_sized")
         models = {m.model for c in decks.values() for m in c.mosfets}
         flicker = flicker_exponents(models, design.container)
+        conditions = dict(design.topology.conditions)
+        reference = str(conditions.get("corner", "tt"))
+        corners = [reference] + [c for c in (corners or []) if c != reference]
         model = cls(decks, space, metrics, flicker, width_limits, sat_margin, triode,
-                    fingers or FingerRules())
+                    fingers or FingerRules(), corners=corners)
         (out_dir / "model.json").write_text(json.dumps(model.describe(design.cell), indent=2),
                                             encoding="utf-8", newline="\n")
         # level 0 at every width: one SPICE sweep per device type, at every length
@@ -348,25 +361,30 @@ class ForwardModel:
         for cell, name in model.models.items():
             drawn = next(m.L for m in decks[model.bias_tb].mosfets if m.cell == cell)
             lengths.setdefault(name, set()).add(float(table(name).lengths[table(name).length_index(drawn)]))
-        conditions = dict(design.topology.conditions)
         # a project that sweeps temperature (or runs a bench away from 27 C) gets the
         # shift over temperature too, where the tables were swept over it
         hot = any(re.search(r"\bdc\s+temp\b", c.control or "", re.I) or abs(c.temp_c - 27.0) > 1e-9
                   for c in decks.values())
 
-        def temps(name):
-            td = temperature_data(name) if hot else None
+        def temps(name, corner):
+            td = temperature_data(name, corner) if hot else None
             return None if td is None else [float(x) for x in td["TEMP"]]
 
-        # a previous build's characterization, where it was made for the same inputs
-        old = out_dir / "devices.json"
-        previous = json.loads(old.read_text(encoding="utf-8")) if old.is_file() else {}
-        data = {name: characterize(name, sorted(ls), design.container, out_dir / "characterize",
-                                   str(conditions.get("corner", "tt")), float(conditions.get("temp", 27)), vds, vsb,
-                                   temps(name), reuse=previous.get(name))
-                for name, ls in lengths.items()}
-        (out_dir / "devices.json").write_text(json.dumps(compact(data)), encoding="utf-8", newline="\n")
-        model.use_devices(DeviceTables(data))
+        # every corner's own characterization, each against that corner's tables (the
+        # reference's in devices.json, as before; another's in devices_<corner>.json),
+        # reusing a previous build's where it was made for the same inputs
+        for corner in model.corners:
+            ref = corner == model.corners[0]
+            path = out_dir / ("devices.json" if ref else f"devices_{corner}.json")
+            previous = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+            work = out_dir / "characterize" / ("" if ref else corner)
+            data = {name: characterize(name, sorted(ls), design.container, work, corner,
+                                       float(conditions.get("temp", 27)), vds, vsb,
+                                       temps(name, corner), reuse=previous.get(name))
+                    for name, ls in lengths.items()}
+            path.write_text(json.dumps(compact(data)), encoding="utf-8", newline="\n")
+            model._corner_devices[corner] = DeviceTables(data)
+        model.use_devices(model._corner_devices[model.corners[0]])
         return model
 
     def describe(self, cell: str) -> dict:
@@ -375,7 +393,7 @@ class ForwardModel:
                 "testbench_of": self.testbench_of, "design": self.space.to_yaml(),
                 "flicker_exponent": self.flicker, "width_limits_um": list(self.width_limits),
                 "saturation_margin_v": self.sat_margin, "triode": list(self.triode),
-                "fingers": self.finger_rules.to_yaml()}
+                "fingers": self.finger_rules.to_yaml(), "corners": self.corners}
 
     @classmethod
     def load(cls, model_dir: Path) -> "ForwardModel":
@@ -385,10 +403,46 @@ class ForwardModel:
         model = cls(decks, DesignSpace.from_yaml(info["design"]), info["metrics"],
                     info["flicker_exponent"], info["width_limits_um"],
                     info.get("saturation_margin_v", SAT_MARGIN), info.get("triode", ()),
-                    FingerRules.from_yaml(info.get("fingers"), default_mode="single"))
-        if (model_dir / "devices.json").is_file():
-            model.use_devices(DeviceTables.load(model_dir / "devices.json"))
+                    FingerRules.from_yaml(info.get("fingers"), default_mode="single"),
+                    corners=info.get("corners") or ["tt"])
+        for corner in model.corners:
+            ref = corner == model.corners[0]
+            path = model_dir / ("devices.json" if ref else f"devices_{corner}.json")
+            if path.is_file():
+                model._corner_devices[corner] = DeviceTables.load(path)
+        if model._corner_devices.get(model.corners[0]) is not None:
+            model.use_devices(model._corner_devices[model.corners[0]])
         return model
+
+    @contextmanager
+    def at_corner(self, corner: str):
+        """Inside the block, the model is at process corner ``corner``: every
+        network read from that corner's tables, with its own width
+        characterization -- the same sizes, other devices, as fabrication has
+        it. Analysis mode (:meth:`evaluate_sizes`) is what a corner is for;
+        design mode stays at the reference corner. ``use_devices`` inside the
+        block (the bare tables, say) lasts until the block ends."""
+        if corner == self._corner:
+            yield self
+            return
+        if corner not in self.corners:
+            raise ValueError(f"the model covers {self.corners}, not {corner!r}")
+        saved = (self._corner, self.nets, self.devices)
+        if corner not in self._corner_nets:
+            reference = self._corner_nets[self.corners[0]]
+            self._corner_nets[corner] = {tb: n.at_corner(corner) for tb, n in reference.items()}
+        self._corner, self.nets = corner, self._corner_nets[corner]
+        self.use_devices(self._corner_devices.get(corner))
+        try:
+            yield self
+        finally:
+            self._corner, self.nets = saved[0], saved[1]
+            self.use_devices(saved[2])
+
+    @property
+    def corner(self) -> str:
+        """The corner the model is at now (the reference outside :meth:`at_corner`)."""
+        return self._corner
 
     def require(self, metrics) -> None:
         """Add metrics to what the model measures: each from the testbench that
@@ -639,17 +693,18 @@ class ForwardModel:
         """The drawn circuit's operating point on the bias testbench (analysis
         mode), or None if it has none -- a starting point for design mode.
         Kept for the width characterization it was solved with."""
-        cache = self.__dict__.setdefault("_drawn_cache", {})   # id -> (characterization, op)
-        if id(self.devices) in cache:
-            return cache[id(self.devices)][1]
+        cache = self.__dict__.setdefault("_drawn_cache", {})   # (corner, id) -> (characterization, op)
+        key = (self._corner, id(self.devices))
+        if key in cache:
+            return cache[key][1]
         net = self.nets[self.bias_tb]
         W, Li, src = self._base(net, 1)
         kw = dict(Li=Li, W=W, src=src, iscale=np.full(1, 1e-5), fingers=net.drawn_fingers())
         op = net.solve(**kw)
         if not op.converged[0]:             # a self-biased circuit's walk can stall in subthreshold
             op = net.solve_gmin_stepped(**kw)
-        cache[id(self.devices)] = (self.devices, op if op.converged[0] else None)
-        return cache[id(self.devices)][1]
+        cache[key] = (self.devices, op if op.converged[0] else None)
+        return cache[key][1]
 
     def evaluate_sizes(self, sizes: dict[str, dict[str, np.ndarray]]) -> "Evaluation":
         """Analysis mode: the circuit at given sizes (``{cell: {"W","L"[,"nf","m"]}
@@ -739,11 +794,19 @@ class ForwardModel:
             V0 = self._seed(n2, op, s2)
             r2 = n2.resistor_values(rcells, N)
             f2 = self._bench_fingers(n2, fingers, mos)
-            ops[tb] = n2.solve(Li=L2, W=W2, src=s2, iscale=iscale, V0=V0, rval=r2, fingers=f2)
+            # only points whose bias converged: the rest are invalid whatever this
+            # bench says, and Newton (and both retries) would run to its limit on
+            # each -- they keep their seed, unsolved (maxit=0)
+            ops[tb] = n2.solve(Li=L2, W=W2, src=s2, iscale=iscale, V0=V0, rval=r2, fingers=f2, maxit=0)
+            live = np.flatnonzero(op.converged)
+            if live.size:
+                _merge(ops[tb], n2.solve(Li=L2[live], W=W2[live], src=s2[live], iscale=iscale[live],
+                                         V0=V0[live], rval=None if r2 is None else r2[live],
+                                         fingers=f2[live]), live)
             # a copy far from the bias point (no load, low supply) may need another
             # start: the bench's own DC walk, then damped steps
             for kw in (dict(), dict(V0=V0, damped=True)):
-                again = np.flatnonzero(~ops[tb].converged)
+                again = np.flatnonzero(~ops[tb].converged & op.converged)
                 if again.size == 0:
                     break
                 kw = {k: (v[again] if isinstance(v, np.ndarray) else v) for k, v in kw.items()}

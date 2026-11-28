@@ -1,0 +1,294 @@
+{
+  "project": "5t-ota-corners",
+  "topology": "ota_5t",
+  "objective": {
+    "minimize": "power_uw",
+    "surrogate": 26.85818555690216,
+    "spice": 26.9337
+  },
+  "specs": [
+    {
+      "metric": "gain_db",
+      "min": 30,
+      "max": null,
+      "kind": "abs",
+      "margin": 0.5,
+      "designed_to": [
+        30.5,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 39.15750192074066,
+      "spice": 39.1886,
+      "confirmed": 39.1886,
+      "met": true,
+      "corners": {
+        "ss": {
+          "surrogate": 39.499224778374646,
+          "spice": 39.5149
+        },
+        "ff": {
+          "surrogate": 38.918318135349594,
+          "spice": 38.7771
+        }
+      }
+    },
+    {
+      "metric": "gbw_mhz",
+      "min": 20,
+      "max": null,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        20.6,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 24.618030429971316,
+      "spice": 24.8135,
+      "confirmed": 24.8134,
+      "met": true,
+      "corners": {
+        "ss": {
+          "surrogate": 20.614384031663068,
+          "spice": 20.2312
+        },
+        "ff": {
+          "surrogate": 29.83649416837348,
+          "spice": 29.9286
+        }
+      }
+    },
+    {
+      "metric": "pm_deg",
+      "min": 60,
+      "max": null,
+      "kind": "abs",
+      "margin": 1.0,
+      "designed_to": [
+        61.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 86.88958637716688,
+      "spice": 86.9317,
+      "confirmed": 86.9317,
+      "met": true,
+      "corners": {
+        "ss": {
+          "surrogate": 86.98926770821957,
+          "spice": 87.0263
+        },
+        "ff": {
+          "surrogate": 86.99170232739453,
+          "spice": 86.8678
+        }
+      }
+    },
+    {
+      "metric": "power_uw",
+      "min": null,
+      "max": 1000,
+      "kind": "rel",
+      "margin": 0.02,
+      "designed_to": [
+        null,
+        980.0
+      ],
+      "spice_only": false,
+      "surrogate": 26.85818555690216,
+      "spice": 26.9337,
+      "confirmed": 26.9336,
+      "met": true,
+      "corners": {
+        "ss": {
+          "surrogate": 21.464076229101853,
+          "spice": 21.5298
+        },
+        "ff": {
+          "surrogate": 33.19705069722516,
+          "spice": 33.1811
+        }
+      }
+    },
+    {
+      "metric": "vnoise_nv_rthz",
+      "min": null,
+      "max": 400,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        null,
+        388.0
+      ],
+      "spice_only": false,
+      "surrogate": 374.98616311516497,
+      "spice": 372.612,
+      "confirmed": 372.612,
+      "met": true,
+      "corners": {
+        "ss": {
+          "surrogate": 382.68057700239035,
+          "spice": 379.417
+        },
+        "ff": {
+          "surrogate": 364.7180584739466,
+          "spice": 366.59
+        }
+      }
+    }
+  ],
+  "design_point": {
+    "pair.gm_id": 21.37548796450246,
+    "load.gm_id": 7.160035429679088,
+    "tail.gm_id": 10.011705658694565,
+    "pair.L": 0.7,
+    "load.L": 0.6,
+    "tail.L": 0.5,
+    "I_tail": 1.4921214198278977e-05
+  },
+  "sizes": {
+    "M3": {
+      "W": 1.7887436993043475,
+      "L": 0.6,
+      "nf": 1.0,
+      "m": 1.0
+    },
+    "M4": {
+      "W": 1.7887436993043475,
+      "L": 0.6,
+      "nf": 1.0,
+      "m": 1.0
+    },
+    "M1": {
+      "W": 22.163649755103343,
+      "L": 0.7,
+      "nf": 4.0,
+      "m": 1.0
+    },
+    "M2": {
+      "W": 22.163649755103343,
+      "L": 0.7,
+      "nf": 4.0,
+      "m": 1.0
+    },
+    "M5": {
+      "W": 1.9230671233225975,
+      "L": 0.5,
+      "nf": 1.0,
+      "m": 1.0
+    },
+    "V1": {
+      "value": 0.8104734453790075
+    }
+  },
+  "devices": {
+    "M3": {
+      "gm_id": 7.160035429679082,
+      "id": 7.460607099139486e-06,
+      "vgs": 1.2207001944137645,
+      "vds": 1.2207001944137645,
+      "vsb": -0.0,
+      "vds_margin": 0.9413719676692718,
+      "v_d": 0.5792998055862356,
+      "v_g": 0.5792998055862356,
+      "v_s": 1.8,
+      "v_b": 1.8
+    },
+    "M4": {
+      "gm_id": 7.160035429679093,
+      "id": 7.460607099139505e-06,
+      "vgs": 1.2207001944137645,
+      "vds": 1.2207001944138498,
+      "vsb": -0.0,
+      "vds_margin": 0.9413719676693575,
+      "v_d": 0.5792998055861504,
+      "v_g": 0.5792998055862356,
+      "v_s": 1.8,
+      "v_b": 1.8
+    },
+    "M1": {
+      "gm_id": 21.375487964479667,
+      "id": 7.460607100035964e-06,
+      "vgs": 0.6507529324490711,
+      "vds": 0.3300527380353067,
+      "vsb": 0.2492470675509289,
+      "vds_margin": 0.23648762254772282,
+      "v_d": 0.5792998055862356,
+      "v_g": 0.9,
+      "v_s": 0.2492470675509289,
+      "v_b": 0.0
+    },
+    "M2": {
+      "gm_id": 21.375487964479685,
+      "id": 7.4606071000358465e-06,
+      "vgs": 0.6507529324490711,
+      "vds": 0.33005273803522145,
+      "vsb": 0.2492470675509289,
+      "vds_margin": 0.2364876225476376,
+      "v_d": 0.5792998055861504,
+      "v_g": 0.9,
+      "v_s": 0.2492470675509289,
+      "v_b": 0.0
+    },
+    "M5": {
+      "gm_id": 10.011705658694645,
+      "id": 1.4921214198290993e-05,
+      "vgs": 0.8104734453790075,
+      "vds": 0.2492470675509289,
+      "vsb": 0.0,
+      "vds_margin": 0.04948090700034338,
+      "v_d": 0.2492470675509289,
+      "v_g": 0.8104734453790075,
+      "v_s": 0.0,
+      "v_b": 0.0
+    }
+  },
+  "search": {
+    "screen": 2000,
+    "optimise": 3444,
+    "realisable": 3910,
+    "feasible": 1231,
+    "seconds": 259.3
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "candidates": 4,
+      "feasible_on_surrogate": true,
+      "passed_in_spice": 4,
+      "margins": {
+        "gain_db": 0.5,
+        "gbw_mhz": 0.03,
+        "pm_deg": 1.0,
+        "power_uw": 0.02,
+        "vnoise_nv_rthz": 0.03
+      }
+    }
+  ],
+  "confirmed": {
+    "schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/scratch/worktrees/multicorner/projects/5t-ota-corners/results/inverse/ota_5t_sized.sch",
+    "measurements": {
+      "gain_db": 39.1886,
+      "gbw_mhz": 24.8134,
+      "pm_deg": 86.9317,
+      "isup_ua": 14.9631,
+      "power_uw": 26.9336,
+      "vout_v": 0.578928,
+      "vnoise_nv_rthz": 372.612,
+      "vnoise_rms_uv_rms": 763.117
+    },
+    "plots": [
+      "diso_amp_AC.png",
+      "diso_amp_NOISE.png"
+    ],
+    "specs_met": {
+      "gain_db": true,
+      "gbw_mhz": true,
+      "pm_deg": true,
+      "power_uw": true,
+      "vnoise_nv_rthz": true
+    }
+  },
+  "all_specs_met": true
+}
