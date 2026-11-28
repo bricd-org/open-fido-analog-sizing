@@ -1,9 +1,9 @@
-% Fig. 2 -- Forward and inverse sizing flow (calibrated analytical surrogate).
+% Fig. 3 -- Forward and inverse sizing flow (calibrated analytical surrogate).
 % Standalone TikZ; built from main.tex with \includestandalone[mode=build].
 % The workflow overview of README.md (it replaced docs/figures/workflow_overview.py and its PNG).
 % Build here: docs/figures/build.sh fig2_sizing_flow  -> fig2_sizing_flow.pdf (manuscript) and .png.
-% Companion: Fig. 3, the layout framework it feeds (bricd-org/llm-automated-layout,
-% docs/figures/fig3_layout_framework.tex), in the same style.
+% The manuscript's Fig. 3 (Fig. 2 is fig1_framework.tex, the overview). Its output, the sized
+% netlist with the finger plan, is what a layout generator takes; layout is not part of the paper.
 \documentclass[tikz,border=2pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage{mathptmx}
@@ -111,7 +111,7 @@
 \st[nv]{d2}{\cd}{\yB}{Simulate in ngspice}{the $k$ candidates, on\\ every testbench}
 \node[dec] (d3) at (\cd,4.75) {all specs\\ met?};
 \st[nb]{d4}{\cd}{3.13}{Confirm}{sized schematic, every\\ testbench, plots}
-\node[outp,text width=3.0cm,minimum height=0.7cm] (d5) at (\cd,0.97) {Sized netlist ($W$, $L$, $n_f$, $m$)\\ $\to$ layout (Sec.~VII)};
+\node[outp,text width=3.0cm,minimum height=0.7cm] (d5) at (\cd,0.97) {Sized netlist ($W$, $L$, $n_f$, $m$)\\ $\to$ layout generators};
 \draw[flow] (d2) -- (d3);
 \draw[flow] (d3) -- node[sml,right] {yes} (d4);
 \draw[hand] (d4) -- (d5);

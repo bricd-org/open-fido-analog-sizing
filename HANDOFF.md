@@ -1,6 +1,6 @@
 # Handoff — the six case studies
 
-*Updated 2026-11-28 05:15 (MST). **All six case studies done**; final PDF `docs/case-studies-report.pdf`; the silicon case-study section and its three figures are in Overleaf (compiles). **Multicorner done and merged** (`6da06a3`): on `5t-ota-corners` every spec met at tt/ss/ff in SPICE, where the single-corner design fails GBW at ss — `docs/multicorner.md` §6. Pushed; `main` fast-forwarded. Overleaf text edits done (05:45). Open: SpiceBatch per-deck timeout, CS2 candidate 1.*
+*Updated 2026-11-28 12:10 (MST). **Manuscript: forward/inverse only, 12 pages** (`backup.tex` = full draft). Since 11:05: title option 1, authors Kithmin/Avishka/Udara only, and a **comparison with Murmann 2024 and Mosplot** (new Sec. VI-E + Table VII) — see *Comparison with gm/ID lookup-table methods* below.*
 *Earlier: 2026-11-27 21:50 (MST). CS5's drawn-design baseline was dead in the model; fixed (gmin stepping, below). The CS5 forward run is being redone on the fix — see the CS5 row and **Runs**.*
 
 ## The request
@@ -19,6 +19,85 @@ this file committed, pushed, `main` fast-forwarded. The `multicorner` branch
 followed 28 Nov ~05:10: committed (`02a50ef`), merged into
 `forward-inverse-flow` (`6da06a3`), pushed, `main` fast-forwarded. The worktree
 `scratch/worktrees/multicorner` can be removed (`git worktree remove`).
+
+## Forward/inverse-only manuscript (28 Nov, ~09:55-11:05)
+
+User: publish the current draft with the forward/inverse flow only, no layout; keep the full
+draft as `backup.tex`; update Fig. 2 (say it is compatible with AICL Co-pilot etc.); final
+draft 10-12 pages.
+
+- **Backup in Overleaf (verified byte-exact):** `backup.tex` = the full `main.tex` as it was
+  (SHA `33b35224…`) plus a 3-line header comment and its two framework figures pointed at
+  copies: `figures/fig1_framework_layout.tex` (old Fig. 2, `6657b82c…`) and
+  `figures/fig2_sizing_flow_layout.tex` (old Fig. 3, `4cdf485f…`). `silicon_case_studies.tex`
+  and `fig3_layout_framework.tex` are untouched (only `backup.tex` uses them now).
+- **New `main.tex` (12 pp., references pp. 10-12, 40 citations, compiles clean, root
+  `main.tex`, no `??`):** built by `scratch/overleaf/build_fi2.py` from `pull/main.tex` (the
+  original) and `silicon_case_studies.tex` -- equations, tables and figure environments copied
+  verbatim, prose condensed. Title now "...for Automated Analog Circuit Sizing using OSIC
+  Tools". Removed: Sec. VII (layout), III-E (layout-closed problem), II (background, folded into
+  the intro), the empty Table I, the BGR TODO rows, the layout/runtime/manual-comparison tables
+  and sections, the tolerance table (values into text and the merged forward table), the LDO
+  inverse table, `fig_si_gmid`. Merged the 5T-OTA and FDDA forward tables (FDDA power/VOCM
+  per-layer cells filled from `projects/fdda-ina/results/forward/report.md` pass 1: 12.0 /
+  0.54 / 0.41 %, 110 / 2 / 2 mV). Contributions rewritten to the implemented flow (resolves the
+  old "reconcile O1/O2" TODO); the SOTA TODO filled (PSO study design: 37.8 µW, 1311 µm² gate
+  area, from the drawn fdda-ina). Silicon section inlined and condensed. Left TODOs: repository
+  URL, host CPU/RAM, memberships (comment).
+- **Figures:** Fig. 2 = `figures/fig1_framework.tex` redrawn (repo: `docs/figures/fig1_framework.tex`,
+  new; one row: inputs, forward, inverse, SPICE sign-off, outputs, dashed "Layout (downstream)"
+  box naming AICL Co-pilot, ALIGN, MAGICAL); Fig. 3 = `fig2_sizing_flow.tex`, output box now
+  "-> layout generators" (repo updated and rebuilt). Overleaf files = repo (SHA `e3733e07…`,
+  `fb3c0257…`).
+- **How the files moved:** a localhost bridge (`scratch/overleaf/bridge.py`, POST `/pull/<name>`,
+  GET `/push/<name>`, 127.0.0.1:8765) registered as a preview (`overleaf-bridge` in the session
+  workspace's `.claude/launch.json`) so the Overleaf page can `fetch` it; editor contents
+  replaced through CodeMirror with a minimal-diff dispatch and checked by SHA-256. Compiling
+  with a standalone figure open roots the compile at that figure: open `main.tex` first.
+- **For the authors:** title and authors are now set (Open-FIDO; Wickremasinghe, Herath,
+  Mendis), whether "LLM" belongs in the framing at all (the flow uses none; Discussion says
+  so), the dropped Table I. `docs/figures/fig1_framework.tex` (new) and `fig2_sizing_flow.tex`
+  with their PDFs/PNGs are committed (28 Nov); README and CLAUDE.md now call them Figs. 2 and 3.
+
+## Comparison with gm/ID lookup-table methods (28 Nov, 11:10-12:10)
+
+User: compare with Mosplot (github.com/medwatt/gmid) and Murmann 2024 (ISCAS, "Practical
+Aspects of Script-Based Analog Design Using Precomputed Lookup Tables"); chose "Run Mosplot".
+Also: title = option 1 ("Open-FIDO: Forward and Inverse Design Optimization of Analog Circuits
+With Netlist-Generated, SPICE-Calibrated gm/ID Models"), running head "Forward and Inverse
+Analog Design Optimization"; authors Kithmin Wickremasinghe (1, UBC), Avishka Herath (2,
+Moratuwa), Udara Mendis (3, Hamburg), others removed, affiliations renumbered.
+
+- **Murmann 2024** (text: `scratch/murmann2024/paper.txt`, from the user's IEEE copy and the NSF
+  PAR copy): designer derives each topology's equations, checks them against SPICE using a SPICE
+  OP's device parameters, refines, then sizes by knob sweeps or forward evaluation; two-stage
+  Miller example in 180 nm: eq. (1) UGF 99.72 / PM 83.6, eq. (2) 93.98 / 77.0, SPICE 94.05 /
+  76.4. No width bins, no corners. **Replicated on CS2** (`scratch/murmann2024/cs2_equations.py`
+  -> `.json`): gm/gds from SPICE OP (the points' `diso_ota_OP.spice.out`), capacitances from our
+  characterized tables (SPICE did not record them). Taped-out CS2: eq. (1) 33.3 MHz / 84.1 deg,
+  eq. (2) 32.9 / 73.9 vs SPICE 78.0 / 78.5 — Rz = 10.4 kOhm > 1/gm2 = 4.4 kOhm puts an LHP zero
+  at ~27 MHz below gm1/Cc; our model 77.2 / 79.3. 60 unseen designs: eq. (2) p90 78.5 % /
+  109.8 deg (12 designs with SPICE PM 45-90 deg: 45 % / 14 deg); model T1 2.2 % / 0.93 deg
+  (subset 1.4 % / 0.75). Adding the nulling-resistor zero and pole to (2) does not fix it.
+- **Mosplot** (`scratch/mosplot/`, git-ignored): v0.7.0 at commit 6c4c5e1 in a container venv
+  (`venv/`), repo clone `gmid-src/` for its example designs. SKY130 tt tables built by its own
+  generator (`gen_tables.py`: W 5 um, 25 mV, VBS 0.2 V steps, our 14 lengths 0.15-1.0; ~20 min;
+  ss/ff not built). `mos5t.py`: its 5T NMOS design.py unchanged, 5t-ota conditions and design
+  space (L discrete); `sample 40 1` -> `sample.json` (+ textbook first-order eqs on the same table
+  parameters); `optimize` (GBW>=20 MHz, gain>=30 dB, PM>=60 deg weight 10, Itotal min target
+  10 uA weight 1) -> `optimize.json`. `compare_5t.py` simulates each in the 5t-ota testbenches,
+  V1 Newton-tuned so the SPICE tail current = Mosplot's (its mirror enforces it), and scores
+  every predictor (`compare_*.csv`, `_summary.json`). **40 designs, p90 gain/GBW/PM:** Mosplot
+  2.69 dB / 17.6 % / 3.30 deg; first-order 2.73 / 22.7 / 4.69; our bare 2.58 / 23.0 / 1.70; T1
+  1.19 / 16.9 / 1.76; T2 0.79 / 8.0 / 1.46. Mosplot's sampler favours short, narrow pairs (median
+  W 4 um vs 8.2 um in our calibration, 6 of 40 below 1 um); our T2 there exceeds its calibrated
+  tolerance (stated: holds over the distribution it was scored on). **Optimizer:** Mosplot 20.7 uW,
+  predicted 19.9 MHz, SPICE 19.6 MHz (misses 20), noise 332; ours 21.3 uW, 20.34 MHz, all met
+  (our surrogate predicts 19.4 MHz for Mosplot's design). Not done: Mosplot multicorner.
+- **Paper:** new subsection "Comparison With gm/ID Lookup-Table Methods" (`sec:lut`, Table VII
+  `tab:lut`) + "Comparison With Other Methods"; removed the 5T-OTA inverse table (numbers in
+  text), condensed LDO/protocol/outlook, dropped two single-use citations; 12 pages, no `??`.
+  Build: `scratch/overleaf/build_fi2.py` -> `push/main.tex` (Overleaf = SHA `d1ecf4a0…`).
 
 ## Where each case stands
 
@@ -245,6 +324,18 @@ followed 28 Nov ~05:10: committed (`02a50ef`), merged into
     `Design.measure` at each corner (`scratch/mc/new_design_corners.py`):
     identical. After the merge: `asz doctor` passes, the 5T OTA anchors (SPICE,
     model, bare) exact, cs-amp at its committed sizes identical.
+  - **CS2 at ss/ff (28 Nov ~06:00, user: "Run CS2 at the ss and ff corners"),
+    SPICE only, `scratch/cs2_corners/designs_at_corners.py` (→ `.json`; sizes via
+    `inverse.flow.drawing_sizes` — setting `m` instead of the schematic's `mult`
+    left the drawn multipliers on and gave nonsense):** the CS2 inverse design
+    (104 µW) **meets every spec at tt, ss and ff** — gain 92.0 / 92.4 / 91.6 dB,
+    GBW 26.2 / 25.9 / 26.5 MHz (≥ 25), PM 64.2 / 64.1 / 64.2°, PSRR 109 / 103 /
+    127 dB, slew ≥ 44 V/µs, power 104.1 / 103.9 / 104.3 µW. The taped-out design
+    misses gain ≥ 90 at all three (89.7 / 87.2 / 89.4 dB; 197 µW). The bias comes
+    from the testbench's 10 µA IB, so the currents do not move with the corner
+    (unlike the 5T OTA's fixed V1). A multicorner *sizing* of CS2 needs ss/ff
+    tables for nfet/pfet_g5v0d10v5 first (not swept) — **the user declined it
+    ("No, this is enough")**.
   - **Not done:** `asz campaign` at the reference corner only; ss/ff tables for
     the 1.8 V nfet/pfet only (no 5 V, LVT, IHP or temperature tables), so no
     silicon case study runs at corners yet (CS2's OTA would be next).

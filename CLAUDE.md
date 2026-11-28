@@ -383,9 +383,10 @@ Layout rules worth knowing before fighting the renderer:
   three boxes in a row wraps at 200; the stacked ones can afford 300.
 
 Two figures are not Mermaid. The workflow overview in `README.md` is the
-manuscript's Fig. 2, `docs/figures/fig2_sizing_flow.tex` (standalone TikZ, built
+manuscript's Fig. 3, `docs/figures/fig2_sizing_flow.tex` (standalone TikZ, built
 to `.pdf` and `.png` by `docs/figures/build.sh`; host TeX: pdflatex and
-Ghostscript). `docs/figures/forward-workflow.png` (and `.svg`), the forward flow
+Ghostscript); its Fig. 2, the framework overview, is
+`docs/figures/fig1_framework.tex`, built the same way. `docs/figures/forward-workflow.png` (and `.svg`), the forward flow
 at a glance for the READMEs, is drawn by `python docs/figures/forward_workflow.py`
 in the same colour roles. Change the source, not the image.
 

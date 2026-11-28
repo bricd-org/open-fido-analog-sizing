@@ -1,0 +1,98 @@
+% Fig. 2 of the manuscript (file name kept from the earlier numbering) -- framework overview:
+% inputs, forward and inverse sizing, outputs, and the hand-off to layout generators, which are
+% not part of this work. Standalone TikZ; included at \textwidth. The version with the
+% LLM-agent layout stage is the manuscript's figures/fig1_framework_layout.tex (backup.tex).
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,calc}
+
+\definecolor{fwd}{HTML}{2B5C8A}     % forward problem
+\definecolor{inv}{HTML}{2E7D6B}     % inverse problem
+\definecolor{sig}{HTML}{6B5A3E}     % sign-off
+\definecolor{part}{HTML}{3A4552}    % part headers
+\definecolor{panel}{HTML}{F5F7FA}
+\definecolor{stepb}{HTML}{8A9BB0}
+\definecolor{inpf}{HTML}{E8F3EA}
+\definecolor{inpb}{HTML}{7FA88A}
+\definecolor{artf}{HTML}{EEE9F7}
+\definecolor{artb}{HTML}{8C7BB5}
+\definecolor{fb}{HTML}{D2581C}      % feedback
+\definecolor{down}{HTML}{8A8984}    % downstream, outside this work
+\newcommand{\gmid}{g_m/I_D}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\fontsize{7.2}{8.4}\selectfont,
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  >={Stealth[length=5.2pt,width=4.4pt]},
+  hand/.style={->,line width=1.1pt,draw=black!75},
+  fbk/.style={->,line width=1.1pt,draw=fb,dash pattern=on 4pt off 2pt},
+  inp/.style={draw=inpb,fill=inpf,rounded corners=1.5pt,line width=0.5pt,align=center,inner sep=2pt,
+    minimum width=2.05cm,text width=1.97cm,minimum height=0.62cm,font=\fontsize{6.9}{7.9}\selectfont},
+  outp/.style={draw=artb,fill=artf,rounded corners=3pt,line width=0.6pt,align=center,inner sep=2pt,
+    minimum width=2.05cm,text width=1.97cm,minimum height=0.62cm,font=\fontsize{6.9}{7.9}\selectfont},
+  phdr/.style={rounded corners=1.5pt,minimum height=0.42cm,align=center,text=white,fill=part,
+    font=\fontsize{7.6}{8.8}\selectfont\bfseries,inner sep=1pt},
+  grp/.style={font=\fontsize{7.4}{8.4}\selectfont\bfseries,text=black!75},
+  blk/.style={draw=#1,fill=white,rounded corners=1.5pt,line width=0.7pt,align=center,inner sep=2pt},
+  bhdr/.style={fill=#1,text=white,font=\fontsize{7.2}{8.2}\selectfont\bfseries,inner sep=1.5pt,
+    rounded corners=1pt},
+  sml/.style={font=\fontsize{6.6}{7.6}\selectfont\itshape,text=black!65},
+]
+
+% ---- inputs ----
+\fill[white] (0,0) rectangle (2.3,3.3);
+\draw[inpb,line width=0.6pt,rounded corners=2pt] (0,0) rectangle (2.3,3.3);
+\node[grp] at (1.15,3.0) {Inputs};
+\node[inp] (in1) at (1.15,2.35) {Drawn topology $+$ testbenches};
+\node[inp] (in2) at (1.15,1.5)  {Specs $+$ objective (power, area, \ldots)};
+\node[inp] (in3) at (1.15,0.65) {Open PDK, $\gmid$ lookup tables};
+
+% ---- forward and inverse sizing ----
+\fill[panel] (2.6,0) rectangle (11.6,3.3);
+\draw[stepb!80,line width=0.6pt,rounded corners=2pt] (2.6,0) rectangle (11.6,3.3);
+\node[phdr,minimum width=8.7cm] at (7.1,3.0) {Forward and inverse sizing};
+
+\node[blk=fwd,minimum width=2.75cm,text width=2.65cm,minimum height=1.95cm] (B1) at (4.1,1.6) {};
+\node[bhdr=fwd,minimum width=2.75cm] at (B1.north) [anchor=north] {Forward model};
+\node[align=center,text width=2.6cm] at (4.1,1.6) {$\gmid$ model generated from the testbench decks, calibrated to a stated error};
+\node[sml] at (4.1,0.8) {once per topology};
+
+\node[blk=inv,minimum width=2.75cm,text width=2.65cm,minimum height=1.95cm] (B2) at (7.1,1.6) {};
+\node[bhdr=inv,minimum width=2.75cm] at (B2.north) [anchor=north] {Inverse design};
+\node[align=center,text width=2.6cm] at (7.1,1.6) {surrogate searched for the min objective, specs moved in by its error};
+\node[sml] at (7.1,0.8) {per spec set};
+
+\node[blk=sig,minimum width=2.6cm,text width=2.5cm,minimum height=1.95cm] (B3) at (10.05,1.6) {};
+\node[bhdr=sig,minimum width=2.6cm] at (B3.north) [anchor=north] {SPICE sign-off};
+\node[align=center,text width=2.45cm] at (10.05,1.6) {best distinct candidates on every testbench};
+\node[sml] at (10.05,0.8) {about four runs per set};
+
+\draw[hand] (2.3,1.6) -- (B1.west);
+\draw[hand] (B1) -- (B2);
+\draw[hand] (B2) -- (B3);
+% re-anchoring: a miss in SPICE widens that spec's margin and the search resumes
+\draw[fbk] (10.05,0.625) -- (10.05,0.3) -- (7.1,0.3) -- (7.1,0.625);
+\node[font=\fontsize{6.6}{7.6}\selectfont\itshape,text=fb,fill=panel,inner sep=1pt] at (8.575,0.3) {re-anchor on a miss};
+
+% ---- outputs ----
+\fill[white] (11.9,0) rectangle (14.3,3.3);
+\draw[artb,line width=0.6pt,rounded corners=2pt] (11.9,0) rectangle (14.3,3.3);
+\node[grp] at (13.1,3.0) {Outputs};
+\node[outp] (o1) at (13.1,2.35) {Sized netlist ($W$, $L$, $n_f$, $m$)};
+\node[outp] (o2) at (13.1,1.5)  {Calibrated surrogate, reused for any spec set};
+\node[outp] (o3) at (13.1,0.65) {SPICE report per design};
+\draw[hand] (B3.east) -- (11.9,1.6);
+
+% ---- downstream: layout, outside this work ----
+\draw[down,line width=0.6pt,dash pattern=on 3pt off 2pt,rounded corners=2pt] (14.6,0) rectangle (18.2,3.3);
+\node[grp,text=down] at (16.4,3.0) {Layout (downstream)};
+\node[align=center,text width=3.3cm,text=black!70] at (16.4,1.6)
+  {sized netlist in, GDSII out: compatible with hierarchical layout generators, e.g., AICL Co-pilot, ALIGN, MAGICAL, whose structural cells match the model's matched groups};
+\node[sml] at (16.4,0.42) {not part of this work};
+\draw[->,line width=1.1pt,draw=down,dash pattern=on 3pt off 2pt] (o1.east) -- (14.6,2.35);
+\end{tikzpicture}
+\end{document}
