@@ -15,7 +15,7 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 161
-psrr_db             =  4.74329e+01
-MEAS psrr_db 47.4329
+psrr_db             =  4.48158e+01
+MEAS psrr_db 44.8158
 binary raw file "/foss/designs/projects/ldo-tt08/results/sim/siso_ldo_PSRR.raw"
 ngspice-47 done

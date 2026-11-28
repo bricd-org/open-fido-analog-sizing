@@ -84,3 +84,13 @@ specs:
   isup_ua: {min: 70, max: 85}      # devstdin's "max. supply current"
   psrr_db: {min: 40}               # PSRR+ at 10 Hz
   startup_us: {max: 50}
+
+# What to optimise inside the specs: the curvature over -40..140 C -- the
+# reference's whole-range accuracy
+inverse:
+  objective: {minimize: vref_pp_mv}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

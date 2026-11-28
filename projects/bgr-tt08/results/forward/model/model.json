@@ -1,0 +1,169 @@
+{
+  "dut_subckt": "bgr_tt08_sized",
+  "testbenches": [
+    "siso_ref_OP",
+    "siso_ref_LINE",
+    "siso_ref_TEMP",
+    "siso_ref_PSRR",
+    "siso_ref_START"
+  ],
+  "bias_testbench": "siso_ref_OP",
+  "metrics": [
+    "vref_v",
+    "isup_ua",
+    "line_mv_per_v",
+    "psrr_db",
+    "vref_pp_mv",
+    "tc20_uv_per_c"
+  ],
+  "testbench_of": {
+    "vref_v": "siso_ref_OP",
+    "isup_ua": "siso_ref_OP",
+    "line_mv_per_v": "siso_ref_LINE",
+    "psrr_db": "siso_ref_PSRR",
+    "vref_pp_mv": "siso_ref_TEMP",
+    "tc20_uv_per_c": "siso_ref_TEMP"
+  },
+  "design": {
+    "groups": {
+      "src": {
+        "devices": [
+          "MSIT",
+          "MSIT1",
+          "MSIT2"
+        ],
+        "gm_id": [
+          4.0,
+          16.0
+        ],
+        "L": [
+          0.5,
+          4.0
+        ]
+      },
+      "pair": {
+        "devices": [
+          "MADL",
+          "MADR"
+        ],
+        "gm_id": [
+          8.0,
+          22.0
+        ],
+        "L": [
+          0.5,
+          4.0
+        ]
+      },
+      "load": {
+        "devices": [
+          "MAMIRL",
+          "MAMIRR"
+        ],
+        "id_w": [
+          5.0000000000000004e-08,
+          4.9999999999999996e-06
+        ],
+        "L": [
+          0.5,
+          4.0
+        ]
+      },
+      "stage2": {
+        "devices": [
+          "MAO"
+        ],
+        "id_w": [
+          1e-07,
+          9.999999999999999e-06
+        ],
+        "L": [
+          0.5,
+          4.0
+        ]
+      },
+      "bias": {
+        "devices": [
+          "MAMIR1",
+          "MAMIR2",
+          "MAMIR3"
+        ],
+        "gm_id": [
+          3.0,
+          14.0
+        ],
+        "L": [
+          0.5,
+          4.0
+        ],
+        "ratios": {
+          "MAMIR2": "K_tail",
+          "MAMIR3": "K_2"
+        }
+      }
+    },
+    "currents": {},
+    "ratios": {
+      "K_tail": {
+        "range": [
+          0.5,
+          6.0
+        ],
+        "of": [
+          "MAMIR2",
+          "MAMIR1"
+        ]
+      },
+      "K_2": {
+        "range": [
+          0.5,
+          10.0
+        ],
+        "of": [
+          "MAMIR3",
+          "MAMIR1"
+        ]
+      }
+    },
+    "resistors": {
+      "R_ptat": {
+        "range": [
+          7000.0,
+          14000.0
+        ],
+        "device": "RREF2"
+      },
+      "R_out": {
+        "range": [
+          65000.0,
+          135000.0
+        ],
+        "device": "RREF1"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_g5v0d10v5": 0.89,
+    "sky130_fd_pr__pfet_g5v0d10v5": 0.88
+  },
+  "width_limits_um": [
+    0.42,
+    500.0
+  ],
+  "saturation_margin_v": 0.0,
+  "triode": [
+    "MSIT3",
+    "MSIT4"
+  ],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29
+  }
+}

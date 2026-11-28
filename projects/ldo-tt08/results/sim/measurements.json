@@ -15,32 +15,32 @@
   },
   "measurements": {
     "siso_ldo_OP": {
-      "vout_v": 1.77182,
-      "isup_ua": 139.917
+      "vout_v": 1.76589,
+      "isup_ua": 109.624
     },
     "siso_ldo_REG": {
-      "load_reg_mv_per_ma": 2.33364,
-      "line_reg_mv_per_v": 4.31814,
-      "iq_ua": 89.8828
+      "load_reg_mv_per_ma": 8.44627,
+      "line_reg_mv_per_v": 6.1398,
+      "iq_ua": 59.5753
     },
     "siso_ldo_LOOP": {
-      "lg_db": 77.1143,
-      "ugf_khz": 3846.47,
-      "pm_deg": 71.6417,
-      "lg_max_db": 77.8213,
-      "ugf_max_khz": 5535.68,
-      "pm_max_deg": 91.6713
+      "lg_db": 68.7802,
+      "ugf_khz": 2107.97,
+      "pm_deg": 66.2478,
+      "lg_max_db": 69.0969,
+      "ugf_max_khz": 2536.05,
+      "pm_max_deg": 85.0475
     },
     "siso_ldo_PSRR": {
-      "psrr_db": 47.4329
+      "psrr_db": 44.8158
     },
     "siso_ldo_NOISE": {
-      "vnoise_nv_rthz": 68.8823,
-      "vnoise_rms_uv_rms": 905.909
+      "vnoise_nv_rthz": 288.613,
+      "vnoise_rms_uv_rms": 517.876
     },
     "siso_ldo_TRAN": {
-      "load_tran_mv": 2.194,
-      "line_tran_mv": 22.243
+      "load_tran_mv": 6.361,
+      "line_tran_mv": 31.72
     }
   },
   "specs": {
@@ -68,6 +68,9 @@
     },
     "line_tran_mv": {
       "max": 50
+    },
+    "ugf_khz": {
+      "min": 2000
     }
   },
   "specs_met": {
@@ -78,7 +81,8 @@
     "pm_deg": true,
     "pm_max_deg": true,
     "load_tran_mv": true,
-    "line_tran_mv": true
+    "line_tran_mv": true,
+    "ugf_khz": true
   },
   "units": {
     "vout_v": "V",

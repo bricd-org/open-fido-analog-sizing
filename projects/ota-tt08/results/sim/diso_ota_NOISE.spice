@@ -47,22 +47,22 @@ XDUT INP INN IB OUT VDD VSS ota_tt08_sized
 .ends
 
 .subckt ota_tt08_sized INP INN IB VOUT VDD VSS
-XMMIR1 IB IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
-+ sd=0 mult=1
-XMMIR2 VT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
-+ sd=0 mult=2 m=2
-XMMIR3 VOUT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
-+ sd=0 mult=3 m=3
-XMDL VL INN VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
-+ mult=8 m=8
-XMDR VR INP VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
-+ mult=8 m=8
-XMMIRL VL VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
-+ sd=0 mult=4 m=4
-XMMIRR VR VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
-+ sd=0 mult=4 m=4
-XMO VOUT VR VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0 sd=0
-+ mult=4 m=4
+XMMIR1 IB IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2.5 W=24.8639 nf=4 ad=3.6052655 as=5.40789825 pd=26.0239 ps=39.03585
++ nrd=0.0116634960726193 nrs=0.0116634960726193 sa=0 sb=0 sd=0 mult=1
+XMMIR2 VT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2.5 W=36.6704 nf=6 ad=5.317208 as=7.08961066666667 pd=38.4104
++ ps=51.2138666666667 nrd=0.00790828570181945 nrs=0.00790828570181945 sa=0 sb=0 sd=0 mult=1
+XMMIR3 VOUT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2.5 W=16.3658 nf=3 ad=3.16405466666667 as=3.16405466666667
++ pd=22.9810666666667 ps=22.9810666666667 nrd=0.0177198792604089 nrs=0.0177198792604089 sa=0 sb=0 sd=0 mult=1
+XMDL VL INN VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=136.571 nf=10 ad=19.802795 as=23.763354 pd=139.471 ps=167.3652
++ nrd=0.00212343762585029 nrs=0.00212343762585029 sa=0 sb=0 sd=0 mult=1
+XMDR VR INP VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=136.571 nf=10 ad=19.802795 as=23.763354 pd=139.471 ps=167.3652
++ nrd=0.00212343762585029 nrs=0.00212343762585029 sa=0 sb=0 sd=0 mult=1
+XMMIRL VL VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=30.587 nf=4 ad=4.435115 as=6.6526725 pd=31.747 ps=47.6205
++ nrd=0.00948115212345114 nrs=0.00948115212345114 sa=0 sb=0 sd=0 mult=1
+XMMIRR VR VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=30.587 nf=4 ad=4.435115 as=6.6526725 pd=31.747 ps=47.6205
++ nrd=0.00948115212345114 nrs=0.00948115212345114 sa=0 sb=0 sd=0 mult=1
+XMO VOUT VR VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=1.5 W=40.8241 nf=4 ad=5.9194945 as=8.87924175 pd=41.9841 ps=62.97615
++ nrd=0.00710364711040782 nrs=0.00710364711040782 sa=0 sb=0 sd=0 mult=1
 XR1 VR CZ VSS sky130_fd_pr__res_xhigh_po_1p41 L=7 mult=1
 XC1 CZ VOUT sky130_fd_pr__cap_mim_m3_1 W=16 L=30 MF=1
 .ends

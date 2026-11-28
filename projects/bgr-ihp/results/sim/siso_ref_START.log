@@ -1,0 +1,45 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * bgr-ihp on siso_ref_start
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                          0
+x1.xdut.vm                        -6.01646e-11
+x1.xdut.vp                        -1.22598e-13
+x1.xdut.n4                        -1.21613e-13
+x1.xdut.vo                        -2.04901e-07
+out                                -1.3416e-13
+x1.xdut.sn1                       -1.50644e-18
+x1.xdut.sn2                       -1.29456e-14
+x1.xdut.an1                       -4.62587e-09
+x1.xdut.an2                       -1.87289e-07
+x1.xdut.an3                       -4.65677e-09
+ib                                   -0.524429
+x1.xdut.xr1.dt                               0
+x1.xdut.xr2.dt                               0
+x1.xdut.xr3.dt                               0
+x1.xdut.xc1.1                     -1.29456e-14
+x1.xdut.xc3.1                      -1.3416e-13
+x1.xdut.xca2.1                    -4.65677e-09
+vsup#branch                             -8e-05
+
+
+No. of Data Rows : 10158
+vref_end_v          =  7.75952e-01
+t_up                =  1.00174e-05
+MEAS vref_end_v 0.775952
+MEAS startup_us 10.0174
+binary raw file "/foss/designs/projects/bgr-ihp/results/sim/siso_ref_START.raw"
+ngspice-47 done

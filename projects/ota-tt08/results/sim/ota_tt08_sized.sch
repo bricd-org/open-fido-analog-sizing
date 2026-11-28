@@ -6,9 +6,9 @@ S {}
 F {}
 E {}
 C {sky130_fd_pr/pfet_g5v0d10v5.sym} 0 0 0 0 {name=MMIR1
-L=2
-W=5
-nf=1
+L=2.5
+W=24.8639
+nf=4
 mult=1
 model=pfet_g5v0d10v5
 spiceprefix=X}
@@ -17,10 +17,10 @@ C {devices/lab_pin.sym} -20 0 0 0 {name=l2 sig_type=std_logic lab=IB}
 C {devices/lab_pin.sym} 20 -30 0 1 {name=l3 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 20 0 0 1 {name=l4 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_g5v0d10v5.sym} 330 0 0 0 {name=MMIR2
-L=2
-W=5
-nf=1
-mult=2
+L=2.5
+W=36.6704
+nf=6
+mult=1
 model=pfet_g5v0d10v5
 spiceprefix=X}
 C {devices/lab_pin.sym} 350 30 0 1 {name=l5 sig_type=std_logic lab=VT}
@@ -28,10 +28,10 @@ C {devices/lab_pin.sym} 310 0 0 0 {name=l6 sig_type=std_logic lab=IB}
 C {devices/lab_pin.sym} 350 -30 0 1 {name=l7 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 350 0 0 1 {name=l8 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_g5v0d10v5.sym} 800 0 0 0 {name=MMIR3
-L=2
-W=5
-nf=1
-mult=3
+L=2.5
+W=16.3658
+nf=3
+mult=1
 model=pfet_g5v0d10v5
 spiceprefix=X}
 C {devices/lab_pin.sym} 820 30 0 1 {name=l9 sig_type=std_logic lab=VOUT}
@@ -40,9 +40,9 @@ C {devices/lab_pin.sym} 820 -30 0 1 {name=l11 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 820 0 0 1 {name=l12 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_g5v0d10v5.sym} 200 160 0 0 {name=MDL
 L=1
-W=20
-nf=1
-mult=8
+W=136.571
+nf=10
+mult=1
 model=pfet_g5v0d10v5
 spiceprefix=X}
 C {devices/lab_pin.sym} 220 190 0 1 {name=l13 sig_type=std_logic lab=VL}
@@ -51,9 +51,9 @@ C {devices/lab_pin.sym} 220 130 0 1 {name=l15 sig_type=std_logic lab=VT}
 C {devices/lab_pin.sym} 220 160 0 1 {name=l16 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_g5v0d10v5.sym} 460 160 0 1 {name=MDR
 L=1
-W=20
-nf=1
-mult=8
+W=136.571
+nf=10
+mult=1
 model=pfet_g5v0d10v5
 spiceprefix=X}
 C {devices/lab_pin.sym} 440 190 0 0 {name=l17 sig_type=std_logic lab=VR}
@@ -61,10 +61,10 @@ C {devices/lab_pin.sym} 480 160 0 1 {name=l18 sig_type=std_logic lab=INP}
 C {devices/lab_pin.sym} 440 130 0 0 {name=l19 sig_type=std_logic lab=VT}
 C {devices/lab_pin.sym} 440 160 0 0 {name=l20 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 200 320 0 0 {name=MMIRL
-L=2
-W=5
-nf=1
-mult=4
+L=1
+W=30.587
+nf=4
+mult=1
 model=nfet_g5v0d10v5
 spiceprefix=X}
 C {devices/lab_pin.sym} 220 290 0 1 {name=l21 sig_type=std_logic lab=VL}
@@ -72,10 +72,10 @@ C {devices/lab_pin.sym} 180 320 0 0 {name=l22 sig_type=std_logic lab=VL}
 C {devices/lab_pin.sym} 220 350 0 1 {name=l23 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} 220 320 0 1 {name=l24 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 460 320 0 1 {name=MMIRR
-L=2
-W=5
-nf=1
-mult=4
+L=1
+W=30.587
+nf=4
+mult=1
 model=nfet_g5v0d10v5
 spiceprefix=X}
 C {devices/lab_pin.sym} 440 290 0 0 {name=l25 sig_type=std_logic lab=VR}
@@ -83,10 +83,10 @@ C {devices/lab_pin.sym} 480 320 0 1 {name=l26 sig_type=std_logic lab=VL}
 C {devices/lab_pin.sym} 440 350 0 0 {name=l27 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} 440 320 0 0 {name=l28 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 800 320 0 0 {name=MO
-L=2
-W=5
-nf=1
-mult=4
+L=1.5
+W=40.8241
+nf=4
+mult=1
 model=nfet_g5v0d10v5
 spiceprefix=X}
 C {devices/lab_pin.sym} 820 290 0 1 {name=l29 sig_type=std_logic lab=VOUT}

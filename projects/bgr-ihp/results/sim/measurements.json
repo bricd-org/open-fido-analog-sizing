@@ -1,0 +1,75 @@
+{
+  "design": "bgr-ihp",
+  "conditions": {
+    "VDD_V": 1.2,
+    "VDD_LO_V": 1.1,
+    "VDD_HI_V": 1.3,
+    "IB_A": "80u",
+    "CL_F": "1f",
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "siso_ref_OP": {
+      "vref_v": 0.618097,
+      "isup_ua": 128.268
+    },
+    "siso_ref_LINE": {
+      "line_mv_per_v": 4.3456
+    },
+    "siso_ref_TEMP": {
+      "vref_pp_mv": 3.28458,
+      "vref_t20_v": 0.617778,
+      "tc20_uv_per_c": 33.6997
+    },
+    "siso_ref_PSRR": {
+      "psrr_db": 47.8328
+    },
+    "siso_ref_START": {
+      "vref_end_v": 0.775952,
+      "startup_us": 10.0174
+    }
+  },
+  "specs": {
+    "vref_v": {
+      "min": 0.57,
+      "max": 0.63
+    },
+    "vref_pp_mv": {
+      "max": 4
+    },
+    "tc20_uv_per_c": {
+      "min": -50,
+      "max": 50
+    },
+    "line_mv_per_v": {
+      "min": -10,
+      "max": 10
+    },
+    "isup_ua": {
+      "max": 190
+    },
+    "psrr_db": {
+      "min": 40
+    }
+  },
+  "specs_met": {
+    "vref_v": true,
+    "vref_pp_mv": true,
+    "tc20_uv_per_c": true,
+    "line_mv_per_v": true,
+    "isup_ua": true,
+    "psrr_db": true
+  },
+  "units": {
+    "vref_v": "V",
+    "isup_ua": "uA",
+    "line_mv_per_v": "mV/V",
+    "vref_pp_mv": "mV",
+    "vref_t20_v": "V",
+    "tc20_uv_per_c": "",
+    "psrr_db": "dB",
+    "vref_end_v": "V",
+    "startup_us": ""
+  }
+}

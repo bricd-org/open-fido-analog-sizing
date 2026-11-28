@@ -44,30 +44,30 @@ XDUT REF FBIN IB OUT FBOUT VIN VSS ldo_tt08_sized
 .ends
 
 .subckt ldo_tt08_sized VREF FBIN IB VLDO FBOUT VDD VSS
-XMMIRL1 NM NL VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1
-XMMIRL NL NL VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1
-XMMIRR NR NR VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1
-XMO VOT NR VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
-+ mult=5 m=5
-XMOT VLDO VOT VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=20 m=20
-XMDL NL VREF TAIL VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=5 m=5
-XMDR NR FBIN TAIL VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=5 m=5
-XMMIR1 IB IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1
-XMMIR2 TAIL IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1
-XMOB VLDO IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=4 m=4
-XMMIRL2 NM NM VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=1
-XMMIR3 VOT NM VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
-+ sd=0 mult=5 m=5
+XMMIRL1 NM NL VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=1.2 W=1.11556 nf=1 ad=0.3235124 as=0.3235124 pd=2.81112 ps=2.81112
++ nrd=0.25995912366883 nrs=0.25995912366883 sa=0 sb=0 sd=0 mult=1
+XMMIRL NL NL VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=1.2 W=1.11556 nf=1 ad=0.3235124 as=0.3235124 pd=2.81112 ps=2.81112
++ nrd=0.25995912366883 nrs=0.25995912366883 sa=0 sb=0 sd=0 mult=1
+XMMIRR NR NR VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=1.2 W=1.11556 nf=1 ad=0.3235124 as=0.3235124 pd=2.81112 ps=2.81112
++ nrd=0.25995912366883 nrs=0.25995912366883 sa=0 sb=0 sd=0 mult=1
+XMO VOT NR VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=1.2 W=2.52374 nf=4 ad=0.3659423 as=0.54891345 pd=3.68374 ps=5.52561
++ nrd=0.114908825790295 nrs=0.114908825790295 sa=0 sb=0 sd=0 mult=3 m=3
+XMOT VLDO VOT VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=43.7896 nf=8 ad=6.349492 as=7.936865 pd=46.1096 ps=57.637
++ nrd=0.00662257705025851 nrs=0.00662257705025851 sa=0 sb=0 sd=0 mult=1
+XMDL NL VREF TAIL VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.7 W=8.2633 nf=2 ad=1.1981785 as=2.396357 pd=8.8433 ps=17.6866
++ nrd=0.0350949378577566 nrs=0.0350949378577566 sa=0 sb=0 sd=0 mult=1
+XMDR NR FBIN TAIL VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.7 W=8.2633 nf=2 ad=1.1981785 as=2.396357 pd=8.8433 ps=17.6866
++ nrd=0.0350949378577566 nrs=0.0350949378577566 sa=0 sb=0 sd=0 mult=1
+XMMIR1 IB IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=5.14758 nf=2 ad=0.7463991 as=1.4927982 pd=5.72758 ps=11.45516
++ nrd=0.0563371526037478 nrs=0.0563371526037478 sa=0 sb=0 sd=0 mult=1
+XMMIR2 TAIL IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=3.7797 nf=1 ad=1.096113 as=1.096113 pd=8.1394 ps=8.1394
++ nrd=0.0767256660581528 nrs=0.0767256660581528 sa=0 sb=0 sd=0 mult=1
+XMOB VLDO IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=8.20815 nf=3 ad=1.586909 as=1.586909 pd=12.1042 ps=12.1042
++ nrd=0.0353307383515165 nrs=0.0353307383515165 sa=0 sb=0 sd=0 mult=1
+XMMIRL2 NM NM VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=1.5 W=1.05361 nf=1 ad=0.3055469 as=0.3055469 pd=2.68722 ps=2.68722
++ nrd=0.275244160552766 nrs=0.275244160552766 sa=0 sb=0 sd=0 mult=1
+XMMIR3 VOT NM VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=1.5 W=1.7877 nf=2 ad=0.2592165 as=0.518433 pd=2.3677 ps=4.7354
++ nrd=0.162219611791688 nrs=0.162219611791688 sa=0 sb=0 sd=0 mult=4 m=4
 XR1 VLDO CZ VSS sky130_fd_pr__res_xhigh_po_1p41 L=2 mult=1
 XRT FBOUT VLDO VSS sky130_fd_pr__res_xhigh_po_1p41 L=40 mult=1
 XRB VSS FBOUT VSS sky130_fd_pr__res_xhigh_po_1p41 L=85 mult=1

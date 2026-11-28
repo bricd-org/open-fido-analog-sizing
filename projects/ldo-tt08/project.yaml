@@ -106,6 +106,10 @@ specs:
   pm_max_deg: {min: 45}                  # ... and at the load step's top
   load_tran_mv: {max: 50}                # 50 -> 250 uA step: SPICE only
   line_tran_mv: {max: 50}                # 1 V supply step: SPICE only
+  # A modelled proxy for the line step, which the model cannot see: the loop's
+  # bandwidth. The drawn LDO has 3.85 MHz and a 22 mV dip; minimum area without
+  # this floor reached 0.71 MHz and 102 mV (the dip ~ 1/UGF).
+  ugf_khz: {min: 2000}
 
 inverse:
   objective: {minimize: area_um2}

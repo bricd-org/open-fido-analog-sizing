@@ -11,18 +11,16 @@ option SCALE: Scale is set to 1e-06 for instance and model parameters
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 221
-gain_db             =  8.96778e+01
-gbw_hz              =  7.80108e+07
-ph_dc               =  -1.80051e+02
-ph_u                =  -2.81589e+02
-psrr_db             =  8.40495e+01
-MEAS gain_db 89.6778
-MEAS gbw_mhz 78.0108
-MEAS pm_deg 78.4626
-MEAS psrr_db 84.0495
+gain_db             =  9.19966e+01
+gbw_hz              =  2.62078e+07
+ph_dc               =  -1.80087e+02
+ph_u                =  -2.95940e+02
+psrr_db             =  1.08581e+02
+MEAS gain_db 91.9966
+MEAS gbw_mhz 26.2078
+MEAS pm_deg 64.1463
+MEAS psrr_db 108.581
 binary raw file "/foss/designs/projects/ota-tt08/results/sim/diso_ota_AC.raw"
 ngspice-47 done

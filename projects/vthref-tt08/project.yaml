@@ -1,0 +1,88 @@
+# CS5 -- devstdin's threshold-referenced current source (vthref) from the Tiny
+# Tapeout 8 artefacts: 10 uA, sink and source outputs, 3.3 V. Reference for every
+# key: projects/README.md. Source and import: source/make_drawings.py.
+
+name: vthref-tt08
+description: >
+  devstdin's Tiny Tapeout 8 Vth current reference, imported: MVTH (a 1.8 V nfet)
+  holds its VGS across RREF1, so the loop through MFB and the PMOS mirror sets
+  I = VGS(MVTH) / RREF1 ~ 10 uA; a cascoded NMOS stack copies it to the sink
+  ISINK and through a PMOS mirror to the source ISOURCE. RSU, the pd2nw diode
+  DSU and MSUL start it up.
+topology: vthref_tt08              # topology/vthref_tt08.sch and .sym
+# RREF1's temperature coefficient sets this design's flatness: I = VGS(MVTH) /
+# RREF1, both falling with temperature. ngspice applies none of xhigh_po's
+# (pdk.py: FIXES), so this project runs on the PDK's library with them applied.
+pdk_fixes: [xhigh_po_tc]
+
+interface:
+  input: single_ended              # a reference has no signal input; the socket carries none
+  output: single_ended             # -> testbenches siso_ref_<analysis>
+  kind: ref
+  dut_symbol: dut_vthref_tt08
+  ports:
+    ISINK: ISINK
+    ISOURCE: ISOURCE
+    VSINKT: VSINKT
+    VSINKB: VSINKB
+    VSOURCE: VSOURCE
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, LINE, TEMP, START]
+
+# devstdin's artefacts state no testbench conditions in text: the chip's 3.3 V,
+# each output held at mid-supply, and the temperature range of devstdin's
+# bandgap (bmbg), -40..140 C
+conditions:
+  VDD_V: 3.3
+  VDD_LO_V: 3.0
+  VDD_HI_V: 3.6
+  VOUT_V: 1.65
+  temp: 27
+  corner: tt
+
+# What it must achieve -- devstdin's: "10 uA current reference"; output current
+# curvature (sink, source) <= 1 uA; startup <= 20 ms
+specs:
+  isink_ua: {min: 9, max: 11}
+  isource_ua: {min: 9, max: 11}
+  isink_pp_ua: {max: 1}
+  isource_pp_ua: {max: 1}
+  startup_us: {max: 20000}
+
+# The design variables, centred on the drawn design (SPICE, 27 C: the PMOS
+# mirrors at gm/ID 3.6, MFB 15.5, MVTH 21.5, the cascodes 10, the 1.8 V sinks 4.9).
+# I = VGS(MVTH) / RREF1, so MVTH's density and RREF1 set the current and its
+# temperature drift together; the rest carry it.
+design:
+  groups:
+    mir:  {devices: [MMIR1R, MMIR1L, MSIT], gm_id: [2.5, 8], L: [2, 10]}   # drawn 20/10
+    fb:   {devices: [MFB], gm_id: [8, 22], L: [1, 5]}                     # drawn 10 x 9/5
+    vth:  {devices: [MVTH], gm_id: [12, 26], L: [1, 10]}                  # drawn 20 x 9/5, 1.8 V
+    casc: {devices: [MMCB1, MMCB2, MMCB3], gm_id: [6, 16], L: [1, 5]}     # drawn 10/2
+    sink: {devices: [MMB1, MMB2, MMB3], gm_id: [2.5, 10], L: [4, 20]}     # drawn 10/20, 1.8 V
+    src:  {devices: [MSOTL, MSOTR], gm_id: [2.5, 8], L: [2, 10]}          # drawn 20/10
+  resistors:
+    R_ref: {device: RREF1, range: [40k, 80k]}      # drawn 59.1 kohm at 25 C (40 um)
+
+forward:
+  metrics: [isink_ua, isource_ua, isup_ua, isink_line_pct_per_v, isink_pp_ua, isource_pp_ua]
+  # (the line sensitivity is signed, so its tolerance is absolute; the drifts
+  # span 0.1..3 uA, so theirs is relative above 0.1 uA)
+  tolerance: {isink_ua: 2%, isource_ua: 2%, isup_ua: 3%, isink_line_pct_per_v: 0.3,
+              isink_pp_ua: 15% + 0.1, isource_pp_ua: 15% + 0.1}
+  # the startup: MSUL sits in triode once the reference runs, by design
+  triode: [MSUL]
+  # MFB's source rides on VTH (~0.53 V), the cascodes' on VSINKB (~0.92 V)
+  characterize_vsb: [0, 0.5, 1.0]
+
+# What to optimise inside the specs: the drift over -40..140 C
+inverse:
+  objective: {minimize: isink_pp_ua}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

@@ -1,0 +1,192 @@
+{
+  "dut_subckt": "bgr_ihp_sized",
+  "testbenches": [
+    "siso_ref_OP",
+    "siso_ref_LINE",
+    "siso_ref_TEMP",
+    "siso_ref_PSRR",
+    "siso_ref_START"
+  ],
+  "bias_testbench": "siso_ref_OP",
+  "metrics": [
+    "vref_v",
+    "isup_ua",
+    "line_mv_per_v",
+    "psrr_db",
+    "vref_pp_mv",
+    "tc20_uv_per_c"
+  ],
+  "testbench_of": {
+    "vref_v": "siso_ref_OP",
+    "isup_ua": "siso_ref_OP",
+    "line_mv_per_v": "siso_ref_LINE",
+    "psrr_db": "siso_ref_PSRR",
+    "vref_pp_mv": "siso_ref_TEMP",
+    "tc20_uv_per_c": "siso_ref_TEMP"
+  },
+  "design": {
+    "groups": {
+      "core": {
+        "devices": [
+          "M2",
+          "M1"
+        ],
+        "gm_id": [
+          16.0,
+          26.0
+        ],
+        "L": [
+          2.0,
+          10.0
+        ]
+      },
+      "src": {
+        "devices": [
+          "M4",
+          "M3",
+          "M5"
+        ],
+        "gm_id": [
+          6.0,
+          12.0
+        ],
+        "L": [
+          2.0,
+          10.0
+        ]
+      },
+      "pair": {
+        "devices": [
+          "MA2",
+          "MA1"
+        ],
+        "gm_id": [
+          7.0,
+          14.0
+        ],
+        "L": [
+          1.5,
+          5.0
+        ]
+      },
+      "load": {
+        "devices": [
+          "MA4",
+          "MA3"
+        ],
+        "gm_id": [
+          3.0,
+          8.0
+        ],
+        "L": [
+          5.0,
+          10.0
+        ]
+      },
+      "stage2": {
+        "devices": [
+          "MA6"
+        ],
+        "gm_id": [
+          3.5,
+          8.0
+        ],
+        "L": [
+          5.0,
+          10.0
+        ]
+      },
+      "bias": {
+        "devices": [
+          "MA9",
+          "MA7",
+          "MA5"
+        ],
+        "gm_id": [
+          6.0,
+          11.0
+        ],
+        "L": [
+          1.0,
+          4.0
+        ],
+        "ratios": {
+          "MA7": "K_out",
+          "MA5": "K_tail"
+        }
+      }
+    },
+    "currents": {},
+    "ratios": {
+      "K_out": {
+        "range": [
+          0.4,
+          1.5
+        ],
+        "of": [
+          "MA7",
+          "MA9"
+        ]
+      },
+      "K_tail": {
+        "range": [
+          0.035,
+          0.14
+        ],
+        "of": [
+          "MA5",
+          "MA9"
+        ]
+      }
+    },
+    "resistors": {
+      "R_ptat": {
+        "range": [
+          66000.0,
+          137000.0
+        ],
+        "device": "R3"
+      },
+      "R_ctat": {
+        "range": [
+          55000.0,
+          114000.0
+        ],
+        "device": "R1"
+      },
+      "R_out": {
+        "range": [
+          65000.0,
+          135000.0
+        ],
+        "device": "R2"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sg13_lv_nmos": 1.0,
+    "sg13_lv_pmos": 1.0
+  },
+  "width_limits_um": [
+    0.15,
+    500.0
+  ],
+  "saturation_margin_v": 0.0,
+  "triode": [
+    "M6",
+    "M7",
+    "M8",
+    "M9"
+  ],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.38
+  }
+}

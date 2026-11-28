@@ -11,24 +11,19 @@ option SCALE: Scale is set to 1e-06 for instance and model parameters
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
-Error: -3160.97 out of range for sqrt
-    in line b.xh.xdut.xrref1.x0.brbody_1
+Error: -310410 out of range for sqrt
+    in line b.xl.xdut.xrsu.x0.brbody_1
 
 Note: Starting dynamic gmin stepping
-Error: -230287 out of range for sqrt
-    in line b.xh.xdut.xrref1.x0.brbody_1
+Error: -676852 out of range for sqrt
+    in line b.xl.xdut.xrsu.x0.brbody_1
 
-Error: -12275.2 out of range for sqrt
-    in line b.xh.xdut.xrref1.x0.brbody_1
+Error: -274.558 out of range for sqrt
+    in line b.xh.xdut.xrref8.x0.brbody_1
 
-Warning: Dynamic gmin stepping failed
-Note: Starting true gmin stepping
-Error: -556945 out of range for sqrt
-    in line b.xl.xdut.xrref8.x0.brbody_1
-
-Note: True gmin stepping completed
+Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 1
-MEAS line_mv_per_v 3.67707
+MEAS line_mv_per_v 3.33107
 binary raw file "/foss/designs/projects/bgr-tt08/results/sim/siso_ref_LINE.raw"
 ngspice-47 done

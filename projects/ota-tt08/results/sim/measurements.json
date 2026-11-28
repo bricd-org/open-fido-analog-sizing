@@ -12,22 +12,22 @@
   },
   "measurements": {
     "diso_ota_OP": {
-      "isup_ua": 59.6886,
-      "power_uw": 196.972
+      "isup_ua": 31.5512,
+      "power_uw": 104.119
     },
     "diso_ota_AC": {
-      "gain_db": 89.6778,
-      "gbw_mhz": 78.0108,
-      "pm_deg": 78.4626,
-      "psrr_db": 84.0495
+      "gain_db": 91.9966,
+      "gbw_mhz": 26.2078,
+      "pm_deg": 64.1463,
+      "psrr_db": 108.581
     },
     "diso_ota_NOISE": {
-      "vnoise_nv_rthz": 980.896,
-      "vnoise_rms_uv_rms": 240.101
+      "vnoise_nv_rthz": 1650.5,
+      "vnoise_rms_uv_rms": 432.383
     },
     "diso_ota_TRAN": {
-      "slew_up_vus": 42.1061,
-      "slew_dn_vus": 58.892
+      "slew_up_vus": 45.0585,
+      "slew_dn_vus": 47.9921
     }
   },
   "specs": {
@@ -54,7 +54,7 @@
     }
   },
   "specs_met": {
-    "gain_db": false,
+    "gain_db": true,
     "pm_deg": true,
     "gbw_mhz": true,
     "psrr_db": true,

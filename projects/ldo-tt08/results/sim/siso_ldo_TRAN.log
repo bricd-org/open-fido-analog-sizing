@@ -21,43 +21,43 @@ Node                                   Voltage
 ----                                   -------
 vin                                        3.3
 ref                                        1.2
-xl.xdut.nm                            0.862906
-xl.xdut.nl                              2.1477
-xl.xdut.nr                             2.13928
-xl.xdut.vot                            2.34989
-outl                                   1.77182
-xl.xdut.tail                          0.312319
-fbl                                    1.20478
-ibl                                    0.91476
-xl.xdut.xr1.x0.t1                      1.77182
-xl.xdut.xr1.x0.t2                      1.77182
-xl.xdut.cz                             1.77182
+xl.xdut.nm                             1.07331
+xl.xdut.nl                             1.99901
+xl.xdut.nr                             1.99635
+xl.xdut.vot                            2.21599
+outl                                   1.76589
+xl.xdut.tail                          0.303636
+fbl                                    1.20075
+ibl                                    0.87795
+xl.xdut.xr1.x0.t1                      1.76589
+xl.xdut.xr1.x0.t2                      1.76589
+xl.xdut.cz                             1.76589
 xl.xdut.xr1.x0.rbody_3                       0
-xl.xdut.xrt.x0.t1                      1.20544
-xl.xdut.xrt.x0.t2                      1.77116
+xl.xdut.xrt.x0.t1                       1.2014
+xl.xdut.xrt.x0.t2                      1.76524
 xl.xdut.xrt.x0.rbody_3                       0
-xl.xdut.xrb.x0.t1                  0.000652959
-xl.xdut.xrb.x0.t2                      1.20413
+xl.xdut.xrb.x0.t1                  0.000650772
+xl.xdut.xrb.x0.t2                       1.2001
 xl.xdut.xrb.x0.rbody_3                       0
 inv                                        3.3
 vstep                                        0
-xv.xdut.nm                            0.862906
-xv.xdut.nl                              2.1477
-xv.xdut.nr                             2.13928
-xv.xdut.vot                            2.34989
-outv                                   1.77182
-xv.xdut.tail                          0.312319
-fbv                                    1.20478
-ibv                                    0.91476
-xv.xdut.xr1.x0.t1                      1.77182
-xv.xdut.xr1.x0.t2                      1.77182
-xv.xdut.cz                             1.77182
+xv.xdut.nm                             1.07331
+xv.xdut.nl                             1.99901
+xv.xdut.nr                             1.99635
+xv.xdut.vot                            2.21599
+outv                                   1.76589
+xv.xdut.tail                          0.303636
+fbv                                    1.20075
+ibv                                    0.87795
+xv.xdut.xr1.x0.t1                      1.76589
+xv.xdut.xr1.x0.t2                      1.76589
+xv.xdut.cz                             1.76589
 xv.xdut.xr1.x0.rbody_3                       0
-xv.xdut.xrt.x0.t1                      1.20544
-xv.xdut.xrt.x0.t2                      1.77116
+xv.xdut.xrt.x0.t1                       1.2014
+xv.xdut.xrt.x0.t2                      1.76524
 xv.xdut.xrt.x0.rbody_3                       0
-xv.xdut.xrb.x0.t1                  0.000652959
-xv.xdut.xrb.x0.t2                      1.20413
+xv.xdut.xrb.x0.t1                  0.000650772
+xv.xdut.xrb.x0.t2                       1.2001
 xv.xdut.xrb.x0.rbody_3                       0
 v.xv.xdut.xrb.x0.vrbody_3#branch               0
 v.xv.xdut.xrt.x0.vrbody_3#branch               0
@@ -65,18 +65,18 @@ v.xv.xdut.xr1.x0.vrbody_3#branch               0
 v.xl.xdut.xrb.x0.vrbody_3#branch               0
 v.xl.xdut.xrt.x0.vrbody_3#branch               0
 v.xl.xdut.xr1.x0.vrbody_3#branch               0
-vstep#branch                      -0.000139917
-vsupv#branch                      -0.000139917
+vstep#branch                      -0.000109624
+vsupv#branch                      -0.000109624
 vref#branch                                  0
-vsup#branch                       -0.000139917
+vsup#branch                       -0.000109624
 
 
 No. of Data Rows : 420
-lmax                =  1.77281e+00 at=  1.50000e-05
-lmin                =  1.77062e+00 at=  1.17500e-06
-vmax                =  1.78603e+00 at=  5.00000e-06
-vmin                =  1.76378e+00 at=  1.50000e-05
-MEAS load_tran_mv 2.194
-MEAS line_tran_mv 22.243
+lmax                =  1.76876e+00 at=  1.50000e-05
+lmin                =  1.76240e+00 at=  1.32500e-06
+vmax                =  1.78555e+00 at=  5.00000e-06
+vmin                =  1.75383e+00 at=  1.50000e-05
+MEAS load_tran_mv 6.361
+MEAS line_tran_mv 31.72
 binary raw file "/foss/designs/projects/ldo-tt08/results/sim/siso_ldo_TRAN.raw"
 ngspice-47 done

@@ -1,0 +1,337 @@
+{
+  "project": "ota-tt08",
+  "topology": "ota_tt08",
+  "objective": {
+    "minimize": "power_uw",
+    "surrogate": 104.08877052488903,
+    "spice": 104.119
+  },
+  "specs": [
+    {
+      "metric": "gain_db",
+      "min": 90,
+      "max": null,
+      "kind": "abs",
+      "margin": 0.5,
+      "designed_to": [
+        90.5,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 91.96331978560002,
+      "spice": 91.9966,
+      "confirmed": 91.9966,
+      "met": true
+    },
+    {
+      "metric": "pm_deg",
+      "min": 60,
+      "max": null,
+      "kind": "abs",
+      "margin": 1.0,
+      "designed_to": [
+        61.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 64.28366926447887,
+      "spice": 64.1463,
+      "confirmed": 64.1463,
+      "met": true
+    },
+    {
+      "metric": "gbw_mhz",
+      "min": 25,
+      "max": null,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        25.75,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 25.914227494608117,
+      "spice": 26.2078,
+      "confirmed": 26.2078,
+      "met": true
+    },
+    {
+      "metric": "psrr_db",
+      "min": 40,
+      "max": null,
+      "kind": "abs",
+      "margin": 0.0,
+      "designed_to": [
+        40,
+        null
+      ],
+      "spice_only": true,
+      "surrogate": null,
+      "spice": 108.581,
+      "confirmed": 108.581,
+      "met": true
+    },
+    {
+      "metric": "vnoise_nv_rthz",
+      "min": null,
+      "max": 10000,
+      "kind": "rel",
+      "margin": 0.05,
+      "designed_to": [
+        null,
+        9500.0
+      ],
+      "spice_only": false,
+      "surrogate": 1643.8186376263516,
+      "spice": 1650.5,
+      "confirmed": 1650.5,
+      "met": true
+    },
+    {
+      "metric": "slew_up_vus",
+      "min": 10,
+      "max": null,
+      "kind": "rel",
+      "margin": 0.0,
+      "designed_to": [
+        10,
+        null
+      ],
+      "spice_only": true,
+      "surrogate": null,
+      "spice": 45.0585,
+      "confirmed": 45.0585,
+      "met": true
+    },
+    {
+      "metric": "slew_dn_vus",
+      "min": 10,
+      "max": null,
+      "kind": "rel",
+      "margin": 0.0,
+      "designed_to": [
+        10,
+        null
+      ],
+      "spice_only": true,
+      "surrogate": null,
+      "spice": 47.9921,
+      "confirmed": 47.9921,
+      "met": true
+    }
+  ],
+  "design_point": {
+    "pair.gm_id": 20.374185744071983,
+    "load.id_w": 2.4197722006633266e-07,
+    "stage2.id_w": 1.650866127627158e-07,
+    "bias.gm_id": 8.131864605721294,
+    "pair.L": 1.0,
+    "load.L": 1.0,
+    "stage2.L": 1.5,
+    "bias.L": 2.5,
+    "K_tail": 1.4748416163624196,
+    "K_2": 0.6582155124145983
+  },
+  "sizes": {
+    "MMIR1": {
+      "W": 24.86394742716646,
+      "L": 2.5,
+      "nf": 4.0,
+      "m": 1.0
+    },
+    "MMIR2": {
+      "W": 36.6703844126324,
+      "L": 2.5,
+      "nf": 6.0,
+      "m": 1.0
+    },
+    "MMIR3": {
+      "W": 16.365835896422002,
+      "L": 2.5,
+      "nf": 3.0,
+      "m": 1.0
+    },
+    "MDL": {
+      "W": 136.57054576093742,
+      "L": 1.0,
+      "nf": 10.0,
+      "m": 1.0
+    },
+    "MDR": {
+      "W": 136.57054576093742,
+      "L": 1.0,
+      "nf": 10.0,
+      "m": 1.0
+    },
+    "MMIRL": {
+      "W": 30.58696958880925,
+      "L": 1.0,
+      "nf": 4.0,
+      "m": 1.0
+    },
+    "MMIRR": {
+      "W": 30.58696958880925,
+      "L": 1.0,
+      "nf": 4.0,
+      "m": 1.0
+    },
+    "MO": {
+      "W": 40.824121436686056,
+      "L": 1.5,
+      "nf": 4.0,
+      "m": 1.0
+    }
+  },
+  "devices": {
+    "MMIR1": {
+      "gm_id": 8.131864605721258,
+      "id": 9.999997365669374e-06,
+      "vgs": 1.2311858180913373,
+      "vds": 1.2311858180913373,
+      "vsb": -0.0,
+      "vds_margin": 0.9852397654980761,
+      "v_d": 2.0688141819086625,
+      "v_g": 2.0688141819086625,
+      "v_s": 3.3,
+      "v_b": 3.3
+    },
+    "MMIR2": {
+      "gm_id": 8.12030195633855,
+      "id": 1.4802498400350648e-05,
+      "vgs": 1.2311858180913373,
+      "vds": 1.2605333219760664,
+      "vsb": -0.0,
+      "vds_margin": 1.014237062212125,
+      "v_d": 2.0394666780239334,
+      "v_g": 2.0688141819086625,
+      "v_s": 3.3,
+      "v_b": 3.3
+    },
+    "MMIR3": {
+      "gm_id": 8.04868383352567,
+      "id": 6.739541725968705e-06,
+      "vgs": 1.2311858180913373,
+      "vds": 1.3000027019922478,
+      "vsb": -0.0,
+      "vds_margin": 1.0515148695258663,
+      "v_d": 1.999997298007752,
+      "v_g": 2.0688141819086625,
+      "v_s": 3.3,
+      "v_b": 3.3
+    },
+    "MDL": {
+      "gm_id": 20.374185743991603,
+      "id": 7.401349873463709e-06,
+      "vgs": 1.3394693800161814,
+      "vds": 1.2208187729932676,
+      "vsb": 1.2605333219760664,
+      "vds_margin": 1.1226553408379578,
+      "v_d": 0.818647905030666,
+      "v_g": 0.699997298007752,
+      "v_s": 2.0394666780239334,
+      "v_b": 3.3
+    },
+    "MDR": {
+      "gm_id": 20.374240785560662,
+      "id": 7.401154865579586e-06,
+      "vgs": 1.3394666780239335,
+      "vds": 1.2211081337044924,
+      "vsb": 1.2605333219760664,
+      "vds_margin": 1.122944966740381,
+      "v_d": 0.818358544319441,
+      "v_g": 0.7,
+      "v_s": 2.0394666780239334,
+      "v_b": 3.3
+    },
+    "MMIRL": {
+      "gm_id": 17.296935144484884,
+      "id": 7.4013498713550135e-06,
+      "vgs": 0.818647905030666,
+      "vds": 0.818647905030666,
+      "vsb": 0.0,
+      "vds_margin": 0.7030204841440415,
+      "v_d": 0.818647905030666,
+      "v_g": 0.818647905030666,
+      "v_s": 0.0,
+      "v_b": 0.0
+    },
+    "MMIRR": {
+      "gm_id": 17.29698829944701,
+      "id": 7.401154863467661e-06,
+      "vgs": 0.818647905030666,
+      "vds": 0.818358544319441,
+      "vsb": 0.0,
+      "vds_margin": 0.7027314787646854,
+      "v_d": 0.818358544319441,
+      "v_g": 0.818647905030666,
+      "v_s": 0.0,
+      "v_b": 0.0
+    },
+    "MO": {
+      "gm_id": 17.138205388263334,
+      "id": 6.739515926996325e-06,
+      "vgs": 0.818358544319441,
+      "vds": 1.999997298007752,
+      "vsb": 0.0,
+      "vds_margin": 1.8832989649740233,
+      "v_d": 1.999997298007752,
+      "v_g": 0.818358544319441,
+      "v_s": 0.0,
+      "v_b": 0.0
+    }
+  },
+  "search": {
+    "screen": 3000,
+    "optimise": 4920,
+    "realisable": 7789,
+    "feasible": 520,
+    "seconds": 392.6
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "candidates": 4,
+      "feasible_on_surrogate": true,
+      "passed_in_spice": 3,
+      "margins": {
+        "gain_db": 0.5,
+        "pm_deg": 1.0,
+        "gbw_mhz": 0.03,
+        "psrr_db": 0.0,
+        "vnoise_nv_rthz": 0.05,
+        "slew_up_vus": 0.0,
+        "slew_dn_vus": 0.0
+      }
+    }
+  ],
+  "confirmed": {
+    "schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/ota-tt08/results/inverse/ota_tt08_sized.sch",
+    "measurements": {
+      "isup_ua": 31.5512,
+      "power_uw": 104.119,
+      "gain_db": 91.9966,
+      "gbw_mhz": 26.2078,
+      "pm_deg": 64.1463,
+      "psrr_db": 108.581,
+      "vnoise_nv_rthz": 1650.5,
+      "vnoise_rms_uv_rms": 432.383,
+      "slew_up_vus": 45.0585,
+      "slew_dn_vus": 47.9921
+    },
+    "plots": [
+      "diso_ota_AC.png",
+      "diso_ota_NOISE.png",
+      "diso_ota_TRAN.png"
+    ],
+    "specs_met": {
+      "gain_db": true,
+      "pm_deg": true,
+      "gbw_mhz": true,
+      "psrr_db": true,
+      "vnoise_nv_rthz": true,
+      "slew_up_vus": true,
+      "slew_dn_vus": true
+    }
+  },
+  "all_specs_met": true
+}
