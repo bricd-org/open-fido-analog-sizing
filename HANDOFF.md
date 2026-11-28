@@ -1,6 +1,6 @@
 # Handoff — the six case studies
 
-*Updated 2026-11-28 05:15 (MST). **All six case studies done**; final PDF `docs/case-studies-report.pdf`; the silicon case-study section and its three figures are in Overleaf (compiles). **Multicorner done and merged** (`6da06a3`): on `5t-ota-corners` every spec met at tt/ss/ff in SPICE, where the single-corner design fails GBW at ss — `docs/multicorner.md` §6. Pushed; `main` fast-forwarded. Open: the Overleaf text edits (awaiting the user), SpiceBatch per-deck timeout, CS2 candidate 1.*
+*Updated 2026-11-28 05:15 (MST). **All six case studies done**; final PDF `docs/case-studies-report.pdf`; the silicon case-study section and its three figures are in Overleaf (compiles). **Multicorner done and merged** (`6da06a3`): on `5t-ota-corners` every spec met at tt/ss/ff in SPICE, where the single-corner design fails GBW at ss — `docs/multicorner.md` §6. Pushed; `main` fast-forwarded. Overleaf text edits done (05:45). Open: SpiceBatch per-deck timeout, CS2 candidate 1.*
 *Earlier: 2026-11-27 21:50 (MST). CS5's drawn-design baseline was dead in the model; fixed (gmin stepping, below). The CS5 forward run is being redone on the fix — see the CS5 row and **Runs**.*
 
 ## The request
@@ -89,11 +89,24 @@ followed 28 Nov ~05:10: committed (`02a50ef`), merged into
   `fig_si_gmid.tex` (`e466d74c…`) — all byte-identical to the repo — and
   `\input{silicon_case_studies}` before "Layout Density…" in `main.tex`;
   compiles (25 pp.; figures on pp. 16–18, no `??`; log 101 messages, was 93).
-  **Still to do in Overleaf** (planned, not done): the abstract's TODO
-  sentence; pointer sentences in Sec. VII-B and VIII's intro; Implementation
-  paragraph (5 V / SG13G2 / temperature tables); Discussion limit (i); Fig. 2's
-  caption and Sec. IV's level list (finger plan); Mosplot in Sec. II-B / SOTA;
-  the two `\todo{cite}` source citations (TT08 repositories, IHP).
+  **Text edits done in Overleaf (28 Nov ~05:45, user: "Yes, edit them"):** the
+  abstract's TODO → a results sentence on the five taped-out designs (the
+  layout/BGR TODO kept, reworded); Watfa *et al.* in Sec. II-B, Table I (an empty
+  row like the others) and the SOTA paragraph; Sec. IV: Level 0 read at the
+  finger width + a finger-plan paragraph; Fig. 2's caption names the plan and
+  (W, L, nf, m); Implementation: SG13G2 PDK, 5 V / PSP-OSDI / temperature / PNP /
+  ss-ff tables; one pointer sentence each in Sec. VII-B and VIII's intro;
+  Discussion limits (i) (temperature DC-only; corners per corner, the 5t-ota-corners
+  result), (iii) (+ DC temperature; startup), (iv) (5 V tables hold the
+  transcapacitances). The two `\todo{cite}`s → `devstdin2024tt08` + `venn2024tt`,
+  `ihp_analogacademy` + `ihp_pdk` (two entries appended to `refs.bib`).
+  Every edit verified by exact text; record in `scratch/overleaf/main_edits_2026-11-28.md`
+  (git-ignored) with `refs_additions.bib`; `silicon_case_studies.tex` there =
+  Overleaf (`191bd7cc…`). Recompiled: 25 pp., root `main.tex`, no `??`, citations
+  [120]/[121] resolve. **Left for the authors:** the paper's own TODOs (Table I
+  cells, the planned BGR, layout, contributions O1/O2 wording, host CPU/RAM and
+  repo URL), and Watfa *et al.*'s full text (the claims used are its title and
+  abstract).
   - **Figures (user's request):** `docs/figures/si_case_studies.py` (gmid env)
     writes `fig_si_forward.tex` (figure*, p90/tolerance per metric × 3 model
     versions, grouped by case) and `fig_si_inverse.tex` (column: (a) objective vs
