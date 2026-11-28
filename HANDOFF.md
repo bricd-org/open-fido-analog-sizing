@@ -11,9 +11,9 @@ specs, SPICE confirmation, comparison with the taped-out design. Layout is out o
 scope (it belongs to `bricd-org/llm-automated-layout`).
 
 Branch `forward-inverse-flow`, committed and pushed 27 Nov ~21:50 (four commits
-after `a541794`; `main` is still at `a541794`). **Not committed:**
-`projects/vthref-tt08/results/` — the CS5 forward rerun is rewriting it; commit
-it when the run ends. Commit only when asked.
+after `a541794`, up to `61eec9e`); `main` fast-forwarded to it. Then, local and
+**not pushed**: CS5's forward results (run 2). Not committed: CS5's inverse
+results (running). Commit only when asked.
 
 ## Where each case stands
 
@@ -24,18 +24,25 @@ it when the run ends. Commit only when asked.
 | CS3 FDDA (SkillSurf, SKY130) | `projects/fdda-ina` | forward, inverse, campaign done (Nov 5); the study's own spec set is out of reach (PM 58.9 vs 60°, noise 357 vs 250 nV/√Hz); 20/20 achievable campaign cases met in SPICE | nothing (report only) |
 | CS4a bandgap (devstdin, SKY130) | `projects/bgr-tt08` | forward with MOS temperature tables: drawn design exact over −40…140 °C (core nodes 0.1 mV, VREF ≤ 1.6 mV); over the space **not converged** (p90 VREF 6 mV, curvature 21 %, tc20 101 µV/°C, line 3.4 mV/V; isup ok). **Inverse (min. curvature): 3/4 candidates met every spec in SPICE**; confirmed: VREF 1.208 V, **curvature 1.69 mV vs the taped-out 7.41 mV (4.4× flatter)**, tc20 4.75 µV/°C, line 3.33 mV/V, isup 73.0 µA (taped-out 80.1), PSRR 49.7 dB, startup 4.5 µs. `results/forward/`, `results/inverse/` untracked | done |
 | CS4b bandgap (IHP, **SG13G2**) | `projects/bgr-ihp` (new) | imported; SPICE baseline 0.602 V, 1.94 mV, 19.2 µV/°C, 5.0 mV/V, 46.4 dB, 184 µA. Forward: drawn VREF 0.6 mV; over the space not converged (line 2.4 mV/V, tc20 39 µV/°C outside). **Inverse (min. isup): all 4 SPICE candidates met every spec** — 128.3 µA vs IHP's 183.5, 0.618 V, 3.29 mV, 33.7 µV/°C, 4.3 mV/V, 47.8 dB. Its *confirmation* was wrong (sky130 attribute names/units in an IHP schematic) — fixed (`Pdk.schematic_sizes`; verified: the confirm now equals the SPICE round); first run's files in `scratch/cs4b_inverse_run1/` | done (rerun with the fix: confirmed = SPICE on every metric) |
-| CS5 Vth current ref. (devstdin, SKY130) | `projects/vthref-tt08` (new; replaces the PLL, which moved to `scratch/cs5_pll_dropped/`, untracked) | drawn from devstdin's published schematic PDF (no Xschem source published), checked against its LVS device list (17 devices). Startup diode drawn as 1 µm² (the symbol's default area=1e12 is a 1 m² junction under sky130's scale: the reference never started). SPICE at 3.3 V, 27 °C: sink 9.10 µA, source 9.11 µA, supply 53.1 µA, line 1.29 %/V, startup 7.9 µs. **Temperature:** ngspice 47 applies none of xhigh_po's TC (its body is behavioural; 2.38 µA drift) — new `pdk_fixes: [xhigh_po_tc]` applies SkyWater's coefficients (body tc1 −1.47e-3 at nominal); drift **0.194 µA** pk-pk over −40…140 °C, devstdin's plot ~0.21. (open_pdks' combined library writes the body's tc1 as −1.47e-3 − 5e-7·rs = −2.47e-3, where SkyWater's source multiplies 5e-7 by a Monte Carlo deviation of mean 0 — a conversion slip; with it the drift is 2.08 µA.) **Startup bench:** ngspice's default abstol/vntol stall the transient near VDD ≈ 0.8 V (hours); `.option abstol=1e-9 vntol=1e-4` → 32 s. **Forward run 1 (19:40–21:14): converged at pass 0, but its baseline was dead** — see *CS5 baseline* below; copy in `scratch/vthref/forward_run1_dead_baseline/`. **Model at the drawn sizes, fixed:** isink 9.0945 µA (SPICE 9.102), isource 9.105 (9.113), isup 53.06 (53.11), line 1.292 %/V (1.291), drift 0.205 / 0.201 µA pk-pk (0.194 / 0.189) | forward (rerunning since 21:45); inverse (min. sink drift); report section |
+| CS5 Vth current ref. (devstdin, SKY130) | `projects/vthref-tt08` (new; replaces the PLL, which moved to `scratch/cs5_pll_dropped/`, untracked) | drawn from devstdin's published schematic PDF (no Xschem source published), checked against its LVS device list (17 devices). Startup diode drawn as 1 µm² (the symbol's default area=1e12 is a 1 m² junction under sky130's scale: the reference never started). SPICE at 3.3 V, 27 °C: sink 9.10 µA, source 9.11 µA, supply 53.1 µA, line 1.29 %/V, startup 7.9 µs. **Temperature:** ngspice 47 applies none of xhigh_po's TC (its body is behavioural; 2.38 µA drift) — new `pdk_fixes: [xhigh_po_tc]` applies SkyWater's coefficients (body tc1 −1.47e-3 at nominal); drift **0.194 µA** pk-pk over −40…140 °C, devstdin's plot ~0.21. (open_pdks' combined library writes the body's tc1 as −1.47e-3 − 5e-7·rs = −2.47e-3, where SkyWater's source multiplies 5e-7 by a Monte Carlo deviation of mean 0 — a conversion slip; with it the drift is 2.08 µA.) **Startup bench:** ngspice's default abstol/vntol stall the transient near VDD ≈ 0.8 V (hours); `.option abstol=1e-9 vntol=1e-4` → 32 s. **Forward run 1 (19:40–21:14): converged at pass 0, but its baseline was dead** — see *CS5 baseline* below; copy in `scratch/vthref/forward_run1_dead_baseline/`. **Model at the drawn sizes, fixed:** isink 9.0945 µA (SPICE 9.102), isource 9.105 (9.113), isup 53.06 (53.11), line 1.292 %/V (1.291), drift 0.205 / 0.201 µA pk-pk (0.194 / 0.189). **Forward run 2 (21:45–22:11, on the fix): converged at pass 0** — baseline currents −0.09 %, line +0.001 %/V, drift +1.8 % (the metric's error form), every device's SPICE op filled in; p90 on 40 fresh points: currents 0.15 %, line 0.026 %/V, drift 3.2 % (bare tables 0.86 % / 0.10 / 5.7 %); tier 2 fitted nothing | inverse (min. sink drift, running); report section |
 
 ## Runs
 
 - Done: `lookup_tables/sky130_lookup/nfet_01v8_temp.npz` (48 min; the first
   attempt died when Docker Desktop stopped — restart with `open -a Docker`, then
   `docker start iic-osic-tools_xserver`).
-- Running (started 21:45, on the gmin-stepping fix; run 1 took ~1.5 h):
-  `caffeinate -i python -u -m analog_sizing forward vthref-tt08`, log
-  `scratch/vthref/forward.log`. Check its baseline block: model currents ≈ 9.1 µA,
-  and SPICE device columns filled (not `nan`).
-- Then `asz inverse vthref-tt08`, `python docs/report/cs5_drift.py`,
+- Done: CS5 forward run 2 (21:45–22:11), log `scratch/vthref/forward.log`.
+- Running (user's request, 27 Nov): `caffeinate -i python -u -m analog_sizing
+  inverse vthref-tt08`, log `scratch/vthref/inverse.log`.
+- Then (user's request, 27 Nov): the **final results PDF**, then **put the results
+  into the user's Overleaf project**. The link given,
+  `github.com/kithminrw/silicon-photonics-lasers-tutorial`, is the Open-Photonics
+  tutorial *website* (Jekyll, no LaTeX) — wrong link, nothing written there. The
+  Overleaf project is <https://www.overleaf.com/project/6a42203d0e035ab06a1179fe>;
+  `git clone https://git.overleaf.com/6a42203d0e035ab06a1179fe` fails
+  (no Overleaf git token in the keychain). The user is to set one up, or the
+  browser is used instead.
+- The PDF: `python docs/report/cs5_drift.py`,
   `python docs/report/make_report.py`. The report is `docs/case-studies-report.pdf` (13 pages), built by
 `python docs/report/make_report.py` from the projects' result files plus the
 prose in `docs/report/narrative.py`.
@@ -121,8 +128,8 @@ Verification still holds: the 5T OTA anchors (38.3415 dB, 17.7174 MHz, 88.0777°
 ## Next steps
 
 1. After the CS5 rerun, commit `projects/vthref-tt08/results/` (on request). The
-   tables went in plainly (no LFS; every file < 50 MB, ~170 MB in all); `main`
-   can be fast-forwarded to `forward-inverse-flow` if wanted.
+   tables went in plainly (no LFS; every file < 50 MB, ~170 MB in all). Keep
+   `main` = `forward-inverse-flow` (fast-forwarded on 27 Nov at the user's request).
 2. Layout of the sized designs (`bricd-org/llm-automated-layout`).
 3. Precision bandgaps: an offset/mismatch model (the OTA's systematic offset ×10
    into VREF is what CS4a/CS4b miss over their design spaces).

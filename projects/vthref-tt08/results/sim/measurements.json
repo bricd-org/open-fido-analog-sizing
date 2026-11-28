@@ -1,0 +1,63 @@
+{
+  "design": "vthref-tt08",
+  "conditions": {
+    "VDD_V": 3.3,
+    "VDD_LO_V": 3.0,
+    "VDD_HI_V": 3.6,
+    "VOUT_V": 1.65,
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "siso_ref_OP": {
+      "isink_ua": 9.10232,
+      "isource_ua": 9.11326,
+      "isup_ua": 53.1146
+    },
+    "siso_ref_LINE": {
+      "isink_line_pct_per_v": 1.29067
+    },
+    "siso_ref_TEMP": {
+      "isink_pp_ua": 0.193551,
+      "isource_pp_ua": 0.188647
+    },
+    "siso_ref_START": {
+      "startup_us": 7.91751
+    }
+  },
+  "specs": {
+    "isink_ua": {
+      "min": 9,
+      "max": 11
+    },
+    "isource_ua": {
+      "min": 9,
+      "max": 11
+    },
+    "isink_pp_ua": {
+      "max": 1
+    },
+    "isource_pp_ua": {
+      "max": 1
+    },
+    "startup_us": {
+      "max": 20000
+    }
+  },
+  "specs_met": {
+    "isink_ua": true,
+    "isource_ua": true,
+    "isink_pp_ua": true,
+    "isource_pp_ua": true,
+    "startup_us": true
+  },
+  "units": {
+    "isink_ua": "uA",
+    "isource_ua": "uA",
+    "isup_ua": "uA",
+    "isink_line_pct_per_v": "%/V",
+    "isink_pp_ua": "uA",
+    "isource_pp_ua": "uA",
+    "startup_us": "us"
+  }
+}

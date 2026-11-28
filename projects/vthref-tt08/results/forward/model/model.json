@@ -1,0 +1,149 @@
+{
+  "dut_subckt": "vthref_tt08_sized",
+  "testbenches": [
+    "siso_ref_OP",
+    "siso_ref_LINE",
+    "siso_ref_TEMP",
+    "siso_ref_START"
+  ],
+  "bias_testbench": "siso_ref_OP",
+  "metrics": [
+    "isink_ua",
+    "isource_ua",
+    "isup_ua",
+    "isink_line_pct_per_v",
+    "isink_pp_ua",
+    "isource_pp_ua"
+  ],
+  "testbench_of": {
+    "isink_ua": "siso_ref_OP",
+    "isource_ua": "siso_ref_OP",
+    "isup_ua": "siso_ref_OP",
+    "isink_line_pct_per_v": "siso_ref_LINE",
+    "isink_pp_ua": "siso_ref_TEMP",
+    "isource_pp_ua": "siso_ref_TEMP"
+  },
+  "design": {
+    "groups": {
+      "mir": {
+        "devices": [
+          "MMIR1R",
+          "MMIR1L",
+          "MSIT"
+        ],
+        "gm_id": [
+          2.5,
+          8.0
+        ],
+        "L": [
+          2.0,
+          10.0
+        ]
+      },
+      "fb": {
+        "devices": [
+          "MFB"
+        ],
+        "gm_id": [
+          8.0,
+          22.0
+        ],
+        "L": [
+          1.0,
+          5.0
+        ]
+      },
+      "vth": {
+        "devices": [
+          "MVTH"
+        ],
+        "gm_id": [
+          12.0,
+          26.0
+        ],
+        "L": [
+          1.0,
+          10.0
+        ]
+      },
+      "casc": {
+        "devices": [
+          "MMCB1",
+          "MMCB2",
+          "MMCB3"
+        ],
+        "gm_id": [
+          6.0,
+          16.0
+        ],
+        "L": [
+          1.0,
+          5.0
+        ]
+      },
+      "sink": {
+        "devices": [
+          "MMB1",
+          "MMB2",
+          "MMB3"
+        ],
+        "gm_id": [
+          2.5,
+          10.0
+        ],
+        "L": [
+          4.0,
+          20.0
+        ]
+      },
+      "src": {
+        "devices": [
+          "MSOTL",
+          "MSOTR"
+        ],
+        "gm_id": [
+          2.5,
+          8.0
+        ],
+        "L": [
+          2.0,
+          10.0
+        ]
+      }
+    },
+    "currents": {},
+    "resistors": {
+      "R_ref": {
+        "range": [
+          40000.0,
+          80000.0
+        ],
+        "device": "RREF1"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_01v8": 0.84,
+    "sky130_fd_pr__nfet_g5v0d10v5": 0.89,
+    "sky130_fd_pr__pfet_g5v0d10v5": 0.88
+  },
+  "width_limits_um": [
+    0.42,
+    500.0
+  ],
+  "saturation_margin_v": 0.0,
+  "triode": [
+    "MSUL"
+  ],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29
+  }
+}
