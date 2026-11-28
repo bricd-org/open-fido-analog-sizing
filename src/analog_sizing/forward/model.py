@@ -739,11 +739,19 @@ class ForwardModel:
             V0 = self._seed(n2, op, s2)
             r2 = n2.resistor_values(rcells, N)
             f2 = self._bench_fingers(n2, fingers, mos)
-            ops[tb] = n2.solve(Li=L2, W=W2, src=s2, iscale=iscale, V0=V0, rval=r2, fingers=f2)
+            # only points whose bias converged: the rest are invalid whatever this
+            # bench says, and Newton (and both retries) would run to its limit on
+            # each -- they keep their seed, unsolved (maxit=0)
+            ops[tb] = n2.solve(Li=L2, W=W2, src=s2, iscale=iscale, V0=V0, rval=r2, fingers=f2, maxit=0)
+            live = np.flatnonzero(op.converged)
+            if live.size:
+                _merge(ops[tb], n2.solve(Li=L2[live], W=W2[live], src=s2[live], iscale=iscale[live],
+                                         V0=V0[live], rval=None if r2 is None else r2[live],
+                                         fingers=f2[live]), live)
             # a copy far from the bias point (no load, low supply) may need another
             # start: the bench's own DC walk, then damped steps
             for kw in (dict(), dict(V0=V0, damped=True)):
-                again = np.flatnonzero(~ops[tb].converged)
+                again = np.flatnonzero(~ops[tb].converged & op.converged)
                 if again.size == 0:
                     break
                 kw = {k: (v[again] if isinstance(v, np.ndarray) else v) for k, v in kw.items()}

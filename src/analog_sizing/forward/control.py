@@ -120,7 +120,11 @@ class _Context:
                "maximum": lambda x: np.max(x, axis=-1), "minimum": lambda x: np.min(x, axis=-1),
                "mean": lambda x: np.mean(x, axis=-1),
                "deriv": lambda x: np.gradient(x, self.sweep, axis=-1), **self.names}
-        return eval(_python(expr), {"__builtins__": {}}, env)   # noqa: S307
+        # silent: a point that did not converge may divide by zero or hold NaN (it is
+        # invalid; the finite check catches it), and a warning raised in a frame
+        # without builtins dies on its own import (KeyError: '__import__')
+        with np.errstate(all="ignore"):
+            return eval(_python(expr), {"__builtins__": {}}, env)   # noqa: S307
 
 
 def _at(freqs, y, x0):
@@ -147,7 +151,18 @@ def dc_temperature(net: Network, op: OperatingPoint, rows: slice, temps: np.ndar
     """The DC solution of ``rows`` at each of ``temps`` (N, T, nodes + branches):
     solved every ``step`` C from the deck's own solution, outwards, each from the
     last, then interpolated. The bipolars' tables see the temperature, and the
-    transistors' currents where their tables were swept over it."""
+    transistors' currents where their tables were swept over it.
+
+    A point whose operating point did not converge is invalid whatever its
+    sweep says, so it is not swept: its rows are NaN. (Swept from a state that
+    is not a solution, each temperature ran Newton to its limit -- five such
+    points of twenty took 80 % of CS5's evaluation time.)"""
+    idx = np.arange(op.V.shape[0])[rows]
+    out = np.full((idx.size, temps.size, op.V.shape[1] + op.J.shape[1]), np.nan)
+    live = op.converged[idx]
+    if not live.any():
+        return out
+    rows = idx[live]
     lo, hi = float(temps[0]), float(temps[-1])
     t0 = net.temp_c
     grid = np.unique(np.concatenate([np.arange(np.ceil(lo / step) * step, hi + 1e-9, step), [lo, hi, t0]]))
@@ -166,9 +181,10 @@ def dc_temperature(net: Network, op: OperatingPoint, rows: slice, temps: np.ndar
             V = o.V
     ts = np.array(sorted(sol))
     S = np.stack([sol[t] for t in ts], axis=1)              # (n, grid, size)
-    out = np.empty((S.shape[0], temps.size, S.shape[2]))
+    swept = np.empty((S.shape[0], temps.size, S.shape[2]))
     for k in range(S.shape[2]):
-        out[:, :, k] = np.array([np.interp(temps, ts, S[r, :, k]) for r in range(S.shape[0])])
+        swept[:, :, k] = np.array([np.interp(temps, ts, S[r, :, k]) for r in range(S.shape[0])])
+    out[live] = swept
     return out
 
 
