@@ -1,0 +1,174 @@
+* opamp3-ttsky25a on diso_opamp_NOISE
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=1.8 VCM_V=0.9 RL_OHM=10k CL_F=50p RLD_OHM=500 VIO_V=0.5
+.temp 27
+
+** sch_path: /foss/designs/projects/opamp3-ttsky25a/testbenches/diso_opamp_NOISE.sch
+**.subckt diso_opamp_NOISE
+Vsup VDD 0 'VDD_V'
+Vin CM 0 dc 'VCM_V' ac 1
+Vmid MID 0 'VDD_V/2'
+x1 CM OUT OUT VDD 0 dut_opamp3
+RL OUT MID 'RL_OHM'
+**** begin user architecture code
+
+.control
+  save all
+  let npd = 20
+  let fstart = 0.1
+  noise v(OUT) Vin dec 20 0.1 100meg
+  * input-referred noise density [nV/sqrt(Hz)] at 1 MHz and at 1 Hz
+  setplot noise1
+  let fspot = 1e6
+  let idx = npd * log10(fspot/fstart)
+  let vnoise_nv_rthz = inoise_spectrum[$&idx] * 1e9
+  let fspot1 = 1
+  let idx1 = npd * log10(fspot1/fstart)
+  let vnoise_1hz_nv_rthz = inoise_spectrum[$&idx1] * 1e9
+  echo MEAS vnoise_nv_rthz $&vnoise_nv_rthz
+  echo MEAS vnoise_1hz_nv_rthz $&vnoise_1hz_nv_rthz
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_opamp3.sym # of pins=5
+** sym_path: /foss/designs/projects/opamp3-ttsky25a/testbenches/dut_opamp3.sym
+** sch_path: /foss/designs/projects/opamp3-ttsky25a/testbenches/dut_opamp3.sch
+.subckt dut_opamp3 INP INN OUT VDD VSS
+XDUT INP INN OUT VDD VSS opamp3_ttsky25a_sized
+.ends
+
+.subckt opamp3_ttsky25a_sized INP INN OUT VDD VSS
+XM2 OUT PDRIVE VDD VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=110 nf=11 ad=17.4 as=17.4 pd=123.48 ps=123.48 nrd=0.00263636363636364
++ nrs=0.00263636363636364 sa=0 sb=0 sd=0 mult=2 m=2
+XM6 N2 N2 VDD VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM8 NDRIVE I2 PDRIVE VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0
++ sb=0 sd=0 mult=1
+XM7 I2 I2 N2 VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM3 I3 I3 N1 VSS sky130_fd_pr__nfet_01v8_lvt L=0.35 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM5 PDRIVE I3 NDRIVE VSS sky130_fd_pr__nfet_01v8_lvt L=0.35 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=1
+XM4 N1 N1 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=0.35 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM1 OUT NDRIVE VSS VSS sky130_fd_pr__nfet_01v8_lvt L=0.35 W=42.5 nf=17 ad=6.525 as=6.525 pd=50.22 ps=50.22 nrd=0.00682352941176471
++ nrs=0.00682352941176471 sa=0 sb=0 sd=0 mult=2 m=2
+XM9 NDRIVE N3 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=1 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0
++ mult=1
+XM10 N3 N3 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=1 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0
++ mult=1
+XM11 N3 INN2 I4 VDD sky130_fd_pr__pfet_01v8 L=0.7 W=20 nf=2 ad=2.9 as=5.8 pd=20.58 ps=41.16 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=1
+XM12 NDRIVE INP2 I4 VDD sky130_fd_pr__pfet_01v8 L=0.7 W=20 nf=2 ad=2.9 as=5.8 pd=20.58 ps=41.16 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XC1 OUT NDRIVE sky130_fd_pr__cap_mim_m3_1 W=27 L=10 MF=1
+XC2 OUT PDRIVE sky130_fd_pr__cap_mim_m3_1 W=27 L=10 MF=1
+XM13 INN2 N4 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=8 W=40 nf=2 ad=5.8 as=11.6 pd=40.58 ps=81.16 nrd=0.00725 nrs=0.00725 sa=0 sb=0
++ sd=0 mult=1
+XM14 INP2 N4 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=8 W=40 nf=2 ad=5.8 as=11.6 pd=40.58 ps=81.16 nrd=0.00725 nrs=0.00725 sa=0 sb=0
++ sd=0 mult=1
+XC3 VSS INP2 sky130_fd_pr__cap_mim_m3_1 W=109 L=30 MF=1
+XC4 OUT INN2 sky130_fd_pr__cap_mim_m3_1 W=109 L=30 MF=1
+XM15 INP2 INN CM VDD sky130_fd_pr__pfet_01v8_lvt L=0.7 W=640 nf=32 ad=92.8 as=98.6 pd=649.28 ps=689.86 nrd=0.000453125
++ nrs=0.000453125 sa=0 sb=0 sd=0 mult=2 m=2
+XM16 INN2 INP CM VDD sky130_fd_pr__pfet_01v8_lvt L=0.7 W=640 nf=32 ad=92.8 as=98.6 pd=649.28 ps=689.86 nrd=0.000453125
++ nrs=0.000453125 sa=0 sb=0 sd=0 mult=2 m=2
+XM19 N4 N4 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=8 W=40 nf=2 ad=5.8 as=11.6 pd=40.58 ps=81.16 nrd=0.00725 nrs=0.00725 sa=0 sb=0
++ sd=0 mult=1
+XM20 N4 VSS N5 VDD sky130_fd_pr__pfet_01v8 L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM17 VSS INP2 CMFB VDD sky130_fd_pr__pfet_01v8 L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM18 VSS INN2 CMFB VDD sky130_fd_pr__pfet_01v8 L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM21 IBIAS IBIAS N7 VSS sky130_fd_pr__nfet_01v8_lvt L=4 W=3 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.0966666666666667
++ nrs=0.0966666666666667 sa=0 sb=0 sd=0 mult=1
+XM23 N9 IBIAS N8 VSS sky130_fd_pr__nfet_01v8_lvt L=4 W=30 nf=10 ad=4.35 as=5.22 pd=32.9 ps=39.48 nrd=0.00966666666666667
++ nrs=0.00966666666666667 sa=0 sb=0 sd=0 mult=1
+XM25 N10 N9 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=30 nf=3 ad=5.8 as=5.8 pd=41.16 ps=41.16 nrd=0.00966666666666667
++ nrs=0.00966666666666667 sa=0 sb=0 sd=0 mult=1
+XM26 N11 N9 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=30 nf=3 ad=5.8 as=5.8 pd=41.16 ps=41.16 nrd=0.00966666666666667
++ nrs=0.00966666666666667 sa=0 sb=0 sd=0 mult=1
+XM27 N12 N9 N10 VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0
++ sd=0 mult=1
+XM28 N9 N9 N11 VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM22 N7 N7 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=4 W=3 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.0966666666666667
++ nrs=0.0966666666666667 sa=0 sb=0 sd=0 mult=1
+XM24 N8 N7 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=4 W=3 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.0966666666666667
++ nrs=0.0966666666666667 sa=0 sb=0 sd=0 mult=10 m=10
+XM29 N12 N12 N13 VSS sky130_fd_pr__nfet_01v8_lvt L=0.35 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM30 I2 N12 N14 VSS sky130_fd_pr__nfet_01v8_lvt L=0.35 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM31 N13 N13 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=4 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0 sb=0
++ sd=0 mult=1
+XM32 N14 N13 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=4 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0 sb=0
++ sd=0 mult=1
+XM34 NDRIVE N13 VSS VSS sky130_fd_pr__nfet_01v8_lvt L=4 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
++ sb=0 sd=0 mult=2 m=2
+XM33 N15 N9 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=30 nf=3 ad=5.8 as=5.8 pd=41.16 ps=41.16 nrd=0.00966666666666667
++ nrs=0.00966666666666667 sa=0 sb=0 sd=0 mult=1
+XM35 I3 N9 N15 VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM36 N16 N9 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=30 nf=3 ad=5.8 as=5.8 pd=41.16 ps=41.16 nrd=0.00966666666666667
++ nrs=0.00966666666666667 sa=0 sb=0 sd=0 mult=2 m=2
+XM37 PDRIVE N9 N16 VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0
++ sd=0 mult=2 m=2
+XM38 N17 N9 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=30 nf=3 ad=5.8 as=5.8 pd=41.16 ps=41.16 nrd=0.00966666666666667
++ nrs=0.00966666666666667 sa=0 sb=0 sd=0 mult=2 m=2
+XM39 I4 N9 N17 VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=2 m=2
+XM40 N18 N9 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=30 nf=3 ad=5.8 as=5.8 pd=41.16 ps=41.16 nrd=0.00966666666666667
++ nrs=0.00966666666666667 sa=0 sb=0 sd=0 mult=4 m=4
+XM41 CM N9 N18 VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=4 m=4
+XM42 N19 N9 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=30 nf=3 ad=5.8 as=5.8 pd=41.16 ps=41.16 nrd=0.00966666666666667
++ nrs=0.00966666666666667 sa=0 sb=0 sd=0 mult=4 m=4
+XM43 CMFB N9 N19 VDD sky130_fd_pr__pfet_01v8_lvt L=0.35 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0
++ sd=0 mult=4 m=4
+XM44 N5 VSS CMFB VDD sky130_fd_pr__pfet_01v8 L=0.35 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XMB9 BG_NCASCODE BG_NCASCODE BG_N1 VSS sky130_fd_pr__nfet_01v8_lvt L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625
++ nrs=0.03625 sa=0 sb=0 sd=0 mult=1
+XMB10 BG_PGATE BG_NCASCODE BG_N4 VSS sky130_fd_pr__nfet_01v8_lvt L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625
++ nrs=0.03625 sa=0 sb=0 sd=0 mult=1
+XMB2 BG_N4 BG_N1 BG_PTAT VSS sky130_fd_pr__nfet_01v8 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
++ sb=0 sd=0 mult=8 m=8
+XMB18 BG_PGATE BG_STARTUP VSS VSS sky130_fd_pr__nfet_01v8 L=8 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=1
+XMB17 BG_STARTUP BG_N1 VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
++ sb=0 sd=0 mult=1
+XMB1 BG_N1 BG_N1 VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0 sb=0
++ sd=0 mult=1
+XMB5 BG_PTAT BG_DRIVE VSS VSS sky130_fd_pr__nfet_01v8 L=8 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0
++ sd=0 mult=2 m=2
+XMB7 BG_DRIVE BG_DRIVE BG_N3 VSS sky130_fd_pr__nfet_01v8 L=13.1 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0
++ sb=0 sd=0 mult=1
+XMB8 BG_N3 BG_DRIVE BG_PTAT VSS sky130_fd_pr__nfet_01v8 L=8 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0
++ sd=0 mult=1
+XMB4 BG_N2 BG_PGATE VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
++ sb=0 sd=0 mult=1
+XMB6 BG_N6 BG_PGATE VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
++ sb=0 sd=0 mult=1
+XMB14 BG_N7 BG_PGATE VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
++ sb=0 sd=0 mult=1
+XMB3 BG_N5 BG_PGATE VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0
++ sb=0 sd=0 mult=1
+XMB16 BG_STARTUP BG_N1 VDD VDD sky130_fd_pr__pfet_01v8 L=8 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=1
+XMB12 BG_PGATE BG_PGATE BG_N2 VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625
++ nrs=0.03625 sa=0 sb=0 sd=0 mult=1
+XMB13 BG_DRIVE BG_PGATE BG_N6 VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625
++ nrs=0.03625 sa=0 sb=0 sd=0 mult=1
+XMB15 IBIAS BG_PGATE BG_N7 VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625
++ sa=0 sb=0 sd=0 mult=1
+XMB11 BG_NCASCODE BG_PGATE BG_N5 VDD sky130_fd_pr__pfet_01v8_lvt L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625
++ nrs=0.03625 sa=0 sb=0 sd=0 mult=1
+.ends
+.end

@@ -270,9 +270,10 @@ Xschem passes it through verbatim.
 
 - `projects/5t-ota/` is the worked example and the regression anchor;
   `projects/cs-amp/` shows a single-ended stage biased by a testbench servo loop;
-  `projects/fdda-ina/` is a 23-transistor fully differential FDDA + CMFB imported
-  from a netlist by `source/make_drawings.py` (via `analog_sizing.drawing`) —
-  differential testbenches, node-voltage design variables, SPICE-only CMRR/PSRR;
+  `projects/fdda-ina/` (CS6, a published design, not silicon proven) is a
+  23-transistor fully differential FDDA + CMFB imported from a netlist by
+  `source/make_drawings.py` (via `analog_sizing.drawing`) — differential
+  testbenches, node-voltage design variables, SPICE-only CMRR/PSRR;
   `projects/ldo/` is a textbook PMOS LDO, also drawn by script — multi-copy
   testbenches (regulation), a loop broken at FB, a SPICE-only transient;
   `projects/bgr/` is a proposal only (a Banba bandgap: topology and DESIGN.md);
@@ -289,7 +290,13 @@ Xschem passes it through verbatim.
   published) and checked against its LVS device list; it runs with
   `pdk_fixes: [xhigh_po_tc]`, its flatness being VGS(MVTH)'s and RREF1's
   drifts cancelling. (CS5 was a PLL until 27 Nov 2026; that work is in
-  `scratch/cs5_pll_dropped/`, untracked.)
+  `scratch/cs5_pll_dropped/`, untracked.) `projects/opamp3-ttsky25a/` (CS3) is
+  Rod Burt's silicon-proven three-stage op-amp from Tiny Tapeout SKY 25a, read by
+  `source/make_drawings.py` from his netlist (copies in `source/burt/`) with its
+  1 µA beta-multiplier bias generator flattened in: 62 transistors, LVT devices,
+  a class-AB output, nested Miller; its build records SPICE's drawn operating
+  point (`nodeset` in `model.json`), because the model's own DC walk lands in the
+  reference's other state. It replaced the FDDA as CS3 on 28 Nov 2026.
 - **Two PDKs.** `src/analog_sizing/pdk.py` holds what differs: transistor
   model names (a model's PDK follows from its name), instance units (sky130 um,
   IHP metres), the finger parameter (`nf` / `ng`), model-library lines, IHP's

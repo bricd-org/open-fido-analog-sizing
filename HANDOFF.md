@@ -1,6 +1,6 @@
 # Handoff — the six case studies
 
-*Updated 2026-11-28 12:10 (MST). **Manuscript: forward/inverse only, 12 pages** (`backup.tex` = full draft). Since 11:05: title option 1, authors Kithmin/Avishka/Udara only, and a **comparison with Murmann 2024 and Mosplot** (new Sec. VI-E + Table VII) — see *Comparison with gm/ID lookup-table methods* below.*
+*Updated 2026-11-28 19:20 (MST). Paper cut to 10 pages (see *10-page cut*). 18:40: CS3 done (forward 6 passes, inverse 893 vs 1000 uW); paper 13 pages by one line. Since 14:45: CS3 is now Rod Burt's three-stage op-amp (FDDA -> CS6) — see *CS3 -> Rod Burt's three-stage op-amp* below. 14:45: Since 13:20: Mosplot at ss/ff, PEX loop in Fig. 2, Table VII full-width, Avishka at NYUAD — see *Mosplot at corners, PEX in Fig. 2, ...* below. Before that, 12:10: **Manuscript: forward/inverse only, 12 pages** (`backup.tex` = full draft). Since 11:05: title option 1, authors Kithmin/Avishka/Udara only, and a **comparison with Murmann 2024 and Mosplot** (new Sec. VI-E + Table VII) — see *Comparison with gm/ID lookup-table methods* below.*
 *Earlier: 2026-11-27 21:50 (MST). CS5's drawn-design baseline was dead in the model; fixed (gmin stepping, below). The CS5 forward run is being redone on the fix — see the CS5 row and **Runs**.*
 
 ## The request
@@ -98,6 +98,158 @@ Moratuwa), Udara Mendis (3, Hamburg), others removed, affiliations renumbered.
   `tab:lut`) + "Comparison With Other Methods"; removed the 5T-OTA inverse table (numbers in
   text), condensed LDO/protocol/outlook, dropped two single-use citations; 12 pages, no `??`.
   Build: `scratch/overleaf/build_fi2.py` -> `push/main.tex` (Overleaf = SHA `d1ecf4a0…`).
+
+## Mosplot at corners, PEX in Fig. 2, Table VII, affiliation (28 Nov, 13:20-)
+
+User: run Mosplot at ss and ff; keep the PEX back-annotation idea of the old Fig. 2 (backup.tex)
+in the new one; Avishka's affiliation -> NYU Abu Dhabi ("check LinkedIn"); Table VII untidy ->
+full column width.
+
+- **Fig. 2** (`docs/figures/fig1_framework.tex`, rebuilt): dashed orange arrow from the
+  downstream layout box back to the forward model, "PEX back-annotation: extracted parasitics
+  stamped into the forward model, re-sized by the inverse step"; layout box now says "GDSII and
+  its extracted (PEX) netlist out". Text (`build_fi2.py`): Sec. II gains the backup.tex idea
+  (stamp R/C into eq:mna, refit tier 2 on post-layout points, inverse searches the
+  parasitic-aware surrogate; "not evaluated here"); caption names the dashed loop; Outlook and
+  conclusion point to it.
+- **Affiliation:** `$^2$Integrated BioElectronics Lab, New York University Abu Dhabi, Abu Dhabi,
+  United Arab Emirates.` From LinkedIn (user signed in in the browser pane, 28 Nov): Junior
+  Research Scientist, NYUAD, since Sep 2026, Integrated BioElectronics Lab; no division named,
+  so none given. Email still avishka@uom.lk with a `% \todo` to confirm.
+- **Table VII** rebuilt as `tabularx` at `\columnwidth` (package added in the build), one
+  quantity per row, group headings in italics, footnotes in a full-width row.
+- **Model versions (found while scoring):** `projects/5t-ota`'s model is from 5 Nov; its
+  `devices.json` predates `50e086a` (27 Nov), which added per-width GM/GMB factors and junction
+  capacitances (JD/JS) to the width characterization. On Mosplot's 40 tt designs, bare tables
+  are identical (2.58 dB / 23.0 % / 1.70), but T1 is 1.19 / 16.9 % / 1.76 with the old
+  characterization and **0.34 / 3.1 % / 1.51 with the current one** (`5t-ota-corners`'s tt);
+  T2 0.79 / 8.0 % / 1.46 old vs **0.26 / 1.1 % / 1.16** current
+  (`scratch/mosplot/compare_sample_cornermodel_tt.json`). The paper's Sec. VI-A 5T-OTA numbers
+  are the old model's; 5t-ota is the regression anchor, so it was not rebuilt.
+- **Mosplot corners** (scripts in `scratch/mosplot/`, git-ignored): `gen_tables.py ss ff`
+  (container, ~70 min) -> `luts/sky130_{ss,ff}.npz`; `mos5t.py recorner ss|ff` (its frozen-geometry
+  re-solve, the tail mirror's reference current held) -> `sample_{ss,ff}.json`, 40 of 40 solved at
+  each; `compare_corners.py sample ss|ff` (host; `SIM_PROJECT=scratch/mosplot/proj_ff` runs a copy
+  of the project's drawings so two corners simulate side by side) simulates each at its corner in
+  `5t-ota-corners`' testbenches with V1 tuned to Mosplot's tail current there, and scores
+  Mosplot and our corner model. **p90 gain / GBW / PM:** ss: Mosplot 1.85 dB / 19.7 % / 3.3,
+  first-order 2.0 / 24.5 % / 4.0, our T1 0.34 / 2.6 % / 1.5, T2 0.34 / 5.1 % / 1.6; ff: Mosplot
+  4.18 / 16.0 % / 4.4, first-order 4.4 / 22.6 % / 5.7, T1 0.36 / 4.0 % / 1.5, T2 0.24 / 5.3 % / 1.5.
+  T2 is worse than T1 on GBW at ss/ff here: the per-corner residual, fitted on the calibration
+  designs, does not transfer to Mosplot's short, narrow pairs (stated in the paper).
+  **Multicorner optimizer** (`mos5t.py optimize_corners`, workers=1: /dev/shm too small for 4;
+  binding GBW at ss): 11.6 uA, predicted GBW 20.05 / 19.85 / 20.10 MHz; in SPICE (tail current held
+  per corner, as its mirror does) 20.9 uW, GBW 19.75 / 19.53 / 19.83 MHz at tt/ss/ff -> misses 20
+  at every corner (`compare_optimize_corners.csv`). Ours (docs/multicorner.md): 26.9 uW, 24.8 /
+  20.2 / 29.9 MHz, all met — but our tail is biased by V1, so its current falls at ss; not a
+  like-for-like power comparison (footnote d of Table VII).
+- **Paper (Overleaf `main.tex` = SHA `9012975d…`, 12 pages, no `??`):** Table VII gains "The same
+  designs at ss / ff" (gain, GBW, PM) and "At tt, ss, ff" (power / worst GBW); This work's 5T-OTA
+  rows are now the current model (5t-ota-corners); the Mosplot paragraph reports both corners and
+  the optimizer; Discussion limit (i) points to Sec. VI-E. To get back to 12 pages: Murmann
+  paragraph shortened (its numbers are in the table), PEX sentence, Outlook, conclusion, limits
+  (ii)-(iv) condensed, and the single Pelgrom citation dropped. **The user edited the title in
+  Overleaf** to "...Analog Circuits Using Netlist- Generated, SPICE-Calibrated gm/ID Models" (space
+  after the hyphen: likely a typo, asked); `build_fi2.py` mirrors it. Pushes leave the title line
+  as Overleaf has it (the replace keeps Overleaf's `\title` line).
+
+## CS3 -> Rod Burt's three-stage op-amp; FDDA -> CS6 (28 Nov, 14:45-)
+
+User asked for a citable silicon-proven replacement for CS3 (the FDDA is a published SMACD 2026
+design, not silicon). Survey of Tiny Tapeout's silicon-proven list: the best fit is Rod Burt's
+**OpAmp 3stage** (TTSKY25A, `tt_um_rburt16_opamp_3stage`, github.com/rburt16/tt09-analog-opamp-3stage,
+commit f28ddbe, Apache-2.0): Xschem schematic + testbench, design reviews (Sept 2024 goals: 1.8 V,
+GBW 10 MHz, PM 60 deg into 10k, 10 nV/rtHz at 1 MHz, 2 uV/rtHz at 1 Hz, slew > 5 V/us; Monte Carlo
+Jan 2025), silicon note (GBW, slew, input range, offset "as expected"; Vos 0.95 / 1.15 mV; low buffer
+PM blamed on pads). No peer-reviewed open+measured amplifier/reference found. User chose it for
+CS3 and moved the FDDA to CS6 ("CA6" read as CS6). `docs/case-studies.md` renumbered (seven cases).
+
+- **Project `projects/opamp3-ttsky25a`** (cell `opamp3_ttsky25a`): `source/make_drawings.py` reads
+  Burt's netlist (`source/burt/tb_op_amp_3stage.spice`), checks all 66 devices (62 transistors, 4
+  MIM caps) against both schematics, flattens the bias generator (MB1..MB18), renames nets (I2,
+  I3, I4, INP2/INN2, CM, CMFB, PDRIVE/NDRIVE, IBIAS, BG_*). Testbenches `diso_opamp_{OP,AC,NOISE,TRAN}`:
+  1.8 V, inputs at 0.9 V, 10 kOhm to mid supply; AC copy a (gain, GBW, PM) and copy b with 50 pF
+  (`pm_cl_deg`); NOISE in a follower (the open-loop 4 GH/4 GF deck made ngspice's noise gain
+  scatter by decades) at 1 MHz and 1 Hz; TRAN slew into 10k || 50 pF.
+- **SPICE baseline (drawn):** gain 87.4 dB, GBW 8.83 MHz, PM 63.8 deg, PM(50 pF) 49.6 deg, 556 uA
+  (1.00 mW), 11.8 nV/rtHz at 1 MHz, 1.47 uV/rtHz at 1 Hz, slew 6.5 / 12.1 V/us — matches Burt's
+  review (86 dB, 10 MHz, 60 deg / 50 deg).
+- **Tables extended** (`scratch/techsweep/burt/`, `techsweep.extend`, old lengths bit-identical):
+  nfet_01v8_lvt + 0.35, 4, 8; pfet_01v8 + 0.35, 8; nfet_01v8 + 8, 13.1. Then nfet_01v8_temp.npz
+  (its L grid must equal the table's, else every nfet_01v8 project fails to load) and the ss/ff
+  tables of nfet_01v8 and pfet_01v8 got the same lengths (merged, old bit-identical). 5T-OTA
+  anchors unchanged (38.34 dB, 17.72 MHz, 88.08 deg, 13.04 uA, 0.596 V, 859.8; bare 37.96 ...).
+- **Code:** `forward/measure.py` — a noise testbench may report several spot densities
+  (`noise_spots`: each `let <key> = inoise_spectrum[$&<idx>] * <scale>` with its own fspot);
+  `model.require` uses `noise_keys(deck)`. Anchors unchanged.
+- **Model at the drawn design** (after three framework fixes below): gain -0.008 dB, GBW +0.47 %,
+  PM +0.5 deg, PM(50 pF) +1.25 deg, isup +0.57 %, noise -1.1 % / +0.47 % (1 MHz / 1 Hz); every
+  device current within ~1 % (reference 1.011 vs 1.002 uA).
+- **Framework fixes (all general; 5T-OTA anchors unchanged; no other project affected):**
+  (1) `model.spice_nodeset` — a build records SPICE's op of the bias deck at the drawn sizes
+  (`nodeset` in model.json); `_drawn_op` starts from it when the walk and gmin stepping miss the
+  drawn state (the beta multiplier landed in its other state: "no DC solution: KCL VDD").
+  (2) `forward.characterize_gm_id` (per type levels; `characterize(levels=)`) — the width
+  characterization's shift was extrapolated for the triode resistor MB5/MB8 at ~2 S/A (reference
+  11 % high); CS3 uses nfet [2.5, 6, 12, 20] and VDS down to 0.03 V. (3) **bug**: design mode's
+  drawn width ratio of a group member ignored `mult` (W, not W x m; `_base` uses W x m) — psrc's
+  M36/M38 (mult 2) got half their current, NDRIVE/PDRIVE unbalanced, M11/M10 collapsed, 0/20
+  points realisable; scanned every project: only CS3 has a group with mixed mult and no ratio.
+- **Design variables** (project.yaml): groups pair [M16, M15], load1 [M13, M14, M19], pair2
+  [M12, M11], load2 [M10, M9] (the diode first: M9's current is NDRIVE's leftover), outp [M6, M7,
+  M8, M2] with M2 = K_q x M6, outn [M4, M3, M5, M1] with M1 = K_q 34/22 x M4 (one quiescent scale:
+  independent K_p/K_n unbalanced the class-AB loop), psrc [M26, ... M40, M42] with M40 = M42 =
+  K_tail x M26 (the CMFB source must scale with the tail). gm/ID ranges around drawn; 38
+  ungrouped transistors pinned to their drawn nf/m (`fingers.fixed`; the auto plan folded the
+  startup's 0.42/8 um devices to 0.08 um rows), the rest auto. `triode`: MB5, MB8, MB17, the
+  self-cascode LVT tops M27..M43, M44, M30. Design mode: 20/20 random points realisable.
+- **IOUT testbench** (SPICE only): followers sourcing / sinking 1 mA into 500 Ohm at mid supply;
+  `verr_src_mv`, `verr_snk_mv` <= 5 (drawn 0.075 / 0.095 mV) — Burt's Iout > 1 mA, so a design
+  cannot buy power with drive. Specs: Burt's goals + gain >= 85, PM(50 pF) >= 45; objective power.
+
+- **AC testbench** (after two failures): open-loop gain by injection in a follower, A =
+  -v(OUT)/v(INN) (Burt's own method); 4 GH/4 GF and then 100 kH/100 F loop-breakers left ngspice's
+  AC solution noisy at some sizes without a load cap. PM folded into (-180, 180] with `floor`
+  (added to `control.py`'s functions). 50 points/decade.
+- **Forward** (`results/forward/`): 6 passes, 210 points; p90 on unseen points: gain 0.15 dB, GBW
+  0.53 %, PM 0.27 deg, PM(50 pF) 2.0 deg (tolerance 1: not converged), isup 0.22 %, noise 0.44 % /
+  0.51 %.
+- **Inverse** (`results/inverse/`): Burt's goals GBW >= 10 MHz and 10 nV/rtHz at 1 MHz are
+  infeasible in this space (noise floor 9.3; with GBW and either PM, nothing) -- held at the
+  taped-out values (>= 8.8 MHz, <= 12 nV/rtHz); margins = measured p90 errors (`inverse.margin`).
+  Round 0: 4/4 met every spec in SPICE; chosen **892.8 uW vs taped-out 1000.5 uW** (gain 85.9,
+  GBW 8.85, PM 67.1, PM(50 pF) 48.6, noise 11.88 / 1484, slew 6.5/8.1, Iout errors 0.09/0.15 mV);
+  run 2047 s. The inverse report's AC plot fails (looks for v(out)) -- cosmetic, not fixed.
+- **Figures/paper:** `docs/figures/si_case_studies.py` has CS3 (forward panels 3+3); figures
+  rebuilt and pushed to Overleaf; refs.bib + `burt2025opamp3` (note shortened to the access
+  date); main.tex (Overleaf SHA `2251d16d…`): six taped-out designs (abstract, intro, setup,
+  silicon intro, table row CS3, forward/inverse sentences, conclusion). To fit: trimmed CS3
+  sentences, Mosplot corner sentence, PEX sentence, outlook, limit (i); dropped citations
+  wang2020gcnrl, koziel2006spacemapping, yin2024adollm (each in a list). **Still 13 pages by one
+  line** (the end of the IHP AnalogAcademy reference): one more short cut needed.
+- Regression: 5T-OTA anchors unchanged after every code change (model and SPICE).
+- Not committed: everything since 19e6237 (new project, tables, code, docs, figures, HANDOFF).
+
+## 10-page cut (user, 28 Nov ~18:45: "Trim to fit 10 pages")
+
+Done in `scratch/overleaf/build_fi2.py` (post-substitution block "10 pages"): removed floats
+fig:cost-accuracy, fig:si-forward, tab:fdda-inverse, tab:summary (citing sentences reworded with
+the numbers) -> 12 pages + 1 line (Overleaf `5050cff6…`). Plan for the rest (~240 column lines):
+remove fig:si-inverse (~40); condense prose ~200 lines: Introduction 107 -> ~55, Framework 80 ->
+~45, Forward (III) 204 -> ~130, Inverse (IV) 49 -> ~35, Setup 47 -> ~30, Discussion 28 -> ~15,
+Silicon 58 -> ~45. Keep every result, both comparisons (Murmann/Mosplot, Table VII), Figs. 2/3.
+Measure per stage: compile, count pages (pdf.js `.page` count) and last-page text length.
+**Done: 10 pages, no `??`** (Overleaf main.tex `d062fffa…`). Floats removed as above; sections
+condensed via `ten/*.tex` (intro, framework, forward intro + decks, levels, calibration/validity/
+scaling, inverse + setup), swapped in by `_swap*` helpers in build_fi2.py that carry equations and
+floats over verbatim (`%EQ:label%`, `%FLOAT:label%`, `%FIGFLOW%`, `%REST:...%`). eq:score dropped (the
+score described in words). Not needed: fig:si-inverse, Discussion, silicon text. Numbering now:
+Fig. 1 framework (fig1_framework), Fig. 2 sizing flow, Fig. 3 silicon inverse; Tables I specs, II
+forward, III campaign, IV silicon, V lut comparison. References start on p. 8.
+**Then (user): fig:cost-accuracy restored at `width=\columnwidth`** (`ten/fig_cost.tex`, placed after
+the intro's first paragraph, cited there; its caption brings back yin2024adollm and wang2020gcnrl).
+Still 10 pages, no `??` (Overleaf `c50de914…`); page 10 nearly full. Numbering: Fig. 1 cost-accuracy,
+Fig. 2 framework, Fig. 3 sizing flow, Fig. 4 silicon inverse. The user will handle further page work.
 
 ## Where each case stands
 

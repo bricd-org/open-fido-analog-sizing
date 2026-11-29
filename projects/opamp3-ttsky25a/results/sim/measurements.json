@@ -1,0 +1,97 @@
+{
+  "design": "opamp3-ttsky25a",
+  "conditions": {
+    "VDD_V": 1.8,
+    "VCM_V": 0.9,
+    "RL_OHM": "10k",
+    "CL_F": "50p",
+    "RLD_OHM": 500,
+    "VIO_V": 0.5,
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "diso_opamp_OP": {
+      "isup_ua": 495.994,
+      "power_uw": 892.789,
+      "vout_v": 0.899973
+    },
+    "diso_opamp_AC": {
+      "gain_db": 85.8926,
+      "gbw_mhz": 8.85226,
+      "pm_deg": 67.1231,
+      "pm_cl_deg": 48.6195
+    },
+    "diso_opamp_NOISE": {
+      "vnoise_nv_rthz": 11.8824,
+      "vnoise_1hz_nv_rthz": 1484.5
+    },
+    "diso_opamp_TRAN": {
+      "slew_up_vus": 6.51509,
+      "slew_dn_vus": 8.07903
+    },
+    "diso_opamp_IOUT": {
+      "verr_src_mv": 0.0864728,
+      "verr_snk_mv": 0.153306
+    }
+  },
+  "specs": {
+    "gain_db": {
+      "min": 85
+    },
+    "gbw_mhz": {
+      "min": 8.8
+    },
+    "pm_deg": {
+      "min": 60
+    },
+    "pm_cl_deg": {
+      "min": 45
+    },
+    "vnoise_nv_rthz": {
+      "max": 12
+    },
+    "vnoise_1hz_nv_rthz": {
+      "max": 2000
+    },
+    "slew_up_vus": {
+      "min": 5
+    },
+    "slew_dn_vus": {
+      "min": 5
+    },
+    "verr_src_mv": {
+      "max": 5
+    },
+    "verr_snk_mv": {
+      "max": 5
+    }
+  },
+  "specs_met": {
+    "gain_db": true,
+    "gbw_mhz": true,
+    "pm_deg": true,
+    "pm_cl_deg": true,
+    "vnoise_nv_rthz": true,
+    "vnoise_1hz_nv_rthz": true,
+    "slew_up_vus": true,
+    "slew_dn_vus": true,
+    "verr_src_mv": true,
+    "verr_snk_mv": true
+  },
+  "units": {
+    "isup_ua": "uA",
+    "power_uw": "uW",
+    "vout_v": "V",
+    "gain_db": "dB",
+    "gbw_mhz": "MHz",
+    "pm_deg": "deg",
+    "pm_cl_deg": "deg",
+    "vnoise_nv_rthz": "nV/sqrt(Hz)",
+    "vnoise_1hz_nv_rthz": "nV/sqrt(Hz)",
+    "slew_up_vus": "",
+    "slew_dn_vus": "",
+    "verr_src_mv": "mV",
+    "verr_snk_mv": "mV"
+  }
+}

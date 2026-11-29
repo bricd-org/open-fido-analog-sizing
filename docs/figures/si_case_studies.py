@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The manuscript's figures of the five silicon-proven case studies, from their saved results.
+"""The manuscript's figures of the six silicon-proven case studies, from their saved results.
 
     conda run -n gmid python docs/figures/si_case_studies.py   # -> fig_si_forward.tex, fig_si_inverse.tex
     docs/figures/build.sh fig_si_forward fig_si_inverse         # -> .pdf (manuscript) and .png
@@ -31,21 +31,23 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 
 #: (id, circuit, project, PDK) -- the silicon-proven designs of docs/case-studies.md
-#: (CS3, the FDDA, is reported with the earlier circuits)
+#: (CS6, the FDDA -- published, not silicon proven -- is reported with the earlier circuits)
 CASES = [
     ("CS1", "LDO", "ldo-tt08", "SKY130"),
     ("CS2", "Two-stage OTA", "ota-tt08", "SKY130"),
+    ("CS3", "Three-stage op-amp", "opamp3-ttsky25a", "SKY130"),
     ("CS4a", "Bandgap", "bgr-tt08", "SKY130"),
     ("CS4b", "Bandgap", "bgr-ihp", "SG13G2"),
     ("CS5", r"$V_\mathrm{th}$ current ref.", "vthref-tt08", "SKY130"),
 ]
-LEFT, RIGHT = CASES[:2], CASES[2:]          # the forward figure's two panels
+LEFT, RIGHT = CASES[:3], CASES[3:]          # the forward figure's two panels
 
 LABEL = {
     "vout_v": r"$V_\mathrm{OUT}$", "isup_ua": r"$I_\mathrm{SUP}$", "iq_ua": r"$I_Q$",
     "load_reg_mv_per_ma": "load regulation", "line_reg_mv_per_v": "line regulation",
     "psrr_db": "PSRR", "lg_db": "loop gain", "ugf_khz": "UGF", "pm_deg": "PM",
     "pm_max_deg": "PM, step top", "vnoise_nv_rthz": "noise", "gain_db": "gain",
+    "pm_cl_deg": "PM, 50 pF", "vnoise_1hz_nv_rthz": "noise, 1 Hz",
     "gbw_mhz": "GBW", "power_uw": "power", "vref_v": r"$V_\mathrm{REF}$",
     "line_mv_per_v": "line sensitivity", "vref_pp_mv": "curvature (pk-pk)",
     "tc20_uv_per_c": r"slope at 20\,$^\circ$C", "isink_ua": r"$I_\mathrm{sink}$",

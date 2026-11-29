@@ -1,6 +1,6 @@
 % Fig. 2 of the manuscript (file name kept from the earlier numbering) -- framework overview:
-% inputs, forward and inverse sizing, outputs, and the hand-off to layout generators, which are
-% not part of this work. Standalone TikZ; included at \textwidth. The version with the
+% inputs, forward and inverse sizing, outputs, the hand-off to layout generators (not part of this
+% work) and PEX back-annotation into the forward model. Standalone TikZ; included at \textwidth. The version with the
 % LLM-agent layout stage is the manuscript's figures/fig1_framework_layout.tex (backup.tex).
 \documentclass[tikz,border=2pt]{standalone}
 \usepackage{amsmath,amssymb}
@@ -54,7 +54,7 @@
 % ---- forward and inverse sizing ----
 \fill[panel] (2.6,0) rectangle (11.6,3.3);
 \draw[stepb!80,line width=0.6pt,rounded corners=2pt] (2.6,0) rectangle (11.6,3.3);
-\node[phdr,minimum width=8.7cm] at (7.1,3.0) {Forward and inverse sizing};
+\node[phdr,minimum width=7.6cm] at (7.65,3.0) {Forward and inverse sizing};
 
 \node[blk=fwd,minimum width=2.75cm,text width=2.65cm,minimum height=1.95cm] (B1) at (4.1,1.6) {};
 \node[bhdr=fwd,minimum width=2.75cm] at (B1.north) [anchor=north] {Forward model};
@@ -90,9 +90,14 @@
 % ---- downstream: layout, outside this work ----
 \draw[down,line width=0.6pt,dash pattern=on 3pt off 2pt,rounded corners=2pt] (14.6,0) rectangle (18.2,3.3);
 \node[grp,text=down] at (16.4,3.0) {Layout (downstream)};
-\node[align=center,text width=3.3cm,text=black!70] at (16.4,1.6)
-  {sized netlist in, GDSII out: compatible with hierarchical layout generators, e.g., AICL Co-pilot, ALIGN, MAGICAL, whose structural cells match the model's matched groups};
+\node[align=center,text width=3.3cm,text=black!70] at (16.4,1.72)
+  {sized netlist in, GDSII and its extracted (PEX) netlist out: compatible with hierarchical layout generators, e.g., AICL Co-pilot, ALIGN, MAGICAL, whose structural cells match the model's matched groups};
 \node[sml] at (16.4,0.42) {not part of this work};
 \draw[->,line width=1.1pt,draw=down,dash pattern=on 3pt off 2pt] (o1.east) -- (14.6,2.35);
+% PEX back-annotation: extracted R and C stamped into the forward model's network, its tier-2
+% residual refitted on post-layout points; the inverse step then re-sizes on that surrogate
+\draw[fbk] (16.4,3.3) -- (16.4,3.62) -- (3.3,3.62) -- (3.3,2.575);
+\node[font=\fontsize{6.8}{7.8}\selectfont\itshape,text=fb,fill=white,inner sep=1pt] at (9.85,3.62)
+  {PEX back-annotation: extracted parasitics stamped into the forward model, re-sized by the inverse step};
 \end{tikzpicture}
 \end{document}

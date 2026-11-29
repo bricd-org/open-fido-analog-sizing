@@ -28,15 +28,17 @@
 \begin{document}
 \begin{tikzpicture}
 \begin{axis}[sizing, xmode=log, name=L, at={(0,0)}, anchor=north west,
-  width=5.4cm, height=6.30cm, xmin=0.01, xmax=50.0, ymin=-0.6, ymax=20.6,
+  width=5.4cm, height=8.40cm, xmin=0.01, xmax=50.0, ymin=-0.6, ymax=27.6,
   xtick={0.01,0.1,1,10}, xticklabels={0.01,0.1,1,10}, xlabel={p90 $|$error$|$ on unseen points / tolerance},
-  ytick={1,2,3,4,5,6,7,8,9,10,11,13,14,15,16,17,18},
-  yticklabels={{$V_\mathrm{OUT}$},{$I_\mathrm{SUP}$},{$I_Q$},{load regulation},{line regulation},{PSRR},{loop gain},{UGF},{PM},{PM, step top},{noise},{gain},{GBW},{PM},{$I_\mathrm{SUP}$},{power},{noise}}]
-\addplot[on layer=axis background, draw=none, fill=outside, forget plot] coordinates {(1,-0.6) (50.0,-0.6) (50.0,20.6) (1,20.6) (1,-0.6)};
-\draw[ink2, dashed, line width=0.6pt] (axis cs:1,-0.6) -- (axis cs:1,20.6);
+  ytick={1,2,3,4,5,6,7,8,9,10,11,13,14,15,16,17,18,20,21,22,23,24,25,26,27},
+  yticklabels={{$V_\mathrm{OUT}$},{$I_\mathrm{SUP}$},{$I_Q$},{load regulation},{line regulation},{PSRR},{loop gain},{UGF},{PM},{PM, step top},{noise},{gain},{GBW},{PM},{$I_\mathrm{SUP}$},{power},{noise},{gain},{GBW},{PM},{PM, 50 pF},{$I_\mathrm{SUP}$},{power},{noise},{noise, 1 Hz}}]
+\addplot[on layer=axis background, draw=none, fill=outside, forget plot] coordinates {(1,-0.6) (50.0,-0.6) (50.0,27.6) (1,27.6) (1,-0.6)};
+\draw[ink2, dashed, line width=0.6pt] (axis cs:1,-0.6) -- (axis cs:1,27.6);
 \node[anchor=west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at ([xshift=-2.7cm]axis cs:0.01,0) {CS1 $\cdot$ LDO $\cdot$ SKY130};
 \draw[gridc, line width=0.6pt] ([xshift=-2.7cm]axis cs:0.01,11.5) -- (axis cs:50.0,11.5);
 \node[anchor=west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at ([xshift=-2.7cm]axis cs:0.01,12) {CS2 $\cdot$ Two-stage OTA $\cdot$ SKY130};
+\draw[gridc, line width=0.6pt] ([xshift=-2.7cm]axis cs:0.01,18.5) -- (axis cs:50.0,18.5);
+\node[anchor=west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at ([xshift=-2.7cm]axis cs:0.01,19) {CS3 $\cdot$ Three-stage op-amp $\cdot$ SKY130};
 \draw[conn, line width=0.8pt] (axis cs:0.332246,1) -- (axis cs:2.95868,1);
 \draw[conn, line width=0.8pt] (axis cs:0.0370342,2) -- (axis cs:0.507844,2);
 \draw[conn, line width=0.8pt] (axis cs:0.0519503,3) -- (axis cs:0.72596,3);
@@ -54,17 +56,25 @@
 \draw[conn, line width=0.8pt] (axis cs:0.0427854,16) -- (axis cs:1.27922,16);
 \draw[conn, line width=0.8pt] (axis cs:0.04279,17) -- (axis cs:1.27926,17);
 \draw[conn, line width=0.8pt] (axis cs:0.281415,18) -- (axis cs:0.54794,18);
-\addplot[only marks, mark=*, mark size=2.1pt, mark options={draw=tbare, fill=white, line width=0.8pt}] coordinates {(2.95868,1) (0.507844,2) (0.72596,3) (3.34319,4) (3.82285,5) (2.42357,6) (2.0155,7) (1.40248,8) (0.834582,9) (0.939098,10) (1.36379,11) (8.9834,13) (7.42614,14) (13.2654,15) (1.27922,16) (1.27926,17) (0.54794,18)};
-\addplot[only marks, mark=triangle*, mark size=3.6pt, mark options={draw=twidth, fill=white, line width=0.8pt}] coordinates {(0.332246,1) (0.0370342,2) (0.0519503,3) (0.914538,4) (0.732081,5) (0.179112,6) (0.164906,7) (0.334092,8) (0.391048,9) (0.577729,10) (0.312874,11) (0.637836,13) (0.732809,14) (0.929219,15) (0.0427854,16) (0.04279,17) (0.281415,18)};
-\addplot[only marks, mark=*, mark size=1.45pt, mark options={fill=tcal, draw=tcal, line width=0.2pt}] coordinates {(0.332246,1) (0.0370342,2) (0.0519503,3) (0.914538,4) (0.732081,5) (0.179112,6) (0.164906,7) (0.334092,8) (0.391048,9) (0.577729,10) (0.312874,11) (0.637836,13) (0.732809,14) (0.929219,15) (0.0427854,16) (0.04279,17) (0.281415,18)};
+\draw[conn, line width=0.8pt] (axis cs:0.299211,20) -- (axis cs:3.88987,20);
+\draw[conn, line width=0.8pt] (axis cs:0.175219,21) -- (axis cs:4.99368,21);
+\draw[conn, line width=0.8pt] (axis cs:0.273539,22) -- (axis cs:0.717465,22);
+\draw[conn, line width=0.8pt] (axis cs:2.0449,23) -- (axis cs:3.83001,23);
+\draw[conn, line width=0.8pt] (axis cs:0.0744542,24) -- (axis cs:5.12333,24);
+\draw[conn, line width=0.8pt] (axis cs:0.0744256,25) -- (axis cs:5.12329,25);
+\draw[conn, line width=0.8pt] (axis cs:0.0873901,26) -- (axis cs:2.22788,26);
+\draw[conn, line width=0.8pt] (axis cs:0.101281,27) -- (axis cs:0.870551,27);
+\addplot[only marks, mark=*, mark size=2.1pt, mark options={draw=tbare, fill=white, line width=0.8pt}] coordinates {(2.95868,1) (0.507844,2) (0.72596,3) (3.34319,4) (3.82285,5) (2.42357,6) (2.0155,7) (1.40248,8) (0.834582,9) (0.939098,10) (1.36379,11) (8.9834,13) (7.42614,14) (13.2654,15) (1.27922,16) (1.27926,17) (0.54794,18) (3.88987,20) (4.99368,21) (0.677936,22) (2.25565,23) (5.12333,24) (5.12329,25) (2.22788,26) (0.870551,27)};
+\addplot[only marks, mark=triangle*, mark size=3.6pt, mark options={draw=twidth, fill=white, line width=0.8pt}] coordinates {(0.332246,1) (0.0370342,2) (0.0519503,3) (0.914538,4) (0.732081,5) (0.179112,6) (0.164906,7) (0.334092,8) (0.391048,9) (0.577729,10) (0.312874,11) (0.637836,13) (0.732809,14) (0.929219,15) (0.0427854,16) (0.04279,17) (0.281415,18) (0.299211,20) (0.349231,21) (0.717465,22) (3.83001,23) (0.32648,24) (0.326445,25) (0.361163,26) (0.19552,27)};
+\addplot[only marks, mark=*, mark size=1.45pt, mark options={fill=tcal, draw=tcal, line width=0.2pt}] coordinates {(0.332246,1) (0.0370342,2) (0.0519503,3) (0.914538,4) (0.732081,5) (0.179112,6) (0.164906,7) (0.334092,8) (0.391048,9) (0.577729,10) (0.312874,11) (0.637836,13) (0.732809,14) (0.929219,15) (0.0427854,16) (0.04279,17) (0.281415,18) (0.299211,20) (0.175219,21) (0.273539,22) (2.0449,23) (0.0744542,24) (0.0744256,25) (0.0873901,26) (0.101281,27)};
 \end{axis}
 \begin{axis}[sizing, xmode=log, name=R, at={(8.80cm,0)}, anchor=north west,
-  width=5.4cm, height=6.30cm, xmin=0.01, xmax=50.0, ymin=-0.6, ymax=20.6,
+  width=5.4cm, height=8.40cm, xmin=0.01, xmax=50.0, ymin=-0.6, ymax=27.6,
   xtick={0.01,0.1,1,10}, xticklabels={0.01,0.1,1,10}, xlabel={p90 $|$error$|$ on unseen points / tolerance},
   ytick={1,2,3,4,5,6,8,9,10,11,12,13,15,16,17,18,19,20},
   yticklabels={{$V_\mathrm{REF}$},{$I_\mathrm{SUP}$},{line sensitivity},{PSRR},{curvature (pk-pk)},{slope at 20\,$^\circ$C},{$V_\mathrm{REF}$},{$I_\mathrm{SUP}$},{line sensitivity},{PSRR},{curvature (pk-pk)},{slope at 20\,$^\circ$C},{$I_\mathrm{sink}$},{$I_\mathrm{source}$},{$I_\mathrm{SUP}$},{line sensitivity},{$I_\mathrm{sink}$ drift},{$I_\mathrm{source}$ drift}}]
-\addplot[on layer=axis background, draw=none, fill=outside, forget plot] coordinates {(1,-0.6) (50.0,-0.6) (50.0,20.6) (1,20.6) (1,-0.6)};
-\draw[ink2, dashed, line width=0.6pt] (axis cs:1,-0.6) -- (axis cs:1,20.6);
+\addplot[on layer=axis background, draw=none, fill=outside, forget plot] coordinates {(1,-0.6) (50.0,-0.6) (50.0,27.6) (1,27.6) (1,-0.6)};
+\draw[ink2, dashed, line width=0.6pt] (axis cs:1,-0.6) -- (axis cs:1,27.6);
 \node[anchor=west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at ([xshift=-2.7cm]axis cs:0.01,0) {CS4a $\cdot$ Bandgap $\cdot$ SKY130};
 \draw[gridc, line width=0.6pt] ([xshift=-2.7cm]axis cs:0.01,6.5) -- (axis cs:50.0,6.5);
 \node[anchor=west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at ([xshift=-2.7cm]axis cs:0.01,7) {CS4b $\cdot$ Bandgap $\cdot$ SG13G2};

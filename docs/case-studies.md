@@ -6,21 +6,23 @@ proven**: TinyTapeout chips on SKY130, and IHP's analog academy on SG13G2, so
 two PDKs are covered. Each case compares what the flow produces against the
 taped-out design and its layout.
 
-## The six
+## The seven
 
-The bandgap is done in both PDKs, so the five circuits make six case studies.
+The bandgap is done in both PDKs, so the six circuits make seven case studies.
 (CS5 was a 2.4 GHz PLL until 27 November; it was dropped — its repository held
 only a GDS, and its metrics are transient-only — for devstdin's Vth current
-reference.)
+reference. CS3 was the FDDA until 28 November; it moved to CS6 — a published
+design, not a silicon-proven one — and CS3 became Rod Burt's three-stage op-amp.)
 
 | case | circuit | PDK | gold standard (silicon proven) |
 | --- | --- | --- | --- |
 | **CS1** | LDO | SKY130 | devstdin, TinyTapeout TT08 — [LDO artefacts](https://devstdin.github.io/sky130artefacts_tt08/ldo/ldo/), on chip [tt_um_devstdin_LDO_OSC](https://tinytapeout.com/chips/tt08/tt_um_devstdin_LDO_OSC) |
 | **CS2** | OTA | SKY130 | devstdin, TinyTapeout TT08 — [bmbg OTA artefacts](https://devstdin.github.io/sky130artefacts_tt08/bmbg/bmbgota/) |
-| **CS3** | FDDA (instrumentation amplifier core) | SKY130 | SkillSurf — [os-ina-pso-smacd_2026](https://github.com/SkillSurf/os-ina-pso-smacd_2026) (SMACD 2026; its repository holds the netlists, GDS layouts and simulation results) |
+| **CS3** | three-stage op-amp (class-AB output, nested Miller, own bias generator) | SKY130 | Rod Burt, Tiny Tapeout SKY 25a — [tt_um_rburt16_opamp_3stage](https://tinytapeout.com/chips/ttsky25a/tt_um_rburt16_opamp_3stage), [repository](https://github.com/rburt16/tt09-analog-opamp-3stage) (Xschem schematic and testbench, design reviews, silicon results note) |
 | **CS4a** | bandgap reference | SKY130 | devstdin, TinyTapeout TT08 — [bmbg artefacts](https://devstdin.github.io/sky130artefacts_tt08/bmbg/bmbg/), on chip [tt_um_devstdin_LDO_OSC](https://tinytapeout.com/chips/tt08/tt_um_devstdin_LDO_OSC) |
 | **CS4b** | bandgap reference | IHP SG13G2 | IHP — [IHP-AnalogAcademy, module 1: bandgap reference](https://github.com/IHP-GmbH/IHP-AnalogAcademy/tree/main/modules/module_1_bandgap_reference) (to be cited) |
 | **CS5** | Vth current reference (10 µA, sink and source) | SKY130 | devstdin, Tiny Tapeout 8 — [vthref artefacts](https://devstdin.github.io/sky130artefacts_tt08/vthref_tt/vthref/) (schematic, LVS and simulated results published; on-chip status not stated there) |
+| **CS6** | FDDA (instrumentation amplifier core) | SKY130 | published, not silicon proven: SkillSurf — [os-ina-pso-smacd_2026](https://github.com/SkillSurf/os-ina-pso-smacd_2026) (SMACD 2026; its repository holds the netlists, GDS layouts and simulation results) |
 
 ## Where each stands in this repository
 
@@ -28,16 +30,17 @@ reference.)
 | --- | --- | --- | --- |
 | CS1 LDO | [`projects/ldo-tt08`](../projects/ldo-tt08/) — devstdin's LDO, imported (and [`projects/ldo`](../projects/ldo/), a textbook one) | SPICE baseline matches devstdin's at 3.3 V. Forward, with the finger plan, **converged at pass 0** on the physics model alone (p90 PSRR 0.18 dB, PM 0.78°, UGF 1.7 %, noise 1.6 %). **Inverse (min. gate area): every spec met in SPICE** — with the loop bandwidth (≥ 2 MHz) as a modelled proxy for the 1 V line step the model cannot see (without it: 102 vs 50 mV): line step 31.7 mV, load step 6.4 mV, PM 66°, PSRR 44.8 dB, at **67 µm² against the taped-out 1400 µm²** | layout |
 | CS2 OTA | [`projects/ota-tt08`](../projects/ota-tt08/) — devstdin's bmbg OTA, imported | SPICE baseline matches devstdin's (96.4 dB, 97° at their conditions). Forward, with the finger plan, **converged at pass 0** (gain 0.32 dB, GBW 2.2 %, PM 0.93°, noise 1.4 %); PSRR SPICE-only. **Inverse (min. power): every spec met in SPICE, first round** — gain 92.0 dB, GBW 26.2 MHz, PM 64.1°, PSRR 108.6 dB, slew 45/48 V/µs — at **104 µW against the taped-out 197 µW** (which reads 89.7 dB here, under devstdin's 90) | layout |
-| CS3 FDDA | [`projects/fdda-ina`](../projects/fdda-ina/) — the study's design, imported | forward converged, inverse and campaign done | layout (the companion `bricd-org/llm-automated-layout`), against the study's GDS; the INA closed loop |
+| CS3 op-amp | [`projects/opamp3-ttsky25a`](../projects/opamp3-ttsky25a/) — Burt's op-amp with its bias generator, imported from his netlist (62 transistors, 4 MIM caps; checked against both schematics) | SPICE baseline at his conditions (1.8 V, 10 kΩ to mid supply): 87.4 dB, 8.83 MHz, PM 63.5° (49.3° with 50 pF), 556 µA, 11.8 nV/√Hz at 1 MHz, 1.47 µV/√Hz at 1 Hz. Forward: 6 passes (210 points), every metric in tolerance but the 50 pF PM (2.0°). **Inverse (min. power): every spec met in SPICE, first round — 893 µW against the taped-out 1000 µW**, with GBW and 1 MHz noise held at the taped-out values (his 10 MHz / 10 nV goals are out of reach of this topology) | layout |
 | CS4a BGR, SKY130 | [`projects/bgr-tt08`](../projects/bgr-tt08/) — devstdin's bmbg with its OTA, imported (and [`projects/bgr`](../projects/bgr/), a Banba proposal) | SPICE baseline matches devstdin's (1.226 V, −3.1 µV/°C, 7.4 mV over −40…140 °C). With MOS temperature tables the drawn design is exact over temperature (core nodes 0.1 mV, VREF ≤ 1.6 mV); over the space **not converged** (p90 VREF 6 mV, curvature 21 %; the OTA's offset ×10 into VREF). **Inverse (min. curvature): every spec met in SPICE** — **1.69 mV of curvature against the taped-out 7.41 mV**, 73.0 µA (80.1), PSRR 49.7 dB, startup 4.5 µs | a mismatch/offset model for precision references; layout |
 | CS4b BGR, IHP | [`projects/bgr-ihp`](../projects/bgr-ihp/) — IHP's module-1 bandgap with its two-stage OTA, imported (`pdk: ihp-sg13g2`) | SPICE baseline on SG13G2: VREF 0.602 V, 1.94 mV over −50…100 °C, 19.2 µV/°C, 5.0 mV/V, 46.4 dB, 184 µA; its startup transient does not settle (a finding). Forward: drawn VREF 0.6 mV (29 mV on the bare tables), **not converged** over the space (line 2.4 mV/V, tc20 39 µV/°C outside; VREF, isup, PSRR, curvature inside). **Inverse (min. supply current, limits around IHP's design): every spec met in SPICE** — **128.3 µA against IHP's 183.5 µA**, 0.618 V, 3.29 mV, 33.7 µV/°C | layout |
+| CS6 FDDA | [`projects/fdda-ina`](../projects/fdda-ina/) — the study's design, imported | forward converged, inverse and campaign done | layout (the companion `bricd-org/llm-automated-layout`), against the study's GDS; the INA closed loop |
 | CS5 Vth current ref. | [`projects/vthref-tt08`](../projects/vthref-tt08/) — devstdin's vthref, drawn from its published schematic (checked against its LVS device list) | imported; SPICE baseline in progress. The schematic's startup diode carries the symbol's default area (1e12), a 1 m² junction under sky130's scale that keeps the reference from starting — drawn as the 1 µm² it stands for. The 1.8 V nfet table extended to L = 20 µm and the 5 V pfet to 10 µm (old lengths bit-identical) | forward, inverse |
 
 ## What the set asks of the framework
 
 In order of how many cases need it:
 
-1. **Importing silicon-proven designs** (CS1, CS2, CS4a, CS4b, CS5) — the
+1. **Importing silicon-proven designs** (CS1, CS2, CS3, CS4a, CS4b, CS5) — the
    FDDA's import (`projects/fdda-ina/source/make_drawings.py`) is the pattern.
 2. **A bipolar device and temperature** (CS4a, CS4b, CS5) — the references'
    temperature behaviour. Done: a swept PNP table over (VBE, VBC, T), `dc temp`
@@ -49,7 +52,7 @@ In order of how many cases need it:
    (`pdk: ihp-sg13g2`). SG13G2's tables come from DC sweeps alone — PSP reports
    its thermal and flicker noise in the operating point — and its rppd
    resistors carry their temperature coefficients into the model.
-4. **Layout** (all six) — through `bricd-org/llm-automated-layout`.
+4. **Layout** (all seven) — through `bricd-org/llm-automated-layout`.
 5. **Transient analysis** (CS1's load and line steps, the references' startup) —
    checked in SPICE only until the model has one.
 6. **The finger count — done.** The model used to size total widths and write

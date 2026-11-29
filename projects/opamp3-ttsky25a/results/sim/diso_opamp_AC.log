@@ -1,0 +1,29 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * opamp3-ttsky25a on diso_opamp_ac
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 501
+gain_db             =  8.58926e+01
+gbw_hz              =  8.85226e+06
+pha_dc              =  -1.18007e-01
+pha_u               =  -1.12995e+02
+phb_dc              =  -1.18060e-01
+phb_u               =  -1.31499e+02
+MEAS gain_db 85.8926
+MEAS gbw_mhz 8.85226
+MEAS pm_deg 67.1231
+MEAS pm_cl_deg 48.6195
+binary raw file "/foss/designs/projects/opamp3-ttsky25a/results/sim/diso_opamp_AC.raw"
+ngspice-47 done
