@@ -32,7 +32,7 @@ from .circuit import Circuit, load_deck
 from .dc import Binding, Network, OperatingPoint
 from .fingers import FingerPlanner, FingerRules, Fingers
 from .lut import flicker_exponents, table, temperature_data
-from .measure import NOISE_KEYS, measure
+from .measure import measure, noise_keys
 
 def compact(data: dict) -> dict:
     """The characterization at the precision it means: shifts to 1 uV, factors and
@@ -285,6 +285,36 @@ def _merge(op: OperatingPoint, retry: OperatingPoint, rows: np.ndarray) -> None:
 # ----------------------------------------------------------------------
 # the model
 # ----------------------------------------------------------------------
+
+def spice_nodeset(design, out_dir: Path, tb: str, net) -> dict[str, float] | None:
+    """SPICE's operating point of testbench ``tb`` at the drawn sizes, as the model's
+    nodes -> V (case-insensitive match): one ngspice run of the kept deck with its
+    control block replaced by ``op``. None where SPICE gives none."""
+    from ..ngspice import Ngspice
+
+    deck = (out_dir / f"{tb}.spice").read_text(encoding="utf-8")
+    deck = re.sub(r"\.control.*?\.endc", ".control\n  op\n  write\n  quit 0\n.endc", deck,
+                  flags=re.S | re.I)
+    work = out_dir / "nodeset"
+    work.mkdir(parents=True, exist_ok=True)
+    path = work / f"{tb}_op.spice"
+    path.write_text(deck, encoding="utf-8", newline="\n")
+    try:
+        res = Ngspice(design.container, design.cfg).run(path, rawfile=work / f"{tb}_op.raw", workdir=work,
+                                                         check=False)
+        plot = res.plots[0]
+    except Exception:
+        return None
+    volts = {}
+    for name in plot.variables:
+        m = re.fullmatch(r"v\((.+)\)", name, re.I)
+        node = (m.group(1) if m else name).lower()
+        if "#" in node or node.startswith(("i(", "@")):
+            continue
+        volts[node] = float(np.real(np.asarray(plot[name]))[0])
+    out = {n: volts[n.lower()] for n in net.ix if n.lower() in volts}
+    return out or None
+
 class ForwardModel:
     def __init__(self, decks: dict[str, Circuit], space: DesignSpace, metrics: list[str],
                  flicker: dict[str, float], width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN,
@@ -320,6 +350,10 @@ class ForwardModel:
             raise ValueError(f"{self.bias_tb} holds the circuit more than once: design mode needs "
                              "one copy on the bias testbench (the one reporting vout_v or isup_ua)")
         self.devices = None
+        #: SPICE's operating point of the bias testbench at the drawn sizes (node -> V),
+        #: where a build recorded one: the drawn circuit's start when the model's own
+        #: DC walk and gmin stepping miss it (:meth:`_drawn_op`)
+        self.nodeset: dict[str, float] | None = None
         self.models = {m.cell: m.model for m in decks[self.bias_tb].mosfets if m.cell}
         #: how each transistor is drawn: fingers and rows, from its width (``single``:
         #: one finger, as models built before the finger plan had)
@@ -332,7 +366,8 @@ class ForwardModel:
     @classmethod
     def build(cls, design, out_dir: Path, space: DesignSpace, metrics: list[str],
               width_limits=WIDTH_LIMITS, sat_margin: float = SAT_MARGIN, vds=None,
-              triode=(), vsb=None, fingers: FingerRules | None = None, corners=None) -> "ForwardModel":
+              triode=(), vsb=None, fingers: FingerRules | None = None, corners=None,
+              gm_id_levels: dict | None = None) -> "ForwardModel":
         """Build the decks through the framework (at the drawn sizes) and keep
         them, so the model can be reloaded without the container."""
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -350,6 +385,7 @@ class ForwardModel:
         corners = [reference] + [c for c in (corners or []) if c != reference]
         model = cls(decks, space, metrics, flicker, width_limits, sat_margin, triode,
                     fingers or FingerRules(), corners=corners)
+        model.nodeset = spice_nodeset(design, out_dir, model.bias_tb, model.nets[model.bias_tb])
         (out_dir / "model.json").write_text(json.dumps(model.describe(design.cell), indent=2),
                                             encoding="utf-8", newline="\n")
         # level 0 at every width: one SPICE sweep per device type, at every length
@@ -378,9 +414,13 @@ class ForwardModel:
             path = out_dir / ("devices.json" if ref else f"devices_{corner}.json")
             previous = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
             work = out_dir / "characterize" / ("" if ref else corner)
+            # gm_id_levels: {"nfet": [...], "pfet": [...]}, the characterization's levels
+            # per device type (forward.characterize_gm_id); absent: its defaults
+            kind = lambda name: "pfet" if design.pdk.is_pmos(name) else "nfet"
             data = {name: characterize(name, sorted(ls), design.container, work, corner,
                                        float(conditions.get("temp", 27)), vds, vsb,
-                                       temps(name, corner), reuse=previous.get(name))
+                                       temps(name, corner), reuse=previous.get(name),
+                                       levels=(gm_id_levels or {}).get(kind(name)))
                     for name, ls in lengths.items()}
             path.write_text(json.dumps(compact(data)), encoding="utf-8", newline="\n")
             model._corner_devices[corner] = DeviceTables(data)
@@ -393,7 +433,8 @@ class ForwardModel:
                 "testbench_of": self.testbench_of, "design": self.space.to_yaml(),
                 "flicker_exponent": self.flicker, "width_limits_um": list(self.width_limits),
                 "saturation_margin_v": self.sat_margin, "triode": list(self.triode),
-                "fingers": self.finger_rules.to_yaml(), "corners": self.corners}
+                "fingers": self.finger_rules.to_yaml(), "corners": self.corners,
+                **({"nodeset": self.nodeset} if self.nodeset else {})}
 
     @classmethod
     def load(cls, model_dir: Path) -> "ForwardModel":
@@ -405,6 +446,7 @@ class ForwardModel:
                     info.get("saturation_margin_v", SAT_MARGIN), info.get("triode", ()),
                     FingerRules.from_yaml(info.get("fingers"), default_mode="single"),
                     corners=info.get("corners") or ["tt"])
+        model.nodeset = info.get("nodeset")
         for corner in model.corners:
             ref = corner == model.corners[0]
             path = model_dir / ("devices.json" if ref else f"devices_{corner}.json")
@@ -453,7 +495,7 @@ class ForwardModel:
             if m in self.metrics:
                 continue
             tb = next((tb for tb, r in reports.items() if m in r), None)
-            if tb is not None and (not self.decks[tb].sweep("noise") or m in NOISE_KEYS):
+            if tb is not None and (not self.decks[tb].sweep("noise") or m in noise_keys(self.decks[tb])):
                 self.testbench_of[m] = tb
             elif m in DERIVED:
                 self.derived.append(m)
@@ -561,7 +603,10 @@ class ForwardModel:
             ks = [mos[d] for d in g.devices]
             ratios = np.column_stack([
                 np.broadcast_to(np.asarray(eval(g.ratios[d], {"__builtins__": {}}, env), float), (N,))  # noqa: S307
-                if d in g.ratios else np.full(N, net.mos[k].W / net.mos[ks[0]].W)
+                # the drawn ratio of total widths: W x m, as _base sizes them (a 2 x 30 um
+                # mirror leg is twice a 1 x 30 um one -- CS3's bias sources)
+                if d in g.ratios else np.full(N, (net.mos[k].W * net.mos[k].m)
+                                              / (net.mos[ks[0]].W * net.mos[ks[0]].m))
                 for d, k in zip(g.devices, ks)])
             groups.append((ks, ratios))
             gm_id[:, gi] = points[g.var]
@@ -703,6 +748,16 @@ class ForwardModel:
         op = net.solve(**kw)
         if not op.converged[0]:             # a self-biased circuit's walk can stall in subthreshold
             op = net.solve_gmin_stepped(**kw)
+        if not op.converged[0] and self.nodeset:
+            # a reference with a startup circuit has more than one DC state, and the walk
+            # can end in the wrong one (CS3's beta multiplier): start from SPICE's
+            V0 = net.initial_voltages(src, np.full((1, len(net.mos)), 0.7))
+            for node, v in self.nodeset.items():
+                if node in net.ix:
+                    V0[0, net.ix[node]] = v
+            op = net.solve(**kw, V0=V0)
+            if not op.converged[0]:
+                op = net.solve(**kw, V0=V0, damped=True)
         cache[key] = (self.devices, op if op.converged[0] else None)
         return cache[key][1]
 

@@ -21,6 +21,27 @@ from .smallsignal import SmallSignal
 NOISE_KEYS = ("vnoise_nv_rthz", "vnoise_rms_uv_rms")    # what a noise testbench may report
 
 
+def noise_spots(circuit: Circuit) -> dict[str, tuple[float, float]]:
+    """Every spot density the noise testbench's code reads: ``key -> (frequency,
+    scale)`` for each ``let <key> = inoise_spectrum[$&<idx>] * <scale>`` whose index
+    is ``let <idx> = npd * log10(<fspot>/fstart)`` and ``let <fspot> = <number>`` --
+    so a testbench may report the input noise at several frequencies (CS3: 1 Hz and
+    1 MHz) under its own keys. The default key reads ``fspot`` as before."""
+    c = circuit.control
+    out = {}
+    for key, idx, scale in re.findall(
+            r"^\s*let\s+(\w+)\s*=\s*inoise_spectrum\[\s*\$&(\w+)\s*\]\s*\*\s*(\S+)\s*$", c, re.I | re.M):
+        m = re.search(rf"^\s*let\s+{idx}\s*=\s*npd\s*\*\s*log10\(\s*(\w+)\s*/\s*fstart\s*\)\s*$", c, re.I | re.M)
+        if m:
+            out[key] = (circuit.let(m.group(1), np.nan), float(scale))
+    return out
+
+
+def noise_keys(circuit: Circuit) -> set[str]:
+    """What a noise testbench may report on the model: the default keys and its spots."""
+    return set(NOISE_KEYS) | set(noise_spots(circuit))
+
+
 def decade_grid(ppd: int, fstart: float, fstop: float) -> np.ndarray:
     """ngspice's ``dec`` sweep points."""
     n = int(np.floor(ppd * np.log10(fstop / fstart) + 1e-9)) + 1
@@ -66,8 +87,12 @@ def noise_metrics(net: Network, ss: SmallSignal, circuit: Circuit) -> dict[str, 
         seg = np.where(np.abs(a + 1) > 1e-6,
                        s1 * fa / (a + 1) * ((fb / fa) ** (a + 1) - 1),
                        s1 * fa * np.log(fb / fa))
-    return {"vnoise_nv_rthz": np.sqrt(S_in[:, idx]) * 1e9,
-            "vnoise_rms_uv_rms": np.sqrt(np.nansum(seg, axis=1)) * 1e6}
+    out = {"vnoise_nv_rthz": np.sqrt(S_in[:, idx]) * 1e9,
+           "vnoise_rms_uv_rms": np.sqrt(np.nansum(seg, axis=1)) * 1e6}
+    for key, (f, scale) in noise_spots(circuit).items():
+        if np.isfinite(f):
+            out[key] = np.sqrt(S_in[:, int(round(ppd * np.log10(f / f1)))]) * scale
+    return out
 
 
 def measure(net: Network, op: OperatingPoint, circuit: Circuit, keys) -> dict[str, np.ndarray]:
@@ -81,6 +106,6 @@ def measure(net: Network, op: OperatingPoint, circuit: Circuit, keys) -> dict[st
     if control.handles(circuit):
         return control.run(net, op, circuit, wanted)
     out: dict[str, np.ndarray] = {}
-    if any(k in NOISE_KEYS for k in wanted) and circuit.sweep("noise"):
+    if any(k in noise_keys(circuit) for k in wanted) and circuit.sweep("noise"):
         out.update(noise_metrics(net, SmallSignal(net, op), circuit))
     return {k: v for k, v in out.items() if k in wanted}

@@ -188,7 +188,8 @@ class ForwardFlow:
                                    triode=[str(d) for d in self.cfg.get("triode") or []],
                                    vsb=tuple(float(v) for v in self.cfg["characterize_vsb"])
                                    if self.cfg.get("characterize_vsb") else None,
-                                   fingers=self.fingers, corners=self.corners)
+                                   fingers=self.fingers, corners=self.corners,
+                                   gm_id_levels=self.cfg.get("characterize_gm_id"))
         if not self.metrics:
             self.metrics = model.metrics
             self.kinds = {m: metric_kind(m, None) for m in self.metrics}

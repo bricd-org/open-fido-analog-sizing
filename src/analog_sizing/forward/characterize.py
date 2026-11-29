@@ -143,7 +143,7 @@ def _same_sweep(old: dict, model, lengths, vds, vsb, corner, temp_c, temps, vgs)
 
 def characterize(model: str, lengths, container: Container, workdir: Path,
                  corner: str = "tt", temp_c: float = 27.0, vds=None, vsb=None, temps=None,
-                 reuse: dict | None = None) -> dict:
+                 reuse: dict | None = None, levels=None) -> dict:
     """Run the sweep for one device type; return its correction tables.
     ``vds``: the |VDS| points (default :data:`VDS`) -- denser for a circuit whose
     metrics hang on how current changes with VDS (a regulator's line regulation).
@@ -174,7 +174,10 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     channel = t.has_isub or pdk is not SKY130
     if channel:
         probes = sorted(set(probes) | {pdk.channel})
-    levels = LEVELS["pfet" if pfet else "nfet"]
+    # ``levels``: the gm/ID levels (S/A) the shift is measured at, default LEVELS --
+    # lower ones for a circuit with transistors in strong inversion (CS3's triode
+    # resistor at ~2 S/A, beyond which the shift is extrapolated)
+    levels = tuple(float(g) for g in levels) if levels else LEVELS["pfet" if pfet else "nfet"]
     lengths = sorted({float(L) for L in lengths})
     bins = width_grid(width_bins(model, container), pdk.width_range)
     widths = np.concatenate(bins)

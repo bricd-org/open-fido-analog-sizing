@@ -248,6 +248,7 @@ replaced — keep that share small by centring ranges on what the circuit can do
 | `forward.triode` | transistors meant to be out of saturation — a startup device, a switch — which the saturation check skips (CS4a's `[MSIT3, MSIT4]`) |
 | `forward.width_limits` | `[min, max]` widths a transistor may take, µm (default `[0.42, 500]`) |
 | `forward.characterize_vds` | the \|VDS\| points of the width characterization (default 7, from 0.1 to 1.7 V) — denser for metrics that hang on how current changes with VDS |
+| `forward.characterize_gm_id` | the gm/ID levels (S/A) the width characterization measures its shift at, per type: `{nfet: [...], pfet: [...]}` (default nfet 6, 12, 20; pfet 5, 9, 13) — a lower one for a transistor in strong inversion, beyond which the shift is extrapolated (CS3's triode resistor at ~2 S/A: `nfet: [2.5, 6, 12, 20]`) |
 
 ### The inverse flow — `asz inverse`
 

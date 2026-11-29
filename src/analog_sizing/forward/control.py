@@ -116,7 +116,7 @@ class _Context:
                "db": lambda x: 20 * np.log10(np.maximum(np.abs(x), 1e-300)),
                "mag": np.abs, "abs": np.abs, "ph": np.angle, "real": np.real, "imag": np.imag,
                "cph": lambda x: np.unwrap(np.angle(x), axis=-1), "log10": np.log10, "sqrt": np.sqrt,
-               "exp": np.exp, "pi": np.pi, "frequency": self.freqs,
+               "exp": np.exp, "floor": np.floor, "pi": np.pi, "frequency": self.freqs,
                "maximum": lambda x: np.max(x, axis=-1), "minimum": lambda x: np.min(x, axis=-1),
                "mean": lambda x: np.mean(x, axis=-1),
                "deriv": lambda x: np.gradient(x, self.sweep, axis=-1), **self.names}
