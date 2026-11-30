@@ -1,4 +1,4 @@
-forward model: 5t-ota-pass6  (ota_5t, testbenches diso_amp_AC, diso_amp_OP, diso_amp_NOISE)
+forward model: 5t-ota  (ota_5t, testbenches diso_amp_AC, diso_amp_OP, diso_amp_NOISE)
   building: decks, flicker exponents, width characterization (one SPICE sweep per device type)
   design variables: pair.gm_id, load.gm_id, tail.gm_id, pair.L, load.L, tail.L, I_tail
   finger plan: auto: square blocks (length/height 1), fingers 1-20 um, even counts, rows beyond 3:1
@@ -46,5 +46,5 @@ pass 2: 24 fresh points, sized by the surrogate of pass 1
   every metric is inside its tolerance on fresh points -> converged
   tier 2 refitted on 88 points: gain_db linear, gbw_mhz linear, pm_deg linear, isup_ua linear, vout_v linear, vnoise_nv_rthz linear
 
-surrogate: /Users/kithminrw/BRICD/llm-analog-sizing/scratch/5t-ota-pass6/results/forward/surrogate.json
-report   : /Users/kithminrw/BRICD/llm-analog-sizing/scratch/5t-ota-pass6/results/forward/report.md
+surrogate: /Users/kithminrw/BRICD/llm-analog-sizing-2026-11-30/projects/5t-ota/results/forward/surrogate.json
+report   : /Users/kithminrw/BRICD/llm-analog-sizing-2026-11-30/projects/5t-ota/results/forward/report.md

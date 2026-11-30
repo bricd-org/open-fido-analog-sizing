@@ -1,13 +1,31 @@
 inverse design: 5t-ota  (ota_5t) -- minimise power_uw
-  gain_db          spec ≥ 34.5         designed to ≥ 35
-  gbw_mhz          spec ≥ 85.5         designed to ≥ 88.06
-  pm_deg           spec ≥ 82.8         designed to ≥ 83.8
-  vnoise_nv_rthz   spec ≤ 474          designed to ≤ 459.8
-  screen: 5000 designs in 0 s -- 2690 realisable, 22 meet every spec with its margin
-  optimise: 25 generations of 84, 2184 designs so far in 15 s -- best score 2.172
+  gain_db          spec ≥ 39.8         designed to ≥ 40.3
+  gbw_mhz          spec ≥ 81.9         designed to ≥ 84.36
+  pm_deg           spec ≥ 76.1         designed to ≥ 77.1
+  vnoise_nv_rthz   spec ≤ 258          designed to ≤ 250.3
+  screen: 5000 designs in 0 s -- 2567 realisable, 2 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 12 s -- best score 2.137
 
-round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
-  #0: power_uw 101.4  meets all
-  #1: power_uw 101.4  meets all
-  #2: power_uw 101.4  meets all
-  #3: power_uw 101.6  meets all
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 96.84  misses pm_deg
+  #1: power_uw 97.07  misses pm_deg
+  #2: power_uw 97.41  misses pm_deg
+  #3: power_uw 97.79  misses pm_deg
+  re-anchor: pm_deg margin += 2.879 (units) -> 3.879
+  optimise: 12 generations of 84, 3276 designs so far in 7 s -- best score 2.133
+
+round 1: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 97.09  misses pm_deg
+  #1: power_uw 96.84  misses pm_deg
+  #2: power_uw 97.07  misses pm_deg
+  #3: power_uw 97.41  misses pm_deg
+  re-anchor: pm_deg margin += 2.524 (units) -> 6.403
+  optimise: 12 generations of 84, 4368 designs so far in 6 s -- best score 2.362
+
+round 2: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 97.09  misses pm_deg
+  #1: power_uw 96.84  misses pm_deg
+  #2: power_uw 97.07  misses pm_deg
+  #3: power_uw 97.41  misses pm_deg
+  re-anchor: pm_deg margin += 2.524 (units) -> 8.927
+  optimise: 12 generations of 84, 5460 designs so far in 6 s -- best score 166.4

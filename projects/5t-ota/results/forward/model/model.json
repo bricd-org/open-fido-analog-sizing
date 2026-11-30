@@ -85,5 +85,29 @@
     0.42,
     500.0
   ],
-  "saturation_margin_v": 0.0
+  "saturation_margin_v": 0.0,
+  "triode": [],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29
+  },
+  "corners": [
+    "tt"
+  ],
+  "nodeset": {
+    "x1.xdut.net3": 0.5959998697564352,
+    "VDD": 1.8,
+    "OUT": 0.5959998697558875,
+    "INP": 0.9,
+    "x1.xdut.net1": 0.18154988996867738,
+    "INN": 0.9,
+    "x1.xdut.net2": 0.75
+  }
 }

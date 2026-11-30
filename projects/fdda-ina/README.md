@@ -91,12 +91,12 @@ SPICE on the project's testbenches at the drawn sizes, beside the analytical mod
 
 | metric | SPICE | model | error |
 | --- | ---: | ---: | ---: |
-| gain_db | 74.53 dB | 75 | +0.468 dB |
-| gbw_mhz | 2.146 MHz | 2.205 | +2.75 % |
-| pm_deg | 73.42 deg | 74.73 | +1.31 deg |
+| gain_db | 74.53 dB | 74.59 | +0.0577 dB |
+| gbw_mhz | 2.146 MHz | 2.148 | +0.0699 % |
+| pm_deg | 73.42 deg | 74.44 | +1.02 deg |
 | power_uw | 37.79 µW | 37.8 | +0.00746 % |
 | vocm_v | 0.9497 V | 0.9473 | -0.00237 V |
-| vnoise_nv_rthz | 777 nV/√Hz | 789.4 | +1.61 % |
+| vnoise_nv_rthz | 777 nV/√Hz | 789.5 | +1.62 % |
 
 Every transistor's operating point in SPICE:
 
@@ -248,7 +248,7 @@ The surrogate is **not a black box fitted to SPICE**. It is this circuit's own n
 | --- | ---: | --- |
 | [`model/model.json`](results/forward/model/model.json) | 4 kB | the design space, the metrics and which testbench measures each, flicker exponents, validity limits |
 | `model/*.spice` (5) | 27 kB | the testbench decks as SPICE runs them, the circuit inside — parsed into the model's networks |
-| `model/devices.json` | 1.8 MB | tier 1: every device type measured in SPICE at every width bin and length — the VGS shift and gds/capacitance factors |
+| `model/devices.json` | 2.1 MB | tier 1: every device type measured in SPICE at every width bin and length — the VGS shift and gds/capacitance factors |
 | [`surrogate.json`](results/forward/surrogate.json) | 53 kB | tier 2: one residual correction per metric, plus the calibration history |
 | `lookup_tables/sky130_lookup/*.mat` | shared | level 0: the gm/ID tables (W = 5 µm), shared by every project |
 
@@ -288,14 +288,14 @@ A design point is 20 numbers — per group of matched transistors a gm/ID and an
 5. **Tier 2** — each metric corrected by its residual model (below).
 6. **Validity** — DC converged, every transistor saturated (VDS ≥ 2/(gm/ID) − 0.05 V), widths within 0.42–1000 µm.
 
-Speed: about **21 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
+Speed: about **22 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
 
 ### Tier 1 — the device, at every width
 
 | device type | lengths | width points (bins) | VGS × VDS × VSB per point | measured |
 | --- | --- | --- | --- | --- |
 | `pfet_01v8` | 11 (0.3–3 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, GM, GMB, CGS, CGD, CGB, CDD, CSS factors |
-| `nfet_01v8` | 8 (0.5–3 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
+| `nfet_01v8` | 8 (0.5–3 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, GM, GMB, CGS, CGD, CGB, CDD, CSS factors |
 
 ### Tier 2 — the metric corrections
 
@@ -311,12 +311,12 @@ where z holds 28 standardised features of the solved design — every group's gm
 
 | metric | kind | form | terms | CV rms | fitted on |
 | --- | --- | --- | ---: | ---: | ---: |
-| gain_db | abs | linear | 29 | 0.218 | 139 SPICE points |
-| gbw_mhz | rel | linear | 29 | 0.0111 (ln) | 139 SPICE points |
-| pm_deg | abs | linear | 29 | 0.599 | 139 SPICE points |
+| gain_db | abs | linear | 29 | 0.173 | 139 SPICE points |
+| gbw_mhz | rel | linear | 29 | 0.00892 (ln) | 139 SPICE points |
+| pm_deg | abs | linear | 29 | 0.601 | 139 SPICE points |
 | power_uw | rel | linear | 29 | 0.0024 (ln) | 139 SPICE points |
 | vocm_v | abs | linear | 29 | 0.0019 | 139 SPICE points |
-| vnoise_nv_rthz | rel | linear | 29 | 0.0154 (ln) | 139 SPICE points |
+| vnoise_nv_rthz | rel | linear | 29 | 0.0155 (ln) | 139 SPICE points |
 
 ### How good it is
 
@@ -324,12 +324,12 @@ Converged at pass 3 — the 90th percentile of |error| on fresh points, before t
 
 | metric | bare tables | + tier 1 | + tier 2 (the surrogate) | tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| gain_db | 69.8 dB | 0.768 dB | **0.335 dB** | 0.5 dB |
-| gbw_mhz | 79.2% | 2.06% | **1.53%** | 3% |
-| pm_deg | 8.89 deg | 3.78 deg | **0.651 deg** | 1 deg |
+| gain_db | 69.8 dB | 0.265 dB | **0.307 dB** | 0.5 dB |
+| gbw_mhz | 79.2% | 2.21% | **1.19%** | 3% |
+| pm_deg | 8.89 deg | 3.16 deg | **0.584 deg** | 1 deg |
 | power_uw | 15.9% | 0.587% | **0.382%** | 3% |
 | vocm_v | 0.346 V | 0.00465 V | **0.00309 V** | 0.015 V |
-| vnoise_nv_rthz | 5.27e+06% | 3.19% | **2.95%** | 3% |
+| vnoise_nv_rthz | 5.27e+06% | 3.26% | **2.93%** | 3% |
 
 ### Using it
 

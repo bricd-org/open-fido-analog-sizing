@@ -3,11 +3,11 @@ inverse design: 5t-ota  (ota_5t) -- minimise area
   gbw_mhz          spec ≥ 20           designed to ≥ 20.6
   pm_deg           spec ≥ 60           designed to ≥ 61
   power_uw         spec ≤ 100          designed to ≤ 98
-  screen: 5000 designs in 0 s -- 2690 realisable, 896 meet every spec with its margin
-  optimise: 25 generations of 84, 2184 designs so far in 9 s -- best score 0.1033
+  screen: 5000 designs in 0 s -- 2567 realisable, 857 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 12 s -- best score 0.1163
 
 round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
-  #0: area 2.132  meets all
-  #1: area 2.161  meets all
-  #2: area 2.174  meets all
-  #3: area 2.184  meets all
+  #0: area 2.424  meets all
+  #1: area 2.471  meets all
+  #2: area 2.507  meets all
+  #3: area 2.533  meets all

@@ -12,27 +12,27 @@
   },
   "measurements": {
     "diso_opamp_OP": {
-      "isup_ua": 529.679,
-      "power_uw": 953.421,
-      "vout_v": 0.900011
+      "isup_ua": 470.652,
+      "power_uw": 847.174,
+      "vout_v": 0.899983
     },
     "diso_opamp_AC": {
-      "gain_db": 86.0586,
-      "gbw_mhz": 9.06761,
-      "pm_deg": 66.1696,
-      "pm_cl_deg": 50.2952
+      "gain_db": 85.1945,
+      "gbw_mhz": 8.9379,
+      "pm_deg": 66.376,
+      "pm_cl_deg": 46.7763
     },
     "diso_opamp_NOISE": {
-      "vnoise_nv_rthz": 11.4702,
-      "vnoise_1hz_nv_rthz": 1491.43
+      "vnoise_nv_rthz": 11.735,
+      "vnoise_1hz_nv_rthz": 1784.41
     },
     "diso_opamp_TRAN": {
-      "slew_up_vus": 6.863,
-      "slew_dn_vus": 9.55481
+      "slew_up_vus": 6.81219,
+      "slew_dn_vus": 8.52353
     },
     "diso_opamp_IOUT": {
-      "verr_src_mv": 0.0639498,
-      "verr_snk_mv": 0.153746
+      "verr_src_mv": 0.0878882,
+      "verr_snk_mv": 0.168922
     }
   },
   "specs": {

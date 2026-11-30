@@ -23,35 +23,35 @@ vdd                                        1.8
 cm                                         0.9
 mid                                        0.9
 cmt                                        0.1
-out                                   0.100105
-x1.xdut.pdrive                         1.43713
-x1.xdut.n2                             1.42408
-x1.xdut.ndrive                        0.647179
-x1.xdut.i2                            0.985364
-x1.xdut.i3                             1.27753
-x1.xdut.n1                            0.594925
-x1.xdut.n3                            0.619613
-x1.xdut.inn2                           0.28313
-x1.xdut.i4                             1.38983
-x1.xdut.inp2                          0.281626
-x1.xdut.n4                            0.606273
-x1.xdut.cm                            0.628715
-x1.xdut.n5                             1.21045
-x1.xdut.cmfb                            1.3876
+out                                     0.1001
+x1.xdut.pdrive                         1.46657
+x1.xdut.n2                             1.45072
+x1.xdut.ndrive                        0.710333
+x1.xdut.i2                             1.04235
+x1.xdut.i3                             1.35827
+x1.xdut.n1                            0.633311
+x1.xdut.n3                             0.74829
+x1.xdut.inn2                           0.27549
+x1.xdut.i4                             1.40608
+x1.xdut.inp2                          0.274484
+x1.xdut.n4                            0.591299
+x1.xdut.cm                            0.574104
+x1.xdut.n5                             1.20642
+x1.xdut.cmfb                           1.37892
 x1.xdut.ibias                          1.15427
 x1.xdut.n7                            0.529666
-x1.xdut.n9                            0.771789
-x1.xdut.n8                            0.527352
-x1.xdut.n10                            1.38364
-x1.xdut.n11                             1.2656
-x1.xdut.n12                            1.33649
-x1.xdut.n13                           0.625398
-x1.xdut.n14                           0.620156
-x1.xdut.n15                            1.34723
-x1.xdut.n16                            1.46391
-x1.xdut.n17                             1.4241
-x1.xdut.n18                            1.25605
-x1.xdut.n19                            1.42238
+x1.xdut.n9                            0.738998
+x1.xdut.n8                            0.527022
+x1.xdut.n10                            1.37644
+x1.xdut.n11                            1.23675
+x1.xdut.n12                            1.33692
+x1.xdut.n13                           0.625652
+x1.xdut.n14                           0.621397
+x1.xdut.n15                            1.39321
+x1.xdut.n16                            1.48735
+x1.xdut.n17                            1.43328
+x1.xdut.n18                            1.22235
+x1.xdut.n19                            1.40872
 x1.xdut.bg_ncascode                    1.08223
 x1.xdut.bg_n1                         0.550776
 x1.xdut.bg_pgate                      0.781816
@@ -65,15 +65,15 @@ x1.xdut.bg_n6                          1.36906
 x1.xdut.bg_n7                          1.37075
 x1.xdut.bg_n5                          1.36892
 vin#branch                                   0
-vmid#branch                       -7.99895e-05
+vmid#branch                         -7.999e-05
 vcm#branch                                   0
-vsup#branch                       -0.000574952
+vsup#branch                        -0.00050411
 
 
 No. of Data Rows : 1120
-sr_up               =  6.86300e+06 at=  2.33000e-07
-sr_dn               =  -9.55481e+06 at=  1.22700e-06
-MEAS slew_up_vus 6.863
-MEAS slew_dn_vus 9.55481
+sr_up               =  6.81219e+06 at=  2.35000e-07
+sr_dn               =  -8.52353e+06 at=  1.22900e-06
+MEAS slew_up_vus 6.81219
+MEAS slew_dn_vus 8.52353
 binary raw file "/foss/designs/projects/opamp3-ttsky25a/results/sim/diso_opamp_TRAN.raw"
 ngspice-47 done

@@ -1,6 +1,6 @@
 # Forward model — fdda-ina
 
-Generated 2026-11-29 21:50 by `asz forward fdda-ina`. Topology `fdda_cmfb`; testbenches `dido_fdda_AC`, `dido_fdda_OP`, `dido_fdda_CMRR`, `dido_fdda_PSRR`, `dido_fdda_NOISE`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
+Generated 2026-11-30 12:18 by `asz forward fdda-ina`. Topology `fdda_cmfb`; testbenches `dido_fdda_AC`, `dido_fdda_OP`, `dido_fdda_CMRR`, `dido_fdda_PSRR`, `dido_fdda_NOISE`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
 
 > **Converged at pass 3.** Every metric's 90th-percentile error on fresh points is inside its tolerance.
 
@@ -106,12 +106,12 @@ The model (tables + width characterization, no metric calibration) against SPICE
 
 | metric | model | SPICE | error |
 | --- | ---: | ---: | ---: |
-| gain_db | 75 | 74.53 | +0.468 dB |
-| gbw_mhz | 2.205 | 2.146 | +2.745 % |
-| pm_deg | 74.73 | 73.42 | +1.314 deg |
+| gain_db | 74.59 | 74.53 | +0.058 dB |
+| gbw_mhz | 2.148 | 2.146 | +0.070 % |
+| pm_deg | 74.44 | 73.42 | +1.022 deg |
 | power_uw | 37.8 | 37.79 | +0.007 % |
 | vocm_v | 0.9473 | 0.9497 | -0.002 V |
-| vnoise_nv_rthz | 789.4 | 777 | +1.608 % |
+| vnoise_nv_rthz | 789.5 | 777 | +1.616 % |
 
 Every transistor's operating point, model against SPICE:
 
@@ -149,7 +149,7 @@ sky130's model cards are binned by W and L; the tables describe W = 5 µm only. 
 
 | device | grid (W × L × VGS × VDS × VSB) | VGS shift [mV] | gds factor | cgs factor | cgd factor | cdd factor | JD strip share | JS strip share |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| nfet_01v8 | 22 × 8 × 3 × 7 × 2 | -15.7 … +47.1 | 0.80 … 2.59 | 0.82 … 1.03 | 0.79 … 1.44 | 0.80 … 1.23 | — | — |
+| nfet_01v8 | 22 × 8 × 3 × 7 × 2 | -15.7 … +47.1 | 0.80 … 2.59 | 0.91 … 1.03 | 0.83 … 1.44 | 0.86 … 1.22 | 0.04 … 0.53 | 0.04 … 0.23 |
 | pfet_01v8 | 22 × 11 × 3 × 7 × 2 | -135.2 … +16.8 | 0.52 … 4.09 | 0.89 … 1.08 | 0.64 … 1.20 | 0.94 … 1.23 | 0.04 … 0.78 | 0.03 … 0.33 |
 
 ![What the width characterization measured](plots/devices.png)
@@ -160,115 +160,115 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
 | pass | points | gain_db (dB) | gbw_mhz (%) | pm_deg (deg) | power_uw (%) | vocm_v (V) | vnoise_nv_rthz (%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 60 | **0.654** ✗<br><sub>tables 98.786 · widths 0.654</sub> | **2.036**<br><sub>tables 61.768 · widths 2.036</sub> | **3.595** ✗<br><sub>tables 8.650 · widths 3.595</sub> | **0.498**<br><sub>tables 13.632 · widths 0.498</sub> | **0.003**<br><sub>tables 0.396 · widths 0.003</sub> | **4.252** ✗<br><sub>tables 4663655.313 · widths 4.252</sub> |
-| 1 | 30 | **0.426**<br><sub>tables 201.630 · widths 0.761</sub> | **2.254**<br><sub>tables 33.272 · widths 2.254</sub> | **2.776** ✗<br><sub>tables 9.084 · widths 4.987</sub> | **0.361**<br><sub>tables 13.439 · widths 0.569</sub> | **0.004**<br><sub>tables 0.692 · widths 0.004</sub> | **2.440**<br><sub>tables 173183746.428 · widths 3.141</sub> |
-| 2 | 30 | **0.505** ✗<br><sub>tables 36.762 · widths 0.787</sub> | **1.843**<br><sub>tables 53.871 · widths 2.152</sub> | **1.232** ✗<br><sub>tables 7.499 · widths 4.473</sub> | **0.405**<br><sub>tables 14.650 · widths 0.541</sub> | **0.004**<br><sub>tables 0.226 · widths 0.004</sub> | **3.048** ✗<br><sub>tables 6282.702 · widths 3.256</sub> |
-| 3 | 30 | **0.335**<br><sub>tables 69.789 · widths 0.768</sub> | **1.526**<br><sub>tables 79.225 · widths 2.059</sub> | **0.651**<br><sub>tables 8.887 · widths 3.779</sub> | **0.382**<br><sub>tables 15.899 · widths 0.587</sub> | **0.003**<br><sub>tables 0.346 · widths 0.005</sub> | **2.946**<br><sub>tables 5268040.671 · widths 3.192</sub> |
+| 0 | 60 | **0.325**<br><sub>tables 98.780 · widths 0.325</sub> | **2.161**<br><sub>tables 61.766 · widths 2.161</sub> | **3.557** ✗<br><sub>tables 8.650 · widths 3.557</sub> | **0.497**<br><sub>tables 13.632 · widths 0.497</sub> | **0.003**<br><sub>tables 0.396 · widths 0.003</sub> | **4.274** ✗<br><sub>tables 4662064.261 · widths 4.274</sub> |
+| 1 | 30 | **0.357**<br><sub>tables 201.631 · widths 0.344</sub> | **1.448**<br><sub>tables 33.272 · widths 1.629</sub> | **2.500** ✗<br><sub>tables 9.084 · widths 4.529</sub> | **0.361**<br><sub>tables 13.439 · widths 0.568</sub> | **0.004**<br><sub>tables 0.692 · widths 0.004</sub> | **2.435**<br><sub>tables 173184019.501 · widths 3.141</sub> |
+| 2 | 30 | **0.344**<br><sub>tables 36.762 · widths 0.411</sub> | **1.654**<br><sub>tables 53.870 · widths 1.921</sub> | **1.081** ✗<br><sub>tables 7.499 · widths 4.176</sub> | **0.405**<br><sub>tables 14.650 · widths 0.541</sub> | **0.004**<br><sub>tables 0.226 · widths 0.004</sub> | **3.058** ✗<br><sub>tables 6281.954 · widths 3.258</sub> |
+| 3 | 30 | **0.307**<br><sub>tables 69.791 · widths 0.265</sub> | **1.195**<br><sub>tables 79.224 · widths 2.211</sub> | **0.584**<br><sub>tables 8.887 · widths 3.163</sub> | **0.382**<br><sub>tables 15.899 · widths 0.587</sub> | **0.003**<br><sub>tables 0.346 · widths 0.005</sub> | **2.931**<br><sub>tables 5266194.380 · widths 3.263</sub> |
 | tolerance | | 0.500 | 3.000 | 1.000 | 3.000 | 0.015 | 3.000 |
 
 ![Error on fresh points, pass by pass](plots/convergence.png)
 
 ### Pass 0
 
-1. **Draw.** 60 fresh points from a Latin hypercube, sized by the uncalibrated model (tables + widths). Of 180 candidates, 76 were realisable; rejected — MP11 not saturated: 59, width out of range: 17, no DC solution: KCL VDD: 11, MP12 not saturated: 10, no DC solution: pair gm/ID: 2, no DC solution: pcasc gm/ID: 2, no DC solution: KCL x1.xdut.f_net1: 1, MP5 not saturated: 1, no DC solution: KCL x1.xdut.f_net2: 1.
+1. **Draw.** 60 fresh points from a Latin hypercube, sized by the uncalibrated model (tables + widths). Of 180 candidates, 76 were realisable; rejected — MP11 not saturated: 54, width out of range: 17, MP12 not saturated: 15, no DC solution: KCL VDD: 11, no DC solution: pair gm/ID: 2, no DC solution: pcasc gm/ID: 2, no DC solution: KCL x1.xdut.f_net2: 1, MP5 not saturated: 1, no DC solution: KCL x1.xdut.f_net1: 1.
 2. **Simulate.** 60 points × 3 testbenches in SPICE.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 98.786 | 0.654 | **0.654** ✗ | 0.344 | 1.319 | 0.500 |
-   | gbw_mhz (%) | 61.768 | 2.036 | **2.036** ✓ | -0.050 | 4.761 | 3.000 |
-   | pm_deg (deg) | 8.650 | 3.595 | **3.595** ✗ | 2.211 | 7.437 | 1.000 |
-   | power_uw (%) | 13.632 | 0.498 | **0.498** ✓ | -0.231 | 1.129 | 3.000 |
+   | gain_db (dB) | 98.780 | 0.325 | **0.325** ✓ | 0.067 | 0.546 | 0.500 |
+   | gbw_mhz (%) | 61.766 | 2.161 | **2.161** ✓ | -0.891 | 3.902 | 3.000 |
+   | pm_deg (deg) | 8.650 | 3.557 | **3.557** ✗ | 2.028 | 6.951 | 1.000 |
+   | power_uw (%) | 13.632 | 0.497 | **0.497** ✓ | -0.231 | 1.129 | 3.000 |
    | vocm_v (V) | 0.396 | 0.003 | **0.003** ✓ | -0.000 | 0.008 | 0.015 |
-   | vnoise_nv_rthz (%) | 4663655.313 | 4.252 | **4.252** ✗ | 1.372 | 6.254 | 3.000 |
+   | vnoise_nv_rthz (%) | 4662064.261 | 4.274 | **4.274** ✗ | 1.384 | 6.264 | 3.000 |
 
-4. **Refit tier 2** on all 54 SPICE points so far — the form cross-validation chose: `gain_db` offset, `gbw_mhz` none, `pm_deg` offset, `power_uw` offset, `vocm_v` none, `vnoise_nv_rthz` offset.
+4. **Refit tier 2** on all 54 SPICE points so far — the form cross-validation chose: `gain_db` offset, `gbw_mhz` offset, `pm_deg` offset, `power_uw` offset, `vocm_v` none, `vnoise_nv_rthz` offset.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | tail.gm_id | sink.gm_id | ncasc.gm_id | pcasc.gm_id | pload.gm_id | cmfb_pair.gm_id | cmfb_load.gm_id | pair.L | tail.L | sink.L | ncasc.L | pcasc.L | pload.L | cmfb_pair.L | cmfb_load.L | I_tail | I_casc | V_fold | V_load | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 4 | 20.8 | 13.4 | 13 | 14.5 | 13.8 | 15.1 | 16.8 | 15.1 | 0.7 | 0.5 | 1 | 2 | 0.3 | 2 | 2 | 3 | 4.5 | 1.88 | 0.411 | 1.51 | pm_deg | +7.437 deg |
-   | 34 | 20.8 | 14.3 | 9.81 | 16.5 | 15.1 | 13.1 | 18.7 | 16.4 | 0.7 | 0.6 | 1 | 2 | 0.8 | 1 | 2 | 2 | 5.07 | 2.13 | 0.252 | 1.39 | pm_deg | +7.019 deg |
-   | 43 | 20.5 | 15.1 | 9.96 | 14.9 | 15.8 | 14.8 | 18.7 | 15.4 | 0.7 | 0.8 | 3 | 3 | 0.6 | 3 | 3 | 1 | 4.17 | 2.38 | 0.244 | 1.33 | pm_deg | +5.703 deg |
+   | 4 | 20.8 | 13.4 | 13 | 14.5 | 13.8 | 15.1 | 16.8 | 15.1 | 0.7 | 0.5 | 1 | 2 | 0.3 | 2 | 2 | 3 | 4.5 | 1.88 | 0.411 | 1.51 | pm_deg | +6.951 deg |
+   | 34 | 20.8 | 14.3 | 9.81 | 16.5 | 15.1 | 13.1 | 18.7 | 16.4 | 0.7 | 0.6 | 1 | 2 | 0.8 | 1 | 2 | 2 | 5.07 | 2.13 | 0.252 | 1.39 | pm_deg | +6.872 deg |
+   | 43 | 20.5 | 15.1 | 9.96 | 14.9 | 15.8 | 14.8 | 18.7 | 15.4 | 0.7 | 0.8 | 3 | 3 | 0.6 | 3 | 3 | 1 | 4.17 | 2.38 | 0.244 | 1.33 | pm_deg | +5.676 deg |
 
 ![Pass 0: error distributions](plots/pass-0.png)
 
 ### Pass 1
 
-1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 0. Of 90 candidates, 38 were realisable; rejected — MP11 not saturated: 31, width out of range: 9, MP12 not saturated: 7, no DC solution: KCL VDD: 3, no DC solution: pcasc gm/ID: 1, MP5 not saturated: 1.
+1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 0. Of 90 candidates, 38 were realisable; rejected — MP11 not saturated: 33, width out of range: 9, MP12 not saturated: 5, no DC solution: KCL VDD: 3, no DC solution: pcasc gm/ID: 1, MP5 not saturated: 1.
 2. **Simulate.** 30 points × 3 testbenches in SPICE.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 201.630 | 0.761 | **0.426** ✓ | 0.054 | 0.633 | 0.500 |
-   | gbw_mhz (%) | 33.272 | 2.254 | **2.254** ✓ | 0.627 | 6.979 | 3.000 |
-   | pm_deg (deg) | 9.084 | 4.987 | **2.776** ✗ | 0.385 | 3.324 | 1.000 |
-   | power_uw (%) | 13.439 | 0.569 | **0.361** ✓ | -0.064 | 0.655 | 3.000 |
+   | gain_db (dB) | 201.631 | 0.344 | **0.357** ✓ | 0.006 | 0.484 | 0.500 |
+   | gbw_mhz (%) | 33.272 | 1.629 | **1.448** ✓ | 0.201 | 2.810 | 3.000 |
+   | pm_deg (deg) | 9.084 | 4.529 | **2.500** ✗ | 0.341 | 3.487 | 1.000 |
+   | power_uw (%) | 13.439 | 0.568 | **0.361** ✓ | -0.064 | 0.655 | 3.000 |
    | vocm_v (V) | 0.692 | 0.004 | **0.004** ✓ | -0.000 | 0.008 | 0.015 |
-   | vnoise_nv_rthz (%) | 173183746.428 | 3.141 | **2.440** ✓ | -0.428 | 4.433 | 3.000 |
+   | vnoise_nv_rthz (%) | 173184019.501 | 3.141 | **2.435** ✓ | -0.414 | 4.443 | 3.000 |
 
-4. **Refit tier 2** on all 81 SPICE points so far — the form cross-validation chose: `gain_db` linear, `gbw_mhz` linear, `pm_deg` linear, `power_uw` offset, `vocm_v` none, `vnoise_nv_rthz` offset.
+4. **Refit tier 2** on all 81 SPICE points so far — the form cross-validation chose: `gain_db` linear, `gbw_mhz` offset, `pm_deg` linear, `power_uw` offset, `vocm_v` none, `vnoise_nv_rthz` offset.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | tail.gm_id | sink.gm_id | ncasc.gm_id | pcasc.gm_id | pload.gm_id | cmfb_pair.gm_id | cmfb_load.gm_id | pair.L | tail.L | sink.L | ncasc.L | pcasc.L | pload.L | cmfb_pair.L | cmfb_load.L | I_tail | I_casc | V_fold | V_load | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 6 | 20.9 | 11.8 | 11.3 | 16.9 | 12.4 | 13.9 | 17.6 | 13 | 0.5 | 2 | 1 | 2 | 1 | 1 | 1 | 2 | 6.3 | 3 | 0.226 | 1.42 | pm_deg | +3.324 deg |
-   | 12 | 20.2 | 14.6 | 14.6 | 16.7 | 11.2 | 12.4 | 23 | 16.2 | 0.7 | 0.3 | 2 | 3 | 1 | 3 | 2 | 2 | 4.05 | 1.49 | 0.404 | 1.48 | pm_deg | +3.208 deg |
-   | 10 | 20.6 | 12.7 | 14.4 | 13.8 | 15.1 | 14.7 | 20 | 12.4 | 0.5 | 2 | 2 | 2 | 0.7 | 1 | 2 | 3 | 5.77 | 2.67 | 0.422 | 1.53 | pm_deg | +2.923 deg |
+   | 6 | 20.9 | 11.8 | 11.3 | 16.9 | 12.4 | 13.9 | 17.6 | 13 | 0.5 | 2 | 1 | 2 | 1 | 1 | 1 | 2 | 6.3 | 3 | 0.226 | 1.42 | pm_deg | +3.487 deg |
+   | 12 | 20.2 | 14.6 | 14.6 | 16.7 | 11.2 | 12.4 | 23 | 16.2 | 0.7 | 0.3 | 2 | 3 | 1 | 3 | 2 | 2 | 4.05 | 1.49 | 0.404 | 1.48 | pm_deg | +3.427 deg |
+   | 10 | 20.6 | 12.7 | 14.4 | 13.8 | 15.1 | 14.7 | 20 | 12.4 | 0.5 | 2 | 2 | 2 | 0.7 | 1 | 2 | 3 | 5.77 | 2.67 | 0.422 | 1.53 | pm_deg | +2.781 deg |
 
 ![Pass 1: error distributions](plots/pass-1.png)
 
 ### Pass 2
 
-1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 1. Of 90 candidates, 39 were realisable; rejected — MP11 not saturated: 33, width out of range: 6, MP12 not saturated: 6, no DC solution: KCL VDD: 4, no DC solution: pcasc gm/ID: 1, no DC solution: KCL x1.xdut.f_net1: 1.
+1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 1. Of 90 candidates, 39 were realisable; rejected — MP11 not saturated: 30, MP12 not saturated: 9, width out of range: 6, no DC solution: KCL VDD: 4, no DC solution: pcasc gm/ID: 1, no DC solution: KCL x1.xdut.f_net1: 1.
 2. **Simulate.** 30 points × 3 testbenches in SPICE.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 36.762 | 0.787 | **0.505** ✗ | 0.067 | 0.713 | 0.500 |
-   | gbw_mhz (%) | 53.871 | 2.152 | **1.843** ✓ | -0.055 | 2.322 | 3.000 |
-   | pm_deg (deg) | 7.499 | 4.473 | **1.232** ✗ | 0.201 | 1.413 | 1.000 |
+   | gain_db (dB) | 36.762 | 0.411 | **0.344** ✓ | 0.022 | 0.530 | 0.500 |
+   | gbw_mhz (%) | 53.870 | 1.921 | **1.654** ✓ | 0.025 | 2.753 | 3.000 |
+   | pm_deg (deg) | 7.499 | 4.176 | **1.081** ✗ | 0.115 | 1.414 | 1.000 |
    | power_uw (%) | 14.650 | 0.541 | **0.405** ✓ | 0.044 | 0.611 | 3.000 |
    | vocm_v (V) | 0.226 | 0.004 | **0.004** ✓ | -0.000 | 0.006 | 0.015 |
-   | vnoise_nv_rthz (%) | 6282.702 | 3.256 | **3.048** ✗ | 0.010 | 3.557 | 3.000 |
+   | vnoise_nv_rthz (%) | 6281.954 | 3.258 | **3.058** ✗ | 0.006 | 3.593 | 3.000 |
 
 4. **Refit tier 2** on all 110 SPICE points so far — the form cross-validation chose: `gain_db` linear, `gbw_mhz` linear, `pm_deg` linear, `power_uw` linear, `vocm_v` linear, `vnoise_nv_rthz` linear.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | tail.gm_id | sink.gm_id | ncasc.gm_id | pcasc.gm_id | pload.gm_id | cmfb_pair.gm_id | cmfb_load.gm_id | pair.L | tail.L | sink.L | ncasc.L | pcasc.L | pload.L | cmfb_pair.L | cmfb_load.L | I_tail | I_casc | V_fold | V_load | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 18 | 20.5 | 15.9 | 11.1 | 14 | 16.2 | 15.9 | 18.8 | 14.8 | 0.4 | 1 | 1 | 3 | 0.4 | 2 | 2 | 1 | 3.67 | 0.677 | 0.249 | 1.57 | gain_db | +0.713 dB |
-   | 2 | 17.6 | 13.1 | 12.1 | 14.9 | 14.3 | 14.2 | 23.6 | 13.6 | 0.3 | 0.6 | 2 | 2 | 0.6 | 2 | 2 | 2 | 2.01 | 3.25 | 0.289 | 1.44 | pm_deg | +1.413 deg |
-   | 11 | 19.8 | 15.2 | 14.1 | 13.2 | 11.7 | 15.4 | 18.1 | 12 | 0.6 | 2 | 2 | 1 | 0.5 | 2 | 1 | 2 | 6.25 | 1.28 | 0.392 | 1.37 | pm_deg | +1.357 deg |
+   | 21 | 20.6 | 14 | 14.9 | 17.1 | 12.9 | 14.3 | 21.7 | 12.5 | 0.7 | 0.4 | 1 | 3 | 1 | 2 | 1 | 1 | 4.27 | 1.94 | 0.412 | 1.59 | pm_deg | +1.414 deg |
+   | 10 | 20.6 | 12.9 | 12.3 | 14.3 | 15.3 | 16.7 | 22.4 | 11.8 | 0.35 | 0.35 | 2 | 3 | 0.35 | 1 | 1 | 3 | 7.27 | 1.08 | 0.347 | 1.31 | pm_deg | +1.263 deg |
+   | 14 | 19.1 | 13.9 | 9.03 | 15.4 | 11.6 | 15 | 17.5 | 16.6 | 0.3 | 0.35 | 3 | 2 | 2 | 2 | 2 | 2 | 3.47 | 1.23 | 0.252 | 1.38 | vnoise_nv_rthz | +3.593 % |
 
 ![Pass 2: error distributions](plots/pass-2.png)
 
 ### Pass 3
 
-1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 2. Of 90 candidates, 37 were realisable; rejected — MP11 not saturated: 25, width out of range: 12, no DC solution: KCL VDD: 7, MP12 not saturated: 6, no DC solution: KCL x1.xdut.f_net2: 2, no DC solution: pcasc gm/ID: 1.
+1. **Draw.** 30 fresh points from a Latin hypercube, sized by the surrogate of pass 2. Of 90 candidates, 37 were realisable; rejected — MP11 not saturated: 17, MP12 not saturated: 14, width out of range: 12, no DC solution: KCL VDD: 7, no DC solution: KCL x1.xdut.f_net2: 1, no DC solution: KCL x1.xdut.f_net1: 1, no DC solution: pcasc gm/ID: 1.
 2. **Simulate.** 30 points × 3 testbenches in SPICE.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 69.789 | 0.768 | **0.335** ✓ | -0.039 | 0.413 | 0.500 |
-   | gbw_mhz (%) | 79.225 | 2.059 | **1.526** ✓ | -0.366 | 2.255 | 3.000 |
-   | pm_deg (deg) | 8.887 | 3.779 | **0.651** ✓ | -0.109 | 0.929 | 1.000 |
+   | gain_db (dB) | 69.791 | 0.265 | **0.307** ✓ | -0.051 | 0.433 | 0.500 |
+   | gbw_mhz (%) | 79.224 | 2.211 | **1.195** ✓ | -0.318 | 2.567 | 3.000 |
+   | pm_deg (deg) | 8.887 | 3.163 | **0.584** ✓ | -0.136 | 1.044 | 1.000 |
    | power_uw (%) | 15.899 | 0.587 | **0.382** ✓ | 0.061 | 0.504 | 3.000 |
    | vocm_v (V) | 0.346 | 0.005 | **0.003** ✓ | -0.001 | 0.005 | 0.015 |
-   | vnoise_nv_rthz (%) | 5268040.671 | 3.192 | **2.946** ✓ | 0.282 | 3.816 | 3.000 |
+   | vnoise_nv_rthz (%) | 5266194.380 | 3.263 | **2.931** ✓ | 0.284 | 3.871 | 3.000 |
 
 4. **Refit tier 2** on all 139 SPICE points so far — the form cross-validation chose: `gain_db` linear, `gbw_mhz` linear, `pm_deg` linear, `power_uw` linear, `vocm_v` linear, `vnoise_nv_rthz` linear.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | tail.gm_id | sink.gm_id | ncasc.gm_id | pcasc.gm_id | pload.gm_id | cmfb_pair.gm_id | cmfb_load.gm_id | pair.L | tail.L | sink.L | ncasc.L | pcasc.L | pload.L | cmfb_pair.L | cmfb_load.L | I_tail | I_casc | V_fold | V_load | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 11 | 19.1 | 14.9 | 10.7 | 17.2 | 12.3 | 15.7 | 22.3 | 11.9 | 0.5 | 0.4 | 2 | 3 | 0.6 | 2 | 2 | 1 | 2.76 | 1.27 | 0.445 | 1.49 | vnoise_nv_rthz | +3.816 % |
-   | 14 | 20 | 14.4 | 14.8 | 17 | 16.4 | 16.9 | 16.4 | 14.1 | 0.4 | 0.7 | 0.9 | 2 | 0.4 | 1 | 3 | 3 | 3.7 | 0.686 | 0.31 | 1.43 | vnoise_nv_rthz | -3.031 % |
-   | 28 | 17.5 | 15.4 | 11 | 16.6 | 11.6 | 15.1 | 17.1 | 13.5 | 0.4 | 1 | 3 | 2 | 0.9 | 2 | 1 | 2 | 2.13 | 2.69 | 0.306 | 1.45 | vnoise_nv_rthz | +2.953 % |
+   | 11 | 19.1 | 14.9 | 10.7 | 17.2 | 12.3 | 15.7 | 22.3 | 11.9 | 0.5 | 0.4 | 2 | 3 | 0.6 | 2 | 2 | 1 | 2.76 | 1.27 | 0.445 | 1.49 | vnoise_nv_rthz | +3.871 % |
+   | 17 | 18.2 | 14.1 | 11.8 | 15.4 | 12 | 16.1 | 21.6 | 12.4 | 0.3 | 2 | 0.7 | 1 | 1 | 2 | 2 | 1 | 3.03 | 0.839 | 0.202 | 1.54 | pm_deg | +1.044 deg |
+   | 14 | 20 | 14.4 | 14.8 | 17 | 16.4 | 16.9 | 16.4 | 14.1 | 0.4 | 0.7 | 0.9 | 2 | 0.4 | 1 | 3 | 3 | 3.7 | 0.686 | 0.31 | 1.43 | vnoise_nv_rthz | -3.047 % |
 
 ![Pass 3: error distributions](plots/pass-3.png)
 
@@ -278,12 +278,12 @@ Tier 2 as it stands after the last pass, and the final surrogate on every SPICE 
 
 | metric | correction | CV rms | mean | p90 | max | n |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| gain_db (dB) | linear | 0.2184 | 0.000 | 0.299 | 0.540 | 139 |
-| gbw_mhz (%) | linear | 0.0111 (ln) | 0.003 | 1.252 | 2.852 | 139 |
-| pm_deg (deg) | linear | 0.5987 | -0.000 | 0.716 | 1.492 | 139 |
+| gain_db (dB) | linear | 0.1730 | -0.000 | 0.240 | 0.421 | 139 |
+| gbw_mhz (%) | linear | 0.0089 (ln) | 0.002 | 1.088 | 2.247 | 139 |
+| pm_deg (deg) | linear | 0.6010 | -0.000 | 0.693 | 1.511 | 139 |
 | power_uw (%) | linear | 0.0024 (ln) | 0.000 | 0.288 | 0.512 | 139 |
 | vocm_v (V) | linear | 0.0019 | -0.000 | 0.003 | 0.005 | 139 |
-| vnoise_nv_rthz (%) | linear | 0.0154 (ln) | 0.007 | 1.945 | 3.008 | 139 |
+| vnoise_nv_rthz (%) | linear | 0.0155 (ln) | 0.007 | 1.955 | 3.041 | 139 |
 
 ![The final surrogate against SPICE, beside the bare tables](plots/parity.png)
 
@@ -293,12 +293,12 @@ What tier 2 has to correct is the error of the width-characterized model (levels
 
 | metric | model error follows most | r | p90 before tier 2 | p90 after (last pass) | inside tolerance |
 | --- | --- | ---: | ---: | ---: | --- |
-| gain_db (dB) | MN3.W | -0.60 | 0.768 | 0.335 | yes |
-| gbw_mhz (%) | MP11.W | +0.47 | 2.059 | 1.526 | yes |
-| pm_deg (deg) | MP1.W | +0.81 | 3.779 | 0.651 | yes |
+| gain_db (dB) | MP11.W | +0.52 | 0.265 | 0.307 | yes |
+| gbw_mhz (%) | MP11.W | +0.51 | 2.211 | 1.195 | yes |
+| pm_deg (deg) | MP1.W | +0.77 | 3.163 | 0.584 | yes |
 | power_uw (%) | MN9.W | +0.55 | 0.587 | 0.382 | yes |
 | vocm_v (V) | MP11.W | +0.58 | 0.005 | 0.003 | yes |
-| vnoise_nv_rthz (%) | pair.L | -0.45 | 3.192 | 2.946 | yes |
+| vnoise_nv_rthz (%) | pair.L | -0.45 | 3.263 | 2.931 | yes |
 
 ![What tier 2 corrects, against the variable it follows most](plots/residuals.png)
 

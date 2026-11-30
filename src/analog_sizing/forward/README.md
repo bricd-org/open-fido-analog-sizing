@@ -260,7 +260,7 @@ from a finished run's saved results without touching SPICE.
 | --- | --- |
 | `report.md` | the workflow; the drawn circuit through every level against SPICE; what tier 1 measured; every pass — what was drawn and rejected, each model version's error, what tier 2 chose, the worst points; and where the error is left |
 | `surrogate.json` | the calibration (both tiers), the design space, tolerances, every pass's statistics |
-| `model/` | the testbench decks the model reads, `model.json`, and `devices.json` (tier 1) — so the surrogate loads without the container |
+| `model/` | the testbench decks the model reads, `model.json`, and `devices.json` (tier 1) — so the surrogate loads without the container. The next build reuses a device's characterization from it when the sweep is the same and it was measured at the current `characterize.FORMAT` |
 | `samples.csv` | every SPICE point: design variables, sizes, SPICE, surrogate and uncalibrated values |
 | `plots/` | `anatomy.png`, `devices.png`, `coverage.png`, `pass-<k>.png`, `convergence.png`, `parity.png`, `residuals.png` |
 | `baseline_curves.json` | the drawn circuit's AC and noise curves, model and SPICE |
@@ -282,33 +282,38 @@ or optimise over it freely and check only its final answer in SPICE.
 
 ## Measured on the 5T OTA
 
-`asz forward 5t-ota`: 7 design variables, 40 + 4 × 24 = 136 SPICE points × 3
-testbenches, ~30 minutes. **Converged at pass 4**: every metric inside its
+`asz forward 5t-ota`: 7 design variables, 40 + 2 × 24 = 88 SPICE points × 3
+testbenches, ~11 minutes with the width characterization. **Converged at pass 2**: every metric inside its
 tolerance on points the surrogate had never seen. The full run, pass by pass,
 with every figure:
 [projects/5t-ota/results/forward/report.md](../../../projects/5t-ota/results/forward/report.md).
 
 **The drawn circuit**, before any metric calibration (tables + width
-characterization), against SPICE: gain −0.01 dB, GBW +0.33 %, PM +0.19°, supply
-current −0.02 %, Vout −0.2 mV, noise +0.14 %.
+characterization), against SPICE: gain −0.02 dB, GBW +0.24 %, PM +0.19°, supply
+current −0.02 %, Vout −0.2 mV, noise +0.21 %.
 
 **Across the design space**, the 90th percentile of |error| on fresh points in the
 last pass — what each layer buys:
 
 | metric | bare tables | + width characterization | + metric calibration | tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| gain | 1.60 dB | 0.54 dB | **0.28 dB** | 0.5 dB |
-| GBW | 11.2 % | 6.7 % | **2.5 %** | 3 % |
-| phase margin | 1.78° | 1.90° | **0.76°** | 1° |
-| supply current | 13.8 % | 0.83 % | **0.83 %** | 3 % |
-| Vout | 50 mV | 2 mV | **2 mV** | 15 mV |
-| noise at 1 kHz | 7.1 % | 6.4 % | **2.4 %** | 3 % |
+| gain | 1.70 dB | 0.27 dB | **0.15 dB** | 0.5 dB |
+| GBW | 20.7 % | 1.9 % | **0.8 %** | 3 % |
+| phase margin | 1.86° | 2.02° | **0.90°** | 1° |
+| supply current | 22.6 % | 0.85 % | **0.57 %** | 3 % |
+| Vout | 57 mV | 1 mV | **1 mV** | 15 mV |
+| noise at 1 kHz | 6.9 % | 3.0 % | **1.7 %** | 3 % |
 
 The width characterization does the DC-driven metrics on its own — supply
 current and Vout need no fitting at all; the metric calibration does the rest.
-What it still has to correct says where the physics is incomplete: noise (6.4 %
+What it still has to correct says where the physics is incomplete: noise (3.0 %
 before it — flicker noise is binned and not yet characterized) and phase margin
-(1.9° — the transcapacitances the tables cannot hold). See *Limits* below.
+(2.0° — the transcapacitances the tables cannot hold). See *Limits* below.
+Tier 2 absorbs that phase-margin error on random points, but not near the pair's
+fT: the campaign's designs above 40 MHz GBW see it over-predicted by up to 4.8°.
+Until 30 Nov 2026 this build reused a 5 Nov width characterization without the
+GM and junction factors (`characterize.FORMAT` now refuses it) and needed 4 passes
+and 136 points.
 
 Three bugs the reports made visible on the way, all fixed: the characterization
 once interpolated along a falling VGS axis (device currents 5 % off at SPICE's own
@@ -332,15 +337,15 @@ points; the testbench needs a `.nodeset` on its input to fix it at source.
 
 **The FDDA** (`fdda-ina`: 23 transistors, 20 design variables, a CMFB loop;
 the model measures three of its five testbenches) **converged at pass 3** —
-gain 0.34 dB, GBW 1.5 %, PM 0.65°, power 0.4 %, output common mode 3 mV,
+gain 0.31 dB, GBW 1.2 %, PM 0.58°, power 0.4 %, output common mode 3 mV,
 noise 2.9 % (p90 on fresh points, 150 SPICE points):
 [projects/fdda-ina/results/forward/report.md](../../../projects/fdda-ina/results/forward/report.md).
 Drawn in fingers 1 to 20 µm wide (the `auto` finger plan), with an input pair
 ~300 µm wide in all and cascodes ~1 µm, every device sits away from the tables'
 5 µm, and the bare tables miss the operating point of most unseen designs (p90
 70 dB in gain, 0.35 V in output common mode); the width characterization alone
-brings gain, GBW, PM and noise to 0.77 dB, 2.1 %, 3.8° and 3.2 %. At the study's
-own sizes the model is within 0.47 dB, 2.7 %, 1.3°, 0.01 %, 2 mV and 1.6 % of
+brings gain, GBW, PM and noise to 0.27 dB, 2.2 %, 3.2° and 3.3 %. At the study's
+own sizes the model is within 0.06 dB, 0.07 %, 1.0°, 0.01 %, 2 mV and 1.6 % of
 SPICE, every transistor's current
 within 4.2 %. What it took to get there is in the solver: a design space where a
 third of the points has no headroom for the tail, node-voltage design

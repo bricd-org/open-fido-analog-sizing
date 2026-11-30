@@ -68,6 +68,20 @@ FACTORS_TRANSCAP = ("CDG", "CSG", "CDS", "CSD")
 #: kit's convention (intrinsic + overlap, + junction for Cdd and Css), checked
 #: against the tables at W = 5 um -- (probe, sign) pairs, summed.
 COMPOSITION = SKY130.composition
+#: What a characterization holds and how it is measured. A saved one is reused only at
+#: this format: bump it whenever a change to this module would measure the same sweep
+#: differently, or a build would reuse the old measurement as if nothing had changed.
+#: 2: the GM/GMB factors and the junction capacitances (format 1 had neither).
+FORMAT = 2
+
+
+def _format(old: dict) -> int:
+    """The format of a saved characterization; one saved before the stamp is 2 if it
+    holds every factor format 2 measures, else 1."""
+    if "format" in old:
+        return int(old["format"])
+    factors = old.get("factors") or {}
+    return 2 if all(q in factors for q in FACTORS) and "junction" in old else 1
 LEVELS = {"nfet": (6.0, 12.0, 20.0), "pfet": (5.0, 9.0, 13.0)}   # gm/ID, S/A
 WIDTH_RANGE = SKY130.width_range  # um
 SELF_CHECK_V = 0.003         # V: the largest shift allowed at the table's own width
@@ -130,12 +144,13 @@ def _shift(tbl, li, v, vds, vsb, js):
 def _same_sweep(old: dict, model, lengths, vds, vsb, corner, temp_c, temps, vgs) -> bool:
     """Whether an earlier characterization was made for this one's inputs: the
     same device, lengths, VDS and VSB grids, corner and temperatures, and the same
-    tables (their VGS at each level, which a changed table moves)."""
+    tables (their VGS at each level, which a changed table moves), measured by this
+    module's current :data:`FORMAT`."""
     def close(a, b, atol=1e-6):
         a, b = np.asarray(a, float), np.asarray(b, float)
         return a.shape == b.shape and np.allclose(a, b, rtol=0, atol=atol)
     told = (old.get("temperature") or {}).get("temps") or []
-    return (old.get("model") == model and old.get("corner", "tt") == corner
+    return (_format(old) == FORMAT and old.get("model") == model and old.get("corner", "tt") == corner
             and close(old.get("lengths", []), lengths) and close(old.get("vds", []), vds)
             and close(old.get("vsb", []), vsb) and close([old.get("temp_c", 27.0)], [temp_c])
             and close(told, temps) and close(old.get("vgs", []), vgs, atol=1e-5))
@@ -153,7 +168,8 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     tables' own, for a project that sweeps temperature. ``reuse``: an earlier
     result for this device (a previous build's devices.json), returned as it is
     when it was measured for the same lengths, grids, corner and temperatures on
-    the same tables -- the sweep is the build's slowest step."""
+    the same tables, at the current :data:`FORMAT` -- the sweep is the build's
+    slowest step."""
     VDS_ = tuple(vds) if vds else VDS
     VSB = tuple(vsb) if vsb else VSB_DEFAULT
     pdk, stem = resolve(model)
@@ -298,7 +314,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
         grid[where] = np.where(np.isfinite(values), values, fill)
         return grid.tolist()
 
-    result = {"model": model, "lengths": lengths, "gm_id_levels": list(levels), "vgs": vgs.tolist(),
+    result = {"format": FORMAT, "model": model, "lengths": lengths, "gm_id_levels": list(levels), "vgs": vgs.tolist(),
               "vds": list(VDS_), "vsb": list(VSB), "bins": [g.tolist() for g in bins], "temp_c": temp_c,
               "corner": corner,
               "dvth": place(dv, 0.0), "factors": {q: place(f, 1.0) for q, f in factors.items()},

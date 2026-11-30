@@ -15,15 +15,15 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 501
-gain_db             =  8.60586e+01
-gbw_hz              =  9.06761e+06
-pha_dc              =  -1.17489e-01
-pha_u               =  -1.13948e+02
-phb_dc              =  -1.17533e-01
-phb_u               =  -1.29822e+02
-MEAS gain_db 86.0586
-MEAS gbw_mhz 9.06761
-MEAS pm_deg 66.1696
-MEAS pm_cl_deg 50.2952
+gain_db             =  8.51945e+01
+gbw_hz              =  8.93790e+06
+pha_dc              =  -1.08318e-01
+pha_u               =  -1.13732e+02
+phb_dc              =  -1.08367e-01
+phb_u               =  -1.33332e+02
+MEAS gain_db 85.1945
+MEAS gbw_mhz 8.9379
+MEAS pm_deg 66.376
+MEAS pm_cl_deg 46.7763
 binary raw file "/foss/designs/projects/opamp3-ttsky25a/results/sim/diso_opamp_AC.raw"
 ngspice-47 done

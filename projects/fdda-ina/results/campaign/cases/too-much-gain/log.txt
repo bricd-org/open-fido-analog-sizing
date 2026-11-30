@@ -2,11 +2,11 @@ inverse design: fdda-ina  (fdda_cmfb) -- minimise power_uw
   gain_db          spec ≥ 90           designed to ≥ 90.5
   gbw_mhz          spec ≥ 1            designed to ≥ 1.03
   screen: 3000 designs in 0 s -- 1265 realisable, 0 meet every spec with its margin
-  optimise: 12 generations of 60, 780 designs so far in 111 s -- best score 1216
+  optimise: 12 generations of 60, 780 designs so far in 108 s -- best score 1256
 
 round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
-  #0: power_uw 33.84  misses gain_db
-  #1: power_uw 39.02  misses gain_db
-  #2: power_uw 43.04  misses gain_db
-  #3: power_uw 20.45  misses gain_db
+  #0: power_uw 35.31  misses gain_db
+  #1: power_uw 36.71  misses gain_db
+  #2: power_uw 42.97  misses gain_db
+  #3: power_uw 34.68  misses gain_db
   the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

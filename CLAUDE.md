@@ -52,11 +52,13 @@ There is **no test suite**. Verify with:
 3. `asz run cs-amp` and `asz plot <project>` for the second circuit and the
    plotting path.
 4. For the forward model: `ForwardModel.load(Path("projects/5t-ota/results/forward/model")).analyze()`
-   on the drawn 5T OTA (tables + width characterization) gives 38.34 dB,
-   17.72 MHz, 88.08°, 13.04 µA, 0.596 V, 859.8 nV/√Hz — within 0.35 % of SPICE.
+   on the drawn 5T OTA (tables + width characterization) gives 38.33 dB,
+   17.70 MHz, 88.06°, 13.04 µA, 0.596 V, 860.6 nV/√Hz — within 0.25 % of SPICE.
    With `use_devices(None)` (bare tables): 37.96 dB, 17.89 MHz, 88.11°, 13.21 µA,
    0.590 V, 858.8 nV/√Hz. If either drifts, a model level broke. (They moved by
-   0.02 % when capacitances began to be interpolated per width, not per amp.)
+   0.02 % when capacitances began to be interpolated per width, not per amp, and
+   by up to 0.1 % on 30 Nov 2026, when the 5 Nov width characterization was
+   measured afresh with the GM/junction factors.)
 5. `characterize()` refuses to finish if the shift at the table's own width
    exceeds 3 mV — it must reproduce the table there.
 6. Every ngspice run is wrapped in GNU `timeout` (`ngspice.DECK_TIMEOUT_S`,
@@ -72,8 +74,8 @@ There is **no test suite**. Verify with:
 8. The finger plan (`forward/fingers.py`, `design: fingers:`) is part of every
    evaluation: a model is looked up at each transistor's *finger* width and its
    decks carry nf and m. A `model.json` saved before the plan has no `fingers`
-   key and loads as `single` (one finger), which is why the 5T OTA anchors above
-   do not move; a new build defaults to `auto`. `ForwardModel.analyze()` with no
+   key and loads as `single` (one finger); a new build defaults to `auto` (the
+   5T OTA's since 30 Nov 2026, which leaves its drawn devices at one finger). `ForwardModel.analyze()` with no
    sizes uses the drawn nf and m.
 
 `asz forward` is slow (~100 SPICE points × 3 testbenches, ~10 min) and its
@@ -209,6 +211,11 @@ added to `cs_amp`. Bound the operating point when a circuit can run away.
   Keep the residual and Jacobian in step: a new equation or unknown needs both.
   `5t-ota`'s analyze() numbers below must not move when the solver changes.
 - Lengths are always the lookup table's own; never interpolate across L.
+- A build reuses the previous build's width characterization (`devices*.json`) when
+  its sweep matches **and** its `format` is `characterize.FORMAT`. Bump `FORMAT`
+  whenever `characterize.py` would measure the same sweep differently: a stale
+  characterization is reused silently (the 5T-OTA and the FDDA's nfet ran on the
+  5 Nov one, without the GM/junction factors, until 30 Nov 2026).
 - The tables hold flicker noise at 1 Hz only; the exponent `ef` comes from the
   PDK model card (`lut.flicker_exponents`). sky130 nfet_01v8 is 0.84, not 1.
 - sky130 models are binned by W and L (W edges 0.42, 0.55, 1, 3, 5, 7 µm); the

@@ -1,8 +1,8 @@
 # Inverse design — opamp3-ttsky25a
 
-Generated 2026-11-30 01:58 by `asz inverse opamp3-ttsky25a`: the specs in `project.yaml`, searched on the calibrated forward model, checked in SPICE. Method: [the inverse flow](../../../../src/analog_sizing/inverse/README.md).
+Generated 2026-11-30 11:31 by `asz inverse opamp3-ttsky25a`: the specs in `project.yaml`, searched on the calibrated forward model, checked in SPICE. Method: [the inverse flow](../../../../src/analog_sizing/inverse/README.md).
 
-> **Every spec met in SPICE.** Minimising power_uw: 953.4 (surrogate 952). Sized schematic: [`opamp3_ttsky25a_sized.sch`](opamp3_ttsky25a_sized.sch).
+> **Every spec met in SPICE.** Minimising power_uw: 847.2 (surrogate 847.9). Sized schematic: [`opamp3_ttsky25a_sized.sch`](opamp3_ttsky25a_sized.sch).
 
 ## 1 · Specs
 
@@ -12,16 +12,16 @@ slew_up_vus, slew_dn_vus, verr_src_mv, verr_snk_mv: not predicted by the forward
 
 | metric | spec | designed to | surrogate | SPICE | confirmed | met |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| gain_db | ≥ 85 | ≥ 85.25 | 85.99 | 86.06 | 86.06 | ✓ |
-| gbw_mhz | ≥ 8.8 | ≥ 8.888 | 9.074 | 9.068 | 9.068 | ✓ |
-| pm_deg | ≥ 60 | ≥ 60.5 | 66.13 | 66.17 | 66.17 | ✓ |
-| pm_cl_deg | ≥ 45 | ≥ 47 | 49.79 | 50.3 | 50.3 | ✓ |
-| vnoise_nv_rthz | ≤ 12 | ≤ 11.88 | 11.45 | 11.47 | 11.47 | ✓ |
-| vnoise_1hz_nv_rthz | ≤ 2000 | ≤ 1980 | 1495 | 1491 | 1491 | ✓ |
-| slew_up_vus | ≥ 5 | ≥ 5 | – | 6.863 | 6.863 | ✓ |
-| slew_dn_vus | ≥ 5 | ≥ 5 | – | 9.555 | 9.555 | ✓ |
-| verr_src_mv | ≤ 5 | ≤ 5 | – | 0.06395 | 0.06395 | ✓ |
-| verr_snk_mv | ≤ 5 | ≤ 5 | – | 0.1537 | 0.1537 | ✓ |
+| gain_db | ≥ 85 | ≥ 85.25 | 85.28 | 85.19 | 85.19 | ✓ |
+| gbw_mhz | ≥ 8.8 | ≥ 8.888 | 8.959 | 8.938 | 8.938 | ✓ |
+| pm_deg | ≥ 60 | ≥ 60.5 | 66.42 | 66.38 | 66.38 | ✓ |
+| pm_cl_deg | ≥ 45 | ≥ 47 | 47.01 | 46.78 | 46.78 | ✓ |
+| vnoise_nv_rthz | ≤ 12 | ≤ 11.88 | 11.72 | 11.73 | 11.73 | ✓ |
+| vnoise_1hz_nv_rthz | ≤ 2000 | ≤ 1980 | 1773 | 1784 | 1784 | ✓ |
+| slew_up_vus | ≥ 5 | ≥ 5 | – | 6.812 | 6.812 | ✓ |
+| slew_dn_vus | ≥ 5 | ≥ 5 | – | 8.524 | 8.524 | ✓ |
+| verr_src_mv | ≤ 5 | ≤ 5 | – | 0.08789 | 0.08789 | ✓ |
+| verr_snk_mv | ≤ 5 | ≤ 5 | – | 0.1689 | 0.1689 | ✓ |
 
 *SPICE*: the checked candidate on the same decks; *confirmed*: the chosen design rerun through the framework (`Design.measure`), which also wrote the sized schematic.
 
@@ -31,69 +31,69 @@ slew_up_vus, slew_dn_vus, verr_src_mv, verr_snk_mv: not predicted by the forward
 
 | design variable | value |
 | --- | ---: |
-| pair.gm_id | 20.35 S/A |
-| load1.gm_id | 9.918 S/A |
-| pair2.gm_id | 16.35 S/A |
-| load2.gm_id | 11.92 S/A |
-| outp.gm_id | 12.86 S/A |
-| outn.gm_id | 17.26 S/A |
-| psrc.gm_id | 15.68 S/A |
-| pair.L | 0.5 µm |
+| pair.gm_id | 21.07 S/A |
+| load1.gm_id | 10.61 S/A |
+| pair2.gm_id | 16.1 S/A |
+| load2.gm_id | 7.697 S/A |
+| outp.gm_id | 13.71 S/A |
+| outn.gm_id | 15.63 S/A |
+| psrc.gm_id | 15.04 S/A |
+| pair.L | 0.4 µm |
 | load1.L | 8 µm |
-| pair2.L | 0.6 µm |
-| load2.L | 1.2 µm |
+| pair2.L | 0.8 µm |
+| load2.L | 0.8 µm |
 | outp.L | 0.36 µm |
-| outn.L | 0.4 µm |
-| psrc.L | 0.7 µm |
-| K_q | 19.52  |
-| K_tail | 4.017  |
+| outn.L | 0.35 µm |
+| psrc.L | 1 µm |
+| K_q | 16.07  |
+| K_tail | 3.673  |
 
 | instance | W [µm] | L [µm] | gm/ID [S/A] | ID [µA] | VDS − 2/(gm/ID) [V] |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| M2 | 282.4 | 0.36 | 11.2 | 369 | 0.722 |
-| M6 | 14.47 | 0.36 | 12.9 | 10 | 0.221 |
-| M8 | 14.47 | 0.36 | 13.3 | 11.1 | 0.653 |
-| M7 | 14.47 | 0.36 | 13.4 | 10 | 0.291 |
-| M3 | 3.971 | 0.4 | 17.8 | 10 | 0.571 |
-| M5 | 3.971 | 0.4 | 18.3 | 8.79 | 0.695 |
-| M4 | 3.971 | 0.4 | 17.3 | 10 | 0.480 |
-| M1 | 119.8 | 0.4 | 16.5 | 369 | 0.779 |
-| M9 | 3.938 | 1.2 | 11.9 | 9.92 | 0.436 |
-| M10 | 3.938 | 1.2 | 11.9 | 9.95 | 0.454 |
-| M11 | 33.74 | 0.6 | 16.4 | 9.95 | 0.644 |
-| M12 | 33.74 | 0.6 | 16.4 | 10 | 0.662 |
-| M13 | 37.52 | 8 | 9.92 | 20.1 | 0.078 |
-| M14 | 37.52 | 8 | 9.92 | 20.1 | 0.078 |
-| M15 | 625.4 | 0.5 | 20.4 | 20.1 | 0.912 |
-| M16 | 625.4 | 0.5 | 20.3 | 20.1 | 0.912 |
-| M19 | 37.52 | 8 | 9.92 | 20.5 | 0.405 |
-| M20 | 10 | 0.35 | 11.8 | 20.5 | 0.434 |
-| M17 | 10 | 0.35 | 14.5 | 9.77 | 1.248 |
-| M18 | 10 | 0.35 | 14.5 | 9.74 | 1.248 |
+| M2 | 321 | 0.36 | 12.1 | 314 | 0.734 |
+| M6 | 19.97 | 0.36 | 13.7 | 10 | 0.205 |
+| M8 | 19.97 | 0.36 | 13.9 | 11.8 | 0.645 |
+| M7 | 19.97 | 0.36 | 14.2 | 10 | 0.269 |
+| M3 | 2.347 | 0.35 | 16 | 10 | 0.601 |
+| M5 | 2.347 | 0.35 | 17 | 8.1 | 0.671 |
+| M4 | 2.347 | 0.35 | 15.6 | 10 | 0.506 |
+| M1 | 58.3 | 0.35 | 14.6 | 314 | 0.763 |
+| M9 | 1.007 | 0.8 | 7.72 | 9.87 | 0.388 |
+| M10 | 1.007 | 0.8 | 7.7 | 9.99 | 0.491 |
+| M11 | 40.23 | 0.8 | 16.1 | 9.99 | 0.530 |
+| M12 | 40.23 | 0.8 | 16.1 | 10 | 0.634 |
+| M13 | 41.6 | 8 | 10.6 | 19.1 | 0.085 |
+| M14 | 41.6 | 8 | 10.6 | 19.1 | 0.085 |
+| M15 | 476.2 | 0.4 | 21.1 | 19.1 | 0.866 |
+| M16 | 476.2 | 0.4 | 21.1 | 19.1 | 0.866 |
+| M19 | 41.6 | 8 | 10.6 | 19.4 | 0.403 |
+| M20 | 10 | 0.35 | 12 | 19.4 | 0.448 |
+| M17 | 10 | 0.35 | 14.6 | 9.23 | 1.242 |
+| M18 | 10 | 0.35 | 14.6 | 9.29 | 1.241 |
 | M21 | 3 | 4 | 15.7 | 1.01 | 0.498 |
-| M23 | 30 | 4 | 15.7 | 10.1 | 0.117 |
-| M25 | 34.87 | 0.7 | 15.7 | 10 | 0.288 |
-| M26 | 34.87 | 0.7 | 15.7 | 10.1 | 0.406 |
-| M27 | 10 | 0.35 | 6.7 | 10 | -0.252 |
-| M28 | 10 | 0.35 | 12.7 | 10.1 | 0.337 |
+| M23 | 30 | 4 | 15.7 | 10.1 | 0.084 |
+| M25 | 38.17 | 1 | 15 | 10 | 0.289 |
+| M26 | 38.17 | 1 | 15 | 10.1 | 0.430 |
+| M27 | 10 | 0.35 | 5.98 | 10 | -0.295 |
+| M28 | 10 | 0.35 | 12.7 | 10.1 | 0.341 |
 | M22 | 3 | 4 | 15.4 | 1.01 | 0.401 |
 | M24 | 30 | 4 | 15.4 | 10.1 | 0.398 |
 | M29 | 2.5 | 0.35 | 16.3 | 10 | 0.589 |
-| M30 | 2.5 | 0.35 | 16.2 | 10 | 0.238 |
-| M31 | 8 | 4 | 9.35 | 10 | 0.413 |
-| M32 | 8 | 4 | 9.35 | 10 | 0.407 |
-| M34 | 16 | 4 | 9.35 | 20 | 0.390 |
-| M33 | 34.87 | 0.7 | 15.7 | 10 | 0.324 |
-| M35 | 10 | 0.35 | 8.37 | 10 | -0.170 |
-| M36 | 69.75 | 0.7 | 15.7 | 19.9 | 0.234 |
-| M37 | 20 | 0.35 | 5.1 | 19.9 | -0.360 |
-| M38 | 69.75 | 0.7 | 15.7 | 19.9 | 0.249 |
-| M39 | 20 | 0.35 | 5.5 | 19.9 | -0.329 |
-| M40 | 140.1 | 0.7 | 15.7 | 40.3 | 0.318 |
-| M41 | 40 | 0.35 | 8.04 | 40.3 | -0.184 |
-| M42 | 140.1 | 0.7 | 15.7 | 40 | 0.251 |
-| M43 | 40 | 0.35 | 5.53 | 40 | -0.326 |
-| M44 | 2.5 | 0.35 | 3.72 | 20.5 | -0.361 |
+| M30 | 2.5 | 0.35 | 16.2 | 10 | 0.293 |
+| M31 | 8 | 4 | 9.34 | 10 | 0.413 |
+| M32 | 8 | 4 | 9.34 | 10 | 0.408 |
+| M34 | 16 | 4 | 9.34 | 20.1 | 0.433 |
+| M33 | 38.17 | 1 | 15 | 10 | 0.272 |
+| M35 | 10 | 0.35 | 5.5 | 10 | -0.329 |
+| M36 | 76.35 | 1 | 15 | 19.9 | 0.208 |
+| M37 | 20 | 0.35 | 4.02 | 19.9 | -0.474 |
+| M38 | 76.35 | 1 | 15 | 20 | 0.235 |
+| M39 | 20 | 0.35 | 4.65 | 20 | -0.403 |
+| M40 | 140.2 | 1 | 15 | 38.2 | 0.358 |
+| M41 | 40 | 0.35 | 8.96 | 38.2 | -0.149 |
+| M42 | 140.2 | 1 | 14.9 | 38 | 0.258 |
+| M43 | 40 | 0.35 | 5.14 | 38 | -0.359 |
+| M44 | 2.5 | 0.35 | 3.84 | 19.4 | -0.349 |
 | MB9 | 8 | 1 | 24.4 | 1.01 | 0.450 |
 | MB10 | 8 | 1 | 24.5 | 1.01 | 0.153 |
 | MB2 | 64 | 1 | 24.8 | 1.01 | 0.396 |
@@ -115,15 +115,15 @@ slew_up_vus, slew_dn_vus, verr_src_mv, verr_snk_mv: not predicted by the forward
 
 ## 3 · How it was found
 
-1. **Screen** — 1500 designs from a Latin hypercube over the design space, on the surrogate: 5449 realisable over the whole search, 112 meeting every spec with its margin.
-2. **Optimise** — differential evolution from the screen's best: 4032 more designs.
+1. **Screen** — 3000 designs from a Latin hypercube over the design space, on the surrogate: 10741 realisable over the whole search, 568 meeting every spec with its margin.
+2. **Optimise** — differential evolution from the screen's best: 7872 more designs.
 3. **Check in SPICE** — the best distinct designs, each round:
 
    | round | candidates | passed in SPICE | margins |
    | ---: | ---: | ---: | --- |
    | 0 | 4 | 4 | gain_db 0.25, gbw_mhz 0.01, pm_deg 0.5, pm_cl_deg 2, vnoise_nv_rthz 0.01, vnoise_1hz_nv_rthz 0.01, slew_up_vus 0, slew_dn_vus 0, verr_src_mv 0, verr_snk_mv 0 |
 
-   A round where none passed widened each missed spec's margin by SPICE's shortfall and searched again. Total: 2036 s.
+   A round where none passed widened each missed spec's margin by SPICE's shortfall and searched again. Total: 4688 s.
 
 ![The search](plots/search.png)
 
@@ -133,28 +133,28 @@ slew_up_vus, slew_dn_vus, verr_src_mv, verr_snk_mv: not predicted by the forward
 
 | round | # | power_uw (surrogate → SPICE) | gain_db | gbw_mhz | pm_deg | pm_cl_deg | vnoise_nv_rthz | vnoise_1hz_nv_rthz | slew_up_vus | slew_dn_vus | verr_src_mv | verr_snk_mv |
 | ---: | ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 0 | 952 → 953.4 | 85.99 → 86.06 ✓ | 9.074 → 9.068 ✓ | 66.13 → 66.17 ✓ | 49.79 → 50.3 ✓ | 11.45 → 11.47 ✓ | 1495 → 1491 ✓ | – → 6.863 ✓ | – → 9.555 ✓ | – → 0.06395 ✓ | – → 0.1537 ✓ |
-| 0 | 1 | 959.3 → 960.5 | 87.23 → 87.29 ✓ | 9.181 → 9.189 ✓ | 66.84 → 66.8 ✓ | 47.29 → 47.98 ✓ | 11.41 → 11.42 ✓ | 1763 → 1760 ✓ | – → 7.862 ✓ | – → 9.25 ✓ | – → 0.08317 ✓ | – → 0.1279 ✓ |
-| 0 | 2 | 973.3 → 972.9 | 87.5 → 87.5 ✓ | 8.925 → 8.93 ✓ | 66.37 → 66.43 ✓ | 50.07 → 50.99 ✓ | 11.76 → 11.73 ✓ | 1339 → 1338 ✓ | – → 6.695 ✓ | – → 11.17 ✓ | – → 0.0414 ✓ | – → 0.1558 ✓ |
-| 0 | 3 | 984.2 → 983.2 | 91.24 → 91.17 ✓ | 8.975 → 8.946 ✓ | 66.38 → 66.39 ✓ | 48.52 → 49.46 ✓ | 11.69 → 11.68 ✓ | 1646 → 1649 ✓ | – → 7.645 ✓ | – → 10.51 ✓ | – → 0.0668 ✓ | – → 0.06134 ✓ |
+| 0 | 0 | 846.5 → 847.3 | 85.45 → 85.39 ✓ | 8.94 → 8.919 ✓ | 66.92 → 66.83 ✓ | 47.51 → 47.15 ✓ | 11.82 → 11.83 ✓ | 1572 → 1574 ✓ | – → 6.886 ✓ | – → 8.2 ✓ | – → 0.04976 ✓ | – → 0.243 ✓ |
+| 0 | 1 | 847.9 → 847.2 | 85.28 → 85.19 ✓ | 8.959 → 8.938 ✓ | 66.42 → 66.38 ✓ | 47.01 → 46.78 ✓ | 11.72 → 11.73 ✓ | 1773 → 1784 ✓ | – → 6.812 ✓ | – → 8.524 ✓ | – → 0.08789 ✓ | – → 0.1689 ✓ |
+| 0 | 2 | 852.3 → 852 | 85.48 → 85.44 ✓ | 9.086 → 9.062 ✓ | 66.43 → 66.37 ✓ | 47.44 → 47.32 ✓ | 11.61 → 11.63 ✓ | 1595 → 1603 ✓ | – → 6.777 ✓ | – → 8.619 ✓ | – → 0.0604 ✓ | – → 0.209 ✓ |
+| 0 | 3 | 853.1 → 853.2 | 86.04 → 86.03 ✓ | 8.971 → 8.938 ✓ | 67.5 → 67.51 ✓ | 48.1 → 48.11 ✓ | 11.83 → 11.84 ✓ | 1610 → 1617 ✓ | – → 6.861 ✓ | – → 8.087 ✓ | – → 0.06853 ✓ | – → 0.1881 ✓ |
 
 ## 5 · Confirmed through the testbenches
 
 | measurement | value |
 | --- | ---: |
-| isup_ua | 529.679 |
-| power_uw | 953.421 |
-| vout_v | 0.900011 |
-| gain_db | 86.0586 |
-| gbw_mhz | 9.06761 |
-| pm_deg | 66.1696 |
-| pm_cl_deg | 50.2952 |
-| vnoise_nv_rthz | 11.4702 |
-| vnoise_1hz_nv_rthz | 1491.43 |
-| slew_up_vus | 6.863 |
-| slew_dn_vus | 9.55481 |
-| verr_src_mv | 0.0639498 |
-| verr_snk_mv | 0.153746 |
+| isup_ua | 470.652 |
+| power_uw | 847.174 |
+| vout_v | 0.899983 |
+| gain_db | 85.1945 |
+| gbw_mhz | 8.9379 |
+| pm_deg | 66.376 |
+| pm_cl_deg | 46.7763 |
+| vnoise_nv_rthz | 11.735 |
+| vnoise_1hz_nv_rthz | 1784.41 |
+| slew_up_vus | 6.81219 |
+| slew_dn_vus | 8.52353 |
+| verr_src_mv | 0.0878882 |
+| verr_snk_mv | 0.168922 |
 
 ![diso_opamp_NOISE.png](plots/diso_opamp_NOISE.png)
 

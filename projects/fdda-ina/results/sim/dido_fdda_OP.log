@@ -15,8 +15,8 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 1
-MEAS isup_ua 20.1475
-MEAS power_uw 36.2654
-MEAS vocm_v 0.902565
+MEAS isup_ua 19.5022
+MEAS power_uw 35.1039
+MEAS vocm_v 0.907548
 binary raw file "/foss/designs/projects/fdda-ina/results/sim/dido_fdda_OP.raw"
 ngspice-47 done

@@ -116,10 +116,10 @@ fitted to SPICE samples.
    on the solved point, not assumed through propagated ranges.
 5. **Accuracy you can quote, measured honestly.** Calibration scores every pass
    on *fresh* SPICE points before fitting on them, and stops at a per-metric
-   tolerance. 5T OTA after 136 SPICE points: gain 0.28 dB, GBW 2.5 %, phase
-   margin 0.76°, current 0.8 %, noise 2.4 % (p90). FDDA after 90: 0.28 dB,
-   1.0 %, 0.74°, 0.4 % power, 2.0 % noise — where the bare tables were 6.4 dB
-   and 38 % off.
+   tolerance. 5T OTA after 88 SPICE points: gain 0.15 dB, GBW 0.8 %, phase
+   margin 0.90°, current 0.6 %, noise 1.7 % (p90). FDDA after 150: 0.31 dB,
+   1.2 %, 0.58°, 0.4 % power, 2.9 % noise — where the bare tables missed
+   the operating point of most designs (70 dB off in gain).
 6. **Known error becomes design margin — first-time-right in SPICE.** The
    inverse search designs each spec inside by the surrogate's measured error,
    then checks a handful of distinct candidates in SPICE and re-anchors on a
@@ -180,9 +180,9 @@ Lengths are restricted to the tables' own.
 | Flow | State |
 | --- | --- |
 | Simulation framework (`asz run`, `asz plot`) | working; `asz run 5t-ota` is the regression anchor |
-| Forward flow (`asz forward`) | converges on three projects — 5T OTA at pass 4 (gain 0.28 dB, GBW 2.5 %, PM 0.76°, current 0.8 %, Vout 2 mV, noise 2.4 % p90 on fresh points), the 23-transistor FDDA at pass 1 (gain 0.28 dB, GBW 1.0 %, PM 0.74°, power 0.4 %, noise 2.0 %); the LDO has 10 of 11 metrics inside tolerance (line regulation not: ~7 % against 5 %); see each project's `results/forward/report.md` |
+| Forward flow (`asz forward`) | converges on three projects — 5T OTA at pass 2 (gain 0.15 dB, GBW 0.8 %, PM 0.90°, current 0.6 %, Vout 1 mV, noise 1.7 % p90 on fresh points), the 23-transistor FDDA at pass 3 (gain 0.31 dB, GBW 1.2 %, PM 0.58°, power 0.4 %, noise 2.9 %); the LDO has 10 of 11 metrics inside tolerance (line regulation not: ~7 % against 5 %); see each project's `results/forward/report.md` |
 | Inverse flow (`asz inverse`) | working on all four projects: searches the surrogate, checks the best designs in SPICE, writes the sized schematic — see each project's `results/inverse/report.md` and [the method](src/analog_sizing/inverse/README.md). The FDDA meets every spec but noise (357 against ≤ 250 nV/√Hz; the study's design: 777) and misses PM by 1.1°; its search shows ~320 nV/√Hz is this design space's floor. The LDO meets every modelled spec at 3.4 µA quiescent current; its SPICE-only load-step undershoot misses (8.7 against ≤ 5 mV) — met at 13.2 µA once a loop bandwidth stands in for it |
-| Test campaign (`asz campaign`) | 80 spec sets over three circuits, each on its one surrogate: 69 of 70 achievable met in SPICE in the first round (~4 SPICE runs each), all 10 impossible flagged — [5T OTA](projects/5t-ota/results/campaign/report.md) 30/30, [FDDA](projects/fdda-ina/results/campaign/report.md) 20/20, [LDO](projects/ldo/results/campaign/report.md) 19/20 (the miss: a SPICE-only load-step spec) |
+| Test campaign (`asz campaign`) | 80 spec sets over three circuits, each on its one surrogate: 66 of 70 achievable met in SPICE in the first round (~4 SPICE runs each), all 10 impossible flagged — [5T OTA](projects/5t-ota/results/campaign/report.md) 27/30 (the misses: phase margin at 40–134 MHz GBW, where the surrogate over-predicts it), [FDDA](projects/fdda-ina/results/campaign/report.md) 20/20, [LDO](projects/ldo/results/campaign/report.md) 19/20 (the miss: a SPICE-only load-step spec) |
 
 ## Quick start
 

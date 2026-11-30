@@ -10,20 +10,20 @@
   "groups": 3,
   "currents": 1,
   "vars": 7,
-  "ms_per_design": 3.3175779644807335,
-  "designs_per_s": 301.424717280614,
-  "valid": 0.5390625,
-  "forward_points": 136,
-  "passes": 5,
+  "ms_per_design": 3.8527475589944515,
+  "designs_per_s": 259.555027856794,
+  "valid": 0.515625,
+  "forward_points": 88,
+  "passes": 3,
   "corners": [
    "tt"
   ],
   "inverse_search": {
    "screen": 2000,
    "optimise": 3444,
-   "realisable": 4218,
-   "feasible": 1381,
-   "seconds": 87.9
+   "realisable": 4188,
+   "feasible": 1313,
+   "seconds": 69.3
   }
  },
  "fdda-ina": {
@@ -39,8 +39,8 @@
   "groups": 8,
   "currents": 4,
   "vars": 20,
-  "ms_per_design": 72.09774495731835,
-  "designs_per_s": 13.870059328374236,
+  "ms_per_design": 73.90405224668939,
+  "designs_per_s": 13.531057764762771,
   "valid": 0.3671875,
   "forward_points": 150,
   "passes": 4,
@@ -50,9 +50,9 @@
   "inverse_search": {
    "screen": 3000,
    "optimise": 9840,
-   "realisable": 9080,
-   "feasible": 85,
-   "seconds": 869.0
+   "realisable": 9728,
+   "feasible": 216,
+   "seconds": 700.0
   }
  },
  "ota-tt08": {
@@ -67,8 +67,8 @@
   "groups": 4,
   "currents": 2,
   "vars": 10,
-  "ms_per_design": 37.51966357413039,
-  "designs_per_s": 26.65269100892191,
+  "ms_per_design": 38.54699609382806,
+  "designs_per_s": 25.942358713656414,
   "valid": 0.9765625,
   "forward_points": 60,
   "passes": 1,
@@ -97,8 +97,8 @@
   "groups": 5,
   "currents": 3,
   "vars": 13,
-  "ms_per_design": 47.83251904336794,
-  "designs_per_s": 20.9062792426495,
+  "ms_per_design": 49.64472412120813,
+  "designs_per_s": 20.143127345384965,
   "valid": 0.78515625,
   "forward_points": 60,
   "passes": 1,
@@ -125,8 +125,8 @@
   "groups": 6,
   "currents": 1,
   "vars": 13,
-  "ms_per_design": 106.05672249221243,
-  "designs_per_s": 9.428916682517965,
+  "ms_per_design": 110.07650537158042,
+  "designs_per_s": 9.084590727370422,
   "valid": 0.6015625,
   "forward_points": 40,
   "passes": 1,
@@ -154,8 +154,8 @@
   "groups": 5,
   "currents": 4,
   "vars": 14,
-  "ms_per_design": 169.82893392196274,
-  "designs_per_s": 5.888278144992096,
+  "ms_per_design": 176.42410237931472,
+  "designs_per_s": 5.668159772466823,
   "valid": 0.83984375,
   "forward_points": 100,
   "passes": 4,
@@ -183,8 +183,8 @@
   "groups": 6,
   "currents": 5,
   "vars": 17,
-  "ms_per_design": 578.8464501956696,
-  "designs_per_s": 1.727573866371585,
+  "ms_per_design": 598.1264933279817,
+  "designs_per_s": 1.671887152893011,
   "valid": 0.2734375,
   "forward_points": 100,
   "passes": 4,
@@ -212,8 +212,8 @@
   "groups": 7,
   "currents": 2,
   "vars": 16,
-  "ms_per_design": 299.7244301759565,
-  "designs_per_s": 3.3363980353985125,
+  "ms_per_design": 306.16090543298924,
+  "designs_per_s": 3.266256345125927,
   "valid": 0.98046875,
   "forward_points": 210,
   "passes": 6,
@@ -221,11 +221,11 @@
    "tt"
   ],
   "inverse_search": {
-   "screen": 1500,
-   "optimise": 4032,
-   "realisable": 5449,
-   "feasible": 112,
-   "seconds": 2035.7
+   "screen": 3000,
+   "optimise": 7872,
+   "realisable": 10741,
+   "feasible": 568,
+   "seconds": 4688.0
   }
  },
  "fdota-mmwave": {
@@ -239,8 +239,8 @@
   "groups": 4,
   "currents": 2,
   "vars": 10,
-  "ms_per_design": 190.143716633429,
-  "designs_per_s": 5.259179833577477,
+  "ms_per_design": 198.5852078478274,
+  "designs_per_s": 5.0356217909557675,
   "valid": 0.12890625,
   "forward_points": 210,
   "passes": 6,

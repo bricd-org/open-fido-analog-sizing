@@ -41,54 +41,46 @@ anything else: `asz run 5t-ota` must give 38.35 dB, 17.66 MHz, 87.87°.
 ## The case studies (Tables II, III and V, Figs. 7–8, the run times)
 
 ```bash
-reproduce/rerun_all.sh                    # every case but the 5T-OTA: 7.9 h on the machine above
+reproduce/rerun_all.sh                    # every case: 9.1 h on the machine above
 ```
 ```bash
 reproduce/rerun_all.sh fdda-ina bgr-ihp   # or only some
 ```
 
 For each project, in the paper's order, it runs `asz forward`, then `asz inverse`, and the
-FDDA's campaign. Each step rewrites that project's committed `results/`. Its logs and
+drawn circuits' campaigns. Each step rewrites that project's committed `results/`. Its logs and
 `times.tsv`, the wall-clock time of every step, go to `scratch/rerun/` (git-ignored). The run behind the paper's run times is [`times.tsv`](times.tsv). Run one
 job at a time: each flow already runs one ngspice deck per CPU.
 
-Every case in the paper except the 5T-OTA is this script's run at the code of `tcas-i-v1`
-(29–30 Nov 2026), and the paper's run times are that run's `times.tsv`. The search is seeded;
+Every case in the paper is this script's run at the code of `tcas-i-v1` (29–30 Nov 2026,
+with the re-runs below), and the paper's run times are its `times.tsv`. The search is seeded;
 `scalability/` checks that one seed gives one design. Run times depend on the machine.
 
-### The 5T-OTA
+### Re-runs on 30 Nov 2026
 
-The 5T-OTA's committed results are older than the rest. They are the regression anchor of
-[`CLAUDE.md`](../CLAUDE.md), and they are what the paper reports. Each came from a different
-commit of 5 Nov 2026:
+The chain above ran first. Three steps were re-run afterwards, and `times.tsv` holds their times:
 
-| result | made at |
-| --- | --- |
-| forward model, `projects/5t-ota/results/forward/` | `2c66e67` |
-| inverse design, `projects/5t-ota/results/inverse/` | `9992bab` |
-| campaign, `projects/5t-ota/results/campaign/` | `e9f6915` |
+- **The 5T-OTA and the FDDA, freshly characterized.** `asz forward` reuses the width
+  characterization a previous build left in `results/forward/model/devices*.json` when its
+  sweep matches. It used to reuse it whatever code had made it, so the 5T-OTA and the FDDA's
+  nfet ran on a 5 Nov characterization without the GM and junction factors. A saved
+  characterization now carries a `format` (`characterize.FORMAT`), and only the current one is
+  reused. Re-run (`reproduce/rerun_all.sh 5t-ota fdda-ina`), the 5T-OTA converged at pass 2 on
+  88 points (it took 4 passes and 136 before), and its campaign met 27 of 30 achievable sets:
+  the three misses are phase margin at 40 to 134 MHz GBW, where the surrogate over-predicts it
+  (`projects/5t-ota/results/campaign/report.md`). The two forward logs of the 5T-OTA,
+  [`5t-ota/rerun_reused_characterization.log`](5t-ota/rerun_reused_characterization.log) and
+  [`5t-ota/fresh_characterization.log`](5t-ota/fresh_characterization.log), show the difference.
+- **CS5's inverse, at the standard search budget** (3000 screened, 40 generations, as the other
+  cases but CS4b). At half of it the search's end point moved with the length grid: 893 µW,
+  then 953 µW once the tables gained 1.2 and 4.8 µm for CS6. At the full budget it reaches
+  847 µW, with the forward model unchanged.
+- **CS6 with a seventh calibration pass** was tried and not kept: phase margin at tt went from
+  1.03 to 1.46° p90 (tolerance 1°). The paper reports the six-pass run.
 
-To regenerate one, check its commit out in a worktree inside the clone, so that the
-container's mount covers it (`git worktree add scratch/5t-2c66e67 2c66e67`), and run that
-step there. This has not been re-verified in the current environment.
-
-Re-run at `tcas-i-v1` (`reproduce/rerun_all.sh 5t-ota`), the forward model misses one
-tolerance after 5 passes: input-referred noise at 3.05 % p90 against 3 %. The committed run
-converged at pass 4, at 2.42 %. The re-run's inverse design and campaign still met every
-spec in SPICE: 4 of 4 candidates, and 30 of 30 achievable cases.
-
-That re-run reused the committed width characterization: `asz forward` keeps the
-`devices*.json` a previous build left in `results/forward/model/` and reuses each one whose
-sweep (device, lengths, VDS, VSB, corner, temperatures, table) matches, whatever code made it.
-The 5T-OTA's are from 5 Nov, before the characterization also corrected each bin's
-transconductance and junction capacitances. A clone reuses the committed ones too, which is why
-a re-run reproduces the committed results; delete them to characterize afresh with the current
-code. A copy of the 5T-OTA without results, characterized afresh at `tcas-i-v1` with
-`max_passes: 6`, converged at pass 2 on 88 points (noise 1.7 % p90; at pass 0 the
-characterized model's noise error was 3.5 % instead of 6.6 %):
-[`5t-ota/fresh_characterization.log`](5t-ota/fresh_characterization.log), beside the
-re-run that reused the old one ([`5t-ota/rerun_reused_characterization.log`](5t-ota/rerun_reused_characterization.log)).
-The paper keeps the committed run.
+The regression anchors of [`CLAUDE.md`](../CLAUDE.md) are this re-run's: `asz run 5t-ota` is
+unchanged (38.35 dB, 17.66 MHz, 87.87°); the model, characterized afresh, gives 38.33 dB,
+17.70 MHz, 88.06°.
 
 ## The figures
 

@@ -132,8 +132,11 @@ inverse:
   # GBW and 0.44 % noise against tolerances of 3 % and 5 %, which put both targets past
   # the taped-out design; and 2 deg for the 50 pF margin, whose error exceeds its 1 deg
   margin: {gain_db: 0.25, gbw_mhz: 1%, pm_deg: 0.5, pm_cl_deg: 2, vnoise_nv_rthz: 1%, vnoise_1hz_nv_rthz: 1%}
-  screen: 1500
-  generations: 20
+  # the standard budget (as CS1-CS4a and CS6): at half of it (1500, 20) the search's
+  # end point moved with the length grid (893 uW, then 953 once the tables gained
+  # 1.2 and 4.8 um for CS6); here it reaches 847 uW
+  screen: 3000
+  generations: 40
   candidates: 4
   max_rounds: 3
   seed: 1

@@ -10,9 +10,13 @@ Five-transistor OTA: NMOS differential pair M1/M2, PMOS current-mirror load M3/M
 
 Topology `ota_5t` — [`topology/ota_5t.sch`](topology/ota_5t.sch), as drawn:
 
+![ota_5t](results/drawings/ota_5t.png)
+
 ### Ports
 
 The symbol's pins, in subcircuit order (`VDD OUTP INP INN VSS`). A testbench reaches them through the socket `dut_amp.sym`:
+
+<img src="results/drawings/ota_5t_symbol.png" alt="symbol" width="360">
 
 | port | socket pin |
 | --- | --- |
@@ -62,12 +66,12 @@ SPICE on the project's testbenches at the drawn sizes, beside the analytical mod
 
 | metric | SPICE | model | error |
 | --- | ---: | ---: | ---: |
-| gain_db | 38.35 dB | 38.34 | -0.0112 dB |
-| gbw_mhz | 17.66 MHz | 17.71 | +0.333 % |
-| pm_deg | 87.87 deg | 88.06 | +0.192 deg |
+| gain_db | 38.35 dB | 38.33 | -0.0193 dB |
+| gbw_mhz | 17.66 MHz | 17.7 | +0.237 % |
+| pm_deg | 87.87 deg | 88.06 | +0.191 deg |
 | isup_ua | 13.05 µA | 13.04 | -0.0215 % |
 | vout_v | 0.596 V | 0.5958 | -0.000189 V |
-| vnoise_nv_rthz | 858.8 nV/√Hz | 860 | +0.137 % |
+| vnoise_nv_rthz | 858.8 nV/√Hz | 860.6 | +0.211 % |
 
 Every transistor's operating point in SPICE:
 
@@ -103,6 +107,8 @@ Circuit-agnostic measurement setups: each instantiates the socket, supplies stim
 
 ### diso_amp_AC
 
+![diso_amp_AC](results/drawings/diso_amp_AC.png)
+
 Its measurement code:
 
 ```spice
@@ -121,6 +127,8 @@ echo MEAS pm_deg $&pm_deg
 
 ### diso_amp_OP
 
+![diso_amp_OP](results/drawings/diso_amp_OP.png)
+
 Its measurement code:
 
 ```spice
@@ -135,6 +143,8 @@ echo MEAS vout_v $&vout_v
 ```
 
 ### diso_amp_NOISE
+
+![diso_amp_NOISE](results/drawings/diso_amp_NOISE.png)
 
 Its measurement code:
 
@@ -159,10 +169,10 @@ The surrogate is **not a black box fitted to SPICE**. It is this circuit's own n
 
 | file | size | what it holds |
 | --- | ---: | --- |
-| [`model/model.json`](results/forward/model/model.json) | 1 kB | the design space, the metrics and which testbench measures each, flicker exponents, validity limits |
+| [`model/model.json`](results/forward/model/model.json) | 2 kB | the design space, the metrics and which testbench measures each, flicker exponents, validity limits |
 | `model/*.spice` (3) | 6 kB | the testbench decks as SPICE runs them, the circuit inside — parsed into the model's networks |
-| `model/devices.json` | 2.0 MB | tier 1: every device type measured in SPICE at every width bin and length — the VGS shift and gds/capacitance factors |
-| [`surrogate.json`](results/forward/surrogate.json) | 50 kB | tier 2: one residual correction per metric, plus the calibration history |
+| `model/devices.json` | 3.2 MB | tier 1: every device type measured in SPICE at every width bin and length — the VGS shift and gds/capacitance factors |
+| [`surrogate.json`](results/forward/surrogate.json) | 29 kB | tier 2: one residual correction per metric, plus the calibration history |
 | `lookup_tables/sky130_lookup/*.mat` | shared | level 0: the gm/ID tables (W = 5 µm), shared by every project |
 
 ### What goes in
@@ -175,7 +185,7 @@ A design point is 7 numbers — per group of matched transistors a gm/ID and an 
 | `load.gm_id` | 5 – 12 S/A | continuous (M3, M4) |
 | `tail.gm_id` | 10 – 20 S/A | continuous (M5) |
 | `pair.L` | 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1 µm | the table's own lengths |
-| `load.L` | 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1 µm | the table's own lengths |
+| `load.L` | 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1 µm | the table's own lengths |
 | `tail.L` | 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1 µm | the table's own lengths |
 | `I_tail` | 5 – 100 µA | log; M5's drain current, by solving V1 |
 
@@ -188,14 +198,14 @@ A design point is 7 numbers — per group of matched transistors a gm/ID and an 
 5. **Tier 2** — each metric corrected by its residual model (below).
 6. **Validity** — DC converged, every transistor saturated (VDS ≥ 2/(gm/ID)), widths within 0.42–500 µm.
 
-Speed: about **145 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
+Speed: about **141 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
 
 ### Tier 1 — the device, at every width
 
 | device type | lengths | width points (bins) | VGS × VDS × VSB per point | measured |
 | --- | --- | --- | --- | --- |
-| `nfet_01v8` | 14 (0.15–1 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
-| `pfet_01v8` | 14 (0.15–1 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
+| `nfet_01v8` | 14 (0.15–1 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, GM, GMB, CGS, CGD, CGB, CDD, CSS factors |
+| `pfet_01v8` | 15 (0.15–1 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, GM, GMB, CGS, CGD, CGB, CDD, CSS factors |
 
 ### Tier 2 — the metric corrections
 
@@ -211,25 +221,25 @@ where z holds 10 standardised features of the solved design — every group's gm
 
 | metric | kind | form | terms | CV rms | fitted on |
 | --- | --- | --- | ---: | ---: | ---: |
-| gain_db | abs | quadratic | 66 | 0.162 | 136 SPICE points |
-| gbw_mhz | rel | quadratic | 66 | 0.0146 (ln) | 136 SPICE points |
-| pm_deg | abs | quadratic | 66 | 0.421 | 136 SPICE points |
-| isup_ua | rel | quadratic | 66 | 0.00297 (ln) | 136 SPICE points |
-| vout_v | abs | quadratic | 66 | 0.000608 | 136 SPICE points |
-| vnoise_nv_rthz | rel | quadratic | 66 | 0.0184 (ln) | 136 SPICE points |
+| gain_db | abs | linear | 11 | 0.132 | 88 SPICE points |
+| gbw_mhz | rel | linear | 11 | 0.00667 (ln) | 88 SPICE points |
+| pm_deg | abs | linear | 11 | 0.718 | 88 SPICE points |
+| isup_ua | rel | linear | 11 | 0.00338 (ln) | 88 SPICE points |
+| vout_v | abs | linear | 11 | 0.000653 | 88 SPICE points |
+| vnoise_nv_rthz | rel | linear | 11 | 0.0144 (ln) | 88 SPICE points |
 
 ### How good it is
 
-Converged at pass 4 — the 90th percentile of |error| on fresh points, before they were used for fitting:
+Converged at pass 2 — the 90th percentile of |error| on fresh points, before they were used for fitting:
 
 | metric | bare tables | + tier 1 | + tier 2 (the surrogate) | tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| gain_db | 1.6 dB | 0.535 dB | **0.28 dB** | 0.5 dB |
-| gbw_mhz | 11.2% | 6.65% | **2.48%** | 3% |
-| pm_deg | 1.78 deg | 1.9 deg | **0.761 deg** | 1 deg |
-| isup_ua | 13.8% | 0.825% | **0.825%** | 3% |
-| vout_v | 0.0499 V | 0.00192 V | **0.00192 V** | 0.015 V |
-| vnoise_nv_rthz | 7.13% | 6.37% | **2.42%** | 3% |
+| gain_db | 1.7 dB | 0.268 dB | **0.146 dB** | 0.5 dB |
+| gbw_mhz | 20.7% | 1.88% | **0.831%** | 3% |
+| pm_deg | 1.86 deg | 2.02 deg | **0.901 deg** | 1 deg |
+| isup_ua | 22.6% | 0.85% | **0.567%** | 3% |
+| vout_v | 0.0571 V | 0.000953 V | **0.000925 V** | 0.015 V |
+| vnoise_nv_rthz | 6.9% | 2.99% | **1.7%** | 3% |
 
 ### Using it
 

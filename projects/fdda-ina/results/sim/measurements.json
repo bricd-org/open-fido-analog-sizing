@@ -9,24 +9,24 @@
   },
   "measurements": {
     "dido_fdda_AC": {
-      "gain_db": 73.0087,
-      "gbw_mhz": 2.63701,
-      "pm_deg": 66.3864
+      "gain_db": 74.1476,
+      "gbw_mhz": 2.69938,
+      "pm_deg": 65.0003
     },
     "dido_fdda_OP": {
-      "isup_ua": 20.1475,
-      "power_uw": 36.2654,
-      "vocm_v": 0.902565
+      "isup_ua": 19.5022,
+      "power_uw": 35.1039,
+      "vocm_v": 0.907548
     },
     "dido_fdda_CMRR": {
-      "cmrr_db": 204.986
+      "cmrr_db": 201.26
     },
     "dido_fdda_PSRR": {
-      "psrr_db": 207.017
+      "psrr_db": 203.879
     },
     "dido_fdda_NOISE": {
-      "vnoise_nv_rthz": 385.953,
-      "vnoise_rms_uv_rms": 8335.18
+      "vnoise_nv_rthz": 385.046,
+      "vnoise_rms_uv_rms": 5526.95
     }
   },
   "specs": {

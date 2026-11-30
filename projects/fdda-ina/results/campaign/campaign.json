@@ -69,8 +69,8 @@
       "feasible_on_surrogate": false,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 41.53939216489838,
-      "objective_spice": 41.6643,
+      "objective_surrogate": 42.07425649846683,
+      "objective_spice": 42.1976,
       "anchor_objective": null,
       "specs": [
         {
@@ -84,8 +84,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 72.25695347880215,
-          "spice": 72.3685,
+          "surrogate": 73.72913991133598,
+          "spice": 73.679,
           "met": true
         },
         {
@@ -99,8 +99,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 2.7471699930152034,
-          "spice": 2.75275,
+          "surrogate": 3.326646887593476,
+          "spice": 3.34164,
           "met": true
         },
         {
@@ -114,8 +114,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 61.65709877498194,
-          "spice": 61.6166,
+          "surrogate": 61.50933389818393,
+          "spice": 61.999,
           "met": true
         },
         {
@@ -130,7 +130,7 @@
           ],
           "spice_only": true,
           "surrogate": null,
-          "spice": 203.392,
+          "spice": 205.043,
           "met": true
         },
         {
@@ -145,7 +145,7 @@
           ],
           "spice_only": true,
           "surrogate": null,
-          "spice": 217.214,
+          "spice": 219.304,
           "met": true
         },
         {
@@ -159,8 +159,8 @@
             242.5
           ],
           "spice_only": false,
-          "surrogate": 370.4984917076575,
-          "spice": 364.554,
+          "surrogate": 368.1017958888985,
+          "spice": 368.304,
           "met": false
         },
         {
@@ -174,8 +174,8 @@
             38.8
           ],
           "spice_only": false,
-          "surrogate": 41.53939216489838,
-          "spice": 41.6643,
+          "surrogate": 42.07425649846683,
+          "spice": 42.1976,
           "met": false
         },
         {
@@ -189,32 +189,32 @@
             5000.0
           ],
           "spice_only": false,
-          "surrogate": 1887.670988264521,
-          "spice": 1887.670988264521,
+          "surrogate": 1521.2328173042647,
+          "spice": 1521.2328173042647,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 20.619310778931492,
-        "tail.gm_id": 15.19647684756258,
-        "sink.gm_id": 14.514381308886328,
-        "ncasc.gm_id": 14.468996540502808,
-        "pcasc.gm_id": 16.09848937947473,
-        "pload.gm_id": 15.738057438097496,
-        "cmfb_pair.gm_id": 23.129303769583423,
-        "cmfb_load.gm_id": 14.512847215255327,
+        "pair.gm_id": 20.82366950607235,
+        "tail.gm_id": 12.377245946860766,
+        "sink.gm_id": 14.769474366323728,
+        "ncasc.gm_id": 17.04533275735508,
+        "pcasc.gm_id": 16.31458413000034,
+        "pload.gm_id": 15.152274892263481,
+        "cmfb_pair.gm_id": 16.765795438417292,
+        "cmfb_load.gm_id": 14.491105908641307,
         "pair.L": 0.39999999999999997,
-        "tail.L": 0.5,
+        "tail.L": 0.7999999999999999,
         "sink.L": 3.0,
-        "ncasc.L": 3.0,
+        "ncasc.L": 2.0,
         "pcasc.L": 0.7999999999999999,
         "pload.L": 2.0,
         "cmfb_pair.L": 2.0,
-        "cmfb_load.L": 3.0,
-        "I_tail": 4.97219449104117e-06,
-        "I_casc": 7.49310934144022e-07,
-        "V_fold": 0.20715442614075424,
-        "V_load": 1.4674112352405295
+        "cmfb_load.L": 1.0,
+        "I_tail": 4.961989836185871e-06,
+        "I_casc": 8.90384714670999e-07,
+        "V_fold": 0.22336342961187966,
+        "V_load": 1.3183086847320191
       },
       "seconds": 104.5
     },
@@ -250,8 +250,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 40.9945663918783,
-      "objective_spice": 40.9758,
+      "objective_surrogate": 47.66525944227757,
+      "objective_spice": 47.7199,
       "anchor_objective": null,
       "specs": [
         {
@@ -265,8 +265,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 73.63408669434597,
-          "spice": 73.9861,
+          "surrogate": 73.79252489481844,
+          "spice": 73.7563,
           "met": true
         },
         {
@@ -280,8 +280,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 3.1797928463759724,
-          "spice": 3.22284,
+          "surrogate": 3.6203583661892984,
+          "spice": 3.62288,
           "met": true
         },
         {
@@ -295,8 +295,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 63.566579569377765,
-          "spice": 63.8225,
+          "surrogate": 66.76573779598289,
+          "spice": 67.3073,
           "met": true
         },
         {
@@ -311,7 +311,7 @@
           ],
           "spice_only": true,
           "surrogate": null,
-          "spice": 220.838,
+          "spice": 191.81,
           "met": true
         },
         {
@@ -326,7 +326,7 @@
           ],
           "spice_only": true,
           "surrogate": null,
-          "spice": 210.12,
+          "spice": 210.865,
           "met": true
         },
         {
@@ -340,8 +340,8 @@
             388.0
           ],
           "spice_only": false,
-          "surrogate": 383.11842616142496,
-          "spice": 376.22,
+          "surrogate": 381.0892600006609,
+          "spice": 378.564,
           "met": true
         },
         {
@@ -355,34 +355,34 @@
             5000.0
           ],
           "spice_only": false,
-          "surrogate": 1284.0440904091126,
-          "spice": 1284.0440904091126,
+          "surrogate": 1547.5677560970278,
+          "spice": 1547.5677560970278,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 20.76533833768628,
-        "tail.gm_id": 13.357402764331123,
-        "sink.gm_id": 13.5621388742366,
-        "ncasc.gm_id": 16.746253773451457,
-        "pcasc.gm_id": 16.56508720932013,
-        "pload.gm_id": 15.487680203495362,
-        "cmfb_pair.gm_id": 17.1698197271551,
-        "cmfb_load.gm_id": 15.116697524252562,
-        "pair.L": 0.3,
-        "tail.L": 0.7,
+        "pair.gm_id": 20.860929502655665,
+        "tail.gm_id": 13.720975122249598,
+        "sink.gm_id": 14.96249440604976,
+        "ncasc.gm_id": 16.129916358324298,
+        "pcasc.gm_id": 14.65768067394101,
+        "pload.gm_id": 14.43178058178491,
+        "cmfb_pair.gm_id": 21.230317163842685,
+        "cmfb_load.gm_id": 14.487069690538258,
+        "pair.L": 0.35,
+        "tail.L": 0.7999999999999999,
         "sink.L": 3.0,
-        "ncasc.L": 3.0,
+        "ncasc.L": 2.0,
         "pcasc.L": 0.6,
         "pload.L": 2.0,
-        "cmfb_pair.L": 1.0,
-        "cmfb_load.L": 3.0,
-        "I_tail": 4.887725418735149e-06,
-        "I_casc": 8.143907040898515e-07,
-        "V_fold": 0.2214474002928324,
-        "V_load": 1.313259513728997
+        "cmfb_pair.L": 2.0,
+        "cmfb_load.L": 2.0,
+        "I_tail": 5.260195261234092e-06,
+        "I_casc": 1.362064381664587e-06,
+        "V_fold": 0.2662628734743008,
+        "V_load": 1.4467374732929763
       },
-      "seconds": 86.2
+      "seconds": 95.6
     },
     {
       "name": "low-power",
@@ -404,8 +404,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 18.563096944389915,
-      "objective_spice": 18.6312,
+      "objective_surrogate": 18.46803809561269,
+      "objective_spice": 18.543,
       "anchor_objective": null,
       "specs": [
         {
@@ -419,8 +419,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 69.43825371525608,
-          "spice": 69.1283,
+          "surrogate": 73.99080707345837,
+          "spice": 73.9644,
           "met": true
         },
         {
@@ -434,8 +434,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 1.3792050976615051,
-          "spice": 1.35048,
+          "surrogate": 1.4813405685972045,
+          "spice": 1.46835,
           "met": true
         },
         {
@@ -449,34 +449,34 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 83.5106054937377,
-          "spice": 82.5965,
+          "surrogate": 76.81216363455344,
+          "spice": 77.8466,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 20.23887680842111,
-        "tail.gm_id": 12.391453781569124,
-        "sink.gm_id": 11.187953014979684,
-        "ncasc.gm_id": 16.85844314737153,
-        "pcasc.gm_id": 11.35065149089278,
-        "pload.gm_id": 14.194900518511295,
-        "cmfb_pair.gm_id": 18.96443726372324,
-        "cmfb_load.gm_id": 11.649892588459174,
-        "pair.L": 0.3,
-        "tail.L": 0.7999999999999999,
-        "sink.L": 0.6,
-        "ncasc.L": 2.0,
-        "pcasc.L": 0.7,
+        "pair.gm_id": 20.35835159711585,
+        "tail.gm_id": 14.6550666891226,
+        "sink.gm_id": 9.88471392544741,
+        "ncasc.gm_id": 15.545916919858765,
+        "pcasc.gm_id": 15.423307807962864,
+        "pload.gm_id": 14.342850187755285,
+        "cmfb_pair.gm_id": 17.922627981608485,
+        "cmfb_load.gm_id": 12.427373982613675,
+        "pair.L": 0.6,
+        "tail.L": 0.7,
+        "sink.L": 0.7999999999999999,
+        "ncasc.L": 3.0,
+        "pcasc.L": 2.0,
         "pload.L": 1.0,
-        "cmfb_pair.L": 3.0,
+        "cmfb_pair.L": 1.0,
         "cmfb_load.L": 3.0,
-        "I_tail": 2.0128891329577925e-06,
-        "I_casc": 6.151702972203303e-07,
-        "V_fold": 0.42556222957430095,
-        "V_load": 1.4668265351877063
+        "I_tail": 2.0051081510680406e-06,
+        "I_casc": 6.29254830517356e-07,
+        "V_fold": 0.4025691517395385,
+        "V_load": 1.5928006203291591
       },
-      "seconds": 78.9
+      "seconds": 125.3
     },
     {
       "name": "high-gain",
@@ -498,8 +498,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 20.125889697078758,
-      "objective_spice": 20.1292,
+      "objective_surrogate": 19.762840104250337,
+      "objective_spice": 19.6954,
       "anchor_objective": null,
       "specs": [
         {
@@ -513,8 +513,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 79.9904834803179,
-          "spice": 80.0012,
+          "surrogate": 80.99100429515534,
+          "spice": 81.1612,
           "met": true
         },
         {
@@ -528,8 +528,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 1.5743986120212043,
-          "spice": 1.57326,
+          "surrogate": 1.5820644658811502,
+          "spice": 1.58943,
           "met": true
         },
         {
@@ -543,34 +543,34 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 79.01524310393714,
-          "spice": 79.2818,
+          "surrogate": 77.2309423053978,
+          "spice": 77.8661,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 20.193153182814484,
-        "tail.gm_id": 14.974683442832935,
-        "sink.gm_id": 13.125358364143334,
-        "ncasc.gm_id": 17.903771364492325,
-        "pcasc.gm_id": 12.744144781358973,
-        "pload.gm_id": 13.504622076731799,
-        "cmfb_pair.gm_id": 21.033843897111083,
-        "cmfb_load.gm_id": 16.48099046023266,
-        "pair.L": 0.5,
-        "tail.L": 0.7999999999999999,
-        "sink.L": 2.0,
+        "pair.gm_id": 20.840741283981295,
+        "tail.gm_id": 12.644262683570606,
+        "sink.gm_id": 10.925824791055302,
+        "ncasc.gm_id": 15.701613692484003,
+        "pcasc.gm_id": 12.231804746519677,
+        "pload.gm_id": 15.937128234872095,
+        "cmfb_pair.gm_id": 19.01151163858242,
+        "cmfb_load.gm_id": 15.659368849489743,
+        "pair.L": 0.6,
+        "tail.L": 0.6,
+        "sink.L": 3.0,
         "ncasc.L": 3.0,
-        "pcasc.L": 0.7,
+        "pcasc.L": 0.6,
         "pload.L": 2.0,
-        "cmfb_pair.L": 3.0,
-        "cmfb_load.L": 1.0,
-        "I_tail": 2.168639699448312e-06,
-        "I_casc": 6.498931717305805e-07,
-        "V_fold": 0.4473320950091419,
-        "V_load": 1.4638469126783884
+        "cmfb_pair.L": 2.0,
+        "cmfb_load.L": 2.0,
+        "I_tail": 2.013007712595374e-06,
+        "I_casc": 7.592350614965231e-07,
+        "V_fold": 0.40190793570318845,
+        "V_load": 1.3969510341822744
       },
-      "seconds": 108.9
+      "seconds": 97.7
     },
     {
       "name": "fast",
@@ -592,8 +592,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 50.722048648101065,
-      "objective_spice": 50.5721,
+      "objective_surrogate": 51.02251068303719,
+      "objective_spice": 50.8785,
       "anchor_objective": null,
       "specs": [
         {
@@ -607,8 +607,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 73.34879231925613,
-          "spice": 73.5882,
+          "surrogate": 77.87916888504525,
+          "spice": 78.1177,
           "met": true
         },
         {
@@ -622,8 +622,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 4.139408718606058,
-          "spice": 4.12181,
+          "surrogate": 4.144149840939668,
+          "spice": 4.13539,
           "met": true
         },
         {
@@ -637,34 +637,34 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 65.52309640187868,
-          "spice": 64.1962,
+          "surrogate": 65.6754022001422,
+          "spice": 65.1032,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 19.40139607211896,
-        "tail.gm_id": 13.34653166438618,
-        "sink.gm_id": 10.322134313630423,
-        "ncasc.gm_id": 16.236021008479103,
-        "pcasc.gm_id": 13.957839017494287,
-        "pload.gm_id": 16.511288046271222,
-        "cmfb_pair.gm_id": 18.977140193488662,
-        "cmfb_load.gm_id": 12.553326626318787,
-        "pair.L": 0.5,
-        "tail.L": 0.3,
-        "sink.L": 2.0,
-        "ncasc.L": 1.0,
-        "pcasc.L": 0.35,
+        "pair.gm_id": 19.42076509843727,
+        "tail.gm_id": 15.455005797285331,
+        "sink.gm_id": 9.52681749384625,
+        "ncasc.gm_id": 15.970800735342834,
+        "pcasc.gm_id": 14.401430540238652,
+        "pload.gm_id": 14.170413604381377,
+        "cmfb_pair.gm_id": 18.62592518776929,
+        "cmfb_load.gm_id": 11.780759086284046,
+        "pair.L": 0.6,
+        "tail.L": 0.5,
+        "sink.L": 3.0,
+        "ncasc.L": 2.0,
+        "pcasc.L": 0.39999999999999997,
         "pload.L": 1.0,
         "cmfb_pair.L": 1.0,
-        "cmfb_load.L": 1.0,
-        "I_tail": 6.230397996827862e-06,
-        "I_casc": 9.245182570251604e-07,
-        "V_fold": 0.416545966357205,
-        "V_load": 1.42286664135459
+        "cmfb_load.L": 2.0,
+        "I_tail": 5.9414977471703334e-06,
+        "I_casc": 1.2330746309923855e-06,
+        "V_fold": 0.36852626779672193,
+        "V_load": 1.4893320405789219
       },
-      "seconds": 99.2
+      "seconds": 103.1
     },
     {
       "name": "low-noise",
@@ -689,8 +689,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 31.19292626536798,
-      "objective_spice": 31.2268,
+      "objective_surrogate": 29.201110043122984,
+      "objective_spice": 29.2553,
       "anchor_objective": null,
       "specs": [
         {
@@ -704,8 +704,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 70.9761931749368,
-          "spice": 70.7537,
+          "surrogate": 72.97736690341154,
+          "spice": 73.0101,
           "met": true
         },
         {
@@ -719,8 +719,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 2.4479106998258655,
-          "spice": 2.438,
+          "surrogate": 2.4000164694830692,
+          "spice": 2.4107,
           "met": true
         },
         {
@@ -734,8 +734,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 68.8294295667045,
-          "spice": 68.8451,
+          "surrogate": 69.01715902442899,
+          "spice": 69.5104,
           "met": true
         },
         {
@@ -749,34 +749,34 @@
             485.0
           ],
           "spice_only": false,
-          "surrogate": 454.6061745019361,
-          "spice": 460.143,
+          "surrogate": 474.02088649001564,
+          "spice": 473.02,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 20.864072128090786,
-        "tail.gm_id": 12.588648783180554,
-        "sink.gm_id": 12.954061289393804,
-        "ncasc.gm_id": 16.45355237108837,
-        "pcasc.gm_id": 12.87248946578996,
-        "pload.gm_id": 16.2114834058736,
-        "cmfb_pair.gm_id": 19.777690882530862,
-        "cmfb_load.gm_id": 12.280331302290914,
+        "pair.gm_id": 20.800968659275885,
+        "tail.gm_id": 14.236005236321919,
+        "sink.gm_id": 12.69856775134866,
+        "ncasc.gm_id": 16.68082471154261,
+        "pcasc.gm_id": 14.337075415177283,
+        "pload.gm_id": 15.157519075895486,
+        "cmfb_pair.gm_id": 17.095762848381238,
+        "cmfb_load.gm_id": 13.076712759484055,
         "pair.L": 0.39999999999999997,
-        "tail.L": 0.8999999999999999,
+        "tail.L": 0.5,
         "sink.L": 3.0,
         "ncasc.L": 2.0,
-        "pcasc.L": 0.39999999999999997,
-        "pload.L": 1.0,
+        "pcasc.L": 1.0,
+        "pload.L": 3.0,
         "cmfb_pair.L": 2.0,
         "cmfb_load.L": 2.0,
-        "I_tail": 3.592696952681271e-06,
-        "I_casc": 7.148356694363796e-07,
-        "V_fold": 0.2143770669863656,
-        "V_load": 1.4031832380884681
+        "I_tail": 3.427531030206985e-06,
+        "I_casc": 6.392109079097863e-07,
+        "V_fold": 0.24344263768369015,
+        "V_load": 1.401615186518063
       },
-      "seconds": 107.1
+      "seconds": 97.0
     },
     {
       "name": "robust-pm",
@@ -798,8 +798,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 20.408883608532893,
-      "objective_spice": 20.429,
+      "objective_surrogate": 20.46973488715154,
+      "objective_spice": 20.4474,
       "anchor_objective": null,
       "specs": [
         {
@@ -813,8 +813,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 72.87478684001213,
-          "spice": 72.4405,
+          "surrogate": 70.75321019286508,
+          "spice": 70.6797,
           "met": true
         },
         {
@@ -828,8 +828,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 1.559764254684123,
-          "spice": 1.53244,
+          "surrogate": 1.5656558451083267,
+          "spice": 1.56064,
           "met": true
         },
         {
@@ -843,34 +843,34 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 84.00412212336536,
-          "spice": 84.3014,
+          "surrogate": 82.37907151896317,
+          "spice": 82.144,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 19.424505609349065,
-        "tail.gm_id": 12.422284040117294,
-        "sink.gm_id": 10.937923518959964,
-        "ncasc.gm_id": 15.065613631851575,
-        "pcasc.gm_id": 13.606094413836537,
-        "pload.gm_id": 14.8201490125003,
-        "cmfb_pair.gm_id": 17.987093485212206,
-        "cmfb_load.gm_id": 11.991211829027483,
+        "pair.gm_id": 20.851280759928905,
+        "tail.gm_id": 15.783854230921385,
+        "sink.gm_id": 13.90042046424263,
+        "ncasc.gm_id": 15.450881401557446,
+        "pcasc.gm_id": 12.056179785325108,
+        "pload.gm_id": 16.120921737630717,
+        "cmfb_pair.gm_id": 18.478065180101986,
+        "cmfb_load.gm_id": 14.448480024896988,
         "pair.L": 0.39999999999999997,
-        "tail.L": 1.0,
-        "sink.L": 2.0,
+        "tail.L": 0.3,
+        "sink.L": 0.7,
         "ncasc.L": 2.0,
-        "pcasc.L": 0.8999999999999999,
-        "pload.L": 1.0,
-        "cmfb_pair.L": 1.0,
+        "pcasc.L": 1.0,
+        "pload.L": 2.0,
+        "cmfb_pair.L": 2.0,
         "cmfb_load.L": 2.0,
-        "I_tail": 2.0674538579179172e-06,
-        "I_casc": 8.192259331020413e-07,
-        "V_fold": 0.4468743354665504,
-        "V_load": 1.3912189890633342
+        "I_tail": 2.055543443039065e-06,
+        "I_casc": 8.323873355562675e-07,
+        "V_fold": 0.33952599762704305,
+        "V_load": 1.4532168658740496
       },
-      "seconds": 109.6
+      "seconds": 90.6
     },
     {
       "name": "cm-window",
@@ -896,8 +896,8 @@
       "feasible_on_surrogate": false,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 33.3568015887824,
-      "objective_spice": 33.2763,
+      "objective_surrogate": 30.002474015815707,
+      "objective_spice": 29.976,
       "anchor_objective": null,
       "specs": [
         {
@@ -911,8 +911,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 71.68608062122208,
-          "spice": 71.6597,
+          "surrogate": 72.05453467310288,
+          "spice": 71.7132,
           "met": true
         },
         {
@@ -926,8 +926,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 1.701182144371941,
-          "spice": 1.68183,
+          "surrogate": 1.7039807121680324,
+          "spice": 1.6871,
           "met": true
         },
         {
@@ -941,8 +941,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 82.86524585974499,
-          "spice": 82.787,
+          "surrogate": 84.83773180858715,
+          "spice": 85.2518,
           "met": true
         },
         {
@@ -956,34 +956,34 @@
             0.895
           ],
           "spice_only": false,
-          "surrogate": 0.8991680855574274,
-          "spice": 0.899243,
+          "surrogate": 0.900122642156523,
+          "spice": 0.897938,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 20.186507199849107,
-        "tail.gm_id": 15.600665904381959,
-        "sink.gm_id": 11.035389662409528,
-        "ncasc.gm_id": 17.153857094934587,
-        "pcasc.gm_id": 15.290282908005125,
-        "pload.gm_id": 12.837651533594748,
-        "cmfb_pair.gm_id": 22.541237024810897,
-        "cmfb_load.gm_id": 12.601271009601147,
-        "pair.L": 0.7999999999999999,
-        "tail.L": 0.7,
+        "pair.gm_id": 20.416093208520365,
+        "tail.gm_id": 11.680176098188872,
+        "sink.gm_id": 9.489812452416327,
+        "ncasc.gm_id": 16.252396432899467,
+        "pcasc.gm_id": 13.263622846567628,
+        "pload.gm_id": 14.8201490125003,
+        "cmfb_pair.gm_id": 22.46453885060994,
+        "cmfb_load.gm_id": 12.422679022549373,
+        "pair.L": 0.39999999999999997,
+        "tail.L": 0.39999999999999997,
         "sink.L": 2.0,
         "ncasc.L": 2.0,
-        "pcasc.L": 1.0,
-        "pload.L": 2.0,
+        "pcasc.L": 0.5,
+        "pload.L": 1.0,
         "cmfb_pair.L": 2.0,
-        "cmfb_load.L": 1.0,
-        "I_tail": 2.343649663912071e-06,
-        "I_casc": 2.2657878912839367e-06,
-        "V_fold": 0.25417639737695596,
-        "V_load": 1.396820844253078
+        "cmfb_load.L": 2.0,
+        "I_tail": 2.235872075228158e-06,
+        "I_casc": 1.974312499822813e-06,
+        "V_fold": 0.4468743354665504,
+        "V_load": 1.474505215654949
       },
-      "seconds": 101.8
+      "seconds": 122.1
     },
     {
       "name": "min-area",
@@ -1008,8 +1008,8 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 137.08514693240156,
-      "objective_spice": 137.08514693240156,
+      "objective_surrogate": 153.70917119891854,
+      "objective_spice": 153.70917119891854,
       "anchor_objective": null,
       "specs": [
         {
@@ -1023,8 +1023,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 70.54899343849378,
-          "spice": 70.8,
+          "surrogate": 71.84623528534242,
+          "spice": 71.8869,
           "met": true
         },
         {
@@ -1038,8 +1038,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 1.7408884076058622,
-          "spice": 1.75798,
+          "surrogate": 1.3297248162026747,
+          "spice": 1.30713,
           "met": true
         },
         {
@@ -1053,8 +1053,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 88.36245081004415,
-          "spice": 87.218,
+          "surrogate": 88.84054544720394,
+          "spice": 87.9394,
           "met": true
         },
         {
@@ -1068,34 +1068,34 @@
             48.5
           ],
           "spice_only": false,
-          "surrogate": 27.514448765609792,
-          "spice": 27.506,
+          "surrogate": 22.58357337373011,
+          "spice": 22.5045,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.399920691433877,
-        "tail.gm_id": 12.82674906922687,
-        "sink.gm_id": 14.14890733625528,
-        "ncasc.gm_id": 17.280527621753592,
-        "pcasc.gm_id": 16.219199285437444,
-        "pload.gm_id": 14.737136552973741,
-        "cmfb_pair.gm_id": 18.435058432826054,
-        "cmfb_load.gm_id": 11.287741512920872,
+        "pair.gm_id": 17.072551756335464,
+        "tail.gm_id": 12.343632167167769,
+        "sink.gm_id": 9.905319793231165,
+        "ncasc.gm_id": 17.722667269985624,
+        "pcasc.gm_id": 12.431024427311183,
+        "pload.gm_id": 13.867914417812507,
+        "cmfb_pair.gm_id": 17.20663194154502,
+        "cmfb_load.gm_id": 15.342177809139244,
         "pair.L": 0.3,
-        "tail.L": 0.3,
-        "sink.L": 0.6,
+        "tail.L": 0.8999999999999999,
+        "sink.L": 2.0,
         "ncasc.L": 3.0,
-        "pcasc.L": 0.8999999999999999,
+        "pcasc.L": 0.7999999999999999,
         "pload.L": 1.0,
         "cmfb_pair.L": 1.0,
-        "cmfb_load.L": 1.0,
-        "I_tail": 2.739408953200271e-06,
-        "I_casc": 1.1647983379445017e-06,
-        "V_fold": 0.37021136762242746,
-        "V_load": 1.4680467691943773
+        "cmfb_load.L": 2.0,
+        "I_tail": 2.0288826671298083e-06,
+        "I_casc": 1.1768353756214353e-06,
+        "V_fold": 0.35269591131856726,
+        "V_load": 1.3425099601138633
       },
-      "seconds": 146.0
+      "seconds": 142.1
     },
     {
       "name": "too-quiet",
@@ -1114,8 +1114,8 @@
       "feasible_on_surrogate": false,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 77.58998912482309,
-      "objective_spice": 77.5487,
+      "objective_surrogate": 76.67989168901045,
+      "objective_spice": 76.717,
       "anchor_objective": null,
       "specs": [
         {
@@ -1129,8 +1129,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 73.20702329691038,
-          "spice": 73.2096,
+          "surrogate": 73.78036434427669,
+          "spice": 74.0316,
           "met": true
         },
         {
@@ -1144,34 +1144,34 @@
             194.0
           ],
           "spice_only": false,
-          "surrogate": 279.3038603695167,
-          "spice": 278.328,
+          "surrogate": 265.38538403829733,
+          "spice": 261.446,
           "met": false
         }
       ],
       "design_point": {
-        "pair.gm_id": 19.789839032328093,
-        "tail.gm_id": 13.371382090193855,
-        "sink.gm_id": 14.815671806423072,
-        "ncasc.gm_id": 15.942878585415324,
-        "pcasc.gm_id": 11.900756802101576,
-        "pload.gm_id": 15.072730628528776,
-        "cmfb_pair.gm_id": 18.652490289001506,
-        "cmfb_load.gm_id": 16.840348732260868,
+        "pair.gm_id": 19.73167444991276,
+        "tail.gm_id": 13.094910925865767,
+        "sink.gm_id": 14.352593029099463,
+        "ncasc.gm_id": 17.064458036271517,
+        "pcasc.gm_id": 12.588198316001787,
+        "pload.gm_id": 16.792255698740075,
+        "cmfb_pair.gm_id": 17.085584571823563,
+        "cmfb_load.gm_id": 14.051367564022977,
         "pair.L": 0.35,
-        "tail.L": 1.0,
+        "tail.L": 0.8999999999999999,
         "sink.L": 3.0,
-        "ncasc.L": 2.0,
-        "pcasc.L": 0.3,
+        "ncasc.L": 3.0,
+        "pcasc.L": 2.0,
         "pload.L": 2.0,
-        "cmfb_pair.L": 1.0,
-        "cmfb_load.L": 2.0,
-        "I_tail": 9.929779571501898e-06,
-        "I_casc": 9.241345060984127e-07,
-        "V_fold": 0.3413408585264737,
-        "V_load": 1.5192783749169434
+        "cmfb_pair.L": 3.0,
+        "cmfb_load.L": 1.0,
+        "I_tail": 9.986640149737378e-06,
+        "I_casc": 6.330372273533988e-07,
+        "V_fold": 0.20265778538004045,
+        "V_load": 1.5388901807282658
       },
-      "seconds": 87.9
+      "seconds": 81.6
     },
     {
       "name": "too-much-gain",
@@ -1190,8 +1190,8 @@
       "feasible_on_surrogate": false,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 33.7741656779468,
-      "objective_spice": 33.8427,
+      "objective_surrogate": 35.343151978652436,
+      "objective_spice": 35.3106,
       "anchor_objective": null,
       "specs": [
         {
@@ -1205,8 +1205,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 84.42450339523087,
-          "spice": 84.4941,
+          "surrogate": 84.22304146261051,
+          "spice": 84.3752,
           "met": false
         },
         {
@@ -1220,34 +1220,34 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 2.7314386913955633,
-          "spice": 2.74802,
+          "surrogate": 2.6599125736196267,
+          "spice": 2.64756,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 20.728731602585583,
-        "tail.gm_id": 15.88583859256283,
-        "sink.gm_id": 11.393875012607072,
-        "ncasc.gm_id": 16.820594433464972,
-        "pcasc.gm_id": 11.467191179645464,
-        "pload.gm_id": 16.55959895247053,
-        "cmfb_pair.gm_id": 17.062576037116262,
-        "cmfb_load.gm_id": 11.9852197246242,
+        "pair.gm_id": 20.461596358256493,
+        "tail.gm_id": 14.995187573692645,
+        "sink.gm_id": 9.325849318583602,
+        "ncasc.gm_id": 16.455912413555314,
+        "pcasc.gm_id": 13.1173292525038,
+        "pload.gm_id": 13.916781527484728,
+        "cmfb_pair.gm_id": 16.77053793468724,
+        "cmfb_load.gm_id": 12.68685144275566,
         "pair.L": 0.7999999999999999,
-        "tail.L": 0.5,
+        "tail.L": 0.39999999999999997,
         "sink.L": 3.0,
         "ncasc.L": 3.0,
         "pcasc.L": 0.8999999999999999,
-        "pload.L": 3.0,
+        "pload.L": 2.0,
         "cmfb_pair.L": 3.0,
         "cmfb_load.L": 2.0,
-        "I_tail": 3.800881220656503e-06,
-        "I_casc": 9.525770612117677e-07,
-        "V_fold": 0.4201787244201967,
-        "V_load": 1.3236390045032698
+        "I_tail": 4.253969281063124e-06,
+        "I_casc": 7.169909944364562e-07,
+        "V_fold": 0.42157327859493243,
+        "V_load": 1.56204480394002
       },
-      "seconds": 130.1
+      "seconds": 126.6
     },
     {
       "name": "too-fast",
@@ -1263,8 +1263,8 @@
       "feasible_on_surrogate": false,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 97.80133788633057,
-      "objective_spice": 97.9155,
+      "objective_surrogate": 96.70912204839253,
+      "objective_spice": 96.8323,
       "anchor_objective": null,
       "specs": [
         {
@@ -1278,34 +1278,34 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 7.13829345056732,
-          "spice": 7.11755,
+          "surrogate": 7.091824104354056,
+          "spice": 7.0951,
           "met": false
         }
       ],
       "design_point": {
-        "pair.gm_id": 19.82345021134162,
-        "tail.gm_id": 12.807806812104552,
-        "sink.gm_id": 11.825145640824472,
-        "ncasc.gm_id": 17.155758002964117,
-        "pcasc.gm_id": 11.148727549994714,
-        "pload.gm_id": 12.791385588822882,
-        "cmfb_pair.gm_id": 17.011954740889784,
-        "cmfb_load.gm_id": 14.977191539967922,
-        "pair.L": 0.35,
-        "tail.L": 0.7999999999999999,
-        "sink.L": 3.0,
+        "pair.gm_id": 19.882844571991786,
+        "tail.gm_id": 14.898358745033406,
+        "sink.gm_id": 13.368506649475634,
+        "ncasc.gm_id": 17.634914291176763,
+        "pcasc.gm_id": 15.364932583464975,
+        "pload.gm_id": 11.613482462938912,
+        "cmfb_pair.gm_id": 17.806247148352234,
+        "cmfb_load.gm_id": 15.853891758507459,
+        "pair.L": 0.39999999999999997,
+        "tail.L": 0.35,
+        "sink.L": 2.0,
         "ncasc.L": 2.0,
-        "pcasc.L": 0.5,
+        "pcasc.L": 0.39999999999999997,
         "pload.L": 2.0,
         "cmfb_pair.L": 1.0,
         "cmfb_load.L": 2.0,
-        "I_tail": 9.947205436228626e-06,
-        "I_casc": 3.927533703840866e-06,
-        "V_fold": 0.4476933538093535,
-        "V_load": 1.5192665246654555
+        "I_tail": 9.834270309356537e-06,
+        "I_casc": 3.847517428842619e-06,
+        "V_fold": 0.405617793959466,
+        "V_load": 1.493068063823929
       },
-      "seconds": 102.2
+      "seconds": 82.1
     },
     {
       "name": "gen-00",
@@ -1313,13 +1313,13 @@
       "note": "",
       "specs_asked": {
         "gain_db": {
-          "min": 69.4
+          "min": 69.2
         },
         "gbw_mhz": {
           "min": 1.19
         },
         "pm_deg": {
-          "min": 82.10000000000001
+          "min": 82.0
         },
         "vnoise_nv_rthz": {
           "max": 1250.0
@@ -1330,23 +1330,23 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 19.09356719025731,
-      "objective_spice": 19.0018,
-      "anchor_objective": 20.61256844158309,
+      "objective_surrogate": 18.700765647128254,
+      "objective_spice": 18.7342,
+      "anchor_objective": 20.61259754185744,
       "specs": [
         {
           "metric": "gain_db",
-          "min": 69.4,
+          "min": 69.2,
           "max": null,
           "kind": "abs",
           "margin_final": 0.5,
           "designed_to": [
-            69.9,
+            69.7,
             null
           ],
           "spice_only": false,
-          "surrogate": 71.86582056120902,
-          "spice": 71.6222,
+          "surrogate": 73.81005368159731,
+          "spice": 73.7118,
           "met": true
         },
         {
@@ -1360,23 +1360,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 1.455979415998623,
-          "spice": 1.44899,
+          "surrogate": 1.4440443290042468,
+          "spice": 1.41976,
           "met": true
         },
         {
           "metric": "pm_deg",
-          "min": 82.10000000000001,
+          "min": 82.0,
           "max": null,
           "kind": "abs",
           "margin_final": 1.0,
           "designed_to": [
-            83.10000000000001,
+            83.0,
             null
           ],
           "spice_only": false,
-          "surrogate": 84.38262694115664,
-          "spice": 84.3896,
+          "surrogate": 84.5894362752736,
+          "spice": 85.146,
           "met": true
         },
         {
@@ -1390,34 +1390,34 @@
             1212.5
           ],
           "spice_only": false,
-          "surrogate": 1114.7507765739576,
-          "spice": 1130.54,
+          "surrogate": 1178.930990305643,
+          "spice": 1218.2,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 19.463294409059863,
-        "tail.gm_id": 13.053577337102443,
-        "sink.gm_id": 10.012929717050367,
-        "ncasc.gm_id": 16.685841532401227,
-        "pcasc.gm_id": 12.71339162719941,
-        "pload.gm_id": 14.6973525836238,
-        "cmfb_pair.gm_id": 21.536049236617334,
-        "cmfb_load.gm_id": 15.623900377797877,
-        "pair.L": 0.35,
-        "tail.L": 0.7,
+        "pair.gm_id": 18.92553778171701,
+        "tail.gm_id": 12.804651686487937,
+        "sink.gm_id": 10.493861170094714,
+        "ncasc.gm_id": 17.827327794110463,
+        "pcasc.gm_id": 13.69096736390016,
+        "pload.gm_id": 14.666204250793198,
+        "cmfb_pair.gm_id": 16.182619830476256,
+        "cmfb_load.gm_id": 14.249970391945208,
+        "pair.L": 0.39999999999999997,
+        "tail.L": 0.5,
         "sink.L": 2.0,
         "ncasc.L": 2.0,
-        "pcasc.L": 0.7,
-        "pload.L": 3.0,
+        "pcasc.L": 0.8999999999999999,
+        "pload.L": 2.0,
         "cmfb_pair.L": 2.0,
-        "cmfb_load.L": 2.0,
-        "I_tail": 2.0488565393858692e-06,
-        "I_casc": 6.173452347129955e-07,
-        "V_fold": 0.3482710954246544,
-        "V_load": 1.4726073646071254
+        "cmfb_load.L": 3.0,
+        "I_tail": 2.016510982520108e-06,
+        "I_casc": 6.313054079389343e-07,
+        "V_fold": 0.3818492582913061,
+        "V_load": 1.464532018618262
       },
-      "seconds": 127.2
+      "seconds": 122.9
     },
     {
       "name": "gen-01",
@@ -1425,13 +1425,13 @@
       "note": "",
       "specs_asked": {
         "gain_db": {
-          "min": 71.7
+          "min": 71.60000000000001
         },
         "gbw_mhz": {
           "min": 1.72
         },
         "pm_deg": {
-          "min": 82.4
+          "min": 82.30000000000001
         },
         "vnoise_nv_rthz": {
           "max": 4060.0
@@ -1442,23 +1442,23 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 26.587753133373166,
-      "objective_spice": 26.4502,
-      "anchor_objective": 26.54311417613743,
+      "objective_surrogate": 24.566889238646706,
+      "objective_spice": 24.5134,
+      "anchor_objective": 26.543110996816335,
       "specs": [
         {
           "metric": "gain_db",
-          "min": 71.7,
+          "min": 71.60000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 0.5,
           "designed_to": [
-            72.2,
+            72.10000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 72.21713454553709,
-          "spice": 72.4861,
+          "surrogate": 72.53796902639569,
+          "spice": 72.4109,
           "met": true
         },
         {
@@ -1472,23 +1472,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 1.8798570807112054,
-          "spice": 1.90193,
+          "surrogate": 1.7907270292007718,
+          "spice": 1.77736,
           "met": true
         },
         {
           "metric": "pm_deg",
-          "min": 82.4,
+          "min": 82.30000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 1.0,
           "designed_to": [
-            83.4,
+            83.30000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 84.9334967844489,
-          "spice": 85.0386,
+          "surrogate": 84.74590719375276,
+          "spice": 84.803,
           "met": true
         },
         {
@@ -1502,34 +1502,34 @@
             3938.2
           ],
           "spice_only": false,
-          "surrogate": 2912.9481624622067,
-          "spice": 2878.59,
+          "surrogate": 2279.1340129965474,
+          "spice": 2299.63,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.59714133224875,
-        "tail.gm_id": 15.59512857356191,
-        "sink.gm_id": 12.342815968679414,
+        "pair.gm_id": 18.24268597556255,
+        "tail.gm_id": 14.304239483210232,
+        "sink.gm_id": 14.567719098262835,
         "ncasc.gm_id": 16.534072357595484,
-        "pcasc.gm_id": 14.88494463053112,
-        "pload.gm_id": 15.155679901573373,
-        "cmfb_pair.gm_id": 22.57418163051203,
-        "cmfb_load.gm_id": 16.981395775543636,
-        "pair.L": 0.5,
-        "tail.L": 0.7999999999999999,
-        "sink.L": 0.6,
-        "ncasc.L": 2.0,
-        "pcasc.L": 0.5,
+        "pcasc.gm_id": 13.329906248909564,
+        "pload.gm_id": 14.994016695524405,
+        "cmfb_pair.gm_id": 18.987542254355326,
+        "cmfb_load.gm_id": 12.504884555644507,
+        "pair.L": 0.39999999999999997,
+        "tail.L": 0.35,
+        "sink.L": 0.7,
+        "ncasc.L": 3.0,
+        "pcasc.L": 0.35,
         "pload.L": 2.0,
         "cmfb_pair.L": 1.0,
-        "cmfb_load.L": 2.0,
-        "I_tail": 2.8040673993276285e-06,
-        "I_casc": 9.067062851424115e-07,
-        "V_fold": 0.34427974391801364,
+        "cmfb_load.L": 1.0,
+        "I_tail": 2.7221259541879342e-06,
+        "I_casc": 6.91679613668986e-07,
+        "V_fold": 0.2710600364706064,
         "V_load": 1.37854646570975
       },
-      "seconds": 134.0
+      "seconds": 141.4
     },
     {
       "name": "gen-02",
@@ -1537,7 +1537,7 @@
       "note": "",
       "specs_asked": {
         "gain_db": {
-          "min": 73.4
+          "min": 73.5
         },
         "gbw_mhz": {
           "min": 1.9000000000000001
@@ -1554,23 +1554,23 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 28.509796215208194,
-      "objective_spice": 28.5137,
-      "anchor_objective": 32.858859011435506,
+      "objective_surrogate": 26.58368726623284,
+      "objective_spice": 26.5023,
+      "anchor_objective": 32.85885080428356,
       "specs": [
         {
           "metric": "gain_db",
-          "min": 73.4,
+          "min": 73.5,
           "max": null,
           "kind": "abs",
           "margin_final": 0.5,
           "designed_to": [
-            73.9,
+            74.0,
             null
           ],
           "spice_only": false,
-          "surrogate": 77.28911539923635,
-          "spice": 77.1367,
+          "surrogate": 75.40895336216482,
+          "spice": 75.6504,
           "met": true
         },
         {
@@ -1584,8 +1584,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 2.0819092727232884,
-          "spice": 2.07179,
+          "surrogate": 2.0180374851201845,
+          "spice": 2.02315,
           "met": true
         },
         {
@@ -1599,8 +1599,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 82.97696137639888,
-          "spice": 83.199,
+          "surrogate": 81.46747636752087,
+          "spice": 81.9722,
           "met": true
         },
         {
@@ -1614,34 +1614,34 @@
             2192.2
           ],
           "spice_only": false,
-          "surrogate": 665.352948561069,
-          "spice": 666.09,
+          "surrogate": 946.038921346989,
+          "spice": 937.271,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.873734317214108,
-        "tail.gm_id": 13.711596664430958,
-        "sink.gm_id": 11.879666002636608,
-        "ncasc.gm_id": 17.525122535109432,
-        "pcasc.gm_id": 12.539490361673513,
-        "pload.gm_id": 12.696776409800979,
-        "cmfb_pair.gm_id": 20.521669706245635,
-        "cmfb_load.gm_id": 11.72391477291314,
-        "pair.L": 0.39999999999999997,
-        "tail.L": 0.39999999999999997,
-        "sink.L": 3.0,
+        "pair.gm_id": 18.458074590259518,
+        "tail.gm_id": 15.685616244566415,
+        "sink.gm_id": 12.716631815443353,
+        "ncasc.gm_id": 13.948421529525032,
+        "pcasc.gm_id": 15.374609499215973,
+        "pload.gm_id": 12.144641451711085,
+        "cmfb_pair.gm_id": 17.011534097679775,
+        "cmfb_load.gm_id": 14.589231420926303,
+        "pair.L": 0.5,
+        "tail.L": 0.7999999999999999,
+        "sink.L": 2.0,
         "ncasc.L": 3.0,
         "pcasc.L": 0.7999999999999999,
         "pload.L": 2.0,
-        "cmfb_pair.L": 2.0,
-        "cmfb_load.L": 1.0,
-        "I_tail": 2.917128889360142e-06,
-        "I_casc": 1.064933311105516e-06,
-        "V_fold": 0.38821748358698266,
-        "V_load": 1.5166184493238675
+        "cmfb_pair.L": 1.0,
+        "cmfb_load.L": 3.0,
+        "I_tail": 2.9586801198275475e-06,
+        "I_casc": 7.687372751139935e-07,
+        "V_fold": 0.36463648576698326,
+        "V_load": 1.4630143222479421
       },
-      "seconds": 134.6
+      "seconds": 119.1
     },
     {
       "name": "gen-03",
@@ -1649,10 +1649,10 @@
       "note": "",
       "specs_asked": {
         "gain_db": {
-          "min": 71.2
+          "min": 71.10000000000001
         },
         "gbw_mhz": {
-          "min": 2.15
+          "min": 2.14
         },
         "pm_deg": {
           "min": 83.4
@@ -1666,38 +1666,38 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 32.76626527883675,
-      "objective_spice": 32.8494,
-      "anchor_objective": 35.22176980327275,
+      "objective_surrogate": 32.03359860584344,
+      "objective_spice": 32.0097,
+      "anchor_objective": 35.22173553225469,
       "specs": [
         {
           "metric": "gain_db",
-          "min": 71.2,
+          "min": 71.10000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 0.5,
           "designed_to": [
-            71.7,
+            71.60000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 74.00194466139394,
-          "spice": 73.9531,
+          "surrogate": 74.89260526707012,
+          "spice": 74.8029,
           "met": true
         },
         {
           "metric": "gbw_mhz",
-          "min": 2.15,
+          "min": 2.14,
           "max": null,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
-            2.2145,
+            2.2042,
             null
           ],
           "spice_only": false,
-          "surrogate": 2.4264577385032737,
-          "spice": 2.44107,
+          "surrogate": 2.241063646888985,
+          "spice": 2.24242,
           "met": true
         },
         {
@@ -1711,8 +1711,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 84.49060187623668,
-          "spice": 84.8845,
+          "surrogate": 86.49812911703869,
+          "spice": 85.7206,
           "met": true
         },
         {
@@ -1726,34 +1726,34 @@
             1096.1
           ],
           "spice_only": false,
-          "surrogate": 544.3393437647248,
-          "spice": 534.755,
+          "surrogate": 952.1243499846647,
+          "spice": 937.633,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.74387672262482,
-        "tail.gm_id": 15.942911569731178,
-        "sink.gm_id": 14.659286450108917,
-        "ncasc.gm_id": 17.8915205480129,
-        "pcasc.gm_id": 14.350708686207259,
-        "pload.gm_id": 15.410032180587105,
-        "cmfb_pair.gm_id": 18.59424783877588,
-        "cmfb_load.gm_id": 14.771298523490653,
-        "pair.L": 0.39999999999999997,
-        "tail.L": 0.5,
-        "sink.L": 3.0,
-        "ncasc.L": 2.0,
-        "pcasc.L": 0.35,
+        "pair.gm_id": 17.20905141965462,
+        "tail.gm_id": 15.545758182482574,
+        "sink.gm_id": 11.959158574644377,
+        "ncasc.gm_id": 17.426181558022506,
+        "pcasc.gm_id": 16.495526983714875,
+        "pload.gm_id": 12.142157211593188,
+        "cmfb_pair.gm_id": 18.11303239871014,
+        "cmfb_load.gm_id": 15.699052594977957,
+        "pair.L": 0.35,
+        "tail.L": 0.7,
+        "sink.L": 2.0,
+        "ncasc.L": 3.0,
+        "pcasc.L": 0.3,
         "pload.L": 2.0,
         "cmfb_pair.L": 2.0,
         "cmfb_load.L": 2.0,
-        "I_tail": 3.7783994504052485e-06,
-        "I_casc": 7.889663073941144e-07,
-        "V_fold": 0.2959302494981334,
-        "V_load": 1.4706715719744032
+        "I_tail": 3.620102015624091e-06,
+        "I_casc": 8.709195980533274e-07,
+        "V_fold": 0.38782724583990635,
+        "V_load": 1.346374023854654
       },
-      "seconds": 137.2
+      "seconds": 133.9
     },
     {
       "name": "gen-04",
@@ -1761,13 +1761,13 @@
       "note": "",
       "specs_asked": {
         "gain_db": {
-          "min": 68.0
+          "min": 68.10000000000001
         },
         "gbw_mhz": {
           "min": 2.0300000000000002
         },
         "pm_deg": {
-          "min": 76.0
+          "min": 76.2
         },
         "vnoise_nv_rthz": {
           "max": 2090.0
@@ -1778,23 +1778,23 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 24.9673582096087,
-      "objective_spice": 24.9511,
-      "anchor_objective": 39.29227510625566,
+      "objective_surrogate": 26.06604241726877,
+      "objective_spice": 26.0211,
+      "anchor_objective": 39.29227257919125,
       "specs": [
         {
           "metric": "gain_db",
-          "min": 68.0,
+          "min": 68.10000000000001,
           "max": null,
           "kind": "abs",
           "margin_final": 0.5,
           "designed_to": [
-            68.5,
+            68.60000000000001,
             null
           ],
           "spice_only": false,
-          "surrogate": 69.67295419769076,
-          "spice": 69.5785,
+          "surrogate": 74.87383901298287,
+          "spice": 74.9758,
           "met": true
         },
         {
@@ -1808,23 +1808,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 2.0961738195872557,
-          "spice": 2.09454,
+          "surrogate": 2.1701411635010674,
+          "spice": 2.15937,
           "met": true
         },
         {
           "metric": "pm_deg",
-          "min": 76.0,
+          "min": 76.2,
           "max": null,
           "kind": "abs",
           "margin_final": 1.0,
           "designed_to": [
-            77.0,
+            77.2,
             null
           ],
           "spice_only": false,
-          "surrogate": 77.72204495274302,
-          "spice": 77.4569,
+          "surrogate": 78.19184512977901,
+          "spice": 78.9481,
           "met": true
         },
         {
@@ -1838,34 +1838,34 @@
             2027.3
           ],
           "spice_only": false,
-          "surrogate": 844.4729712550354,
-          "spice": 855.811,
+          "surrogate": 648.8818775910077,
+          "spice": 647.69,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 20.373149827655705,
-        "tail.gm_id": 13.538051117107118,
-        "sink.gm_id": 11.130776354213596,
-        "ncasc.gm_id": 16.909811143644,
-        "pcasc.gm_id": 14.768147462044592,
-        "pload.gm_id": 16.41285343523159,
-        "cmfb_pair.gm_id": 16.206812208099276,
-        "cmfb_load.gm_id": 13.734723232557739,
-        "pair.L": 0.35,
-        "tail.L": 0.7999999999999999,
-        "sink.L": 2.0,
+        "pair.gm_id": 19.42523743697068,
+        "tail.gm_id": 15.08359561990649,
+        "sink.gm_id": 9.706467577841664,
+        "ncasc.gm_id": 17.478377694927985,
+        "pcasc.gm_id": 13.652875167037912,
+        "pload.gm_id": 13.38589524629429,
+        "cmfb_pair.gm_id": 21.076634718780774,
+        "cmfb_load.gm_id": 15.215718337917554,
+        "pair.L": 0.5,
+        "tail.L": 0.8999999999999999,
+        "sink.L": 3.0,
         "ncasc.L": 1.0,
-        "pcasc.L": 0.7999999999999999,
-        "pload.L": 1.0,
-        "cmfb_pair.L": 2.0,
-        "cmfb_load.L": 1.0,
-        "I_tail": 2.8732287951192604e-06,
-        "I_casc": 6.52863328135081e-07,
-        "V_fold": 0.323145818242632,
-        "V_load": 1.3265621636590412
+        "pcasc.L": 0.6,
+        "pload.L": 3.0,
+        "cmfb_pair.L": 1.0,
+        "cmfb_load.L": 3.0,
+        "I_tail": 2.9614503911043304e-06,
+        "I_casc": 6.858528132994671e-07,
+        "V_fold": 0.4259649707273889,
+        "V_load": 1.4726040265766158
       },
-      "seconds": 95.4
+      "seconds": 81.7
     },
     {
       "name": "gen-05",
@@ -1876,7 +1876,7 @@
           "min": 66.2
         },
         "gbw_mhz": {
-          "min": 1.46
+          "min": 1.43
         },
         "pm_deg": {
           "min": 86.30000000000001
@@ -1890,9 +1890,9 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 23.812267332048116,
-      "objective_spice": 23.8092,
-      "anchor_objective": 42.6266097355642,
+      "objective_surrogate": 20.89120573682283,
+      "objective_spice": 20.9163,
+      "anchor_objective": 42.62665607220276,
       "specs": [
         {
           "metric": "gain_db",
@@ -1905,23 +1905,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 70.15982875312203,
-          "spice": 69.8737,
+          "surrogate": 67.42901764663235,
+          "spice": 67.2391,
           "met": true
         },
         {
           "metric": "gbw_mhz",
-          "min": 1.46,
+          "min": 1.43,
           "max": null,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
-            1.5038,
+            1.4728999999999999,
             null
           ],
           "spice_only": false,
-          "surrogate": 1.5359373750709215,
-          "spice": 1.53903,
+          "surrogate": 1.5120122287181335,
+          "spice": 1.49577,
           "met": true
         },
         {
@@ -1935,8 +1935,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 87.51114430451602,
-          "spice": 86.9858,
+          "surrogate": 87.52698630917517,
+          "spice": 86.6355,
           "met": true
         },
         {
@@ -1950,34 +1950,34 @@
             1173.7
           ],
           "spice_only": false,
-          "surrogate": 1047.7769140231792,
-          "spice": 1032.01,
+          "surrogate": 1139.6034205487626,
+          "spice": 1161.5,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.63472640347521,
-        "tail.gm_id": 15.416038104131163,
-        "sink.gm_id": 13.455191447401662,
-        "ncasc.gm_id": 13.503829661571265,
-        "pcasc.gm_id": 13.015774266542188,
-        "pload.gm_id": 13.135422572565155,
-        "cmfb_pair.gm_id": 21.719120878708182,
-        "cmfb_load.gm_id": 12.720080454529642,
-        "pair.L": 0.39999999999999997,
-        "tail.L": 0.7999999999999999,
+        "pair.gm_id": 18.60813495891455,
+        "tail.gm_id": 15.08314615318595,
+        "sink.gm_id": 12.037182603641401,
+        "ncasc.gm_id": 17.43213550691087,
+        "pcasc.gm_id": 13.376182801596878,
+        "pload.gm_id": 14.446641545836805,
+        "cmfb_pair.gm_id": 21.28706062618958,
+        "cmfb_load.gm_id": 13.28939503447923,
+        "pair.L": 0.3,
+        "tail.L": 0.7,
         "sink.L": 2.0,
-        "ncasc.L": 3.0,
-        "pcasc.L": 0.39999999999999997,
-        "pload.L": 2.0,
+        "ncasc.L": 1.0,
+        "pcasc.L": 0.35,
+        "pload.L": 1.0,
         "cmfb_pair.L": 1.0,
-        "cmfb_load.L": 3.0,
-        "I_tail": 2.4178952223908053e-06,
-        "I_casc": 8.662951787214744e-07,
-        "V_fold": 0.23584210490989257,
-        "V_load": 1.3290389462536494
+        "cmfb_load.L": 2.0,
+        "I_tail": 2.1741155046824248e-06,
+        "I_casc": 7.462547666987336e-07,
+        "V_fold": 0.3812896711322825,
+        "V_load": 1.340929679809641
       },
-      "seconds": 121.4
+      "seconds": 122.7
     },
     {
       "name": "gen-06",
@@ -1985,16 +1985,16 @@
       "note": "",
       "specs_asked": {
         "gain_db": {
-          "min": 68.4
+          "min": 68.3
         },
         "gbw_mhz": {
-          "min": 3.3000000000000003
+          "min": 3.29
         },
         "pm_deg": {
           "min": 77.7
         },
         "vnoise_nv_rthz": {
-          "max": 714.0
+          "max": 715.0
         }
       },
       "objective": "power_uw",
@@ -2002,38 +2002,38 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 45.28011417511901,
-      "objective_spice": 45.251,
-      "anchor_objective": 46.477529968891744,
+      "objective_surrogate": 45.09455063382398,
+      "objective_spice": 45.0733,
+      "anchor_objective": 46.47756364328181,
       "specs": [
         {
           "metric": "gain_db",
-          "min": 68.4,
+          "min": 68.3,
           "max": null,
           "kind": "abs",
           "margin_final": 0.5,
           "designed_to": [
-            68.9,
+            68.8,
             null
           ],
           "spice_only": false,
-          "surrogate": 73.2235641024446,
-          "spice": 72.8752,
+          "surrogate": 71.96845530522893,
+          "spice": 71.9687,
           "met": true
         },
         {
           "metric": "gbw_mhz",
-          "min": 3.3000000000000003,
+          "min": 3.29,
           "max": null,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
-            3.3990000000000005,
+            3.3887,
             null
           ],
           "spice_only": false,
-          "surrogate": 3.423009184819913,
-          "spice": 3.36407,
+          "surrogate": 3.4188747861640687,
+          "spice": 3.39858,
           "met": true
         },
         {
@@ -2047,49 +2047,49 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 82.46232386725154,
-          "spice": 82.8187,
+          "surrogate": 78.76501179475815,
+          "spice": 79.2951,
           "met": true
         },
         {
           "metric": "vnoise_nv_rthz",
           "min": null,
-          "max": 714.0,
+          "max": 715.0,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
             null,
-            692.5799999999999
+            693.55
           ],
           "spice_only": false,
-          "surrogate": 678.9677864988134,
-          "spice": 688.725,
+          "surrogate": 457.6703529596977,
+          "spice": 465.334,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.298510717440664,
-        "tail.gm_id": 11.699834720281194,
-        "sink.gm_id": 14.747030269560739,
-        "ncasc.gm_id": 17.681625401548597,
-        "pcasc.gm_id": 13.058699838936208,
-        "pload.gm_id": 16.995855616322647,
-        "cmfb_pair.gm_id": 18.674372309593604,
-        "cmfb_load.gm_id": 14.625326900167165,
+        "pair.gm_id": 18.88853581595221,
+        "tail.gm_id": 12.21132435660276,
+        "sink.gm_id": 11.703970027120391,
+        "ncasc.gm_id": 17.40377915639881,
+        "pcasc.gm_id": 12.017785852411446,
+        "pload.gm_id": 15.083047862241573,
+        "cmfb_pair.gm_id": 20.76141801847206,
+        "cmfb_load.gm_id": 11.59973482180067,
         "pair.L": 0.35,
-        "tail.L": 0.3,
-        "sink.L": 2.0,
+        "tail.L": 0.35,
+        "sink.L": 3.0,
         "ncasc.L": 2.0,
         "pcasc.L": 0.7999999999999999,
         "pload.L": 1.0,
         "cmfb_pair.L": 1.0,
         "cmfb_load.L": 2.0,
-        "I_tail": 4.972348704102949e-06,
-        "I_casc": 1.4071286347328243e-06,
-        "V_fold": 0.4044359081998441,
-        "V_load": 1.3498412854504036
+        "I_tail": 5.034205600979064e-06,
+        "I_casc": 1.216617833262125e-06,
+        "V_fold": 0.24844224219332206,
+        "V_load": 1.3520530081431519
       },
-      "seconds": 108.3
+      "seconds": 98.2
     },
     {
       "name": "gen-07",
@@ -2100,10 +2100,10 @@
           "min": 63.6
         },
         "gbw_mhz": {
-          "min": 1.98
+          "min": 1.99
         },
         "pm_deg": {
-          "min": 83.10000000000001
+          "min": 83.0
         },
         "vnoise_nv_rthz": {
           "max": 1110.0
@@ -2114,9 +2114,9 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 27.957132957909486,
-      "objective_spice": 27.9341,
-      "anchor_objective": 47.738092918160184,
+      "objective_surrogate": 28.630100290394,
+      "objective_spice": 28.5468,
+      "anchor_objective": 47.7380828054956,
       "specs": [
         {
           "metric": "gain_db",
@@ -2129,38 +2129,38 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 70.05279006947886,
-          "spice": 69.8092,
+          "surrogate": 69.65197055719287,
+          "spice": 69.7622,
           "met": true
         },
         {
           "metric": "gbw_mhz",
-          "min": 1.98,
+          "min": 1.99,
           "max": null,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
-            2.0394,
+            2.0497,
             null
           ],
           "spice_only": false,
-          "surrogate": 2.080001057298035,
-          "spice": 2.06638,
+          "surrogate": 2.113081518822816,
+          "spice": 2.13022,
           "met": true
         },
         {
           "metric": "pm_deg",
-          "min": 83.10000000000001,
+          "min": 83.0,
           "max": null,
           "kind": "abs",
           "margin_final": 1.0,
           "designed_to": [
-            84.10000000000001,
+            84.0,
             null
           ],
           "spice_only": false,
-          "surrogate": 85.68365434387827,
-          "spice": 86.1274,
+          "surrogate": 85.12416313808019,
+          "spice": 85.2981,
           "met": true
         },
         {
@@ -2174,34 +2174,34 @@
             1076.7
           ],
           "spice_only": false,
-          "surrogate": 919.3877228255351,
-          "spice": 911.681,
+          "surrogate": 857.8352553508008,
+          "spice": 843.446,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 18.07340980283935,
-        "tail.gm_id": 14.310595902484424,
-        "sink.gm_id": 14.22501609122093,
-        "ncasc.gm_id": 16.59631959578398,
-        "pcasc.gm_id": 13.73216258262022,
-        "pload.gm_id": 14.491425431767182,
-        "cmfb_pair.gm_id": 18.265513663473634,
-        "cmfb_load.gm_id": 13.47021376752259,
+        "pair.gm_id": 18.405849017353578,
+        "tail.gm_id": 14.881676108994132,
+        "sink.gm_id": 14.600243260060862,
+        "ncasc.gm_id": 17.424196607749376,
+        "pcasc.gm_id": 12.374183257848973,
+        "pload.gm_id": 15.89762411878686,
+        "cmfb_pair.gm_id": 18.141231402434865,
+        "cmfb_load.gm_id": 14.276728097379571,
         "pair.L": 0.39999999999999997,
         "tail.L": 0.35,
         "sink.L": 2.0,
         "ncasc.L": 1.0,
-        "pcasc.L": 1.0,
-        "pload.L": 2.0,
-        "cmfb_pair.L": 1.0,
+        "pcasc.L": 2.0,
+        "pload.L": 1.0,
+        "cmfb_pair.L": 2.0,
         "cmfb_load.L": 3.0,
-        "I_tail": 3.045011455916343e-06,
-        "I_casc": 8.847410737392996e-07,
-        "V_fold": 0.394736975500367,
-        "V_load": 1.3141458200843934
+        "I_tail": 3.1023707223585508e-06,
+        "I_casc": 8.943319130884875e-07,
+        "V_fold": 0.28434972799031705,
+        "V_load": 1.4286396408929294
       },
-      "seconds": 121.0
+      "seconds": 106.6
     },
     {
       "name": "gen-08",
@@ -2212,7 +2212,7 @@
           "min": 68.0
         },
         "gbw_mhz": {
-          "min": 2.7800000000000002
+          "min": 2.8000000000000003
         },
         "pm_deg": {
           "min": 85.60000000000001
@@ -2226,9 +2226,9 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 46.10410190904926,
-      "objective_spice": 46.1841,
-      "anchor_objective": 54.835018636196025,
+      "objective_surrogate": 47.79565661857583,
+      "objective_spice": 47.7061,
+      "anchor_objective": 54.83500511512286,
       "specs": [
         {
           "metric": "gain_db",
@@ -2241,23 +2241,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 69.37780077781039,
-          "spice": 69.31,
+          "surrogate": 69.68729727143005,
+          "spice": 69.8364,
           "met": true
         },
         {
           "metric": "gbw_mhz",
-          "min": 2.7800000000000002,
+          "min": 2.8000000000000003,
           "max": null,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
-            2.8634000000000004,
+            2.8840000000000003,
             null
           ],
           "spice_only": false,
-          "surrogate": 2.9652367669708286,
-          "spice": 2.94212,
+          "surrogate": 2.9135003070258034,
+          "spice": 2.9366,
           "met": true
         },
         {
@@ -2271,8 +2271,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 86.91315018685873,
-          "spice": 86.726,
+          "surrogate": 87.47270911787567,
+          "spice": 87.1351,
           "met": true
         },
         {
@@ -2286,34 +2286,34 @@
             2444.4
           ],
           "spice_only": false,
-          "surrogate": 2117.6111821017953,
-          "spice": 2138.27,
+          "surrogate": 1722.9359836395147,
+          "spice": 1701.98,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.483780478890292,
-        "tail.gm_id": 14.353644816243193,
-        "sink.gm_id": 14.097442265962174,
-        "ncasc.gm_id": 17.978127052387496,
-        "pcasc.gm_id": 13.522152663649274,
-        "pload.gm_id": 16.957986300091584,
-        "cmfb_pair.gm_id": 18.493046826128914,
-        "cmfb_load.gm_id": 15.803226411887465,
-        "pair.L": 0.3,
+        "pair.gm_id": 17.192146601521806,
+        "tail.gm_id": 15.44732071657883,
+        "sink.gm_id": 14.054990976149412,
+        "ncasc.gm_id": 17.855843066798553,
+        "pcasc.gm_id": 15.892047539739115,
+        "pload.gm_id": 11.595492306980717,
+        "cmfb_pair.gm_id": 19.75335372208182,
+        "cmfb_load.gm_id": 12.401068263770478,
+        "pair.L": 0.35,
         "tail.L": 0.7999999999999999,
-        "sink.L": 0.7,
+        "sink.L": 0.8999999999999999,
         "ncasc.L": 2.0,
-        "pcasc.L": 0.7,
-        "pload.L": 1.0,
-        "cmfb_pair.L": 1.0,
+        "pcasc.L": 0.7999999999999999,
+        "pload.L": 2.0,
+        "cmfb_pair.L": 2.0,
         "cmfb_load.L": 2.0,
-        "I_tail": 4.590847762890618e-06,
-        "I_casc": 1.966435519577051e-06,
-        "V_fold": 0.3866042388789451,
-        "V_load": 1.4909300544555848
+        "I_tail": 4.697137530437579e-06,
+        "I_casc": 2.0338756647821497e-06,
+        "V_fold": 0.36380757418209575,
+        "V_load": 1.555976957188688
       },
-      "seconds": 130.4
+      "seconds": 122.6
     },
     {
       "name": "gen-09",
@@ -2324,7 +2324,7 @@
           "min": 69.8
         },
         "gbw_mhz": {
-          "min": 3.72
+          "min": 3.74
         },
         "pm_deg": {
           "min": 77.2
@@ -2338,9 +2338,9 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 53.19575011971457,
-      "objective_spice": 53.2659,
-      "anchor_objective": 58.108250086319956,
+      "objective_surrogate": 54.08140867296876,
+      "objective_spice": 53.9039,
+      "anchor_objective": 58.108270656774906,
       "specs": [
         {
           "metric": "gain_db",
@@ -2353,23 +2353,23 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 72.80738321707146,
-          "spice": 72.7722,
+          "surrogate": 72.19843704419866,
+          "spice": 72.1705,
           "met": true
         },
         {
           "metric": "gbw_mhz",
-          "min": 3.72,
+          "min": 3.74,
           "max": null,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
-            3.8316000000000003,
+            3.8522000000000003,
             null
           ],
           "spice_only": false,
-          "surrogate": 3.8674795681937755,
-          "spice": 3.87558,
+          "surrogate": 3.9860014361416005,
+          "spice": 3.92992,
           "met": true
         },
         {
@@ -2383,8 +2383,8 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 82.6507389397195,
-          "spice": 83.2005,
+          "surrogate": 79.67528242411235,
+          "spice": 80.3736,
           "met": true
         },
         {
@@ -2398,34 +2398,34 @@
             1358.0
           ],
           "spice_only": false,
-          "surrogate": 646.826210940517,
-          "spice": 641.19,
+          "surrogate": 764.5110190611985,
+          "spice": 769.087,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.66248676531615,
-        "tail.gm_id": 15.884487756311227,
-        "sink.gm_id": 14.137667794512215,
-        "ncasc.gm_id": 16.62854377412645,
-        "pcasc.gm_id": 16.157118306752892,
-        "pload.gm_id": 13.579903053656173,
-        "cmfb_pair.gm_id": 17.63211142873619,
-        "cmfb_load.gm_id": 16.863901566405268,
-        "pair.L": 0.35,
-        "tail.L": 0.6,
+        "pair.gm_id": 18.500508409576394,
+        "tail.gm_id": 15.336903509429078,
+        "sink.gm_id": 9.820753320835768,
+        "ncasc.gm_id": 14.33141069411875,
+        "pcasc.gm_id": 11.423354648043247,
+        "pload.gm_id": 11.579140943741455,
+        "cmfb_pair.gm_id": 17.102616233201466,
+        "cmfb_load.gm_id": 12.696134677855028,
+        "pair.L": 0.39999999999999997,
+        "tail.L": 0.7999999999999999,
         "sink.L": 2.0,
         "ncasc.L": 2.0,
-        "pcasc.L": 0.7999999999999999,
-        "pload.L": 3.0,
+        "pcasc.L": 0.8999999999999999,
+        "pload.L": 1.0,
         "cmfb_pair.L": 1.0,
         "cmfb_load.L": 2.0,
-        "I_tail": 6.112143192063661e-06,
-        "I_casc": 1.3660917448373504e-06,
-        "V_fold": 0.33780767603567186,
-        "V_load": 1.3648083404362121
+        "I_tail": 5.711976527246855e-06,
+        "I_casc": 1.9819825715028134e-06,
+        "V_fold": 0.4474936411047146,
+        "V_load": 1.553701350229726
       },
-      "seconds": 91.9
+      "seconds": 98.2
     },
     {
       "name": "gen-10",
@@ -2436,10 +2436,10 @@
           "min": 73.9
         },
         "gbw_mhz": {
-          "min": 3.44
+          "min": 3.42
         },
         "pm_deg": {
-          "min": 75.4
+          "min": 75.5
         },
         "vnoise_nv_rthz": {
           "max": 1430.0
@@ -2450,9 +2450,9 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 49.17484066461017,
+      "objective_surrogate": 49.174845212706614,
       "objective_spice": 48.9948,
-      "anchor_objective": 66.24030207398282,
+      "anchor_objective": 66.24029501880435,
       "specs": [
         {
           "metric": "gain_db",
@@ -2465,37 +2465,37 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 75.99661895091566,
+          "surrogate": 76.05956765460755,
           "spice": 76.2684,
           "met": true
         },
         {
           "metric": "gbw_mhz",
-          "min": 3.44,
+          "min": 3.42,
           "max": null,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
-            3.5432,
+            3.5226,
             null
           ],
           "spice_only": false,
-          "surrogate": 3.6487642856937907,
+          "surrogate": 3.6500178438476825,
           "spice": 3.65696,
           "met": true
         },
         {
           "metric": "pm_deg",
-          "min": 75.4,
+          "min": 75.5,
           "max": null,
           "kind": "abs",
           "margin_final": 1.0,
           "designed_to": [
-            76.4,
+            76.5,
             null
           ],
           "spice_only": false,
-          "surrogate": 77.46777698338809,
+          "surrogate": 77.51708769905548,
           "spice": 78.1041,
           "met": true
         },
@@ -2510,7 +2510,7 @@
             1387.1
           ],
           "spice_only": false,
-          "surrogate": 771.571488231611,
+          "surrogate": 771.4741552627196,
           "spice": 763.223,
           "met": true
         }
@@ -2537,7 +2537,7 @@
         "V_fold": 0.35381413734907796,
         "V_load": 1.3308114212552156
       },
-      "seconds": 120.7
+      "seconds": 125.0
     },
     {
       "name": "gen-11",
@@ -2548,10 +2548,10 @@
           "min": 68.2
         },
         "gbw_mhz": {
-          "min": 4.44
+          "min": 4.37
         },
         "pm_deg": {
-          "min": 82.9
+          "min": 83.0
         },
         "vnoise_nv_rthz": {
           "max": 637.0
@@ -2562,9 +2562,9 @@
       "feasible_on_surrogate": true,
       "rounds_used": 1,
       "spice_designs": 4,
-      "objective_surrogate": 74.23629537092343,
-      "objective_spice": 74.1647,
-      "anchor_objective": 91.360889284719,
+      "objective_surrogate": 69.3779390638148,
+      "objective_spice": 69.3172,
+      "anchor_objective": 91.36087183440668,
       "specs": [
         {
           "metric": "gain_db",
@@ -2577,38 +2577,38 @@
             null
           ],
           "spice_only": false,
-          "surrogate": 69.23922667089353,
-          "spice": 69.3811,
+          "surrogate": 72.9687979604128,
+          "spice": 72.9251,
           "met": true
         },
         {
           "metric": "gbw_mhz",
-          "min": 4.44,
+          "min": 4.37,
           "max": null,
           "kind": "rel",
           "margin_final": 0.03,
           "designed_to": [
-            4.573200000000001,
+            4.5011,
             null
           ],
           "spice_only": false,
-          "surrogate": 4.85134430057078,
-          "spice": 4.886,
+          "surrogate": 4.5307997084106075,
+          "spice": 4.53085,
           "met": true
         },
         {
           "metric": "pm_deg",
-          "min": 82.9,
+          "min": 83.0,
           "max": null,
           "kind": "abs",
           "margin_final": 1.0,
           "designed_to": [
-            83.9,
+            84.0,
             null
           ],
           "spice_only": false,
-          "surrogate": 84.6172478271508,
-          "spice": 84.699,
+          "surrogate": 84.78582841155163,
+          "spice": 85.1837,
           "met": true
         },
         {
@@ -2622,35 +2622,35 @@
             617.89
           ],
           "spice_only": false,
-          "surrogate": 476.6019754454961,
-          "spice": 477.774,
+          "surrogate": 501.56161623313653,
+          "spice": 496.238,
           "met": true
         }
       ],
       "design_point": {
-        "pair.gm_id": 17.404708826608143,
-        "tail.gm_id": 14.86225656721907,
-        "sink.gm_id": 9.301260349142778,
-        "ncasc.gm_id": 16.992415799305892,
-        "pcasc.gm_id": 16.236884247490146,
-        "pload.gm_id": 16.337548592480967,
-        "cmfb_pair.gm_id": 20.717770611872204,
-        "cmfb_load.gm_id": 14.839625635104522,
+        "pair.gm_id": 17.114379492522094,
+        "tail.gm_id": 15.835235382114229,
+        "sink.gm_id": 9.161972293879613,
+        "ncasc.gm_id": 17.622363165557623,
+        "pcasc.gm_id": 11.361256790420326,
+        "pload.gm_id": 13.686905687902472,
+        "cmfb_pair.gm_id": 16.567392453663697,
+        "cmfb_load.gm_id": 16.230542764814185,
         "pair.L": 0.35,
-        "tail.L": 0.39999999999999997,
+        "tail.L": 0.7999999999999999,
         "sink.L": 3.0,
-        "ncasc.L": 1.0,
-        "pcasc.L": 0.35,
-        "pload.L": 1.0,
-        "cmfb_pair.L": 2.0,
-        "cmfb_load.L": 1.0,
-        "I_tail": 8.079962802926822e-06,
-        "I_casc": 2.3559096557171457e-06,
-        "V_fold": 0.4386632759425666,
-        "V_load": 1.3476939247671915
+        "ncasc.L": 2.0,
+        "pcasc.L": 0.8999999999999999,
+        "pload.L": 2.0,
+        "cmfb_pair.L": 3.0,
+        "cmfb_load.L": 2.0,
+        "I_tail": 7.682695873071836e-06,
+        "I_casc": 2.1433110759965147e-06,
+        "V_fold": 0.3636250191050522,
+        "V_load": 1.4844685093798935
       },
-      "seconds": 130.3
+      "seconds": 106.4
     }
   ],
-  "seconds": 2900.3
+  "seconds": 2819.3
 }

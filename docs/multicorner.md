@@ -150,7 +150,7 @@ On `projects/5t-ota-corners` (the 5T OTA, `corners: [tt, ss, ff]`):
 | no regression | the 5T OTA anchors (SPICE, model, bare tables) unchanged; `asz doctor` passes |
 | drawn design per corner | model within 0.03 dB, 0.5 %, 0.2°, 0.06 % of SPICE at tt, ss and ff |
 | forward, 4 passes (136 points per corner) | tt and ff inside every tolerance; ss p90 3.8 % on GBW and 4.6 % on supply current (tolerance 3 %) |
-| single-corner design at ss/ff | the 5t-ota inverse design (21.3 µW, 20.34 MHz at tt) gives **15.8 MHz at ss — fails GBW ≥ 20** |
+| single-corner design at ss/ff | the 5t-ota inverse design (21.3 µW, 20.35 MHz at tt) gives **14.0 MHz at ss — fails GBW ≥ 20** |
 | multicorner inverse | all 4 candidates met every spec at every corner in SPICE, round 0; chosen: 26.9 µW, GBW **24.8 / 20.2 / 29.9 MHz** at tt / ss / ff, PM ≥ 86.9°, noise ≤ 379 nV/√Hz |
 
 The price of holding GBW at ss is 26 % more power at tt (26.9 against 21.3 µW).

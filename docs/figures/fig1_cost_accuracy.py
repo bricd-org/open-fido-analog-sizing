@@ -50,11 +50,35 @@ EXACT = [
 ]
 
 # -- this work, from the results ----------------------------------------------------
+#: the paper's circuits: the two drawn ones (with their campaigns) and the seven taped out
+PAPER = ["5t-ota", "fdda-ina", "ota-tt08", "ldo-tt08", "vthref-tt08", "bgr-tt08", "bgr-ihp",
+         "opamp3-ttsky25a", "fdota-mmwave"]
+CAMPAIGNS = ["5t-ota", "fdda-ina"]
+
+
+def _results(project: str, name: str) -> dict:
+    return json.loads((REPO / "projects" / project / "results" / name).read_text())
+
+
 #: a forward model counts if it converged; its relative metrics' p90 on unseen points
-CONVERGED = ["5t-ota", "cs-amp", "fdda-ina", "ldo-tt08", "ota-tt08", "vthref-tt08"]
-#: SPICE runs per specification set: the campaigns (317 runs for 80 sets) and every
-#: inverse run (4 candidates); and the one-time calibration per topology
-PER_SET = 317 / 80
+CONVERGED = [p for p in PAPER if _results(p, "forward/surrogate.json").get("converged_at_pass") is not None]
+
+
+def _per_set() -> float:
+    """SPICE runs per specification set: every campaign case and every inverse run of
+    the paper's circuits (the one-time calibration is counted apart)."""
+    runs = sets = 0
+    for p in CAMPAIGNS:
+        for case in _results(p, "campaign/campaign.json")["cases"]:
+            runs += case["spice_designs"]
+            sets += 1
+    for p in PAPER:
+        runs += sum(r["candidates"] for r in _results(p, "inverse/design.json")["rounds"])
+        sets += 1
+    return runs / sets
+
+
+PER_SET = _per_set()
 
 
 def ours():

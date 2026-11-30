@@ -91,7 +91,7 @@
 % ---------------- Stage 2: calibration (forward) ----------------
 \pgfmathsetmacro{\cb}{\xb+\PW/2+0.15}
 \st[nb]{b1}{\cb}{\yA}{Sample fresh designs}{Latin hypercube in $\gmid$, $L$,\\ $I$; keep the realisable ones}
-\st[nv]{b2}{\cb}{\yB}{Simulate}{the same decks, at the sizes\\ the model solved}
+\st[nv]{b2}{\cb}{\yB}{Simulate in ngspice}{the same decks, at the solved\\ sizes, at every corner}
 \st[nb]{b3}{\cb}{\yC}{Score before fitting}{p90 $|$error$|$ on these fresh\\ points, per metric}
 \st[nb,tier]{b4}{\cb}{\yD}{Level 4 $\cdot$ metrics \textcolor{tierb}{(tier~2)}}{refit the per-metric residual,\\ none to quadratic, by CV}
 \node[dec] (b5) at (\cb,1.75) {within\\ tolerance?};
@@ -111,7 +111,7 @@
 % ---------------- Stage 4: sign-off (verification) ----------------
 \pgfmathsetmacro{\cd}{\xd+\PW/2-0.15}
 \st[nb]{d1}{\cd}{\yA}{Re-anchor}{add SPICE's shortfall to each\\ missed margin; search again}
-\st[nv]{d2}{\cd}{\yB}{Simulate in ngspice}{the $k$ candidates, on\\ every testbench}
+\st[nv]{d2}{\cd}{\yB}{Simulate in ngspice}{the $k$ candidates, on every\\ testbench and corner}
 \node[dec] (d3) at (\cd,4.75) {all specs\\ met?};
 \st[nb]{d4}{\cd}{3.13}{Confirm}{sized schematic, every\\ testbench, plots}
 \node[outp,text width=3.0cm,minimum height=0.7cm] (d5) at (\cd,0.97) {Sized netlist ($W$, $L$, $n_f$, $m$)\\ $\to$ layout generators};
