@@ -106,7 +106,7 @@ def tex() -> str:
             rf"  xmin={XMIN}, xmax={XMAX}, ymin=0.3, ymax=40, xmajorgrids, ymajorgrids, {xt}, xticklabels={{}},",
             r"  ytick={1,10}, yticklabels={1,10}, ylabel={model error vs.\ SPICE (\%)}]",
             rf"\fill[ours, opacity=0.07] (axis cs:{XMIN},0.3) rectangle (axis cs:10,5);",
-            r"\draw[-{Stealth[length=4pt]}, ink2, line width=0.6pt] (axis cs:5000,6) -- (axis cs:250,2.2) "
+            r"\draw[-{Stealth[length=5pt, width=3.8pt]}, ink2, line width=0.9pt] (axis cs:1120,3.65) -- (axis cs:250,2.2) "
             r"node[pos=0, anchor=south west, font=\scriptsize\itshape, text=ink2, inner sep=1pt] {better};"]
     for (x, y), label, fill, anchor in ((hand, "hand-derived equations", "white", "west"),
                                         (mos, "hand-derived $g_m/I_D$ eqs.", "white", "west"),

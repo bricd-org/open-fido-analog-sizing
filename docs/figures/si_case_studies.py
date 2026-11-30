@@ -4,18 +4,24 @@
     conda run -n gmid python docs/figures/si_case_studies.py   # -> fig_si_forward.tex, fig_si_inverse.tex
     docs/figures/build.sh fig_si_forward fig_si_inverse         # -> .pdf (manuscript) and .png
 
+Name figures to write only those (`... si_case_studies.py fig_si_forward`). SI_PROJECTS points
+the reading at another projects/ tree, e.g. a commit's results unpacked by `git archive`.
+
 fig_si_forward -- the forward model's p90 |error| on unseen SPICE points over each metric's
 tolerance, for the model's three versions (bare tables, + the width characterisation,
-+ the metric calibration): one row per metric, grouped by case study.
++ the metric calibration): one row per metric, grouped by case study, in three panels.
+Power, being VDD x I_SUP, shares I_SUP's row where the two errors agree.
 
-fig_si_inverse -- (a) the inverse design's objective against the taped-out design's, both
-SPICE; (b) the surrogate's |error| over the tolerance at every candidate the inverse flow
-checked in SPICE.
+fig_si_inverse -- one column, two panels side by side sharing the case rows: (a) the inverse
+design's objective against the taped-out design's, both SPICE; (b) the surrogate's |error|
+over the tolerance at every candidate the inverse flow checked in SPICE. Its legend, the
+objective values (Table V) and the point counts are in the caption.
 
 Every number is read from projects/<name>/results/{forward,inverse}/; nothing is typed in.
 Colours (checked with the data-viz palette validator on a white surface): an ordinal blue
 ramp for the model's three versions, with open / triangle / filled markers as a second
-encoding for print; grey for the taped-out reference, blue for this work.
+encoding for print; grey for the taped-out reference; blue for this work's forward results, orange for its
+designs (Fig. 8(a)).
 """
 
 from __future__ import annotations
@@ -23,12 +29,15 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
+import sys
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+PROJECTS = Path(os.environ.get("SI_PROJECTS", REPO / "projects"))
 
 #: (id, circuit, project, PDK) -- the silicon-proven designs of docs/case-studies.md
 #: (numbered from small to complex). CS6 is sized across tt/ss/ff: the forward panel shows its
@@ -42,7 +51,7 @@ CASES = [
     ("CS5", "Three-stage op-amp", "opamp3-ttsky25a", "SKY130"),
     ("CS6", "FD folded-cascode OTA", "fdota-mmwave", "SKY130"),
 ]
-LEFT, RIGHT = CASES[:3], CASES[3:]          # the forward figure's two panels
+PANELS = (CASES[:2], CASES[2:5], CASES[5:])   # the forward figure's three panels
 
 LABEL = {
     "vout_v": r"$V_\mathrm{OUT}$", "isup_ua": r"$I_\mathrm{SUP}$", "iq_ua": r"$I_Q$",
@@ -76,6 +85,7 @@ PREAMBLE = r"""\documentclass[border=2pt]{standalone}
 \definecolor{twidth}{HTML}{2A78D6}
 \definecolor{tcal}{HTML}{104281}
 \definecolor{ours}{HTML}{2A78D6}
+\definecolor{design}{HTML}{D4600A}
 \definecolor{taped}{HTML}{8A8984}
 \definecolor{ink}{HTML}{0B0B0B}
 \definecolor{ink2}{HTML}{52514E}
@@ -131,45 +141,60 @@ def _coords(points) -> str:
 
 def _drawn_area(project: str) -> float:
     from analog_sizing.forward.model import ForwardModel
-    m = ForwardModel.load(REPO / "projects" / project / "results/forward/model")
+    m = ForwardModel.load(PROJECTS / project / "results/forward/model")
     return float(sum(v["W"] * v["L"] for v in m.drawn_sizes().values()))
 
 
 # ----------------------------------------------------------------------
 # Fig. A -- forward accuracy
 # ----------------------------------------------------------------------
-PITCH = 0.30          # cm per row
-AXW = 5.4             # cm, each panel's plot width
-LABW = 2.7            # cm, its label column
+PITCH = 0.27          # cm per row
+AXW = 3.25            # cm, each panel's plot width
+LABW = 2.45           # cm, its label column
+GAP = 0.3             # cm between a panel's plot and the next panel's labels
 XMIN, XMAX = 0.01, 50.0
+
+
+def _case_rows(s: dict) -> list:
+    """A case's rows: (label, p90 / tolerance of the bare tables, tier 1, tier 2), one per metric
+    of the last pass. Power is VDD x I_SUP: where both are modelled and their errors agree to
+    1 %, they share I_SUP's row."""
+    m, tol = s["passes"][-1]["metrics"], s["tolerance"]
+    ratio = {k: [m[k][v]["p90"] / tol[k]["value"] for v in ("tables", "devices", "surrogate")] for k in m}
+    share = ("isup_ua" in m and "power_uw" in m
+             and all(abs(a / b - 1) < 0.01 for a, b in zip(ratio["isup_ua"], ratio["power_uw"])))
+    rows = []
+    for k in m:
+        if share and k == "power_uw":
+            continue
+        lab = LABEL.get(k, k.replace("_", r"\_")) + (", power" if share and k == "isup_ua" else "")
+        rows.append((lab, *ratio[k]))
+    return rows
 
 
 def _panel_rows(cases) -> int:
     """A panel's rows: a header per case and a row per metric."""
-    return sum(1 + len(_load(REPO / "projects" / p / "results/forward/surrogate.json")["passes"][-1]["metrics"])
+    return sum(1 + len(_case_rows(_load(PROJECTS / p / "results/forward/surrogate.json")))
                for _, _, p, _ in cases)
 
 
-def _forward_panel(cases, name: str, at: str, n: int) -> str:
-    """One panel; ``n`` rows tall (the taller panel's), so the two x axes line up."""
+def _forward_panel(cases, name: str, at: str, n: int, xlabel: bool) -> str:
+    """One panel; ``n`` rows tall (the tallest panel's), so the x axes line up."""
     rows, headers, ticks, labels = [], [], [], []
     y = 0
     for cid, circuit, project, pdk in cases:
-        s = _load(REPO / "projects" / project / "results/forward/surrogate.json")
+        s = _load(PROJECTS / project / "results/forward/surrogate.json")
         headers.append((y, f"{cid} $\\cdot$ {circuit} $\\cdot$ {pdk}"))
         y += 1
-        last = s["passes"][-1]
-        for m, st in last["metrics"].items():
-            tol = s["tolerance"][m]["value"]
-            r = [min(max(st[v]["p90"] / tol, XMIN), XMAX) for v in ("tables", "devices", "surrogate")]
-            rows.append((y, r))
+        for lab, *ratios in _case_rows(s):
+            rows.append((y, [min(max(v, XMIN), XMAX) for v in ratios]))
             ticks.append(y)
-            labels.append(LABEL.get(m, m.replace("_", r"\_")))
+            labels.append(lab)
             y += 1
     y0, y1 = -0.6, n - 0.4
     out = [rf"\begin{{axis}}[sizing, xmode=log, name={name}, at={{{at}}}, anchor=north west,",
            rf"  width={AXW}cm, height={n * PITCH:.2f}cm, xmin={XMIN}, xmax={XMAX}, ymin={y0}, ymax={y1},",
-           f"  {_ticks([0.01, 0.1, 1, 10])}, xlabel={{p90 $|$error$|$ on unseen points / tolerance}},",
+           f"  {_ticks([0.01, 0.1, 1, 10])}, xlabel={{{'p90 $|$error$|$ on unseen points / tolerance' if xlabel else ''}}},",
            "  ytick={" + ",".join(map(str, ticks)) + "},",
            "  yticklabels={" + ",".join("{" + lab + "}" for lab in labels) + "}]",
            # outside tolerance, under the grid
@@ -180,8 +205,9 @@ def _forward_panel(cases, name: str, at: str, n: int) -> str:
         if yh:
             out.append(rf"\draw[gridc, line width=0.6pt] ([xshift=-{LABW}cm]axis cs:{XMIN},{yh - 0.5}) "
                        rf"-- (axis cs:{XMAX},{yh - 0.5});")
-        out.append(rf"\node[anchor=west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] "
-                   rf"at ([xshift=-{LABW}cm]axis cs:{XMIN},{yh}) {{{title}}};")
+        # on white: a header runs across the tolerance line and its shading
+        out.append(rf"\node[anchor=west, font=\footnotesize\bfseries, text=ink, fill=white, inner xsep=1pt, "
+                   rf"inner ysep=0.4pt, xshift=-1pt] at ([xshift=-{LABW}cm]axis cs:{XMIN},{yh}) {{{title}}};")
     # bare tables -> tier 1 -> tier 2, each step an arrow where the markers leave room for one
     pt_per_decade = AXW / 2.54 * 72.27 / math.log10(XMAX / XMIN)
     steps = (("tables", "devices"), ("devices", "surrogate"))
@@ -202,10 +228,11 @@ def _forward_panel(cases, name: str, at: str, n: int) -> str:
 
 
 def forward_figure() -> str:
-    n = max(_panel_rows(LEFT), _panel_rows(RIGHT))
-    left = _forward_panel(LEFT, "L", "(0,0)", n)
-    right = _forward_panel(RIGHT, "R", f"({AXW + 0.7 + LABW:.2f}cm,0)", n)
-    mid = (-LABW + 2 * AXW + 0.7 + LABW) / 2 - 0.0
+    n = max(_panel_rows(c) for c in PANELS)
+    step = AXW + GAP + LABW
+    panels = "\n".join(_forward_panel(c, f"P{i}", f"({i * step:.2f}cm,0)", n, xlabel=(i == 1))
+                        for i, c in enumerate(PANELS))
+    mid = (-LABW + (len(PANELS) - 1) * step + AXW) / 2      # the middle of the panels' span
     legend = (
         rf"\node[anchor=south, font=\footnotesize, text=ink, inner sep=0pt] at ({mid:.2f}cm,0.35cm) {{"
         r"\tikz[baseline=-0.6ex]\draw[tbare, fill=white, line width=0.8pt] (-1.9pt,-1.9pt) rectangle (1.9pt,1.9pt);~bare tables\quad"
@@ -213,20 +240,20 @@ def forward_figure() -> str:
         r"\tikz[baseline=-0.6ex]\fill[tcal] (0,0) circle (1.45pt);~+ metric calibration (tier 2)\quad"
         r"\tikz[baseline=-0.6ex]{\fill[outside] (0,-0.1) rectangle (0.4,0.12); \draw[ink2, dashed, line width=0.6pt] (0,-0.1) -- (0,0.12);}"
         r"~outside tolerance};")
-    return (PREAMBLE + "\\begin{document}\n\\begin{tikzpicture}\n" + left + "\n" + right + "\n" + legend
+    return (PREAMBLE + "\\begin{document}\n\\begin{tikzpicture}\n" + panels + "\n" + legend
             + "\n\\end{tikzpicture}\n\\end{document}\n")
 
 
 # ----------------------------------------------------------------------
 # Fig. B -- inverse outcome
 # ----------------------------------------------------------------------
-BW, BLAB, BPITCH = 3.2, 2.75, 0.46     # cm: plot width, label column, row pitch
+BWA, BWB, BGAP, BPITCH = 2.35, 2.95, 0.45, 0.34  # cm: (a)'s and (b)'s plot widths, the gap, row pitch
 
 
 def _inverse_data():
     out = []
     for cid, circuit, project, pdk in CASES:
-        R = REPO / "projects" / project / "results"
+        R = PROJECTS / project / "results"
         d = _load(R / "inverse/design.json")
         s = _load(R / "forward/surrogate.json")
         if d is None or s is None:
@@ -276,13 +303,15 @@ def _fmt(v: float) -> str:
 
 
 def inverse_figure() -> str:
+    """(a) and (b) side by side, one column wide, sharing the case rows; their legend, the
+    objective values (Table V) and the point counts are in the caption."""
     data = _inverse_data()
     n = len(data)
     y0, y1 = -0.6, n - 0.4
     ticks = ",".join(str(i) for i in range(n))
     # (a) the objective, against the taped-out design
     labels_a = []
-    lines_a, ours_a, taped_a, vals = [], [], [], []
+    lines_a, ours_a, taped_a = [], [], []
     for i, (cid, obj, _) in enumerate(data):
         if obj is None:
             labels_a.append(f"{{{cid} $\\cdot$ (pending)}}")
@@ -294,24 +323,21 @@ def inverse_figure() -> str:
         lines_a.append(rf"\draw[conn, line width=0.8pt] (axis cs:{ratio:.6g},{i}) -- (axis cs:1,{i});")
         ours_a.append((ratio, i))
         taped_a.append((1.0, i))
-        vals.append(rf"\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:1.6,{i}) "
-                    rf"{{{_fmt(ours)} vs.\ {_fmt(taped)} {unit}}};")
+    tag = r"\node[anchor=south west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at (rel axis cs:0,1) [yshift=2pt] {{{}}};"
     a = [r"\begin{axis}[sizing, xmode=log, name=A, at={(0,0)}, anchor=north west,",
-         rf"  width={BW}cm, height={n * BPITCH:.2f}cm, xmin=0.03, xmax=1.6, ymin={y0}, ymax={y1},",
-         f"  {_ticks([0.03, 0.1, 0.3, 1])}, xlabel={{this work / taped-out design (both SPICE)}},",
+         rf"  width={BWA}cm, height={n * BPITCH:.2f}cm, xmin=0.03, xmax=1.6, ymin={y0}, ymax={y1},",
+         f"  {_ticks([0.03, 0.1, 0.3, 1])}, xlabel={{this work / taped out}},",
          f"  ytick={{{ticks}}}, yticklabels={{{','.join(labels_a)}}}]",
          *lines_a,
          r"\addplot[only marks, mark=*, mark size=2.1pt, mark options={draw=taped, fill=white, line width=0.8pt}] "
          f"coordinates {{{_coords(taped_a)}}};",
-         r"\addplot[only marks, mark=*, mark size=2.1pt, mark options={fill=ours, draw=white, line width=0.4pt}] "
+         r"\addplot[only marks, mark=*, mark size=2.1pt, mark options={fill=design, draw=white, line width=0.4pt}] "
          f"coordinates {{{_coords(ours_a)}}};",
-         *vals,
-         r"\node[anchor=south west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at "
-         rf"([xshift=-{BLAB}cm]axis cs:0.03,{y0 - 0.25}) {{(a) Objective after inverse design}};",
+         tag.format("(a)"),
          r"\end{axis}"]
     # (b) the surrogate at the SPICE-checked candidates
     XB0, XB1 = 1e-3, 30.0
-    pts, rejected, p90s, counts = [], [], [], []
+    pts, rejected, p90s = [], [], []
     for i, (cid, obj, errs) in enumerate(data):
         if not errs:
             continue
@@ -320,12 +346,10 @@ def inverse_figure() -> str:
         for j, ((_, _, ok), e) in enumerate(zip(errs, es)):
             (pts if ok else rejected).append((e, i + (j / max(k - 1, 1) - 0.5) * 0.56))
         p90s.append((float(np.percentile(es, 90)), i))      # every point, rejected candidates' too
-        counts.append(rf"\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:{XB1 * 2.0},{i}) "
-                      rf"{{{k}}};")
-    b = [rf"\begin{{axis}}[sizing, xmode=log, name=B, at={{(0,-{n * BPITCH + 1.75:.2f}cm)}}, anchor=north west,",
-         rf"  width={BW}cm, height={n * BPITCH:.2f}cm, xmin={XB0}, xmax={XB1}, ymin={y0}, ymax={y1},",
-         f"  {_ticks([0.001, 0.01, 0.1, 1, 10])}, xlabel={{$|$surrogate $-$ SPICE$|$ / tolerance}},",
-         f"  ytick={{{ticks}}}, yticklabels={{{','.join('{' + c + '}' for c, _, _ in data)}}}]",
+    b = [rf"\begin{{axis}}[sizing, xmode=log, name=B, at={{({BWA + BGAP:.2f}cm,0)}}, anchor=north west,",
+         rf"  width={BWB}cm, height={n * BPITCH:.2f}cm, xmin={XB0}, xmax={XB1}, ymin={y0}, ymax={y1},",
+         f"  {_ticks([0.001, 0.01, 0.1, 1, 10])}, xlabel={{$|$error$|$ / tolerance}},",
+         f"  ytick={{{ticks}}}, yticklabels={{}}]",
          rf"\addplot[on layer=axis background, draw=none, fill=outside, forget plot] coordinates "
          rf"{{(1,{y0}) ({XB1},{y0}) ({XB1},{y1}) (1,{y1}) (1,{y0})}};",
          rf"\draw[ink2, dashed, line width=0.6pt] (axis cs:1,{y0}) -- (axis cs:1,{y1});",
@@ -333,24 +357,13 @@ def inverse_figure() -> str:
          f"coordinates {{{_coords(pts)}}};",
          *([r"\addplot[only marks, mark=x, mark size=2.2pt, mark options={draw=ink2, line width=0.8pt}] "
             f"coordinates {{{_coords(rejected)}}};"] if rejected else []),
-         *[rf"\draw[ink, line width=1.2pt] (axis cs:{p:.6g},{i - 0.36}) -- (axis cs:{p:.6g},{i + 0.36});" for p, i in p90s],
-         *counts,
-         rf"\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:{XB1 * 2.0},{y0 - 0.1}) {{$n$}};",
-         r"\node[anchor=south west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at "
-         rf"([xshift=-{BLAB}cm]axis cs:{XB0},{y0 - 0.25}) {{(b) Surrogate at the SPICE-checked candidates}};",
+         # the p90 bars on the axis foreground, over the markers (drawn after the main layer's paths)
+         *[rf"\addplot[draw=ink, line width=1.2pt, on layer=axis foreground, forget plot] "
+           rf"coordinates {{({p:.6g},{i - 0.36}) ({p:.6g},{i + 0.36})}};" for p, i in p90s],
+         tag.format("(b)"),
          r"\end{axis}"]
-    legend = (
-        rf"\node[anchor=north west, font=\footnotesize, text=ink, inner sep=0pt, align=left] at (-{BLAB}cm,-{2 * n * BPITCH + 3.25:.2f}cm) {{"
-        r"(a)~\tikz[baseline=-0.6ex]\draw[taped, fill=white, line width=0.8pt] (0,0) circle (2.1pt);~taped-out design\quad"
-        r"\tikz[baseline=-0.6ex]\fill[ours] (0,0) circle (2.1pt);~this work\\[2pt]"
-        r"(b)~\tikz[baseline=-0.6ex]\fill[ours] (0,0) circle (1.3pt);~a metric at a candidate that met every spec\\"
-        r"\phantom{(b)}~\tikz[baseline=-0.6ex]\draw[ink2, line width=0.8pt] (-2pt,-2pt) -- (2pt,2pt) (-2pt,2pt) -- (2pt,-2pt);"
-        r"~at a candidate SPICE rejected\quad"
-        r"\tikz[baseline=-0.6ex]\draw[ink, line width=1.2pt] (0,-0.12) -- (0,0.12);~p90\quad"
-        r"\tikz[baseline=-0.6ex]{\fill[outside] (0,-0.1) rectangle (0.4,0.12); \draw[ink2, dashed, line width=0.6pt] (0,-0.1) -- (0,0.12);}"
-        r"~outside tolerance};")
-    return (PREAMBLE + "\\begin{document}\n\\begin{tikzpicture}\n" + "\n".join(a) + "\n" + "\n".join(b) + "\n"
-            + legend + "\n\\end{tikzpicture}\n\\end{document}\n")
+    return (PREAMBLE + "\\begin{document}\n\\begin{tikzpicture}\n" + "\n".join(a) + "\n" + "\n".join(b)
+            + "\n\\end{tikzpicture}\n\\end{document}\n")
 
 
 # ----------------------------------------------------------------------
@@ -368,7 +381,7 @@ def _gmid_points(project: str):
     one at the drawn sizes (the forward baseline), this work's at the inverse
     design. Devices meant to sit in triode, and devices that are off, are left out."""
     from analog_sizing.forward.model import ForwardModel
-    R = REPO / "projects" / project / "results"
+    R = PROJECTS / project / "results"
     m = ForwardModel.load(R / "forward/model")
     s = _load(R / "forward/surrogate.json")
     d = _load(R / "inverse/design.json")
@@ -430,9 +443,10 @@ def gmid_figure() -> str:
             + "\n\\end{tikzpicture}\n\\end{document}\n")
 
 
-def main() -> None:
-    for name, text in (("fig_si_forward", forward_figure()), ("fig_si_inverse", inverse_figure()),
-                       ("fig_si_gmid", gmid_figure())):
+def main(wanted=()) -> None:
+    figures = {"fig_si_forward": forward_figure, "fig_si_inverse": inverse_figure, "fig_si_gmid": gmid_figure}
+    for name in wanted or figures:
+        text = figures[name]()
         path = HERE / f"{name}.tex"
         path.write_text("% Generated by docs/figures/si_case_studies.py from the projects' results -- edit that, not this.\n"
                         + text, encoding="utf-8", newline="\n")
@@ -440,4 +454,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

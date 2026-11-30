@@ -11,6 +11,7 @@
 \definecolor{twidth}{HTML}{2A78D6}
 \definecolor{tcal}{HTML}{104281}
 \definecolor{ours}{HTML}{2A78D6}
+\definecolor{design}{HTML}{D4600A}
 \definecolor{taped}{HTML}{8A8984}
 \definecolor{ink}{HTML}{0B0B0B}
 \definecolor{ink2}{HTML}{52514E}
@@ -28,8 +29,8 @@
 \begin{document}
 \begin{tikzpicture}
 \begin{axis}[sizing, xmode=log, name=A, at={(0,0)}, anchor=north west,
-  width=3.2cm, height=3.22cm, xmin=0.03, xmax=1.6, ymin=-0.6, ymax=6.6,
-  xtick={0.03,0.1,0.3,1}, xticklabels={0.03,0.1,0.3,1}, xlabel={this work / taped-out design (both SPICE)},
+  width=2.35cm, height=2.38cm, xmin=0.03, xmax=1.6, ymin=-0.6, ymax=6.6,
+  xtick={0.03,0.1,0.3,1}, xticklabels={0.03,0.1,0.3,1}, xlabel={this work / taped out},
   ytick={0,1,2,3,4,5,6}, yticklabels={{CS1 $\cdot$ power},{CS2 $\cdot$ gate area},{CS3 $\cdot$ gate area},{CS4a $\cdot$ curvature},{CS4b $\cdot$ supply current},{CS5 $\cdot$ power},{CS6 $\cdot$ power}}]
 \draw[conn, line width=0.8pt] (axis cs:0.528598,0) -- (axis cs:1,0);
 \draw[conn, line width=0.8pt] (axis cs:0.0481709,1) -- (axis cs:1,1);
@@ -39,41 +40,25 @@
 \draw[conn, line width=0.8pt] (axis cs:0.892379,5) -- (axis cs:1,5);
 \draw[conn, line width=0.8pt] (axis cs:0.673957,6) -- (axis cs:1,6);
 \addplot[only marks, mark=*, mark size=2.1pt, mark options={draw=taped, fill=white, line width=0.8pt}] coordinates {(1,0) (1,1) (1,2) (1,3) (1,4) (1,5) (1,6)};
-\addplot[only marks, mark=*, mark size=2.1pt, mark options={fill=ours, draw=white, line width=0.4pt}] coordinates {(0.528598,0) (0.0481709,1) (0.167307,2) (0.210468,3) (0.698856,4) (0.892379,5) (0.673957,6)};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:1.6,0) {104 vs.\ 197 $\mu$W};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:1.6,1) {67 vs.\ 1400 $\mu$m$^2$};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:1.6,2) {510 vs.\ 3050 $\mu$m$^2$};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:1.6,3) {1.56 vs.\ 7.41 mV};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:1.6,4) {128 vs.\ 184 $\mu$A};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:1.6,5) {893 vs.\ 1000 $\mu$W};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:1.6,6) {141 vs.\ 210 $\mu$W};
-\node[anchor=south west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at ([xshift=-2.75cm]axis cs:0.03,-0.85) {(a) Objective after inverse design};
+\addplot[only marks, mark=*, mark size=2.1pt, mark options={fill=design, draw=white, line width=0.4pt}] coordinates {(0.528598,0) (0.0481709,1) (0.167307,2) (0.210468,3) (0.698856,4) (0.892379,5) (0.673957,6)};
+\node[anchor=south west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at (rel axis cs:0,1) [yshift=2pt] {(a)};
 \end{axis}
-\begin{axis}[sizing, xmode=log, name=B, at={(0,-4.97cm)}, anchor=north west,
-  width=3.2cm, height=3.22cm, xmin=0.001, xmax=30.0, ymin=-0.6, ymax=6.6,
-  xtick={0.001,0.01,0.1,1,10}, xticklabels={0.001,0.01,0.1,1,10}, xlabel={$|$surrogate $-$ SPICE$|$ / tolerance},
-  ytick={0,1,2,3,4,5,6}, yticklabels={{CS1},{CS2},{CS3},{CS4a},{CS4b},{CS5},{CS6}}]
+\begin{axis}[sizing, xmode=log, name=B, at={(2.80cm,0)}, anchor=north west,
+  width=2.95cm, height=2.38cm, xmin=0.001, xmax=30.0, ymin=-0.6, ymax=6.6,
+  xtick={0.001,0.01,0.1,1,10}, xticklabels={0.001,0.01,0.1,1,10}, xlabel={$|$error$|$ / tolerance},
+  ytick={0,1,2,3,4,5,6}, yticklabels={}]
 \addplot[on layer=axis background, draw=none, fill=outside, forget plot] coordinates {(1,-0.6) (30.0,-0.6) (30.0,6.6) (1,6.6) (1,-0.6)};
 \draw[ink2, dashed, line width=0.6pt] (axis cs:1,-0.6) -- (axis cs:1,6.6);
 \addplot[only marks, mark=*, mark size=1.3pt, mark options={fill=ours, draw=white, line width=0.3pt}] coordinates {(0.0665604,-0.28) (0.373391,-0.255652) (0.137369,-0.231304) (0.00966506,-0.206957) (0.00967786,-0.182609) (0.0809617,-0.158261) (0.0389266,0.0121739) (0.19307,0.0365217) (0.203078,0.0608696) (0.0016169,0.0852174) (0.00156949,0.109565) (0.0886341,0.133913) (0.0569133,0.158261) (0.329297,0.182609) (0.221139,0.206957) (0.001,0.231304) (0.001,0.255652) (0.0140974,0.28) (0.0825608,0.72) (0.00440264,0.733023) (0.00537772,0.746047) (0.714298,0.75907) (0.196171,0.772093) (0.0916433,0.785116) (0.10481,0.79814) (0.0718627,0.811163) (0.125463,0.824186) (0.159748,0.837209) (0.142693,0.850233) (0.300557,0.863256) (0.010302,0.876279) (0.0161166,0.889302) (0.743937,0.902326) (1.58663,0.915349) (1.79362,0.928372) (0.127099,0.941395) (0.0923673,0.954419) (0.0660824,0.967442) (0.0857718,0.980465) (0.0950972,0.993488) (0.0700024,1.00651) (0.0355065,1.01953) (0.060646,1.03256) (0.220598,1.04558) (0.279397,1.0586) (0.0474559,1.07163) (0.118057,1.08465) (0.0627496,1.09767) (0.0822137,1.1107) (0.132049,1.12372) (0.11561,1.13674) (0.0914043,1.14977) (0.0250718,1.16279) (0.0408238,1.17581) (0.629788,1.18884) (1.18762,1.20186) (0.164335,1.21488) (0.236557,1.22791) (0.210546,1.24093) (0.146629,1.25395) (0.119731,1.26698) (0.229841,1.28) (0.0281748,1.72) (0.0291166,1.74435) (0.0110717,1.7687) (0.00652422,1.79304) (0.103604,1.81739) (0.114163,1.84174) (0.0280131,2.01217) (0.027543,2.03652) (0.0109573,2.06087) (0.00422367,2.08522) (0.0086431,2.10957) (0.0482688,2.13391) (0.0273476,2.15826) (0.0271839,2.18261) (0.0108638,2.20696) (0.001,2.2313) (0.0848895,2.25565) (0.0845402,2.28) (0.385124,2.72) (0.001,2.74435) (3.44905,2.7687) (0.432868,2.79304) (2.24733,2.81739) (1.12247,2.84174) (0.102275,2.86609) (0.0138775,2.89043) (1.86484,2.91478) (0.151082,2.93913) (0.0805426,2.96348) (1.76034,2.98783) (0.515043,3.01217) (0.00246206,3.03652) (3.23485,3.06087) (0.207277,3.08522) (2.7121,3.10957) (2.99459,3.13391) (0.282151,3.15826) (0.0134755,3.18261) (1.2365,3.20696) (0.212281,3.2313) (0.94989,3.25565) (1.02735,3.28) (0.47001,3.72) (0.219276,3.74435) (0.936083,3.7687) (0.129471,3.79304) (0.896779,3.81739) (8.08556,3.84174) (0.289897,3.86609) (0.293522,3.89043) (0.75053,3.91478) (0.136602,3.93913) (0.968531,3.96348) (2.25344,3.98783) (0.243053,4.01217) (0.201665,4.03652) (1.45676,4.06087) (0.191162,4.08522) (0.780898,4.10957) (1.01525,4.13391) (0.557485,4.15826) (0.180143,4.18261) (0.0190309,4.20696) (0.0481968,4.2313) (0.486763,4.25565) (7.13599,4.28) (0.107377,4.72) (0.203181,4.73806) (0.163388,4.75613) (0.238512,4.77419) (0.0135302,4.79226) (0.0135226,4.81032) (0.0591168,4.82839) (0.0858124,4.84645) (0.0980282,4.86452) (0.0124998,4.88258) (0.0681129,4.90065) (0.0461939,4.91871) (0.039279,4.93677) (0.039257,4.95484) (0.037181,4.9729) (0.0321373,4.99097) (0.127319,5.00903) (0.182552,5.0271) (0.196869,5.04516) (0.27233,5.06323) (0.00906444,5.08129) (0.00906461,5.09935) (0.063615,5.11742) (0.127265,5.13548) (0.0925895,5.15355) (0.00273739,5.17161) (0.0854196,5.18968) (0.666614,5.20774) (0.0150942,5.22581) (0.0150724,5.24387) (0.0334806,5.26194) (0.0461824,5.28) (0.0840512,5.72) (0.371577,5.74074) (0.200023,5.76148) (0.135606,5.78222) (0.135621,5.80296) (0.649445,5.8237) (0.270227,5.84444) (0.045139,5.86519) (0.0156175,5.88593) (0.422422,5.90667) (0.0846242,5.92741) (0.0846815,5.94815) (0.337865,5.96889) (0.122419,5.98963) (0.0298408,6.01037) (0.177811,6.03111) (0.133785,6.05185) (0.100008,6.07259) (0.100016,6.09333) (0.41457,6.11407) (0.198907,6.13481) (0.0290518,6.15556) (0.0121699,6.1763) (0.369747,6.19704) (0.0871048,6.21778) (0.0870555,6.23852) (0.464847,6.25926) (0.10172,6.28)};
 \addplot[only marks, mark=x, mark size=2.2pt, mark options={draw=ink2, line width=0.8pt}] coordinates {(12.3787,-0.133913) (30,-0.109565) (30,-0.0852174) (0.00377859,-0.0608696) (0.0038681,-0.0365217) (0.0339163,-0.0121739) (0.028532,1.86609) (0.0299019,1.89043) (0.0115583,1.91478) (0.00327249,1.93913) (0.0506112,1.96348) (0.0959125,1.98783)};
-\draw[ink, line width=1.2pt] (axis cs:8.77708,-0.36) -- (axis cs:8.77708,0.36);
-\draw[ink, line width=1.2pt] (axis cs:0.688945,0.64) -- (axis cs:0.688945,1.3599999999999999);
-\draw[ink, line width=1.2pt] (axis cs:0.0926056,1.6400000000000001) -- (axis cs:0.0926056,2.36);
-\draw[ink, line width=1.2pt] (axis cs:2.90984,2.64) -- (axis cs:2.90984,3.36);
-\draw[ink, line width=1.2pt] (axis cs:2.01444,3.64) -- (axis cs:2.01444,4.36);
-\draw[ink, line width=1.2pt] (axis cs:0.202549,4.64) -- (axis cs:0.202549,5.36);
-\draw[ink, line width=1.2pt] (axis cs:0.416925,5.64) -- (axis cs:0.416925,6.36);
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:60.0,0) {24};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:60.0,1) {44};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:60.0,2) {24};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:60.0,3) {24};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:60.0,4) {24};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:60.0,5) {32};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:60.0,6) {28};
-\node[anchor=west, font=\footnotesize, text=ink2, inner sep=0pt] at (axis cs:60.0,-0.7) {$n$};
-\node[anchor=south west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at ([xshift=-2.75cm]axis cs:0.001,-0.85) {(b) Surrogate at the SPICE-checked candidates};
+\addplot[draw=ink, line width=1.2pt, on layer=axis foreground, forget plot] coordinates {(8.77708,-0.36) (8.77708,0.36)};
+\addplot[draw=ink, line width=1.2pt, on layer=axis foreground, forget plot] coordinates {(0.688945,0.64) (0.688945,1.3599999999999999)};
+\addplot[draw=ink, line width=1.2pt, on layer=axis foreground, forget plot] coordinates {(0.0926056,1.6400000000000001) (0.0926056,2.36)};
+\addplot[draw=ink, line width=1.2pt, on layer=axis foreground, forget plot] coordinates {(2.90984,2.64) (2.90984,3.36)};
+\addplot[draw=ink, line width=1.2pt, on layer=axis foreground, forget plot] coordinates {(2.01444,3.64) (2.01444,4.36)};
+\addplot[draw=ink, line width=1.2pt, on layer=axis foreground, forget plot] coordinates {(0.202549,4.64) (0.202549,5.36)};
+\addplot[draw=ink, line width=1.2pt, on layer=axis foreground, forget plot] coordinates {(0.416925,5.64) (0.416925,6.36)};
+\node[anchor=south west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] at (rel axis cs:0,1) [yshift=2pt] {(b)};
 \end{axis}
-\node[anchor=north west, font=\footnotesize, text=ink, inner sep=0pt, align=left] at (-2.75cm,-9.69cm) {(a)~\tikz[baseline=-0.6ex]\draw[taped, fill=white, line width=0.8pt] (0,0) circle (2.1pt);~taped-out design\quad\tikz[baseline=-0.6ex]\fill[ours] (0,0) circle (2.1pt);~this work\\[2pt](b)~\tikz[baseline=-0.6ex]\fill[ours] (0,0) circle (1.3pt);~a metric at a candidate that met every spec\\\phantom{(b)}~\tikz[baseline=-0.6ex]\draw[ink2, line width=0.8pt] (-2pt,-2pt) -- (2pt,2pt) (-2pt,2pt) -- (2pt,-2pt);~at a candidate SPICE rejected\quad\tikz[baseline=-0.6ex]\draw[ink, line width=1.2pt] (0,-0.12) -- (0,0.12);~p90\quad\tikz[baseline=-0.6ex]{\fill[outside] (0,-0.1) rectangle (0.4,0.12); \draw[ink2, dashed, line width=0.6pt] (0,-0.1) -- (0,0.12);}~outside tolerance};
 \end{tikzpicture}
 \end{document}

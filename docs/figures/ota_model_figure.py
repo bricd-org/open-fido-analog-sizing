@@ -5,8 +5,7 @@
     docs/figures/build.sh fig_ota_model                          # -> .pdf (manuscript) and .png
 
 One IEEE column wide. Top -- the model against SPICE at the drawn sizes (projects/5t-ota/
-results/forward/baseline_curves.json): (a) the open-loop gain, (b) the input-referred noise
-density. Bottom -- (c) the calibrated model as a function over the design space: over the
+results/forward/baseline_curves.json): (a) the open-loop gain, (b) its phase. Bottom -- (c) the calibrated model as a function over the design space: over the
 input pair's gm/ID and the tail current, every other variable held at the inverse design
 (projects/5t-ota/results/inverse/design.json), the boundaries of the two specifications that
 bind (GBW, noise), the region they leave, where the model has no valid design, and the design
@@ -171,11 +170,11 @@ def figure() -> str:
         rf"\addplot[{spice}] coordinates {{{_coords(_sub(c['fs'], 16), _sub(c['gs'], 16))}}};",
         r"\legend{model, SPICE}",
         # (b) noise
-        r"\nextgroupplot[title={(b) Input-referred noise}, xmode=log, ymode=log, xmin=1, xmax=1e9, ymin=10, ymax=3e4, "
-        r"xlabel={frequency (Hz)}, ylabel={$v_n$ (nV/$\sqrt{\mathrm{Hz}}$)}, xtick={1,1e3,1e6,1e9}, ytick={10,100,1000,10000}, "
+        r"\nextgroupplot[title={(b) Phase}, xmode=log, xmin=1, xmax=1e9, ymin=-200, ymax=10, "
+        r"xlabel={frequency (Hz)}, ylabel={$\angle A_v$ ($^\circ$)}, xtick={1,1e3,1e6,1e9}, ytick={-180,-90,0}, "
         r"xmajorgrids, ymajorgrids]",
-        rf"\addplot[draw=model, line width=0.9pt] coordinates {{{_coords(c['nf'], c['nm'])}}};",
-        rf"\addplot[{spice}] coordinates {{{_coords(_sub(c['nfs'], 8), _sub(c['ns'], 8))}}};",
+        rf"\addplot[draw=model, line width=0.9pt] coordinates {{{_coords(c['f'], c['pm'])}}};",
+        rf"\addplot[{spice}] coordinates {{{_coords(_sub(c['fs'], 16), _sub(c['ps'], 16))}}};",
         r"\end{groupplot}",
         # (c) the design space
         r"\begin{axis}[base, at={($(group c1r1.south west)+(0,-1.5cm)$)}, anchor=north west, width=7.2cm, height=2.95cm, "
@@ -208,8 +207,8 @@ def figure() -> str:
     x0, y0 = p0["pair.gm_id"], p0["I_tail"] * 1e6
     out += [
         rf"\addplot[only marks, mark=star, mark size=3pt, mark options={{draw=design, line width=1.0pt}}] coordinates {{({x0:.6g},{y0:.6g})}};",
-        rf"\draw[-{{Stealth[length=3.2pt, width=2.6pt]}}, draw=design, line width=0.5pt] (axis cs:20.3,6.3) -- (axis cs:{x0 - 0.2:.4g},{y0 * 0.9:.4g});",
-        r"\node[anchor=east, font=\scriptsize, text=design, inner sep=1pt] at (axis cs:20.35,6.3) {inverse design};",
+        rf"\draw[-{{Stealth[length=4.2pt, width=3.4pt]}}, draw=design, line width=0.8pt] (axis cs:21.05,8.2) -- (axis cs:{x0 - 0.2:.4g},{y0 * 0.9:.4g});",
+        r"\node[anchor=east, font=\scriptsize, text=design, inner sep=1pt] at (axis cs:21.1,8.2) {inverse design};",
         r"\end{axis}",
     ]
     return (PREAMBLE + "\\usetikzlibrary{calc,arrows.meta}\n\\begin{document}\n\\begin{tikzpicture}\n"
