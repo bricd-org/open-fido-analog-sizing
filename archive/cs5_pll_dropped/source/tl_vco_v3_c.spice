@@ -1,0 +1,653 @@
+* SPICE3 file created from tl_vco_v3.ext - technology: sky130A
+
+.subckt sky130_fd_pr__pfet_01v8_osc_ring_vco_v3_buf D0 a_n61_105# S0 VSUBS
+X0 D0 a_n61_105# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X1 S0 a_n61_105# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.58 as=0.29 ps=2.29 w=2 l=0.15
+X2 D0 a_n61_105# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X3 D0 a_n61_105# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.58 ps=4.58 w=2 l=0.15
+X4 D0 a_n61_105# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X5 D0 a_n61_105# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X6 S0 a_n61_105# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X7 S0 a_n61_105# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X8 S0 a_n61_105# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X9 S0 a_n61_105# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+C0 a_n61_105# D0 0.431f
+C1 S0 D0 2.25116f
+C2 S0 a_n61_105# 1.28948f
+C3 D0 VSUBS 0.04664f
+C4 S0 VSUBS 5.51234f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_osc_ring_vco_v3_buf D0 S0 a_n161_n661#
+X0 D0 a_n161_n661# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X1 D0 a_n161_n661# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X2 D0 a_n161_n661# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X3 D0 a_n161_n661# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.58 ps=4.58 w=2 l=0.15
+X4 S0 a_n161_n661# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X5 D0 a_n161_n661# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X6 S0 a_n161_n661# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X7 S0 a_n161_n661# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X8 S0 a_n161_n661# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.29 pd=2.29 as=0.29 ps=2.29 w=2 l=0.15
+X9 S0 a_n161_n661# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.29 ps=2.29 w=2 l=0.15
+C0 a_n161_n661# D0 0.42526f
+C1 D0 S0 2.81782f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_osc_ring_vco_v2_inv a_n23_n5110# D0 S0 VSUBS
+X0 S0 a_n23_n5110# D0 S0 sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=0.58 ps=4.29 w=4 l=0.17
+X1 S0 a_n23_n5110# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X2 D0 a_n23_n5110# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X3 D0 a_n23_n5110# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=1.16 ps=8.58 w=4 l=0.17
+X4 S0 a_n23_n5110# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X5 D0 a_n23_n5110# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X6 D0 a_n23_n5110# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X7 D0 a_n23_n5110# S0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X8 S0 a_n23_n5110# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X9 S0 a_n23_n5110# D0 S0 sky130_fd_pr__pfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+C0 a_n23_n5110# D0 0.77155f
+C1 S0 D0 3.86983f
+C2 S0 a_n23_n5110# 1.68188f
+C3 D0 VSUBS 0.04569f
+C4 S0 VSUBS 7.60371f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_osc_ring_vco_v2_inv a_n362_n5317# D0 S0
+X0 D0 a_n362_n5317# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X1 D0 a_n362_n5317# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X2 S0 a_n362_n5317# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X3 S0 a_n362_n5317# D0 S0 sky130_fd_pr__nfet_01v8 ad=1.16 pd=8.58 as=0.58 ps=4.29 w=4 l=0.17
+X4 S0 a_n362_n5317# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X5 D0 a_n362_n5317# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X6 S0 a_n362_n5317# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X7 S0 a_n362_n5317# D0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X8 D0 a_n362_n5317# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=0.58 ps=4.29 w=4 l=0.17
+X9 D0 a_n362_n5317# S0 S0 sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.29 as=1.16 ps=8.58 w=4 l=0.17
+C0 a_n362_n5317# D0 0.77155f
+C1 D0 S0 4.59282f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_osc_ring_vco_v2_varactor D a_n371_n1135# S a_n96_n1010#
+X0 S a_n96_n1010# D a_n371_n1135# sky130_fd_pr__nfet_01v8 ad=6.63 pd=18.56 as=6.63 ps=18.56 w=8.5 l=1
+C0 D S 0.25192f
+C1 a_n96_n1010# S 0.46234f
+C2 a_n96_n1010# D 0.46234f
+C3 S a_n371_n1135# 1.18935f
+C4 D a_n371_n1135# 1.18935f
+.ends
+
+.subckt osc_ring_vco_v3 vosc_ph_2 vosc_ph_3 XM11/D0 vout vcon vdd vss vosc_ph_1
+XXM12 vout XM11/D0 vdd vss sky130_fd_pr__pfet_01v8_osc_ring_vco_v3_buf
+XXM13 vout vss XM11/D0 sky130_fd_pr__nfet_01v8_osc_ring_vco_v3_buf
+XXM1 vosc_ph_3 vosc_ph_1 vdd vss sky130_fd_pr__pfet_01v8_osc_ring_vco_v2_inv
+XXM2 vosc_ph_3 vosc_ph_1 vss sky130_fd_pr__nfet_01v8_osc_ring_vco_v2_inv
+XXM3 vosc_ph_1 vosc_ph_2 vdd vss sky130_fd_pr__pfet_01v8_osc_ring_vco_v2_inv
+XXM4 vosc_ph_1 vosc_ph_2 vss sky130_fd_pr__nfet_01v8_osc_ring_vco_v2_inv
+XXM5 vosc_ph_2 vosc_ph_3 vdd vss sky130_fd_pr__pfet_01v8_osc_ring_vco_v2_inv
+XXM6 vosc_ph_2 vosc_ph_3 vss sky130_fd_pr__nfet_01v8_osc_ring_vco_v2_inv
+XXM7 vcon vss vcon vosc_ph_1 sky130_fd_pr__nfet_01v8_osc_ring_vco_v2_varactor
+XXM8 vcon vss vcon vosc_ph_2 sky130_fd_pr__nfet_01v8_osc_ring_vco_v2_varactor
+XXM9 vcon vss vcon vosc_ph_3 sky130_fd_pr__nfet_01v8_osc_ring_vco_v2_varactor
+XXM10 XM11/D0 vosc_ph_3 vdd vss sky130_fd_pr__pfet_01v8_osc_ring_vco_v3_buf
+XXM11 XM11/D0 vss vosc_ph_3 sky130_fd_pr__nfet_01v8_osc_ring_vco_v3_buf
+C0 vosc_ph_2 vout 1.02572f
+C1 vosc_ph_2 vosc_ph_3 3.62721f
+C2 vosc_ph_2 vdd 1.6568f
+C3 vosc_ph_2 vosc_ph_1 2.24087f
+C4 vosc_ph_3 vout 1.07531f
+C5 vout vdd 2.53801f
+C6 vosc_ph_2 vcon 2.17428f
+C7 vout vosc_ph_1 1.89159f
+C8 vosc_ph_3 vdd 2.56154f
+C9 vosc_ph_3 vosc_ph_1 2.20182f
+C10 vout vcon 0.06459f
+C11 vosc_ph_1 vdd 1.51313f
+C12 vosc_ph_3 vcon 1.96854f
+C13 vcon vdd 0.01734f
+C14 vcon vosc_ph_1 2.06185f
+C15 vosc_ph_2 XM11/D0 0
+C16 XM11/D0 vout 0.52949f
+C17 vosc_ph_3 XM11/D0 0.2024f
+C18 XM11/D0 vdd 0.52992f
+C19 XM11/D0 vss 0.41954f
+C20 vcon vss 0.08526f
+C21 vosc_ph_3 vss 2.78174f
+C22 vosc_ph_2 vss 1.95715f
+C23 vosc_ph_1 vss 2.46285f
+C24 vdd vss -4.7689f
+C25 vout vss 5.00561f
+.ends
+
+.subckt sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2 C1 C2 VSUBS
+X0 C1 C2 sky130_fd_pr__cap_mim_m3_1 l=2 w=2
+C0 C1 C2 0.46748f
+C1 C2 VSUBS 0.96533f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2 D0 a_n336_n744# S1 S0 a_n97_n499#
+X0 S1 a_n97_n499# D0 a_n336_n744# sky130_fd_pr__nfet_01v8 ad=0.6 pd=3.2 as=0.28 ps=1.56 w=1 l=0.15
+X1 D0 a_n97_n499# S0 a_n336_n744# sky130_fd_pr__nfet_01v8 ad=0.28 pd=1.56 as=0.6 ps=3.2 w=1 l=0.15
+C0 D0 S1 0.08701f
+C1 S0 a_n97_n499# 0.01346f
+C2 a_n97_n499# S1 0.01346f
+C3 D0 a_n97_n499# 0.10776f
+C4 S0 D0 0.08701f
+C5 S1 a_n336_n744# 0.46397f
+C6 D0 a_n336_n744# 0.33618f
+C7 S0 a_n336_n744# 0.14979f
+.ends
+
+.subckt osc_ftuner_cell_v2 di_con[15] di_con[14] di_con[13] di_con[12] di_con[11]
++ di_con[10] di_con[9] di_con[8] di_con[7] di_con[6] di_con[5] di_con[4] di_con[3]
++ di_con[2] di_con[1] di_con[0] XM[4]/S1 XM[1]/S1 XM[14]/S1 XM[8]/S1 XM[11]/S1 XM[5]/S1
++ XM[2]/S1 XM[15]/S1 x XM[9]/S1 XM[13]/S1 XM[12]/S1 XM[10]/S1 XM[6]/S1 vss XM[3]/S1
++ XM[7]/S1 vss_uq0 x_uq0 XM[0]/S1 VSUBS
+XXC[9] XM[9]/S1 vss VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[8] XM[8]/S1 vss_uq0 VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[7] XM[7]/S1 vss VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[6] XM[6]/S1 vss_uq0 VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[5] XM[5]/S1 vss VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[4] XM[4]/S1 vss_uq0 VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[3] XM[3]/S1 vss VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[2] XM[2]/S1 vss_uq0 VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[1] XM[1]/S1 vss VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[0] XM[0]/S1 vss_uq0 VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXM[15] x VSUBS XM[15]/S1 XM[15]/S1 di_con[15] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[14] x_uq0 VSUBS XM[14]/S1 XM[14]/S1 di_con[14] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[13] x VSUBS XM[13]/S1 XM[13]/S1 di_con[13] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[9] x VSUBS XM[9]/S1 XM[9]/S1 di_con[9] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[12] x_uq0 VSUBS XM[12]/S1 XM[12]/S1 di_con[12] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[8] x_uq0 VSUBS XM[8]/S1 XM[8]/S1 di_con[8] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXC[15] XM[15]/S1 vss VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXM[11] x VSUBS XM[11]/S1 XM[11]/S1 di_con[11] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[7] x VSUBS XM[7]/S1 XM[7]/S1 di_con[7] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXC[14] XM[14]/S1 vss_uq0 VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXM[10] x_uq0 VSUBS XM[10]/S1 XM[10]/S1 di_con[10] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[6] x_uq0 VSUBS XM[6]/S1 XM[6]/S1 di_con[6] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXC[13] XM[13]/S1 vss VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXC[12] XM[12]/S1 vss_uq0 VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXM[5] x VSUBS XM[5]/S1 XM[5]/S1 di_con[5] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXC[11] XM[11]/S1 vss VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXM[4] x_uq0 VSUBS XM[4]/S1 XM[4]/S1 di_con[4] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXC[10] XM[10]/S1 vss_uq0 VSUBS sky130_fd_pr__cap_mim_m3_1_osc_ftuner_cell_v2
+XXM[3] x VSUBS XM[3]/S1 XM[3]/S1 di_con[3] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[2] x_uq0 VSUBS XM[2]/S1 XM[2]/S1 di_con[2] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[1] x VSUBS XM[1]/S1 XM[1]/S1 di_con[1] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+XXM[0] x_uq0 VSUBS XM[0]/S1 XM[0]/S1 di_con[0] sky130_fd_pr__nfet_01v8_osc_ftuner_cell_v2
+C0 di_con[12] x_uq0 0.16866f
+C1 vss_uq0 di_con[12] 0.36825f
+C2 XM[2]/S1 XM[4]/S1 0.08592f
+C3 vss di_con[15] 0.36893f
+C4 XM[10]/S1 XM[12]/S1 0.08592f
+C5 XM[15]/S1 x 0.12905f
+C6 XM[10]/S1 di_con[10] 0.09489f
+C7 XM[6]/S1 di_con[4] 0
+C8 XM[3]/S1 di_con[5] 0.07308f
+C9 di_con[9] di_con[11] 0.07505f
+C10 di_con[13] x 0.15988f
+C11 di_con[11] XM[13]/S1 0
+C12 XM[11]/S1 x 0.18196f
+C13 XM[12]/S1 di_con[12] 0.09479f
+C14 di_con[4] di_con[6] 0.07505f
+C15 di_con[12] di_con[10] 0.07505f
+C16 di_con[2] x_uq0 0.15788f
+C17 vss_uq0 di_con[2] 0.36766f
+C18 XM[0]/S1 di_con[0] 0.09433f
+C19 XM[5]/S1 x 0.18196f
+C20 di_con[15] XM[13]/S1 0.07308f
+C21 vss XM[15]/S1 0.07956f
+C22 XM[5]/S1 di_con[7] 0.07308f
+C23 di_con[14] di_con[12] 0.07505f
+C24 vss_uq0 x_uq0 0.21943f
+C25 di_con[8] x_uq0 0.15788f
+C26 di_con[8] vss_uq0 0.36825f
+C27 XM[2]/S1 di_con[2] 0.09489f
+C28 di_con[13] vss 0.36825f
+C29 di_con[7] x 0.15788f
+C30 XM[11]/S1 XM[9]/S1 0.08592f
+C31 XM[11]/S1 vss 0.08602f
+C32 di_con[4] XM[4]/S1 0.09489f
+C33 vss_uq0 XM[2]/S1 0.08602f
+C34 XM[2]/S1 x_uq0 0.18196f
+C35 XM[12]/S1 x_uq0 0.18196f
+C36 vss_uq0 XM[12]/S1 0.08602f
+C37 di_con[10] x_uq0 0.15788f
+C38 vss_uq0 di_con[10] 0.36825f
+C39 vss XM[5]/S1 0.08602f
+C40 di_con[8] di_con[10] 0.07505f
+C41 XM[13]/S1 XM[15]/S1 0.08592f
+C42 XM[6]/S1 XM[8]/S1 0.08592f
+C43 di_con[3] XM[5]/S1 0
+C44 x XM[9]/S1 0.18196f
+C45 di_con[1] x 0.13494f
+C46 vss x 0.21943f
+C47 XM[5]/S1 XM[7]/S1 0.08592f
+C48 XM[14]/S1 di_con[12] 0
+C49 XM[6]/S1 di_con[6] 0.09489f
+C50 di_con[9] XM[11]/S1 0
+C51 di_con[13] XM[13]/S1 0.09489f
+C52 di_con[3] x 0.15788f
+C53 di_con[7] XM[9]/S1 0
+C54 di_con[6] XM[8]/S1 0
+C55 vss di_con[7] 0.36825f
+C56 XM[12]/S1 di_con[10] 0
+C57 XM[11]/S1 XM[13]/S1 0.08592f
+C58 di_con[14] x_uq0 0.14811f
+C59 di_con[14] vss_uq0 0.36893f
+C60 XM[7]/S1 x 0.18196f
+C61 XM[1]/S1 XM[3]/S1 0.08592f
+C62 di_con[7] XM[7]/S1 0.09489f
+C63 di_con[5] XM[5]/S1 0.09489f
+C64 di_con[9] x 0.16866f
+C65 di_con[4] di_con[2] 0.07505f
+C66 di_con[14] XM[12]/S1 0.07308f
+C67 XM[13]/S1 x 0.18196f
+C68 di_con[5] x 0.15788f
+C69 vss XM[9]/S1 0.08602f
+C70 vss di_con[1] 0.13305f
+C71 di_con[9] di_con[7] 0.07505f
+C72 di_con[3] di_con[1] 0.07505f
+C73 di_con[5] di_con[7] 0.07505f
+C74 di_con[3] vss 0.36766f
+C75 di_con[4] x_uq0 0.15788f
+C76 di_con[4] vss_uq0 0.36825f
+C77 XM[6]/S1 XM[4]/S1 0.08592f
+C78 XM[7]/S1 XM[9]/S1 0.08592f
+C79 vss XM[7]/S1 0.08602f
+C80 XM[10]/S1 XM[8]/S1 0.08592f
+C81 vss_uq0 XM[14]/S1 0.07956f
+C82 XM[14]/S1 x_uq0 0.12905f
+C83 di_con[6] XM[4]/S1 0.07308f
+C84 di_con[4] XM[2]/S1 0.07308f
+C85 di_con[9] XM[9]/S1 0.09479f
+C86 di_con[9] vss 0.36825f
+C87 XM[14]/S1 XM[12]/S1 0.08592f
+C88 XM[0]/S1 di_con[2] 0.07308f
+C89 vss XM[13]/S1 0.08602f
+C90 vss di_con[5] 0.36825f
+C91 di_con[2] di_con[0] 0.07505f
+C92 di_con[3] di_con[5] 0.07505f
+C93 di_con[9] XM[7]/S1 0.07308f
+C94 di_con[5] XM[7]/S1 0
+C95 XM[0]/S1 vss_uq0 0.0813f
+C96 XM[0]/S1 x_uq0 0.18196f
+C97 di_con[0] x_uq0 0.13491f
+C98 vss_uq0 di_con[0] 0.13305f
+C99 di_con[14] XM[14]/S1 0.09489f
+C100 di_con[13] di_con[11] 0.07419f
+C101 XM[11]/S1 di_con[11] 0.09489f
+C102 XM[0]/S1 XM[2]/S1 0.08592f
+C103 di_con[15] XM[15]/S1 0.09489f
+C104 XM[3]/S1 XM[5]/S1 0.08592f
+C105 XM[6]/S1 x_uq0 0.18196f
+C106 XM[6]/S1 vss_uq0 0.08602f
+C107 XM[2]/S1 di_con[0] 0
+C108 di_con[8] XM[6]/S1 0.07308f
+C109 XM[8]/S1 x_uq0 0.18196f
+C110 vss_uq0 XM[8]/S1 0.08602f
+C111 di_con[8] XM[8]/S1 0.09489f
+C112 di_con[13] di_con[15] 0.07505f
+C113 XM[10]/S1 di_con[12] 0.07308f
+C114 XM[3]/S1 x 0.18196f
+C115 di_con[6] vss_uq0 0.36825f
+C116 di_con[6] x_uq0 0.15788f
+C117 di_con[8] di_con[6] 0.07505f
+C118 XM[1]/S1 x 0.18196f
+C119 di_con[11] x 0.15788f
+C120 XM[8]/S1 di_con[10] 0.07308f
+C121 di_con[15] x 0.14811f
+C122 di_con[2] XM[4]/S1 0
+C123 XM[3]/S1 di_con[1] 0
+C124 vss XM[3]/S1 0.08602f
+C125 di_con[13] XM[15]/S1 0
+C126 XM[1]/S1 di_con[1] 0.09489f
+C127 vss XM[1]/S1 0.0813f
+C128 di_con[3] XM[3]/S1 0.09489f
+C129 XM[10]/S1 x_uq0 0.18196f
+C130 di_con[11] XM[9]/S1 0.07308f
+C131 XM[10]/S1 vss_uq0 0.08602f
+C132 vss_uq0 XM[4]/S1 0.08602f
+C133 XM[4]/S1 x_uq0 0.18196f
+C134 di_con[11] vss 0.36825f
+C135 di_con[8] XM[10]/S1 0
+C136 di_con[3] XM[1]/S1 0.07308f
+C137 XM[11]/S1 di_con[13] 0.0737f
+C138 XM[0]/S1 VSUBS 0.18843f
+C139 di_con[0] VSUBS 1.11567f
+C140 x VSUBS 3.13584f
+C141 XM[1]/S1 VSUBS 0.18843f
+C142 di_con[1] VSUBS 1.11567f
+C143 XM[2]/S1 VSUBS 0.03524f
+C144 di_con[2] VSUBS 0.99271f
+C145 XM[3]/S1 VSUBS 0.03524f
+C146 di_con[3] VSUBS 0.99271f
+C147 XM[4]/S1 VSUBS 0.03524f
+C148 di_con[4] VSUBS 0.99271f
+C149 XM[5]/S1 VSUBS 0.03524f
+C150 di_con[5] VSUBS 0.99271f
+C151 XM[6]/S1 VSUBS 0.03524f
+C152 di_con[6] VSUBS 0.99271f
+C153 XM[10]/S1 VSUBS 0.03524f
+C154 di_con[10] VSUBS 0.99271f
+C155 vss_uq0 VSUBS -1.31328f
+C156 XM[7]/S1 VSUBS 0.03524f
+C157 di_con[7] VSUBS 0.99271f
+C158 XM[11]/S1 VSUBS 0.03524f
+C159 di_con[11] VSUBS 0.99271f
+C160 XM[8]/S1 VSUBS 0.03524f
+C161 di_con[8] VSUBS 0.99271f
+C162 XM[12]/S1 VSUBS 0.03524f
+C163 di_con[12] VSUBS 0.95387f
+C164 XM[9]/S1 VSUBS 0.03524f
+C165 di_con[9] VSUBS 0.95387f
+C166 XM[13]/S1 VSUBS 0.03524f
+C167 di_con[13] VSUBS 0.96733f
+C168 XM[14]/S1 VSUBS 0.30251f
+C169 x_uq0 VSUBS 3.13584f
+C170 di_con[14] VSUBS 1.1453f
+C171 XM[15]/S1 VSUBS 0.30251f
+C172 di_con[15] VSUBS 1.1453f
+C173 vss VSUBS -1.31328f
+.ends
+
+.subckt tl_vco_v3 di_discrete_con[15] di_discrete_con[14] di_discrete_con[13] di_discrete_con[12]
++ di_discrete_con[11] di_discrete_con[10] di_discrete_con[9] di_discrete_con[8] di_discrete_con[7]
++ di_discrete_con[6] di_discrete_con[5] di_discrete_con[4] di_discrete_con[3] di_discrete_con[2]
++ di_discrete_con[1] di_discrete_con[0] vdd vss vcon vout
+Xx1 x3/x x4/x x1/XM11/D0 vout vcon vdd vss x2/x osc_ring_vco_v3
+Xx3 di_discrete_con[15] di_discrete_con[14] di_discrete_con[13] di_discrete_con[12]
++ di_discrete_con[11] di_discrete_con[10] di_discrete_con[9] di_discrete_con[8] di_discrete_con[7]
++ di_discrete_con[6] di_discrete_con[5] di_discrete_con[4] di_discrete_con[3] di_discrete_con[2]
++ di_discrete_con[1] di_discrete_con[0] x3/XM[4]/S1 x3/XM[1]/S1 x3/XM[14]/S1 x3/XM[8]/S1
++ x3/XM[11]/S1 x3/XM[5]/S1 x3/XM[2]/S1 x3/XM[15]/S1 x3/x x3/XM[9]/S1 x3/XM[13]/S1
++ x3/XM[12]/S1 x3/XM[10]/S1 x3/XM[6]/S1 vss x3/XM[3]/S1 x3/XM[7]/S1 vss x3/x x3/XM[0]/S1
++ vss osc_ftuner_cell_v2
+Xx2 di_discrete_con[15] di_discrete_con[14] di_discrete_con[13] di_discrete_con[12]
++ di_discrete_con[11] di_discrete_con[10] di_discrete_con[9] di_discrete_con[8] di_discrete_con[7]
++ di_discrete_con[6] di_discrete_con[5] di_discrete_con[4] di_discrete_con[3] di_discrete_con[2]
++ di_discrete_con[1] di_discrete_con[0] x2/XM[4]/S1 x2/XM[1]/S1 x2/XM[14]/S1 x2/XM[8]/S1
++ x2/XM[11]/S1 x2/XM[5]/S1 x2/XM[2]/S1 x2/XM[15]/S1 x2/x x2/XM[9]/S1 x2/XM[13]/S1
++ x2/XM[12]/S1 x2/XM[10]/S1 x2/XM[6]/S1 vss x2/XM[3]/S1 x2/XM[7]/S1 vss x2/x x2/XM[0]/S1
++ vss osc_ftuner_cell_v2
+Xx4 di_discrete_con[15] di_discrete_con[14] di_discrete_con[13] di_discrete_con[12]
++ di_discrete_con[11] di_discrete_con[10] di_discrete_con[9] di_discrete_con[8] di_discrete_con[7]
++ di_discrete_con[6] di_discrete_con[5] di_discrete_con[4] di_discrete_con[3] di_discrete_con[2]
++ di_discrete_con[1] di_discrete_con[0] x4/XM[4]/S1 x4/XM[1]/S1 x4/XM[14]/S1 x4/XM[8]/S1
++ x4/XM[11]/S1 x4/XM[5]/S1 x4/XM[2]/S1 x4/XM[15]/S1 x4/x x4/XM[9]/S1 x4/XM[13]/S1
++ x4/XM[12]/S1 x4/XM[10]/S1 x4/XM[6]/S1 vss x4/XM[3]/S1 x4/XM[7]/S1 vss x4/x x4/XM[0]/S1
++ vss osc_ftuner_cell_v2
+C0 di_discrete_con[8] x3/XM[8]/S1 0
+C1 di_discrete_con[3] vout 0.00298f
+C2 di_discrete_con[2] x2/x 0.00429f
+C3 x4/x x2/XM[0]/S1 0.0023f
+C4 di_discrete_con[2] di_discrete_con[4] -0.00704f
+C5 x3/XM[12]/S1 di_discrete_con[12] 0
+C6 di_discrete_con[3] x3/x 0.00423f
+C7 di_discrete_con[5] x3/XM[5]/S1 0
+C8 di_discrete_con[15] x3/x 0.00346f
+C9 vdd x3/XM[3]/S1 0
+C10 x3/XM[12]/S1 x2/x 0
+C11 di_discrete_con[0] x2/x 0.27817f
+C12 x2/XM[7]/S1 x2/x -0
+C13 di_discrete_con[2] x3/XM[2]/S1 0
+C14 di_discrete_con[0] x4/XM[0]/S1 0
+C15 x3/XM[6]/S1 x2/x 0
+C16 di_discrete_con[8] x2/x 0.00352f
+C17 x3/x x3/XM[8]/S1 0
+C18 x4/XM[7]/S1 di_discrete_con[7] 0
+C19 x4/x x4/XM[2]/S1 0
+C20 di_discrete_con[0] x1/XM11/D0 0
+C21 x4/XM[13]/S1 x3/XM[13]/S1 0.00205f
+C22 di_discrete_con[9] di_discrete_con[11] -0.00704f
+C23 di_discrete_con[1] x2/x 0.27893f
+C24 x2/XM[3]/S1 vout 0
+C25 x2/XM[8]/S1 x3/XM[8]/S1 0.00205f
+C26 x2/x vout 0.40064f
+C27 x3/XM[3]/S1 di_discrete_con[3] 0
+C28 x2/XM[11]/S1 x2/x -0
+C29 di_discrete_con[12] x3/x 0.00352f
+C30 x4/XM[0]/S1 vout 0.00602f
+C31 x4/XM[3]/S1 x3/x 0
+C32 x4/XM[5]/S1 x3/x 0
+C33 x2/x x3/x 0.02968f
+C34 di_discrete_con[6] x2/x 0.00352f
+C35 x4/x x2/XM[1]/S1 0.0023f
+C36 di_discrete_con[8] di_discrete_con[10] -0.00704f
+C37 x3/XM[9]/S1 x2/x 0
+C38 x2/XM[13]/S1 x3/XM[13]/S1 0.00205f
+C39 di_discrete_con[1] x1/XM11/D0 0
+C40 x4/XM[0]/S1 x3/x 0.00823f
+C41 vdd x2/XM[1]/S1 0.02779f
+C42 di_discrete_con[6] di_discrete_con[4] -0.00704f
+C43 di_discrete_con[4] x3/x 0.00357f
+C44 x3/XM[2]/S1 vout 0
+C45 x2/XM[2]/S1 x3/XM[2]/S1 0.00205f
+C46 x3/XM[1]/S1 x4/XM[1]/S1 0.00205f
+C47 x4/XM[9]/S1 x3/x 0
+C48 x3/XM[9]/S1 x4/XM[9]/S1 0.00205f
+C49 x4/x di_discrete_con[5] 0
+C50 vdd x4/x 0.21407f
+C51 vdd di_discrete_con[5] 0
+C52 di_discrete_con[10] x3/x 0.00352f
+C53 x3/XM[3]/S1 x4/XM[3]/S1 0.00205f
+C54 x2/x x2/XM[0]/S1 0.00244f
+C55 di_discrete_con[0] x3/XM[0]/S1 0
+C56 x3/XM[3]/S1 x2/XM[3]/S1 0.00205f
+C57 x4/XM[5]/S1 x3/XM[5]/S1 0.00205f
+C58 x3/XM[3]/S1 x2/x 0
+C59 x3/XM[5]/S1 x2/x 0
+C60 x3/XM[10]/S1 x4/XM[10]/S1 0.00205f
+C61 x3/XM[14]/S1 di_discrete_con[14] 0
+C62 x4/XM[4]/S1 x3/x 0
+C63 x3/XM[4]/S1 x2/x 0
+C64 x4/XM[11]/S1 x3/XM[11]/S1 0.00205f
+C65 x4/XM[12]/S1 x3/XM[12]/S1 0.00205f
+C66 x3/XM[4]/S1 di_discrete_con[4] 0
+C67 di_discrete_con[11] x2/x 0.00352f
+C68 x4/XM[14]/S1 di_discrete_con[14] 0
+C69 x4/XM[8]/S1 x3/XM[8]/S1 0.00205f
+C70 x2/XM[11]/S1 x3/XM[11]/S1 0.00205f
+C71 x4/x di_discrete_con[3] 0.00242f
+C72 x3/XM[1]/S1 di_discrete_con[1] 0
+C73 di_discrete_con[3] di_discrete_con[5] -0.00704f
+C74 x3/XM[0]/S1 vout 0.0125f
+C75 di_discrete_con[13] x3/x 0.00352f
+C76 x3/XM[14]/S1 x4/XM[14]/S1 0.00205f
+C77 x4/XM[10]/S1 di_discrete_con[10] 0
+C78 x3/XM[1]/S1 vout 0.0125f
+C79 vdd di_discrete_con[3] 0.00856f
+C80 di_discrete_con[2] di_discrete_con[0] -0.00176f
+C81 di_discrete_con[7] x3/x 0.00352f
+C82 x4/XM[7]/S1 x3/x 0
+C83 x3/XM[0]/S1 x3/x 0.00581f
+C84 x3/XM[1]/S1 x3/x 0.00581f
+C85 x3/XM[6]/S1 x4/XM[6]/S1 0.00205f
+C86 x4/XM[2]/S1 x3/XM[2]/S1 0.00205f
+C87 x3/XM[4]/S1 x4/XM[4]/S1 0.00205f
+C88 x2/XM[1]/S1 x2/x 0.00244f
+C89 x4/XM[12]/S1 x3/x 0
+C90 x2/XM[15]/S1 x3/XM[15]/S1 0.00205f
+C91 di_discrete_con[15] x3/XM[15]/S1 0
+C92 di_discrete_con[1] x4/XM[1]/S1 0
+C93 x3/XM[7]/S1 x2/x 0
+C94 di_discrete_con[2] vout 0.00279f
+C95 x4/XM[13]/S1 di_discrete_con[13] 0
+C96 x4/XM[1]/S1 vout 0.00602f
+C97 x4/XM[15]/S1 x3/XM[15]/S1 0.00205f
+C98 di_discrete_con[14] di_discrete_con[12] -0.00704f
+C99 x4/x x4/XM[3]/S1 0
+C100 x4/x x2/x 0.017f
+C101 di_discrete_con[0] vcon 0.01486f
+C102 x3/XM[0]/S1 x2/XM[0]/S1 0.00205f
+C103 di_discrete_con[14] x2/x 0.00346f
+C104 x4/XM[5]/S1 di_discrete_con[5] 0
+C105 vdd x4/XM[3]/S1 0
+C106 di_discrete_con[2] x3/x 0.00423f
+C107 di_discrete_con[5] x2/x 0.00362f
+C108 di_discrete_con[15] x4/XM[15]/S1 0
+C109 x3/XM[10]/S1 x2/XM[10]/S1 0.00205f
+C110 x4/x x4/XM[0]/S1 0.03216f
+C111 vdd x2/XM[3]/S1 0
+C112 x4/XM[1]/S1 x3/x 0.00823f
+C113 vdd x2/x 0.3015f
+C114 di_discrete_con[0] vout 0.12635f
+C115 x4/x di_discrete_con[4] 0
+C116 di_discrete_con[11] di_discrete_con[13] -0.00704f
+C117 x4/XM[6]/S1 x3/x 0
+C118 x4/XM[6]/S1 di_discrete_con[6] 0
+C119 di_discrete_con[11] x3/XM[11]/S1 0
+C120 di_discrete_con[9] x2/x 0.00352f
+C121 di_discrete_con[0] x3/x 0.1341f
+C122 x4/x x1/XM11/D0 0.00663f
+C123 di_discrete_con[1] vcon 0.01652f
+C124 x3/XM[6]/S1 di_discrete_con[6] 0
+C125 x3/XM[13]/S1 x2/x 0
+C126 di_discrete_con[8] di_discrete_con[6] -0.00704f
+C127 di_discrete_con[8] x3/x 0.00352f
+C128 di_discrete_con[1] vout 0.13217f
+C129 x3/XM[5]/S1 x2/XM[5]/S1 0.00205f
+C130 di_discrete_con[3] x4/XM[3]/S1 0
+C131 x4/XM[11]/S1 x3/x 0
+C132 di_discrete_con[3] x2/x 0.00429f
+C133 di_discrete_con[9] x4/XM[9]/S1 0
+C134 di_discrete_con[15] x2/x 0.00346f
+C135 di_discrete_con[1] x3/x 0.1341f
+C136 x2/XM[2]/S1 vout 0
+C137 vout x3/x 0.11286f
+C138 x2/x x3/XM[8]/S1 0
+C139 x3/XM[1]/S1 x2/XM[1]/S1 0.00205f
+C140 di_discrete_con[7] x3/XM[7]/S1 0
+C141 x4/XM[7]/S1 x3/XM[7]/S1 0.00205f
+C142 di_discrete_con[6] x3/x 0.00352f
+C143 x3/XM[12]/S1 x2/XM[12]/S1 0.00205f
+C144 x4/XM[2]/S1 di_discrete_con[2] 0
+C145 di_discrete_con[7] di_discrete_con[5] -0.00704f
+C146 vcon x2/XM[0]/S1 0.00473f
+C147 x4/x x3/XM[0]/S1 0.00242f
+C148 x2/x di_discrete_con[12] 0.00352f
+C149 x4/x x3/XM[1]/S1 0.00242f
+C150 x3/XM[4]/S1 x2/XM[4]/S1 0.00205f
+C151 vout x2/XM[0]/S1 0.0125f
+C152 x3/XM[3]/S1 vout 0
+C153 vdd x3/XM[1]/S1 0.03727f
+C154 x2/XM[3]/S1 x2/x -0
+C155 di_discrete_con[7] di_discrete_con[9] -0.00704f
+C156 x4/XM[11]/S1 di_discrete_con[11] 0
+C157 x3/XM[10]/S1 x2/x 0
+C158 x2/x di_discrete_con[4] 0.00362f
+C159 x3/XM[13]/S1 di_discrete_con[13] 0
+C160 x3/x x2/XM[0]/S1 0.00173f
+C161 x4/XM[10]/S1 x3/x 0
+C162 x4/XM[13]/S1 x3/x 0
+C163 x2/XM[9]/S1 x3/XM[9]/S1 0.00205f
+C164 di_discrete_con[15] di_discrete_con[13] -0.00704f
+C165 x3/XM[2]/S1 x2/x 0
+C166 di_discrete_con[10] di_discrete_con[12] -0.00704f
+C167 x4/x di_discrete_con[2] 0.00242f
+C168 di_discrete_con[11] x3/x 0.00352f
+C169 x4/x x4/XM[1]/S1 0.03216f
+C170 di_discrete_con[8] x4/XM[8]/S1 0
+C171 x2/XM[7]/S1 x3/XM[7]/S1 0.00205f
+C172 di_discrete_con[10] x2/x 0.00352f
+C173 vdd x4/XM[1]/S1 0.03131f
+C174 x3/XM[10]/S1 di_discrete_con[10] 0
+C175 x4/XM[2]/S1 x3/x 0
+C176 x4/x di_discrete_con[0] 0.27631f
+C177 x2/XM[1]/S1 vcon 0.00473f
+C178 x2/XM[1]/S1 vout 0.0125f
+C179 x4/XM[4]/S1 di_discrete_con[4] 0
+C180 x4/XM[8]/S1 x3/x 0
+C181 x2/XM[1]/S1 x3/x 0.00173f
+C182 x2/x di_discrete_con[13] 0.00352f
+C183 x4/x di_discrete_con[1] 0.27638f
+C184 x3/XM[11]/S1 x2/x 0
+C185 di_discrete_con[7] x2/x 0.00352f
+C186 x4/x vout 0.36479f
+C187 vdd di_discrete_con[1] 1.22157f
+C188 x3/XM[0]/S1 x2/x 0.01888f
+C189 vdd vout -0.08338f
+C190 x3/XM[1]/S1 x2/x 0.01888f
+C191 x2/XM[14]/S1 di_discrete_con[14] 0
+C192 x4/XM[0]/S1 x3/XM[0]/S1 0.00205f
+C193 x4/XM[12]/S1 di_discrete_con[12] 0
+C194 x4/x x3/x 0.02633f
+C195 di_discrete_con[14] x3/x 0.00346f
+C196 di_discrete_con[5] x3/x 0.00357f
+C197 x3/XM[6]/S1 x2/XM[6]/S1 0.00205f
+C198 vdd x3/x 0.16267f
+C199 x2/XM[14]/S1 x3/XM[14]/S1 0.00205f
+C200 di_discrete_con[9] x3/x 0.00352f
+C201 x3/XM[9]/S1 di_discrete_con[9] 0
+C202 di_discrete_con[1] di_discrete_con[3] -0.00704f
+C203 x4/XM[0]/S1 vss -0.35286f
+C204 x4/XM[1]/S1 vss -0.38419f
+C205 x4/XM[2]/S1 vss -0.4147f
+C206 x4/XM[3]/S1 vss -0.41475f
+C207 x4/XM[4]/S1 vss -0.41475f
+C208 x4/XM[5]/S1 vss -0.41475f
+C209 x4/XM[6]/S1 vss -0.41475f
+C210 x4/XM[10]/S1 vss -0.41475f
+C211 x4/XM[7]/S1 vss -0.41475f
+C212 x4/XM[11]/S1 vss -0.41475f
+C213 x4/XM[8]/S1 vss -0.41475f
+C214 x4/XM[12]/S1 vss -0.41471f
+C215 x4/XM[9]/S1 vss -0.41475f
+C216 x4/XM[13]/S1 vss -0.41471f
+C217 x4/XM[14]/S1 vss -0.32061f
+C218 x4/XM[15]/S1 vss -0.36631f
+C219 x2/XM[0]/S1 vss -0.32799f
+C220 di_discrete_con[0] vss 0.47866f
+C221 x2/XM[1]/S1 vss -0.3637f
+C222 di_discrete_con[1] vss -1.05973f
+C223 x2/XM[2]/S1 vss -0.40108f
+C224 di_discrete_con[2] vss -0.41288f
+C225 x2/XM[3]/S1 vss -0.4011f
+C226 di_discrete_con[3] vss -0.332f
+C227 x2/XM[4]/S1 vss -0.4011f
+C228 di_discrete_con[4] vss -0.33296f
+C229 x2/XM[5]/S1 vss -0.4011f
+C230 di_discrete_con[5] vss -0.33373f
+C231 x2/XM[6]/S1 vss -0.4011f
+C232 di_discrete_con[6] vss -0.33373f
+C233 x2/XM[10]/S1 vss -0.4011f
+C234 di_discrete_con[10] vss -0.33373f
+C235 x2/XM[7]/S1 vss -0.4011f
+C236 di_discrete_con[7] vss -0.33373f
+C237 x2/XM[11]/S1 vss -0.4011f
+C238 di_discrete_con[11] vss -0.33373f
+C239 x2/XM[8]/S1 vss -0.4011f
+C240 di_discrete_con[8] vss -0.33373f
+C241 x2/XM[12]/S1 vss -0.40107f
+C242 di_discrete_con[12] vss -0.44951f
+C243 x2/XM[9]/S1 vss -0.4011f
+C244 di_discrete_con[9] vss -0.45025f
+C245 x2/XM[13]/S1 vss -0.40107f
+C246 di_discrete_con[13] vss -0.40913f
+C247 x2/XM[14]/S1 vss -0.29063f
+C248 x2/x vss -1.09318f
+C249 di_discrete_con[14] vss -0.37302f
+C250 x2/XM[15]/S1 vss -0.33633f
+C251 di_discrete_con[15] vss -0.37302f
+C252 x3/XM[0]/S1 vss -0.334f
+C253 x3/XM[1]/S1 vss -0.37052f
+C254 x3/XM[2]/S1 vss -0.40104f
+C255 x3/XM[3]/S1 vss -0.40108f
+C256 x3/XM[4]/S1 vss -0.40108f
+C257 x3/XM[5]/S1 vss -0.40108f
+C258 x3/XM[6]/S1 vss -0.40108f
+C259 x3/XM[10]/S1 vss -0.40108f
+C260 x3/XM[7]/S1 vss -0.40108f
+C261 x3/XM[11]/S1 vss -0.40108f
+C262 x3/XM[8]/S1 vss -0.40108f
+C263 x3/XM[12]/S1 vss -0.40105f
+C264 x3/XM[9]/S1 vss -0.40108f
+C265 x3/XM[13]/S1 vss -0.40105f
+C266 x3/XM[14]/S1 vss -0.29061f
+C267 x3/XM[15]/S1 vss -0.33631f
+C268 x1/XM11/D0 vss -0.75348f
+C269 vcon vss -1.02209f
+C270 x4/x vss -4.54148f
+C271 x3/x vss -1.35058f
+C272 vdd vss -10.83237f
+C273 vout vss -3.51348f
+.ends
+
