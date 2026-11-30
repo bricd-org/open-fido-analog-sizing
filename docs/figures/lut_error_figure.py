@@ -8,7 +8,7 @@ One IEEE column wide. For each metric (gain, GBW, phase margin) and each predict
 first-order script, Mosplot, this work's model), every one of Mosplot's 40 random 5T-OTA
 designs at tt as a dot at its |error| against SPICE, and a bar at the 90th percentile -- the
 number Table IV gives: 36 of the 40 dots lie left of it. The CSV is written by
-scratch/mosplot/score_tt.py (SPICE, Mosplot and the script from the comparison run; this
+reproduce/mosplot/score_tt.py (SPICE, Mosplot and the script from the comparison run; this
 work's model re-evaluated at the same sizes and bias). Nothing is typed in.
 Colours follow fig_si_*: blue for this work, greys for the others.
 """

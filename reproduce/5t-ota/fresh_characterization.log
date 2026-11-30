@@ -1,0 +1,50 @@
+forward model: 5t-ota-pass6  (ota_5t, testbenches diso_amp_AC, diso_amp_OP, diso_amp_NOISE)
+  building: decks, flicker exponents, width characterization (one SPICE sweep per device type)
+  design variables: pair.gm_id, load.gm_id, tail.gm_id, pair.L, load.L, tail.L, I_tail
+  finger plan: auto: square blocks (length/height 1), fingers 1-20 um, even counts, rows beyond 3:1
+  flicker exponents from the PDK: {'sky130_fd_pr__nfet_01v8': 0.84, 'sky130_fd_pr__pfet_01v8': 1.0}
+
+baseline -- the circuit as drawn:  (outside the model's valid region: M5 not saturated)
+  gain_db            model       38.33  spice       38.35  error   -0.019 dB
+  gbw_mhz            model        17.7  spice       17.66  error   +0.237 %
+  pm_deg             model       88.06  spice       87.87  error   +0.191 deg
+  isup_ua            model       13.04  spice       13.05  error   -0.021 %
+  vout_v             model      0.5958  spice       0.596  error   -0.000 V
+  vnoise_nv_rthz     model       860.6  spice       858.8  error   +0.211 %
+
+pass 0: 40 fresh points, sized by the uncalibrated model
+  drew 120 candidates, 67 realisable; rejected: M5 not saturated 41, width out of range 12
+  p90 |error|         tables    + widths   surrogate  tolerance
+  gain_db             1.805 dB    0.388 dB    0.388 dB      0.5 ok
+  gbw_mhz            18.871 %     1.706 %     1.706 %         3 ok
+  pm_deg              1.089 deg    1.430 deg    1.430 deg        1 --
+  isup_ua            18.235 %     0.888 %     0.888 %         3 ok
+  vout_v              0.071 V     0.001 V     0.001 V     0.015 ok
+  vnoise_nv_rthz      6.780 %     3.453 %     3.453 %         3 --
+  tier 2 refitted on 40 points: gain_db linear, gbw_mhz linear, pm_deg linear, isup_ua offset, vout_v offset, vnoise_nv_rthz linear
+
+pass 1: 24 fresh points, sized by the surrogate of pass 0
+  drew 72 candidates, 38 realisable; rejected: M5 not saturated 26, width out of range 8
+  p90 |error|         tables    + widths   surrogate  tolerance
+  gain_db             1.436 dB    0.414 dB    0.289 dB      0.5 ok
+  gbw_mhz            18.477 %     2.280 %     1.350 %         3 ok
+  pm_deg              1.572 deg    1.729 deg    1.057 deg        1 --
+  isup_ua            13.120 %     1.107 %     0.747 %         3 ok
+  vout_v              0.051 V     0.002 V     0.001 V     0.015 ok
+  vnoise_nv_rthz     10.367 %     3.868 %     2.300 %         3 ok
+  tier 2 refitted on 64 points: gain_db linear, gbw_mhz linear, pm_deg linear, isup_ua linear, vout_v linear, vnoise_nv_rthz linear
+
+pass 2: 24 fresh points, sized by the surrogate of pass 1
+  drew 72 candidates, 37 realisable; rejected: M5 not saturated 26, width out of range 9
+  p90 |error|         tables    + widths   surrogate  tolerance
+  gain_db             1.695 dB    0.268 dB    0.146 dB      0.5 ok
+  gbw_mhz            20.688 %     1.879 %     0.831 %         3 ok
+  pm_deg              1.856 deg    2.019 deg    0.901 deg        1 ok
+  isup_ua            22.606 %     0.850 %     0.567 %         3 ok
+  vout_v              0.057 V     0.001 V     0.001 V     0.015 ok
+  vnoise_nv_rthz      6.899 %     2.989 %     1.704 %         3 ok
+  every metric is inside its tolerance on fresh points -> converged
+  tier 2 refitted on 88 points: gain_db linear, gbw_mhz linear, pm_deg linear, isup_ua linear, vout_v linear, vnoise_nv_rthz linear
+
+surrogate: /Users/kithminrw/BRICD/llm-analog-sizing/scratch/5t-ota-pass6/results/forward/surrogate.json
+report   : /Users/kithminrw/BRICD/llm-analog-sizing/scratch/5t-ota-pass6/results/forward/report.md

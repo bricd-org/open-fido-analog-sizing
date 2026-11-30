@@ -17,8 +17,8 @@ Note: Dynamic gmin stepping completed
 No. of Data Rows : 181
 
 No. of Data Rows : 1
-MEAS vnoise_nv_rthz 396.301
+MEAS vnoise_nv_rthz 385.953
 binary raw file "/foss/designs/projects/fdda-ina/results/sim/dido_fdda_NOISE.raw"
-MEAS vnoise_rms_uv_rms 15743.6
+MEAS vnoise_rms_uv_rms 8335.18
 binary raw file "/foss/designs/projects/fdda-ina/results/sim/dido_fdda_NOISE.raw"
 ngspice-47 done

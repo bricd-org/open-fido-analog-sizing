@@ -17,7 +17,7 @@ Note: Dynamic gmin stepping completed
 No. of Data Rows : 181
 
 No. of Data Rows : 1
-MEAS vnoise_nv_rthz 11.8824
-MEAS vnoise_1hz_nv_rthz 1484.5
+MEAS vnoise_nv_rthz 11.4702
+MEAS vnoise_1hz_nv_rthz 1491.43
 binary raw file "/foss/designs/projects/opamp3-ttsky25a/results/sim/diso_opamp_NOISE.raw"
 ngspice-47 done

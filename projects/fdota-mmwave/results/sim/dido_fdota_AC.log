@@ -15,12 +15,12 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 501
-gain_db             =  6.35003e+01
-gbw_hz              =  7.41416e+06
-ph_dc               =  -1.12431e-02
-ph_u                =  -9.33477e+01
-MEAS gain_db 63.5003
-MEAS gbw_mhz 7.41416
-MEAS pm_deg 86.6635
+gain_db             =  6.32559e+01
+gbw_hz              =  7.49246e+06
+ph_dc               =  -1.07996e-02
+ph_u                =  -9.33789e+01
+MEAS gain_db 63.2559
+MEAS gbw_mhz 7.49246
+MEAS pm_deg 86.6319
 binary raw file "/foss/designs/projects/fdota-mmwave/results/sim/dido_fdota_AC.raw"
 ngspice-47 done

@@ -331,16 +331,18 @@ transistor whose SPICE current is far from the circuit's) and excludes those
 points; the testbench needs a `.nodeset` on its input to fix it at source.
 
 **The FDDA** (`fdda-ina`: 23 transistors, 20 design variables, a CMFB loop;
-the model measures three of its five testbenches) **converged at pass 1** —
-gain 0.28 dB, GBW 1.0 %, PM 0.74°, power 0.4 %, output common mode 2 mV,
-noise 2.0 % (p90 on fresh points):
+the model measures three of its five testbenches) **converged at pass 3** —
+gain 0.34 dB, GBW 1.5 %, PM 0.65°, power 0.4 %, output common mode 3 mV,
+noise 2.9 % (p90 on fresh points, 150 SPICE points):
 [projects/fdda-ina/results/forward/report.md](../../../projects/fdda-ina/results/forward/report.md).
-Here the bare tables are far off — 6.4 dB, 38 %, 6.4°, 101 % on noise —
-because the input pair is ~300 µm wide and the cascodes ~1 µm, both far from
-the tables' 5 µm; the width characterization alone brings them to 0.94 dB,
-1.5 %, 2.9° and 2.1 %. At the study's own sizes the model is within 0.49 dB,
-1.3 %, 0.5°, 0.01 %, 2 mV and 1.2 % of SPICE, every transistor's current
-within 4 %. What it took to get there is in the solver: a design space where a
+Drawn in fingers 1 to 20 µm wide (the `auto` finger plan), with an input pair
+~300 µm wide in all and cascodes ~1 µm, every device sits away from the tables'
+5 µm, and the bare tables miss the operating point of most unseen designs (p90
+70 dB in gain, 0.35 V in output common mode); the width characterization alone
+brings gain, GBW, PM and noise to 0.77 dB, 2.1 %, 3.8° and 3.2 %. At the study's
+own sizes the model is within 0.47 dB, 2.7 %, 1.3°, 0.01 %, 2 mV and 1.6 % of
+SPICE, every transistor's current
+within 4.2 %. What it took to get there is in the solver: a design space where a
 third of the points has no headroom for the tail, node-voltage design
 variables, and a stamped Jacobian (~50 ms a point, from ~1 s).
 

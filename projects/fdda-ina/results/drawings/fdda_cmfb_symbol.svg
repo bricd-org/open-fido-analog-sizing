@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="700" version="1.1">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1400" height="996" version="1.1">
 <style type="text/css">
 .l0{
   fill: #ffffff;
@@ -156,32 +156,32 @@
 }
 text {font-family: Sans-Serif;}
 </style>
-<rect class="l0" x="0" y="0" width="1000" height="700"/>
-<path class="l4" d="M103.051 276.385L152.795 276.385"/>
-<path class="l4" d="M103.051 326.128L152.795 326.128"/>
-<path class="l4" d="M103.051 375.872L152.795 375.872"/>
-<path class="l4" d="M103.051 425.615L152.795 425.615"/>
-<path class="l4" d="M849.205 276.385L898.949 276.385"/>
-<path class="l4" d="M849.205 326.128L898.949 326.128"/>
-<path class="l4" d="M326.897 176.897L326.897 226.641"/>
-<path class="l4" d="M326.897 475.359L326.897 525.103"/>
-<path class="l4" style="fill:none;" d="M152.795 226.641L849.205 226.641L849.205 475.359L152.795 475.359L152.795 226.641"/>
-<path class="l5" d="M96.8333 270.167L109.269 270.167L109.269 282.603L96.8333 282.603L96.8333 270.167z"/>
-<path class="l5" d="M96.8333 319.91L109.269 319.91L109.269 332.346L96.8333 332.346L96.8333 319.91z"/>
-<path class="l5" d="M96.8333 369.654L109.269 369.654L109.269 382.09L96.8333 382.09L96.8333 369.654z"/>
-<path class="l5" d="M96.8333 419.397L109.269 419.397L109.269 431.833L96.8333 431.833L96.8333 419.397z"/>
-<path class="l5" d="M892.731 270.167L905.167 270.167L905.167 282.603L892.731 282.603L892.731 270.167z"/>
-<path class="l5" d="M892.731 319.91L905.167 319.91L905.167 332.346L892.731 332.346L892.731 319.91z"/>
-<path class="l5" d="M320.679 170.679L333.115 170.679L333.115 183.115L320.679 183.115L320.679 170.679z"/>
-<path class="l5" d="M320.679 518.885L333.115 518.885L333.115 531.321L320.679 531.321L320.679 518.885z"/>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(165.231, 289.923)" >V_PP</text>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(165.231, 339.666)" >V_PN</text>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(165.231, 389.41)" >V_NP</text>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(165.231, 439.154)" >V_NN</text>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(769.769, 289.923)" >V_OP</text>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(766.769, 339.666)" >V_ON</text>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(302.026, 260.077)" >VDD</text>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(302.026, 464.025)" >VSS</text>
-<text fill="#222222"  xml:space="preserve" font-size="38.8" transform="translate(351.769, 371.307)" >@symname</text>
-<text fill="#222222"  xml:space="preserve" font-size="25.8667" transform="translate(774.59, 205.359)" >@name</text>
+<rect class="l0" x="0" y="0" width="1400" height="996"/>
+<path class="l4" d="M31.4462 372.646L115.015 372.646"/>
+<path class="l4" d="M31.4462 456.215L115.015 456.215"/>
+<path class="l4" d="M31.4462 539.785L115.015 539.785"/>
+<path class="l4" d="M31.4462 623.354L115.015 623.354"/>
+<path class="l4" d="M1284.98 372.646L1368.55 372.646"/>
+<path class="l4" d="M1284.98 456.215L1368.55 456.215"/>
+<path class="l4" d="M407.508 205.508L407.508 289.077"/>
+<path class="l4" d="M407.508 706.923L407.508 790.492"/>
+<path class="l4" style="fill:none;" d="M115.015 289.077L1284.98 289.077L1284.98 706.923L115.015 706.923L115.015 289.077"/>
+<path class="l5" d="M21 362.2L41.8923 362.2L41.8923 383.092L21 383.092L21 362.2z"/>
+<path class="l5" d="M21 445.769L41.8923 445.769L41.8923 466.662L21 466.662L21 445.769z"/>
+<path class="l5" d="M21 529.338L41.8923 529.338L41.8923 550.231L21 550.231L21 529.338z"/>
+<path class="l5" d="M21 612.908L41.8923 612.908L41.8923 633.8L21 633.8L21 612.908z"/>
+<path class="l5" d="M1358.11 362.2L1379 362.2L1379 383.092L1358.11 383.092L1358.11 362.2z"/>
+<path class="l5" d="M1358.11 445.769L1379 445.769L1379 466.662L1358.11 466.662L1358.11 445.769z"/>
+<path class="l5" d="M397.062 195.062L417.954 195.062L417.954 215.954L397.062 215.954L397.062 195.062z"/>
+<path class="l5" d="M397.062 780.046L417.954 780.046L417.954 800.938L397.062 800.938L397.062 780.046z"/>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(135.908, 395.39)" >V_PP</text>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(135.908, 478.96)" >V_PN</text>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(135.908, 562.529)" >V_NP</text>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(135.908, 646.098)" >V_NN</text>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(1152.09, 395.39)" >V_OP</text>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(1145.09, 478.96)" >V_ON</text>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(365.723, 345.249)" >VDD</text>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(365.723, 687.883)" >VSS</text>
+<text fill="#222222"  xml:space="preserve" font-size="65.184" transform="translate(449.292, 532.116)" >@symname</text>
+<text fill="#222222"  xml:space="preserve" font-size="43.456" transform="translate(1159.63, 253.323)" >@name</text>
 </svg>

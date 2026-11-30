@@ -11,7 +11,7 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 1
-MEAS vref_v 0.618097
-MEAS isup_ua 128.268
+MEAS vref_v 0.598209
+MEAS isup_ua 129.321
 binary raw file "/foss/designs/projects/bgr-ihp/results/sim/siso_ref_OP.raw"
 ngspice-47 done

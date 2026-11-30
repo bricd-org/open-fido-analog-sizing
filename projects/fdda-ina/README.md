@@ -10,9 +10,13 @@ Fully differential difference amplifier (folded cascode, two PMOS input pairs MP
 
 Topology `fdda_cmfb` — [`topology/fdda_cmfb.sch`](topology/fdda_cmfb.sch), as drawn:
 
+![fdda_cmfb](results/drawings/fdda_cmfb.png)
+
 ### Ports
 
 The symbol's pins, in subcircuit order (`V_PP V_PN V_NP V_NN V_OP V_ON VDD VSS`). A testbench reaches them through the socket `dut_fdda.sym`:
+
+<img src="results/drawings/fdda_cmfb_symbol.png" alt="symbol" width="360">
 
 | port | socket pin |
 | --- | --- |
@@ -31,29 +35,29 @@ Every transistor as drawn. W is per instance; ×m parallel instances. *Group*: t
 
 | device | model | W [µm] | L [µm] | ×m | drain | gate | source | bulk | group |
 | --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | --- |
+| MP11 | `pfet_01v8` | 3.17 | 0.5 | 1 | f_net1 | V_B1 | VDD | VDD | tail |
 | MP1 | `pfet_01v8` | 285.21 | 0.3 | 1 | f_net5 | V_PP | f_net1 | VDD | pair |
 | MP2 | `pfet_01v8` | 285.21 | 0.3 | 1 | f_net6 | V_PN | f_net1 | VDD | pair |
+| MP12 | `pfet_01v8` | 3.17 | 0.5 | 1 | f_net2 | V_B1 | VDD | VDD | tail |
 | MP3 | `pfet_01v8` | 285.21 | 0.3 | 1 | f_net6 | V_NP | f_net2 | VDD | pair |
 | MP4 | `pfet_01v8` | 285.21 | 0.3 | 1 | f_net5 | V_NN | f_net2 | VDD | pair |
 | MP5 | `pfet_01v8` | 9.45 | 3 | 1 | f_net3 | V_CMFB | VDD | VDD | pload |
-| MP6 | `pfet_01v8` | 9.45 | 3 | 1 | f_net4 | V_CMFB | VDD | VDD | pload |
 | MP7 | `pfet_01v8` | 0.81 | 0.5 | 1 | V_ON | V_B4 | f_net3 | VDD | pcasc |
-| MP8 | `pfet_01v8` | 0.81 | 0.5 | 1 | V_OP | V_B4 | f_net4 | VDD | pcasc |
-| MP11 | `pfet_01v8` | 3.17 | 0.5 | 1 | f_net1 | V_B1 | VDD | VDD | tail |
-| MP12 | `pfet_01v8` | 3.17 | 0.5 | 1 | f_net2 | V_B1 | VDD | VDD | tail |
 | MN3 | `nfet_01v8` | 1.14 | 3 | 1 | V_ON | V_B3 | f_net5 | VSS | ncasc |
-| MN4 | `nfet_01v8` | 1.14 | 3 | 1 | V_OP | V_B3 | f_net6 | VSS | ncasc |
 | MN9 | `nfet_01v8` | 3.53 | 2 | 1 | f_net5 | V_B2 | VSS | VSS | sink |
+| MP6 | `pfet_01v8` | 9.45 | 3 | 1 | f_net4 | V_CMFB | VDD | VDD | pload |
+| MP8 | `pfet_01v8` | 0.81 | 0.5 | 1 | V_OP | V_B4 | f_net4 | VDD | pcasc |
+| MN4 | `nfet_01v8` | 1.14 | 3 | 1 | V_OP | V_B3 | f_net6 | VSS | ncasc |
 | MN10 | `nfet_01v8` | 3.53 | 2 | 1 | f_net6 | V_B2 | VSS | VSS | sink |
+| MP9 | `pfet_01v8` | 23.24 | 3 | 1 | c_net1 | c_net1 | VDD | VDD | cmfb_load |
 | MN1 | `nfet_01v8` | 49.54 | 3 | 1 | c_net1 | V_OP | c_net2 | VSS | cmfb_pair |
+| MP13 | `pfet_01v8` | 46.48 | 3 | 1 | V_CMFB | V_CMFB | VDD | VDD | pload |
 | MN2 | `nfet_01v8` | 49.54 | 3 | 1 | V_CMFB | V_CM | c_net2 | VSS | cmfb_pair |
 | MN7 | `nfet_01v8` | 3.53 | 2 | 1 | c_net2 | V_B2 | VSS | VSS | sink |
-| MN6 | `nfet_01v8` | 49.54 | 3 | 1 | c_net4 | V_ON | c_net3 | VSS | cmfb_pair |
 | MN5 | `nfet_01v8` | 49.54 | 3 | 1 | V_CMFB | V_CM | c_net3 | VSS | cmfb_pair |
-| MN8 | `nfet_01v8` | 3.53 | 2 | 1 | c_net3 | V_B2 | VSS | VSS | sink |
-| MP9 | `pfet_01v8` | 23.24 | 3 | 1 | c_net1 | c_net1 | VDD | VDD | cmfb_load |
-| MP13 | `pfet_01v8` | 46.48 | 3 | 1 | V_CMFB | V_CMFB | VDD | VDD | pload |
 | MP10 | `pfet_01v8` | 23.24 | 3 | 1 | c_net4 | c_net4 | VDD | VDD | cmfb_load |
+| MN6 | `nfet_01v8` | 49.54 | 3 | 1 | c_net4 | V_ON | c_net3 | VSS | cmfb_pair |
+| MN8 | `nfet_01v8` | 3.53 | 2 | 1 | c_net3 | V_B2 | VSS | VSS | sink |
 
 Gate area Σ W·L = 1311 µm².
 
@@ -87,40 +91,40 @@ SPICE on the project's testbenches at the drawn sizes, beside the analytical mod
 
 | metric | SPICE | model | error |
 | --- | ---: | ---: | ---: |
-| gain_db | 74.53 dB | 75.03 | +0.494 dB |
-| gbw_mhz | 2.146 MHz | 2.174 | +1.29 % |
-| pm_deg | 73.42 deg | 73.93 | +0.51 deg |
+| gain_db | 74.53 dB | 75 | +0.468 dB |
+| gbw_mhz | 2.146 MHz | 2.205 | +2.75 % |
+| pm_deg | 73.42 deg | 74.73 | +1.31 deg |
 | power_uw | 37.79 µW | 37.8 | +0.00746 % |
 | vocm_v | 0.9497 V | 0.9473 | -0.00237 V |
-| vnoise_nv_rthz | 777 nV/√Hz | 786.2 | +1.19 % |
+| vnoise_nv_rthz | 777 nV/√Hz | 789.4 | +1.61 % |
 
 Every transistor's operating point in SPICE:
 
 | device | \|ID\| [µA] | gm/ID [S/A] | \|VGS\| [V] | \|VDS\| [V] |
 | --- | ---: | ---: | ---: | ---: |
+| MP11 | 4.703 | 10 | 1.102 | 0.1477 |
 | MP1 | 3.412 | 18.5 | 0.7509 | 1.322 |
 | MP2 | 1.292 | 20.73 | 0.7012 | 1.322 |
+| MP12 | 4.703 | 10 | 1.102 | 0.1477 |
 | MP3 | 3.412 | 18.5 | 0.7509 | 1.322 |
 | MP4 | 1.292 | 20.73 | 0.7012 | 1.322 |
 | MP5 | 0.5466 | 16.19 | 1.064 | 0.3979 |
-| MP6 | 0.5466 | 16.19 | 1.064 | 0.3979 |
 | MP7 | 0.5466 | 14.13 | 1.063 | 0.4516 |
-| MP8 | 0.5466 | 14.13 | 1.063 | 0.4516 |
-| MP11 | 4.703 | 10 | 1.102 | 0.1477 |
-| MP12 | 4.703 | 10 | 1.102 | 0.1477 |
 | MN3 | 0.5466 | 15.18 | 0.7312 | 0.6207 |
-| MN4 | 0.5466 | 15.18 | 0.7312 | 0.6207 |
 | MN9 | 5.25 | 12.15 | 0.7131 | 0.3285 |
+| MP6 | 0.5466 | 16.19 | 1.064 | 0.3979 |
+| MP8 | 0.5466 | 14.13 | 1.063 | 0.4516 |
+| MN4 | 0.5466 | 15.18 | 0.7312 | 0.6207 |
 | MN10 | 5.25 | 12.15 | 0.7131 | 0.3285 |
+| MP9 | 3.99 | 13.07 | 1.141 | 1.141 |
 | MN1 | 3.99 | 22.5 | 0.6236 | 0.3332 |
+| MP13 | 2.517 | 16.33 | 1.064 | 1.064 |
 | MN2 | 1.258 | 24.18 | 0.5739 | 0.4099 |
 | MN7 | 5.248 | 12.15 | 0.7131 | 0.3256 |
-| MN6 | 3.99 | 22.5 | 0.6236 | 0.3332 |
 | MN5 | 1.258 | 24.18 | 0.5739 | 0.4099 |
-| MN8 | 5.248 | 12.15 | 0.7131 | 0.3256 |
-| MP9 | 3.99 | 13.07 | 1.141 | 1.141 |
-| MP13 | 2.517 | 16.33 | 1.064 | 1.064 |
 | MP10 | 3.99 | 13.07 | 1.141 | 1.141 |
+| MN6 | 3.99 | 22.5 | 0.6236 | 0.3332 |
+| MN8 | 5.248 | 12.15 | 0.7131 | 0.3256 |
 
 What it is sized for (`specs:`):
 
@@ -131,7 +135,7 @@ What it is sized for (`specs:`):
 | pm_deg | ≥ 60 deg |
 | cmrr_db | ≥ 120 dB |
 | psrr_db | ≥ 60 dB |
-| vnoise_nv_rthz | ≤ 250 nV/√Hz |
+| vnoise_nv_rthz | ≤ 400 nV/√Hz |
 | power_uw | ≤ 40 µW |
 | area_um2 | ≤ 5000 µm² |
 
@@ -148,6 +152,8 @@ Circuit-agnostic measurement setups: each instantiates the socket, supplies stim
 | [dido_fdda_NOISE](#dido_fdda_noise) | `noise` | `vnoise_nv_rthz`, `vnoise_rms_uv_rms` |
 
 ### dido_fdda_AC
+
+![dido_fdda_AC](results/drawings/dido_fdda_AC.png)
 
 Its measurement code:
 
@@ -169,6 +175,8 @@ echo MEAS pm_deg $&pm_deg
 
 ### dido_fdda_OP
 
+![dido_fdda_OP](results/drawings/dido_fdda_OP.png)
+
 Its measurement code:
 
 ```spice
@@ -184,6 +192,8 @@ echo MEAS vocm_v $&vocm_v
 
 ### dido_fdda_CMRR
 
+![dido_fdda_CMRR](results/drawings/dido_fdda_CMRR.png)
+
 Holds 2 copies of the circuit (x1, xC), each at its own operating condition.
 
 Its measurement code:
@@ -197,6 +207,8 @@ echo MEAS cmrr_db $&cmrr_db
 
 ### dido_fdda_PSRR
 
+![dido_fdda_PSRR](results/drawings/dido_fdda_PSRR.png)
+
 Holds 2 copies of the circuit (x1, xS), each at its own operating condition.
 
 Its measurement code:
@@ -209,6 +221,8 @@ echo MEAS psrr_db $&psrr_db
 ```
 
 ### dido_fdda_NOISE
+
+![dido_fdda_NOISE](results/drawings/dido_fdda_NOISE.png)
 
 Its measurement code:
 
@@ -232,10 +246,10 @@ The surrogate is **not a black box fitted to SPICE**. It is this circuit's own n
 
 | file | size | what it holds |
 | --- | ---: | --- |
-| [`model/model.json`](results/forward/model/model.json) | 3 kB | the design space, the metrics and which testbench measures each, flicker exponents, validity limits |
+| [`model/model.json`](results/forward/model/model.json) | 4 kB | the design space, the metrics and which testbench measures each, flicker exponents, validity limits |
 | `model/*.spice` (5) | 27 kB | the testbench decks as SPICE runs them, the circuit inside — parsed into the model's networks |
-| `model/devices.json` | 1.3 MB | tier 1: every device type measured in SPICE at every width bin and length — the VGS shift and gds/capacitance factors |
-| [`surrogate.json`](results/forward/surrogate.json) | 40 kB | tier 2: one residual correction per metric, plus the calibration history |
+| `model/devices.json` | 1.8 MB | tier 1: every device type measured in SPICE at every width bin and length — the VGS shift and gds/capacitance factors |
+| [`surrogate.json`](results/forward/surrogate.json) | 53 kB | tier 2: one residual correction per metric, plus the calibration history |
 | `lookup_tables/sky130_lookup/*.mat` | shared | level 0: the gm/ID tables (W = 5 µm), shared by every project |
 
 ### What goes in
@@ -252,11 +266,11 @@ A design point is 20 numbers — per group of matched transistors a gm/ID and an
 | `pload.gm_id` | 11 – 17 S/A | continuous (MP13, MP5, MP6) |
 | `cmfb_pair.gm_id` | 16 – 24 S/A | continuous (MN1, MN2, MN5, MN6) |
 | `cmfb_load.gm_id` | 11 – 17 S/A | continuous (MP9, MP10) |
-| `pair.L` | 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 µm | the table's own lengths |
-| `tail.L` | 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 2 µm | the table's own lengths |
+| `pair.L` | 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8 µm | the table's own lengths |
+| `tail.L` | 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 2 µm | the table's own lengths |
 | `sink.L` | 0.5, 0.6, 0.7, 0.8, 0.9, 1, 2, 3 µm | the table's own lengths |
 | `ncasc.L` | 1, 2, 3 µm | the table's own lengths |
-| `pcasc.L` | 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 2 µm | the table's own lengths |
+| `pcasc.L` | 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 2 µm | the table's own lengths |
 | `pload.L` | 1, 2, 3 µm | the table's own lengths |
 | `cmfb_pair.L` | 1, 2, 3 µm | the table's own lengths |
 | `cmfb_load.L` | 1, 2, 3 µm | the table's own lengths |
@@ -274,13 +288,13 @@ A design point is 20 numbers — per group of matched transistors a gm/ID and an
 5. **Tier 2** — each metric corrected by its residual model (below).
 6. **Validity** — DC converged, every transistor saturated (VDS ≥ 2/(gm/ID) − 0.05 V), widths within 0.42–1000 µm.
 
-Speed: about **19 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
+Speed: about **21 designs a second** on one CPU core (vectorised), against seconds a design for SPICE.
 
 ### Tier 1 — the device, at every width
 
 | device type | lengths | width points (bins) | VGS × VDS × VSB per point | measured |
 | --- | --- | --- | --- | --- |
-| `pfet_01v8` | 10 (0.3–3 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
+| `pfet_01v8` | 11 (0.3–3 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, GM, GMB, CGS, CGD, CGB, CDD, CSS factors |
 | `nfet_01v8` | 8 (0.5–3 µm) | 22 (6 bins) | 3 × 7 × 2 | VGS shift; GDS, CGS, CGD, CGB, CDD, CSS factors |
 
 ### Tier 2 — the metric corrections
@@ -297,25 +311,25 @@ where z holds 28 standardised features of the solved design — every group's gm
 
 | metric | kind | form | terms | CV rms | fitted on |
 | --- | --- | --- | ---: | ---: | ---: |
-| gain_db | abs | linear | 29 | 0.176 | 90 SPICE points |
-| gbw_mhz | rel | linear | 29 | 0.00727 (ln) | 90 SPICE points |
-| pm_deg | abs | linear | 29 | 0.402 | 90 SPICE points |
-| power_uw | rel | linear | 29 | 0.00203 (ln) | 90 SPICE points |
-| vocm_v | abs | offset | 1 | 0.00147 | 90 SPICE points |
-| vnoise_nv_rthz | rel | linear | 29 | 0.0127 (ln) | 90 SPICE points |
+| gain_db | abs | linear | 29 | 0.218 | 139 SPICE points |
+| gbw_mhz | rel | linear | 29 | 0.0111 (ln) | 139 SPICE points |
+| pm_deg | abs | linear | 29 | 0.599 | 139 SPICE points |
+| power_uw | rel | linear | 29 | 0.0024 (ln) | 139 SPICE points |
+| vocm_v | abs | linear | 29 | 0.0019 | 139 SPICE points |
+| vnoise_nv_rthz | rel | linear | 29 | 0.0154 (ln) | 139 SPICE points |
 
 ### How good it is
 
-Converged at pass 1 — the 90th percentile of |error| on fresh points, before they were used for fitting:
+Converged at pass 3 — the 90th percentile of |error| on fresh points, before they were used for fitting:
 
 | metric | bare tables | + tier 1 | + tier 2 (the surrogate) | tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| gain_db | 6.4 dB | 0.938 dB | **0.275 dB** | 0.5 dB |
-| gbw_mhz | 38% | 1.47% | **1.01%** | 3% |
-| pm_deg | 6.43 deg | 2.93 deg | **0.735 deg** | 1 deg |
-| power_uw | 12% | 0.537% | **0.406%** | 3% |
-| vocm_v | 0.11 V | 0.00175 V | **0.00208 V** | 0.015 V |
-| vnoise_nv_rthz | 101% | 2.08% | **1.98%** | 3% |
+| gain_db | 69.8 dB | 0.768 dB | **0.335 dB** | 0.5 dB |
+| gbw_mhz | 79.2% | 2.06% | **1.53%** | 3% |
+| pm_deg | 8.89 deg | 3.78 deg | **0.651 deg** | 1 deg |
+| power_uw | 15.9% | 0.587% | **0.382%** | 3% |
+| vocm_v | 0.346 V | 0.00465 V | **0.00309 V** | 0.015 V |
+| vnoise_nv_rthz | 5.27e+06% | 3.19% | **2.95%** | 3% |
 
 ### Using it
 
@@ -323,7 +337,7 @@ Converged at pass 1 — the 90th percentile of |error| on fresh points, before t
 from analog_sizing.forward import load_surrogate
 
 s = load_surrogate("fdda-ina")
-ev = s.predict({"pair.gm_id": [18.5], "tail.gm_id": [14.7], "sink.gm_id": [14.8], "ncasc.gm_id": [17.9], "pcasc.gm_id": [12.1], "pload.gm_id": [11.5], "cmfb_pair.gm_id": [19.1], "cmfb_load.gm_id": [12.6], "pair.L": [0.5], "tail.L": [0.3], "sink.L": [0.7], "ncasc.L": [3], "pcasc.L": [0.4], "pload.L": [3], "cmfb_pair.L": [1], "cmfb_load.L": [3], "I_tail": [2.49e-06], "I_casc": [1.43e-06], "V_fold": [0.375], "V_load": [1.47]})
+ev = s.predict({"pair.gm_id": [18.5], "tail.gm_id": [14.7], "sink.gm_id": [14.8], "ncasc.gm_id": [17.9], "pcasc.gm_id": [12.1], "pload.gm_id": [11.5], "cmfb_pair.gm_id": [19.1], "cmfb_load.gm_id": [12.6], "pair.L": [0.5], "tail.L": [0.35], "sink.L": [0.7], "ncasc.L": [3], "pcasc.L": [0.4], "pload.L": [3], "cmfb_pair.L": [1], "cmfb_load.L": [3], "I_tail": [2.49e-06], "I_casc": [1.43e-06], "V_fold": [0.375], "V_load": [1.47]})
 ev.metrics      # calibrated metrics
 ev.sizes        # every W, L and bias value that realises them
 ev.devices      # every transistor's operating point

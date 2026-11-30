@@ -51,41 +51,41 @@ N -90 150 -90 160 {lab=VSS}
 N -0 150 -0 160 {lab=VSS}
 C {sky130_fd_pr/pfet_01v8.sym} -130 -180 0 1 {name=M3
 L=0.6
-W=1.78874
-nf=1
+W=6.09693
+nf=2
 mult=1
 model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/pfet_01v8.sym} 130 -180 0 0 {name=M4
 L=0.6
-W=1.78874
-nf=1
+W=6.09693
+nf=2
 mult=1
 model=pfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet_01v8.sym} -170 -60 0 0 {name=M1
-L=0.7
-W=22.1636
-nf=4
+L=0.8
+W=32.5839
+nf=6
 mult=1
 model=nfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet_01v8.sym} 170 -60 0 1 {name=M2
-L=0.7
-W=22.1636
-nf=4
+L=0.8
+W=32.5839
+nf=6
 mult=1
 model=nfet_01v8
 spiceprefix=X}
 C {sky130_fd_pr/nfet_01v8.sym} -20 60 0 0 {name=M5
-L=0.5
-W=1.92307
-nf=1
+L=0.8
+W=3.35397
+nf=2
 mult=1
 model=nfet_01v8
 spiceprefix=X}
 C {devices/lab_pin.sym} 150 -270 0 0 {name=p11 sig_type=std_logic lab=VDD}
-C {vsource.sym} -90 110 0 1 {name=V1 value=0.810473 savecurrent=false}
+C {vsource.sym} -90 110 0 1 {name=V1 value=0.770446 savecurrent=false}
 C {devices/ipin.sym} -240 -60 0 0 {name=P4 lab=INP}
 C {devices/ipin.sym} 240 -60 0 1 {name=P3 lab=INN}
 C {devices/opin.sym} 200 -120 0 0 {name=P9 lab=OUTP}

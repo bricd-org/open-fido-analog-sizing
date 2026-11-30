@@ -1,6 +1,6 @@
 # Forward model — ota-tt08
 
-Generated 2026-11-27 01:35 by `asz forward ota-tt08`. Topology `ota_tt08`; testbenches `diso_ota_OP`, `diso_ota_AC`, `diso_ota_NOISE`, `diso_ota_TRAN`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
+Generated 2026-11-29 22:57 by `asz forward ota-tt08`. Topology `ota_tt08`; testbenches `diso_ota_OP`, `diso_ota_AC`, `diso_ota_NOISE`, `diso_ota_TRAN`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
 
 > **Converged at pass 0.** Every metric's 90th-percentile error on fresh points is inside its tolerance.
 
@@ -122,7 +122,7 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
 | pass | points | gain_db (dB) | gbw_mhz (%) | pm_deg (deg) | isup_ua (%) | power_uw (%) | vnoise_nv_rthz (%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 60 | **0.319**<br><sub>tables 4.492 · widths 0.319</sub> | **2.198**<br><sub>tables 22.278 · widths 2.198</sub> | **0.929**<br><sub>tables 13.265 · widths 0.929</sub> | **0.128**<br><sub>tables 3.838 · widths 0.128</sub> | **0.128**<br><sub>tables 3.838 · widths 0.128</sub> | **1.407**<br><sub>tables 2.740 · widths 1.407</sub> |
+| 0 | 60 | **0.319**<br><sub>tables 4.492 · widths 0.319</sub> | **2.198**<br><sub>tables 22.279 · widths 2.198</sub> | **0.929**<br><sub>tables 13.769 · widths 0.929</sub> | **0.128**<br><sub>tables 3.838 · widths 0.128</sub> | **0.128**<br><sub>tables 3.838 · widths 0.128</sub> | **1.407**<br><sub>tables 2.740 · widths 1.407</sub> |
 | tolerance | | 0.500 | 3.000 | 1.000 | 3.000 | 3.000 | 5.000 |
 
 ![Error on fresh points, pass by pass](plots/convergence.png)
@@ -135,21 +135,21 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | gain_db (dB) | 4.492 | 0.319 | **0.319** ✓ | 2.091 | 65.318 | 0.500 |
-   | gbw_mhz (%) | 22.278 | 2.198 | **2.198** ✓ | 1193867.701 | 63251469.009 | 3.000 |
-   | pm_deg (deg) | 13.265 | 0.929 | **0.929** ✓ | -17.905 | 904.459 | 1.000 |
+   | gain_db (dB) | 4.492 | 0.319 | **0.319** ✓ | 2.160 | 65.318 | 0.500 |
+   | gbw_mhz (%) | 22.279 | 2.198 | **2.198** ✓ | 1162180.725 | 63251306.980 | 3.000 |
+   | pm_deg (deg) | 13.769 | 0.929 | **0.929** ✓ | -5.872 | 365.332 | 1.000 |
    | isup_ua (%) | 3.838 | 0.128 | **0.128** ✓ | -0.030 | 1.227 | 3.000 |
    | power_uw (%) | 3.838 | 0.128 | **0.128** ✓ | -0.030 | 1.227 | 3.000 |
-   | vnoise_nv_rthz (%) | 2.740 | 1.407 | **1.407** ✓ | 0.185 | 2.524 | 5.000 |
+   | vnoise_nv_rthz (%) | 2.740 | 1.407 | **1.407** ✓ | 0.185 | 2.525 | 5.000 |
 
 4. **Refit tier 2** on all 60 SPICE points so far — the form cross-validation chose: `gain_db` none, `gbw_mhz` none, `pm_deg` none, `isup_ua` none, `power_uw` none, `vnoise_nv_rthz` linear.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.gm_id | load.id_w | stage2.id_w | bias.gm_id | pair.L | load.L | stage2.L | bias.L | K_tail | K_2 | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 19 | 16.3 | 1.09 | 0.405 | 5.46 | 2 | 1.2 | 4 | 1.5 | 3.8 | 0.661 | gbw_mhz | +63251469.009 % |
-   | 21 | 20.7 | 0.167 | 0.825 | 6.07 | 0.5 | 0.7 | 2 | 4 | 1.89 | 1.51 | gbw_mhz | +6243384.460 % |
-   | 53 | 16.8 | 0.065 | 1.39 | 5.27 | 2.5 | 3 | 3 | 3 | 0.968 | 0.708 | gbw_mhz | +2137195.232 % |
+   | 19 | 16.3 | 1.09 | 0.405 | 5.46 | 2 | 1.2 | 4 | 1.5 | 3.8 | 0.661 | gbw_mhz | +63251306.980 % |
+   | 53 | 16.8 | 0.065 | 1.39 | 5.27 | 2.5 | 3 | 3 | 3 | 0.968 | 0.708 | gbw_mhz | +4264347.243 % |
+   | 21 | 20.7 | 0.167 | 0.825 | 6.07 | 0.5 | 0.7 | 2 | 4 | 1.89 | 1.51 | gbw_mhz | +2215175.965 % |
 
 ![Pass 0: error distributions](plots/pass-0.png)
 
@@ -159,9 +159,9 @@ Tier 2 as it stands after the last pass, and the final surrogate on every SPICE 
 
 | metric | correction | CV rms | mean | p90 | max | n |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| gain_db (dB) | none | 11.1806 | 2.091 | 0.319 | 65.318 | 60 |
-| gbw_mhz (%) | none | 2.5812 (ln) | 1193867.701 | 2.198 | 63251469.009 | 60 |
-| pm_deg (deg) | none | 118.9396 | -17.905 | 0.929 | 904.459 | 60 |
+| gain_db (dB) | none | 11.5271 | 2.160 | 0.319 | 65.318 | 60 |
+| gbw_mhz (%) | none | 2.5567 (ln) | 1162180.725 | 2.198 | 63251306.980 | 60 |
+| pm_deg (deg) | none | 57.1066 | -5.872 | 0.929 | 365.332 | 60 |
 | isup_ua (%) | none | 0.0019 (ln) | -0.030 | 0.128 | 1.227 | 60 |
 | power_uw (%) | none | 0.0019 (ln) | -0.030 | 0.128 | 1.227 | 60 |
 | vnoise_nv_rthz (%) | linear | 0.0081 (ln) | 0.002 | 0.864 | 2.085 | 60 |
@@ -174,9 +174,9 @@ What tier 2 has to correct is the error of the width-characterized model (levels
 
 | metric | model error follows most | r | p90 before tier 2 | p90 after (last pass) | inside tolerance |
 | --- | --- | ---: | ---: | ---: | --- |
-| gain_db (dB) | stage2.L | +0.20 | 0.319 | 0.319 | yes |
+| gain_db (dB) | stage2.L | +0.19 | 0.319 | 0.319 | yes |
 | gbw_mhz (%) | stage2.L | +0.23 | 2.198 | 2.198 | yes |
-| pm_deg (deg) | bias.L | -0.24 | 0.929 | 0.929 | yes |
+| pm_deg (deg) | pair.L | -0.22 | 0.929 | 0.929 | yes |
 | isup_ua (%) | load.L | +0.21 | 0.128 | 0.128 | yes |
 | power_uw (%) | load.L | +0.21 | 0.128 | 0.128 | yes |
 | vnoise_nv_rthz (%) | pair.gm_id | +0.66 | 1.407 | 1.407 | yes |

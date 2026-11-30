@@ -3,11 +3,11 @@ inverse design: fdda-ina  (fdda_cmfb) -- minimise area
   gbw_mhz          spec ≥ 1            designed to ≥ 1.03
   pm_deg           spec ≥ 60           designed to ≥ 61
   power_uw         spec ≤ 50           designed to ≤ 48.5
-  screen: 3000 designs in 0 s -- 1171 realisable, 258 meet every spec with its margin
-  optimise: 12 generations of 60, 780 designs so far in 166 s -- best score 0.1584
+  screen: 3000 designs in 0 s -- 1265 realisable, 270 meet every spec with its margin
+  optimise: 12 generations of 60, 780 designs so far in 126 s -- best score 0.1301
 
 round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
-  #0: area 170  meets all
-  #1: area 187  meets all
-  #2: area 195.2  meets all
-  #3: area 208.3  meets all
+  #0: area 137.1  meets all
+  #1: area 165.3  meets all
+  #2: area 166.1  meets all
+  #3: area 169.3  meets all

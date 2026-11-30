@@ -1,0 +1,7 @@
+ss/nfet_01v8_lvt -> /Users/kithminrw/BRICD/llm-analog-sizing/scratch/techsweep/poole/ss/nfet_01v8_lvt.mat in 5603 s
+ss/nfet_01v8_lvt: have it
+ss/nfet_01v8_lvt: have it
+ss/pfet_01v8_lvt -> /Users/kithminrw/BRICD/llm-analog-sizing/scratch/techsweep/poole/ss/pfet_01v8_lvt.mat in 406 s
+ff/nfet_01v8_lvt -> /Users/kithminrw/BRICD/llm-analog-sizing/scratch/techsweep/poole/ff/nfet_01v8_lvt.mat in 576 s
+ff/pfet_01v8_lvt -> /Users/kithminrw/BRICD/llm-analog-sizing/scratch/techsweep/poole/ff/pfet_01v8_lvt.mat in 398 s
+exit 0

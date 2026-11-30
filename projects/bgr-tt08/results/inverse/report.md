@@ -1,6 +1,6 @@
 # Inverse design — bgr-tt08
 
-Generated 2026-11-29 07:36 by `asz inverse bgr-tt08`: the specs in `project.yaml`, searched on the calibrated forward model, checked in SPICE. Method: [the inverse flow](../../../../src/analog_sizing/inverse/README.md).
+Generated 2026-11-30 00:09 by `asz inverse bgr-tt08`: the specs in `project.yaml`, searched on the calibrated forward model, checked in SPICE. Method: [the inverse flow](../../../../src/analog_sizing/inverse/README.md).
 
 > **Every spec met in SPICE.** Minimising vref_pp_mv: 1.553 (surrogate 2.503). Sized schematic: [`bgr_tt08_sized.sch`](bgr_tt08_sized.sch).
 
@@ -73,7 +73,7 @@ Bias source `RREF1` = 94002.7
    | ---: | ---: | ---: | --- |
    | 0 | 4 | 4 | vref_v 0.002, vref_pp_mv 37.5, tc20_uv_per_c 20, line_mv_per_v 0.5, isup_ua 0.03, psrr_db 1, startup_us 0 |
 
-   A round where none passed widened each missed spec's margin by SPICE's shortfall and searched again. Total: 2081 s.
+   A round where none passed widened each missed spec's margin by SPICE's shortfall and searched again. Total: 2074 s.
 
 ![The search](plots/search.png)
 

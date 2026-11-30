@@ -1,0 +1,260 @@
+{
+ "5t-ota": {
+  "mos": 5,
+  "testbenches": 3,
+  "unknowns": {
+   "diso_amp_AC": 11,
+   "diso_amp_OP": 11,
+   "diso_amp_NOISE": 11
+  },
+  "groups": 3,
+  "currents": 1,
+  "vars": 7,
+  "ms_per_design": 3.3175779644807335,
+  "designs_per_s": 301.424717280614,
+  "valid": 0.5390625,
+  "forward_points": 136,
+  "passes": 5,
+  "corners": [
+   "tt"
+  ],
+  "inverse_search": {
+   "screen": 2000,
+   "optimise": 3444,
+   "realisable": 4218,
+   "feasible": 1381,
+   "seconds": 87.9
+  }
+ },
+ "fdda-ina": {
+  "mos": 23,
+  "testbenches": 5,
+  "unknowns": {
+   "dido_fdda_AC": 31,
+   "dido_fdda_OP": 31,
+   "dido_fdda_CMRR": 60,
+   "dido_fdda_PSRR": 62,
+   "dido_fdda_NOISE": 31
+  },
+  "groups": 8,
+  "currents": 4,
+  "vars": 20,
+  "ms_per_design": 72.09774495731835,
+  "designs_per_s": 13.870059328374236,
+  "valid": 0.3671875,
+  "forward_points": 150,
+  "passes": 4,
+  "corners": [
+   "tt"
+  ],
+  "inverse_search": {
+   "screen": 3000,
+   "optimise": 9840,
+   "realisable": 9080,
+   "feasible": 85,
+   "seconds": 869.0
+  }
+ },
+ "ota-tt08": {
+  "mos": 8,
+  "testbenches": 4,
+  "unknowns": {
+   "diso_ota_OP": 12,
+   "diso_ota_AC": 28,
+   "diso_ota_NOISE": 15,
+   "diso_ota_TRAN": 12
+  },
+  "groups": 4,
+  "currents": 2,
+  "vars": 10,
+  "ms_per_design": 37.51966357413039,
+  "designs_per_s": 26.65269100892191,
+  "valid": 0.9765625,
+  "forward_points": 60,
+  "passes": 1,
+  "corners": [
+   "tt"
+  ],
+  "inverse_search": {
+   "screen": 3000,
+   "optimise": 4920,
+   "realisable": 7789,
+   "feasible": 520,
+   "seconds": 370.1
+  }
+ },
+ "ldo-tt08": {
+  "mos": 12,
+  "testbenches": 6,
+  "unknowns": {
+   "siso_ldo_OP": 13,
+   "siso_ldo_REG": 50,
+   "siso_ldo_LOOP": 28,
+   "siso_ldo_PSRR": 13,
+   "siso_ldo_NOISE": 13,
+   "siso_ldo_TRAN": 26
+  },
+  "groups": 5,
+  "currents": 3,
+  "vars": 13,
+  "ms_per_design": 47.83251904336794,
+  "designs_per_s": 20.9062792426495,
+  "valid": 0.78515625,
+  "forward_points": 60,
+  "passes": 1,
+  "corners": [
+   "tt"
+  ],
+  "inverse_search": {
+   "screen": 3000,
+   "optimise": 6396,
+   "realisable": 8146,
+   "feasible": 3557,
+   "seconds": 598.2
+  }
+ },
+ "vthref-tt08": {
+  "mos": 14,
+  "testbenches": 4,
+  "unknowns": {
+   "siso_ref_OP": 15,
+   "siso_ref_LINE": 30,
+   "siso_ref_TEMP": 15,
+   "siso_ref_START": 15
+  },
+  "groups": 6,
+  "currents": 1,
+  "vars": 13,
+  "ms_per_design": 106.05672249221243,
+  "designs_per_s": 9.428916682517965,
+  "valid": 0.6015625,
+  "forward_points": 40,
+  "passes": 1,
+  "corners": [
+   "tt"
+  ],
+  "inverse_search": {
+   "screen": 3000,
+   "optimise": 6396,
+   "realisable": 7497,
+   "feasible": 81,
+   "seconds": 1355.8
+  }
+ },
+ "bgr-tt08": {
+  "mos": 13,
+  "testbenches": 5,
+  "unknowns": {
+   "siso_ref_OP": 16,
+   "siso_ref_LINE": 32,
+   "siso_ref_TEMP": 16,
+   "siso_ref_PSRR": 16,
+   "siso_ref_START": 16
+  },
+  "groups": 5,
+  "currents": 4,
+  "vars": 14,
+  "ms_per_design": 169.82893392196274,
+  "designs_per_s": 5.888278144992096,
+  "valid": 0.83984375,
+  "forward_points": 100,
+  "passes": 4,
+  "corners": [
+   "tt"
+  ],
+  "inverse_search": {
+   "screen": 3000,
+   "optimise": 6888,
+   "realisable": 8990,
+   "feasible": 2268,
+   "seconds": 2073.5
+  }
+ },
+ "bgr-ihp": {
+  "mos": 17,
+  "testbenches": 5,
+  "unknowns": {
+   "siso_ref_OP": 13,
+   "siso_ref_LINE": 26,
+   "siso_ref_TEMP": 13,
+   "siso_ref_PSRR": 13,
+   "siso_ref_START": 13
+  },
+  "groups": 6,
+  "currents": 5,
+  "vars": 17,
+  "ms_per_design": 578.8464501956696,
+  "designs_per_s": 1.727573866371585,
+  "valid": 0.2734375,
+  "forward_points": 100,
+  "passes": 4,
+  "corners": [
+   "tt"
+  ],
+  "inverse_search": {
+   "screen": 1500,
+   "optimise": 4284,
+   "realisable": 3861,
+   "feasible": 145,
+   "seconds": 2012.5
+  }
+ },
+ "opamp3-ttsky25a": {
+  "mos": 62,
+  "testbenches": 5,
+  "unknowns": {
+   "diso_opamp_OP": 47,
+   "diso_opamp_AC": 92,
+   "diso_opamp_NOISE": 47,
+   "diso_opamp_TRAN": 49,
+   "diso_opamp_IOUT": 90
+  },
+  "groups": 7,
+  "currents": 2,
+  "vars": 16,
+  "ms_per_design": 299.7244301759565,
+  "designs_per_s": 3.3363980353985125,
+  "valid": 0.98046875,
+  "forward_points": 210,
+  "passes": 6,
+  "corners": [
+   "tt"
+  ],
+  "inverse_search": {
+   "screen": 1500,
+   "optimise": 4032,
+   "realisable": 5449,
+   "feasible": 112,
+   "seconds": 2035.7
+  }
+ },
+ "fdota-mmwave": {
+  "mos": 37,
+  "testbenches": 3,
+  "unknowns": {
+   "dido_fdota_OP": 32,
+   "dido_fdota_AC": 32,
+   "dido_fdota_NOISE": 32
+  },
+  "groups": 4,
+  "currents": 2,
+  "vars": 10,
+  "ms_per_design": 190.143716633429,
+  "designs_per_s": 5.259179833577477,
+  "valid": 0.12890625,
+  "forward_points": 210,
+  "passes": 6,
+  "corners": [
+   "tt",
+   "ss",
+   "ff"
+  ],
+  "inverse_search": {
+   "screen": 3000,
+   "optimise": 4920,
+   "realisable": 2118,
+   "feasible": 95,
+   "seconds": 2052.4
+  }
+ }
+}

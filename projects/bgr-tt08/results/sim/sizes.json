@@ -2,7 +2,7 @@
   "design": "bgr-tt08",
   "source": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/bgr-tt08/topology/bgr_tt08.sch",
   "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/bgr-tt08/results/sim/bgr_tt08_sized.sch",
-  "written": "2026-11-29T07:36:17",
+  "written": "2026-11-30T00:09:00",
   "original_sizes": {
     "MSIT": {
       "W": "20",

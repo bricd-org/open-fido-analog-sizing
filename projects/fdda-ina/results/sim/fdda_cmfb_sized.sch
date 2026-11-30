@@ -6,9 +6,9 @@ S {}
 F {}
 E {}
 C {sky130_fd_pr/pfet_01v8.sym} 0 0 0 0 {name=MP11
-L=2
-W=12.1034
-nf=1
+L=0.9
+W=13.8832
+nf=4
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -17,9 +17,9 @@ C {devices/lab_pin.sym} -20 0 0 0 {name=l2 sig_type=std_logic lab=V_B1}
 C {devices/lab_pin.sym} 20 -30 0 1 {name=l3 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 20 0 0 1 {name=l4 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_01v8.sym} -140 140 0 0 {name=MP1
-L=0.3
-W=544.172
-nf=1
+L=0.4
+W=642.106
+nf=34
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -28,9 +28,9 @@ C {devices/lab_pin.sym} -160 140 0 0 {name=l6 sig_type=std_logic lab=V_PP}
 C {devices/lab_pin.sym} -120 110 0 1 {name=l7 sig_type=std_logic lab=f_net1}
 C {devices/lab_pin.sym} -120 140 0 1 {name=l8 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_01v8.sym} 180 140 0 1 {name=MP2
-L=0.3
-W=544.172
-nf=1
+L=0.4
+W=642.106
+nf=34
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -39,9 +39,9 @@ C {devices/lab_pin.sym} 200 140 0 1 {name=l10 sig_type=std_logic lab=V_PN}
 C {devices/lab_pin.sym} 160 110 0 0 {name=l11 sig_type=std_logic lab=f_net1}
 C {devices/lab_pin.sym} 160 140 0 0 {name=l12 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_01v8.sym} 480 0 0 0 {name=MP12
-L=2
-W=12.1034
-nf=1
+L=0.9
+W=13.8832
+nf=4
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -50,9 +50,9 @@ C {devices/lab_pin.sym} 460 0 0 0 {name=l14 sig_type=std_logic lab=V_B1}
 C {devices/lab_pin.sym} 500 -30 0 1 {name=l15 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 500 0 0 1 {name=l16 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_01v8.sym} 340 140 0 0 {name=MP3
-L=0.3
-W=544.172
-nf=1
+L=0.4
+W=642.106
+nf=34
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -61,9 +61,9 @@ C {devices/lab_pin.sym} 320 140 0 0 {name=l18 sig_type=std_logic lab=V_NP}
 C {devices/lab_pin.sym} 360 110 0 1 {name=l19 sig_type=std_logic lab=f_net2}
 C {devices/lab_pin.sym} 360 140 0 1 {name=l20 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_01v8.sym} 660 140 0 1 {name=MP4
-L=0.3
-W=544.172
-nf=1
+L=0.4
+W=642.106
+nf=34
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -72,8 +72,8 @@ C {devices/lab_pin.sym} 680 140 0 1 {name=l22 sig_type=std_logic lab=V_NN}
 C {devices/lab_pin.sym} 640 110 0 0 {name=l23 sig_type=std_logic lab=f_net2}
 C {devices/lab_pin.sym} 640 140 0 0 {name=l24 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_01v8.sym} -400 0 0 0 {name=MP5
-L=3
-W=15.821
+L=2
+W=7.53987
 nf=1
 mult=1
 model=pfet_01v8
@@ -83,9 +83,9 @@ C {devices/lab_pin.sym} -420 0 0 0 {name=l26 sig_type=std_logic lab=V_CMFB}
 C {devices/lab_pin.sym} -380 -30 0 1 {name=l27 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} -380 0 0 1 {name=l28 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_01v8.sym} -400 140 0 0 {name=MP7
-L=0.35
-W=0.604575
-nf=1
+L=0.8
+W=5.25767
+nf=2
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -94,8 +94,8 @@ C {devices/lab_pin.sym} -420 140 0 0 {name=l30 sig_type=std_logic lab=V_B4}
 C {devices/lab_pin.sym} -380 110 0 1 {name=l31 sig_type=std_logic lab=f_net3}
 C {devices/lab_pin.sym} -380 140 0 1 {name=l32 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/nfet_01v8.sym} -400 280 0 0 {name=MN3
-L=3
-W=1.02197
+L=2
+W=1.36906
 nf=1
 mult=1
 model=nfet_01v8
@@ -106,8 +106,8 @@ C {devices/lab_pin.sym} -380 310 0 1 {name=l35 sig_type=std_logic lab=f_net5}
 C {devices/lab_pin.sym} -380 280 0 1 {name=l36 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/nfet_01v8.sym} -400 420 0 0 {name=MN9
 L=3
-W=8.18103
-nf=1
+W=8.80195
+nf=2
 mult=1
 model=nfet_01v8
 spiceprefix=X}
@@ -116,8 +116,8 @@ C {devices/lab_pin.sym} -420 420 0 0 {name=l38 sig_type=std_logic lab=V_B2}
 C {devices/lab_pin.sym} -380 450 0 1 {name=l39 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} -380 420 0 1 {name=l40 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/pfet_01v8.sym} 920 0 0 1 {name=MP6
-L=3
-W=15.821
+L=2
+W=7.53987
 nf=1
 mult=1
 model=pfet_01v8
@@ -127,9 +127,9 @@ C {devices/lab_pin.sym} 940 0 0 1 {name=l42 sig_type=std_logic lab=V_CMFB}
 C {devices/lab_pin.sym} 900 -30 0 0 {name=l43 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 900 0 0 0 {name=l44 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/pfet_01v8.sym} 920 140 0 1 {name=MP8
-L=0.35
-W=0.604575
-nf=1
+L=0.8
+W=5.25767
+nf=2
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -138,8 +138,8 @@ C {devices/lab_pin.sym} 940 140 0 1 {name=l46 sig_type=std_logic lab=V_B4}
 C {devices/lab_pin.sym} 900 110 0 0 {name=l47 sig_type=std_logic lab=f_net4}
 C {devices/lab_pin.sym} 900 140 0 0 {name=l48 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/nfet_01v8.sym} 920 280 0 1 {name=MN4
-L=3
-W=1.02197
+L=2
+W=1.36906
 nf=1
 mult=1
 model=nfet_01v8
@@ -150,8 +150,8 @@ C {devices/lab_pin.sym} 900 310 0 0 {name=l51 sig_type=std_logic lab=f_net6}
 C {devices/lab_pin.sym} 900 280 0 0 {name=l52 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/nfet_01v8.sym} 920 420 0 1 {name=MN10
 L=3
-W=8.18103
-nf=1
+W=8.80195
+nf=2
 mult=1
 model=nfet_01v8
 spiceprefix=X}
@@ -160,9 +160,9 @@ C {devices/lab_pin.sym} 940 420 0 1 {name=l54 sig_type=std_logic lab=V_B2}
 C {devices/lab_pin.sym} 900 450 0 0 {name=l55 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} 900 420 0 0 {name=l56 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/pfet_01v8.sym} 1160 0 0 0 {name=MP9
-L=1
-W=5.29107
-nf=1
+L=2
+W=12.324
+nf=2
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -171,9 +171,9 @@ C {devices/lab_pin.sym} 1140 0 0 0 {name=l58 sig_type=std_logic lab=c_net1}
 C {devices/lab_pin.sym} 1180 -30 0 1 {name=l59 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 1180 0 0 1 {name=l60 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/nfet_01v8.sym} 1160 140 0 0 {name=MN1
-L=3
-W=16.0478
-nf=1
+L=2
+W=39.3358
+nf=4
 mult=1
 model=nfet_01v8
 spiceprefix=X}
@@ -182,9 +182,9 @@ C {devices/lab_pin.sym} 1140 140 0 0 {name=l62 sig_type=std_logic lab=V_OP}
 C {devices/lab_pin.sym} 1180 170 0 1 {name=l63 sig_type=std_logic lab=c_net2}
 C {devices/lab_pin.sym} 1180 140 0 1 {name=l64 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/pfet_01v8.sym} 1420 0 0 1 {name=MP13
-L=3
-W=119.407
-nf=1
+L=2
+W=56.3801
+nf=4
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -193,9 +193,9 @@ C {devices/lab_pin.sym} 1440 0 0 1 {name=l66 sig_type=std_logic lab=V_CMFB}
 C {devices/lab_pin.sym} 1400 -30 0 0 {name=l67 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 1400 0 0 0 {name=l68 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/nfet_01v8.sym} 1420 140 0 1 {name=MN2
-L=3
-W=16.0478
-nf=1
+L=2
+W=39.3358
+nf=4
 mult=1
 model=nfet_01v8
 spiceprefix=X}
@@ -205,8 +205,8 @@ C {devices/lab_pin.sym} 1400 170 0 0 {name=l71 sig_type=std_logic lab=c_net2}
 C {devices/lab_pin.sym} 1400 140 0 0 {name=l72 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/nfet_01v8.sym} 1270 280 0 0 {name=MN7
 L=3
-W=8.18103
-nf=1
+W=8.80195
+nf=2
 mult=1
 model=nfet_01v8
 spiceprefix=X}
@@ -215,9 +215,9 @@ C {devices/lab_pin.sym} 1250 280 0 0 {name=l74 sig_type=std_logic lab=V_B2}
 C {devices/lab_pin.sym} 1290 310 0 1 {name=l75 sig_type=std_logic lab=VSS}
 C {devices/lab_pin.sym} 1290 280 0 1 {name=l76 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/nfet_01v8.sym} 1640 140 0 0 {name=MN5
-L=3
-W=16.0478
-nf=1
+L=2
+W=39.3358
+nf=4
 mult=1
 model=nfet_01v8
 spiceprefix=X}
@@ -226,9 +226,9 @@ C {devices/lab_pin.sym} 1620 140 0 0 {name=l78 sig_type=std_logic lab=V_CM}
 C {devices/lab_pin.sym} 1660 170 0 1 {name=l79 sig_type=std_logic lab=c_net3}
 C {devices/lab_pin.sym} 1660 140 0 1 {name=l80 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/pfet_01v8.sym} 1900 0 0 1 {name=MP10
-L=1
-W=5.29107
-nf=1
+L=2
+W=12.324
+nf=2
 mult=1
 model=pfet_01v8
 spiceprefix=X}
@@ -237,9 +237,9 @@ C {devices/lab_pin.sym} 1920 0 0 1 {name=l82 sig_type=std_logic lab=c_net4}
 C {devices/lab_pin.sym} 1880 -30 0 0 {name=l83 sig_type=std_logic lab=VDD}
 C {devices/lab_pin.sym} 1880 0 0 0 {name=l84 sig_type=std_logic lab=VDD}
 C {sky130_fd_pr/nfet_01v8.sym} 1900 140 0 1 {name=MN6
-L=3
-W=16.0478
-nf=1
+L=2
+W=39.3358
+nf=4
 mult=1
 model=nfet_01v8
 spiceprefix=X}
@@ -249,8 +249,8 @@ C {devices/lab_pin.sym} 1880 170 0 0 {name=l87 sig_type=std_logic lab=c_net3}
 C {devices/lab_pin.sym} 1880 140 0 0 {name=l88 sig_type=std_logic lab=VSS}
 C {sky130_fd_pr/nfet_01v8.sym} 1750 280 0 0 {name=MN8
 L=3
-W=8.18103
-nf=1
+W=8.80195
+nf=2
 mult=1
 model=nfet_01v8
 spiceprefix=X}
@@ -287,16 +287,16 @@ N 1660 210 1770 210 {lab=c_net3}
 N 1880 170 1880 210 {lab=c_net3}
 N 1880 210 1770 210 {lab=c_net3}
 N 1770 210 1770 250 {lab=c_net3}
-C {vsource.sym} 480 600 0 0 {name=V4 value=0.564635}
+C {vsource.sym} 480 600 0 0 {name=V4 value=0.493068}
 C {devices/lab_pin.sym} 480 570 0 1 {name=l93 sig_type=std_logic lab=V_B4}
 C {devices/lab_pin.sym} 480 630 0 1 {name=l94 sig_type=std_logic lab=VSS}
-C {vsource.sym} 320 600 0 0 {name=V3 value=0.933421}
+C {vsource.sym} 320 600 0 0 {name=V3 value=0.902528}
 C {devices/lab_pin.sym} 320 570 0 1 {name=l95 sig_type=std_logic lab=V_B3}
 C {devices/lab_pin.sym} 320 630 0 1 {name=l96 sig_type=std_logic lab=VSS}
-C {vsource.sym} 160 600 0 0 {name=V2 value=0.657732}
+C {vsource.sym} 160 600 0 0 {name=V2 value=0.659943}
 C {devices/lab_pin.sym} 160 570 0 1 {name=l97 sig_type=std_logic lab=V_B2}
 C {devices/lab_pin.sym} 160 630 0 1 {name=l98 sig_type=std_logic lab=VSS}
-C {vsource.sym} 0 600 0 0 {name=V1 value=0.641109}
+C {vsource.sym} 0 600 0 0 {name=V1 value=0.748504}
 C {devices/lab_pin.sym} 0 570 0 1 {name=l99 sig_type=std_logic lab=V_B1}
 C {devices/lab_pin.sym} 0 630 0 1 {name=l100 sig_type=std_logic lab=VSS}
 C {vsource.sym} 1560 600 0 0 {name=VCM value=0.9}

@@ -1,6 +1,6 @@
 # Inverse design — ota-tt08
 
-Generated 2026-11-27 05:51 by `asz inverse ota-tt08`: the specs in `project.yaml`, searched on the calibrated forward model, checked in SPICE. Method: [the inverse flow](../../../../src/analog_sizing/inverse/README.md).
+Generated 2026-11-29 23:03 by `asz inverse ota-tt08`: the specs in `project.yaml`, searched on the calibrated forward model, checked in SPICE. Method: [the inverse flow](../../../../src/analog_sizing/inverse/README.md).
 
 > **Every spec met in SPICE.** Minimising power_uw: 104.1 (surrogate 104.1). Sized schematic: [`ota_tt08_sized.sch`](ota_tt08_sized.sch).
 
@@ -60,7 +60,7 @@ psrr_db, slew_up_vus, slew_dn_vus: not predicted by the forward model, so not se
    | ---: | ---: | ---: | --- |
    | 0 | 4 | 3 | gain_db 0.5, pm_deg 1, gbw_mhz 0.03, psrr_db 0, vnoise_nv_rthz 0.05, slew_up_vus 0, slew_dn_vus 0 |
 
-   A round where none passed widened each missed spec's margin by SPICE's shortfall and searched again. Total: 393 s.
+   A round where none passed widened each missed spec's margin by SPICE's shortfall and searched again. Total: 370 s.
 
 ![The search](plots/search.png)
 

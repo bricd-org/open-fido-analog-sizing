@@ -1,6 +1,7 @@
 # Handoff — the six case studies
 
-*Updated 2026-11-28 19:20 (MST). Paper cut to 10 pages (see *10-page cut*). 18:40: CS3 done (forward 6 passes, inverse 893 vs 1000 uW); paper 13 pages by one line. Since 14:45: CS3 is now Rod Burt's three-stage op-amp (FDDA -> CS6) — see *CS3 -> Rod Burt's three-stage op-amp* below. 14:45: Since 13:20: Mosplot at ss/ff, PEX loop in Fig. 2, Table VII full-width, Avishka at NYUAD — see *Mosplot at corners, PEX in Fig. 2, ...* below. Before that, 12:10: **Manuscript: forward/inverse only, 12 pages** (`backup.tex` = full draft). Since 11:05: title option 1, authors Kithmin/Avishka/Udara only, and a **comparison with Murmann 2024 and Mosplot** (new Sec. VI-E + Table VII) — see *Comparison with gm/ID lookup-table methods* below.*
+*Updated 2026-11-30 06:15 (MST): re-run at tcas-i-v1 done, paper and docs updated, committed and tagged — see **CHAIN ENDED** under *WHEN THE CHAIN ENDS*.*
+*Before: 2026-11-28 19:20 (MST). Paper cut to 10 pages (see *10-page cut*). 18:40: CS3 done (forward 6 passes, inverse 893 vs 1000 uW); paper 13 pages by one line. Since 14:45: CS3 is now Rod Burt's three-stage op-amp (FDDA -> CS6) — see *CS3 -> Rod Burt's three-stage op-amp* below. 14:45: Since 13:20: Mosplot at ss/ff, PEX loop in Fig. 2, Table VII full-width, Avishka at NYUAD — see *Mosplot at corners, PEX in Fig. 2, ...* below. Before that, 12:10: **Manuscript: forward/inverse only, 12 pages** (`backup.tex` = full draft). Since 11:05: title option 1, authors Kithmin/Avishka/Udara only, and a **comparison with Murmann 2024 and Mosplot** (new Sec. VI-E + Table VII) — see *Comparison with gm/ID lookup-table methods* below.*
 *Earlier: 2026-11-27 21:50 (MST). CS5's drawn-design baseline was dead in the model; fixed (gmin stepping, below). The CS5 forward run is being redone on the fix — see the CS5 row and **Runs**.*
 
 ## The request
@@ -781,10 +782,125 @@ surrogate", move it to page 3. The user will say what else goes in the 2 extra p
       GBW, PM, area, CMRR, PSRR bold) and "min. power" bold, each spec an \mbox tied to its bound,
       the column ragged right (edits_2026-11-29_table1{bold,tie,wrap}.py). Overleaf sha
       02cdf02422c37a57, 11 pages, clean. The user added "%200 words limit" after \begin{abstract}.
+    - **TCAS-I submission documents (user, before the backup):** the official guide
+      (ieee-cas.org/publication/TCAS-I/tcas-i-manuscript-submission-guide) asks for one PDF via the
+      IEEE Author Portal, ORCIDs for all authors, an author footnote with affiliations, e-mails and
+      financial support, an Acknowledgments section disclosing funding / conflicts, disclosure of
+      substantially related prior publications/submissions (section E), <= 14 pages incl. references
+      and *biographies* ($125/page beyond 11); IEEE also requires AI-generated content to be
+      disclosed in the acknowledgments. No cover letter is mandated -- one written anyway:
+      `cover_letter.tex` uploaded to the Overleaf root (one page; local copy + PDF in
+      scratch/overleaf/push/): four contributions, TCAS-I fit (Mosplot, TCAS-I 2026), open source,
+      originality, and a disclosure of the authors' own preprint arXiv:2604.04213 (Herath, Luckshan,
+      Katugaha, Mendis, Wickremasinghe: hybrid PSO sizing of the same FDDA INA; the FDDA project's
+      drawn sizes and specs come from it, uncited in the paper by the user's choice). No re-run
+      numbers in the letter. Open for the user: keep the disclosure?; AI-use acknowledgment (the
+      Acknowledgment section is an empty placeholder); funding statement; ORCIDs; biographies;
+      the title's "Netlist- Generated" (stray space). E-mail now kithminr@student.ubc.ca in the paper and the letter (user; Overleaf sha 9138aefac0cae410).
+      -> AI-use statement drafted into \section*{Acknowledgment} (user: "Draft it";
+      edits_2026-11-29_aiack.py; Overleaf sha 7ff9b6e4760409a6, 11 pages, clean): Claude (Opus 5 and
+      Opus 5.5; Anthropic) through Claude Code for software, simulations, figures and text; the
+      method uses no language model; authors take responsibility. (87 of 104 commits credit Claude.)
     - **WHEN THE CHAIN ENDS, FIRST (user):** save the current Overleaf main.tex as
       `backup_v2.tex` (upload to the root folder 6a42203d0e035ab06a117a1c) *before* any re-run
       numbers go into the paper; then review, regenerate figures, update the paper, commit
       results + tag, push.
+    - **THEN (user, 29 Nov ~23:15): "After all the reruns are complete, push everything to github
+      and merge and remove the local repo folder. Make sure everything can be cloned and
+      reproduced later if required."** Plan, in order, after the paper update above:
+      1. Package what reproduces the paper's numbers into a tracked `reproduce/` (scratch/ is
+         git-ignored and goes with the folder): the chain (`scratch/rerun/chain.sh`, minus the
+         CS3 drift side-run), the Mosplot comparison scripts + inputs + outputs of record
+         (`scratch/mosplot/*.py, *.json, *.csv`; NOT venv/luts/cache/gmid-src -- Mosplot v0.7.0
+         commit 6c4c5e1 is cloned by the README's steps), `scratch/paper_tcas/scal_repro.py` +
+         scal/seeds json, the table-extension scripts (`scratch/techsweep/{burt,poole}/*.py`);
+         a README mapping every figure/table/number to its command. Fix the tracked files that
+         point into scratch/ (CLAUDE.md, lut_error_figure.py, case-studies.md).
+         **DONE 29 Nov ~23:45 (uncommitted):** `reproduce/` = README.md, rerun_all.sh (bash,
+         portable: df -Pk, no `date -r`, no drift side-run, args = projects), mosplot/ (scripts,
+         json, csv, logs; paths were already HERE-relative), scalability/ (OUT = its folder),
+         tables/{burt,poole}/ (OUT -> scratch/techsweep/<case>/), gmid-pip-freeze.txt (Python
+         3.13.5, NumPy 2.5.4, SciPy 1.18.1). .gitignore: Mosplot venv/gmid-src/luts/cache/proj_*,
+         scalability/seeds/. Pointers fixed in CLAUDE.md (+ Reference row), README.md (layout +
+         doc index), lut_error_figure.py, case-studies.md. **Dropped PLL archived (user: "Yes,
+         archive it"):** branch `archive/cs5-pll` (88ba450, off 746d6cb, pushed; 8 files under
+         `archive/cs5_pll_dropped/`, hashes checked); CLAUDE.md points there. Still to do: re-run
+         score_tt.py and compare_corners.py from reproduce/mosplot/ (not scratch/) for Table IV;
+         scal_repro.py from reproduce/scalability/.
+      2. Commit, annotated tag `tcas-i-v1`, push the branch; fast-forward `main` to it
+         (origin/main is an ancestor: 4 commits behind at 746d6cb) and push main. No `gh` CLI here.
+      3. Verify from GitHub: clone into `scratch/verify_clone/` (must be inside the container's
+         bind mount, which is exactly this repo folder -> /foss/designs), copy
+         config.local.toml (arm64 image `hpretl/iic-osic-tools:2026.10`), run setup_env.sh,
+         `asz doctor`, `asz run 5t-ota` + ForwardModel anchors, regenerate a figure and diff it.
+      4. Only if all of that passes: `mv` the repo folder to ~/.Trash (recoverable until the
+         Trash is emptied; scratch/ holds 6 GB incl. the dropped PLL work, the Overleaf bridge and
+         edit scripts, Mosplot venv). The `multicorner` worktree/branch is merged (in origin/main)
+         and clean; nothing else is unpushed. Afterwards gmid's editable install and the
+         container's mount point at a missing folder: re-clone + setup_env.sh; if the container
+         then complains about its mount, `docker rm -f` it and asz recreates it.
+    - **5T-OTA: keep the committed run (user, 30 Nov ~00:30: "stick to the committed run of the
+      5T-OTA for the paper, and report new results for everything else. So make sure the
+      repository reports the same as well").** Re-run's 5T-OTA forward was not converged
+      (noise p90 3.05 % vs 3 %, 5 passes; committed: converged pass 4, 2.42 %); its inverse 4/4,
+      campaign 30/30 + 3/3 in 16 min. Kept in scratch/rerun/5t-ota_rerun_results/ (goes with the
+      folder). `git checkout HEAD -- projects/5t-ota/results` done; status clean; analyze() anchors
+      38.342 / 17.717 / 88.078 / 13.044 / 0.596 / 859.787 (= CLAUDE.md). The committed results
+      come from 5 Nov code: forward 2c66e67, inverse 9992bab, campaign e9f6915 (three commits; no
+      single one reproduces all). reproduce/README.md says so (section "The 5T-OTA");
+      rerun_all.sh's default list leaves 5t-ota out. Paper: keep every 5T-OTA number (Tables
+      II-III, Fig. 5, Sec. VI-A, run times); the cover letter's "each result can be regenerated
+      with one command per circuit" then holds only via those commits -- flag to the user.
+      CLAUDE.md's anchor snippet now passes a Path (load() with a str raised TypeError).
+      Also: README total run time in rerun_all.sh/README ("~10-14 h") -> fill from times.tsv.
+      **6th-pass experiment (user, 30 Nov ~00:45: "Lets try a 6th pass on the 5T-OTA just to see
+      what would happen. I agree seed shopping is not a good solution"):** copy of the project
+      (no results) in scratch/5t-ota-pass6/ with max_passes 6, seed unchanged (1); queued by
+      scratch/rerun/pass6.sh (background, caffeinate) to start when chain.log says "chain end"
+      (not on STOP); log scratch/rerun/5t-ota_pass6.log. Passes 0-4 should repeat the re-run's
+      (6.62 / 4.08 / 3.88 / 3.91 / 3.05 % noise p90) -- a determinism check too. Just to see: the
+      paper keeps the committed run either way unless the user says otherwise.
+    - **CHAIN ENDED 30 Nov 04:55, 25/25 steps rc 0** (times: scratch/rerun/times.tsv; 7.9 h for
+      the default list, 8.4 h with the 5T-OTA). **backup_v2.tex DONE** (Overleaf root, entity
+      6b0d6492ee58d8e859f1003b, byte-exact = main.tex sha 9138aefac0cae410; full project zip in
+      scratch/overleaf/pull/project_2026-11-30.zip). What moved vs the committed results:
+      FDDA forward now converges at pass 3 (150 pts) -- its committed run predates the finger
+      plan (no `fingers` key = single); the re-run builds `auto` (fingers 1-20 um) and its bare
+      tables lose the operating point at most unseen points (p90 70 dB gain, 0.35 V VOCM,
+      5e6 % noise); T1 0.77 dB / 2.1 % / 3.8 deg / 3.2 %; T2 0.34 / 1.5 / 0.65 / 2.9. FDDA inverse
+      36.3 uW (4/4; 73.0 dB, 2.64 MHz, 66.4 deg, 386 nV, 1679 um^2), campaign 20/20 + 4/4, 96
+      SPICE, 48 min. CS3 761 um^2 (1 of 4 confirmed: three candidates' START decks hit ngspice
+      "Timestep too small" -> spice_status 1 -> rejected unscored); drift side-run 0.198 uA.
+      CS4b 129.3 uA (tc20 SPICE 23.0 vs surrogate -6.1). CS5 953.4 uW (-5 %, was 893; PM@50pF
+      1.83 deg). CS6 139.7 uW, 5 % less gate area, I_B 6.6 uA; forward at tt now misses PM 1.03 vs
+      1 deg (was 0.988) -> "6 of 7 (--)". 5t-ota-corners inverse 26.91 uW, worst GBW 20.77 (ss).
+      fdda-ina-corners: closest 427 nV at ss (one of four also missed CMRR). CS1, CS2, CS4a
+      identical to the committed results.
+    - **Characterization reuse (found 30 Nov):** `asz forward` keeps results/forward/model/
+      devices*.json and reuses each whose sweep matches, whatever code made it. The 5T-OTA re-run
+      reused the 5 Nov characterization (before the gm / junction-cap corrections); the six-pass
+      copy (no results) characterized afresh: pass 0 noise T1 3.45 % (vs 6.62 %), pass 1 T2 2.30 %
+      ok. So the six-pass run is NOT "the same run plus a pass". reproduce/README.md says so.
+    - Done 30 Nov ~05:10: figures regenerated + built (fig1: median 1.47 %, calibration up to 150;
+      fig_lut_errors from score_tt.py: tt rows unchanged at print precision; fig_si_forward/
+      inverse), case-studies.md updated, reproduce run times filled. Paper edit script:
+      scratch/overleaf/edits_2026-11-30_rerun.py (+ a VALUES.json for Table IV ss/ff, CS3
+      taped-out startup, Table VI eval ms). Queue scratch/rerun/after_pass6.sh (background):
+      CS3 drawn START, compare_corners.py sample ss ff, scal_repro.py; restores results/sim.
+    - **PAPER UPDATED (30 Nov ~06:10):** Overleaf main.tex = scratch/overleaf/push/main_2026-11-30.tex
+      (sha 71d1eacee3fc5922, edits_2026-11-30_rerun.py + values_2026-11-30.json; guarded on the
+      pulled sha 9138...), figures fig1_cost_accuracy / fig_lut_errors / fig_si_forward /
+      fig_si_inverse uploaded (same entity ids, verified). Compiles: root main.tex, **11 pages**, no
+      errors, no undefined refs. Values: CS3 taped-out startup on the bench 7.75 us (new design
+      8.08); Table IV ss/ff unchanged at print precision (T2 ss 0.34/5.1/1.6, ff 0.24/5.3/1.5;
+      T1 GBW 2.6/4.0); seeds reproduce exactly (identical True; 9/10; seed 6 406 nV) but
+      timings ~30 % faster (search ~30 s, SPICE check 7 s, eval: 5T 3.3, FDDA 72, CS1 38, CS2 48,
+      CS3 106, CS4a 170, CS4b 579, CS5 300, CS6 190 ms) -> paper updated to scal.json, incl. the
+      5T-OTA's 4.7 -> 3.3 ms (a timing, not a result of its run; flagged to the user).
+      **Six-pass 5T-OTA: converged at pass 2 (88 pts; noise 1.70 %, PM 0.90 deg)** with a fresh
+      characterization -- logs in reproduce/5t-ota/. Paper keeps the committed run (user's call).
+      Docs: forward README FDDA paragraph, projects/fdda-ina/README.md regenerated (asz readme),
+      reproduce/README (reuse note, times.tsv committed as reproduce/times.tsv).
       (then Table V's footnote / Scalability's CS3 clause may
     change); the Implementation \todo{Host CPU and RAM} (Table VI's footnote now says Apple M2).
   - CS6 realisability (scratch/cs6_realisable.py, .log; cs6_pairL*.py): 12.8 % of 1200 random

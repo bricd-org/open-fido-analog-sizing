@@ -1,6 +1,6 @@
 # Forward model — bgr-ihp
 
-Generated 2026-11-27 07:33 by `asz forward bgr-ihp`. Topology `bgr_ihp`; testbenches `siso_ref_OP`, `siso_ref_LINE`, `siso_ref_TEMP`, `siso_ref_PSRR`, `siso_ref_START`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
+Generated 2026-11-30 00:15 by `asz forward bgr-ihp`. Topology `bgr_ihp`; testbenches `siso_ref_OP`, `siso_ref_LINE`, `siso_ref_TEMP`, `siso_ref_PSRR`, `siso_ref_START`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
 
 > **Not converged after 4 passes.** Inside tolerance on fresh points: vref_v, isup_ua, psrr_db, vref_pp_mv. Still outside: line_mv_per_v, tc20_uv_per_c — see [where the error is left](#7--where-the-error-is-left).
 
@@ -76,23 +76,23 @@ Auto: square blocks (length/height 1), fingers 1-20 um, even counts, rows beyond
 
 | device | as drawn | fingers × rows (median, range) | finger width [µm] (median, range) | block [µm] (median) |
 | --- | --- | --- | --- | --- |
-| M1 | 4 × 1 of 1.78 | 1 × 1 (1–1 × 1–1) | 5.57 (1.3–21.9) | 4.76 × 5.57 |
-| M2 | 8 × 1 of 2.62 | 2 × 1 (1–4 × 1–2) | 8.64 (2.93–19.7) | 9.14 × 8.64 |
-| M3 | 8 × 1 of 1.87 | 2 × 1 (1–4 × 1–2) | 8.19 (3.01–19.9) | 8.54 × 8.19 |
-| M4 | 8 × 1 of 1.87 | 2 × 1 (1–4 × 1–2) | 8.19 (3.01–19.9) | 8.54 × 8.19 |
-| M5 | 8 × 1 of 2 | 2 × 1 (1–4 × 1–3) | 8.66 (3.21–21.2) | 8.54 × 8.74 |
+| M1 | 4 × 1 of 1.78 | 1 × 1 (1–1 × 1–1) | 5.47 (1.3–21.9) | 4.76 × 5.47 |
+| M2 | 8 × 1 of 2.62 | 2 × 1 (1–4 × 1–2) | 8.58 (2.93–19.7) | 9.14 × 8.58 |
+| M3 | 8 × 1 of 1.87 | 2 × 1 (1–4 × 1–2) | 8.11 (3.01–19.9) | 8.54 × 8.11 |
+| M4 | 8 × 1 of 1.87 | 2 × 1 (1–4 × 1–2) | 8.11 (3.01–19.9) | 8.54 × 8.11 |
+| M5 | 8 × 1 of 2 | 2 × 1 (1–4 × 1–3) | 8.61 (3.21–21.2) | 8.54 × 8.66 |
 | M6 | 1 × 1 of 1 | 1 × 1 (1–1 × 1–1) | 1 (1–1) | 1.76 × 1 |
 | M7 | 1 × 1 of 1 | 1 × 1 (1–1 × 1–1) | 1 (1–1) | 1.76 × 1 |
 | M8 | 1 × 1 of 0.15 | 1 × 8 (1–1 × 8–8) | 0.0187 (0.0187–0.0187) | 10.8 × 0.15 |
 | M9 | 1 × 1 of 0.2 | 1 × 5 (1–1 × 5–5) | 0.04 (0.04–0.04) | 4.76 × 0.2 |
-| MA1 | 1 × 2 of 3.64 | 2 × 1 (1–2 × 1–1) | 5.13 (1.28–14.3) | 5.76 × 5.13 |
-| MA2 | 1 × 2 of 3.64 | 2 × 1 (1–2 × 1–1) | 5.13 (1.28–14.3) | 5.76 × 5.13 |
-| MA3 | 1 × 1 of 0.72 | 1 × 3 (1–1 × 1–6) | 0.451 (0.028–5.12) | 7.76 × 1.21 |
-| MA4 | 1 × 1 of 0.72 | 1 × 3 (1–1 × 1–6) | 0.451 (0.028–5.12) | 7.76 × 1.21 |
-| MA5 | 1 × 1 of 5.3 | 1 × 1 (1–1 × 1–1) | 7.29 (1.36–24.6) | 2.84 × 7.29 |
+| MA1 | 1 × 2 of 3.64 | 2 × 1 (1–2 × 1–1) | 5.16 (1.28–14.3) | 5.76 × 5.16 |
+| MA2 | 1 × 2 of 3.64 | 2 × 1 (1–2 × 1–1) | 5.16 (1.28–14.3) | 5.76 × 5.16 |
+| MA3 | 1 × 1 of 0.72 | 1 × 3 (1–1 × 1–6) | 0.459 (0.028–5.12) | 7.76 × 1.24 |
+| MA4 | 1 × 1 of 0.72 | 1 × 3 (1–1 × 1–6) | 0.459 (0.028–5.12) | 7.76 × 1.24 |
+| MA5 | 1 × 1 of 5.3 | 1 × 1 (1–1 × 1–1) | 7.59 (1.36–24.6) | 2.84 × 7.59 |
 | MA6 | 4 × 1 of 7.2 | 2 × 1 (1–4 × 1–2) | 12 (5.72–19.7) | 11.1 × 12.3 |
-| MA7 | 8 × 1 of 9.38 | 5 × 1 (2–12 × 1–2) | 15.3 (4.53–21.3) | 13.9 × 15.3 |
-| MA9 | 8 × 1 of 9.38 | 6 × 1 (4–12 × 1–2) | 15.3 (5.62–19.8) | 15.4 × 15.3 |
+| MA7 | 8 × 1 of 9.38 | 5 × 1 (2–12 × 1–2) | 15.2 (4.53–21.3) | 13.9 × 15.2 |
+| MA9 | 8 × 1 of 9.38 | 6 × 1 (4–12 × 1–2) | 15.2 (5.62–19.8) | 15.4 × 15.2 |
 
 ## 3 · Baseline — the circuit as drawn
 
@@ -102,10 +102,10 @@ The model (tables + width characterization, no metric calibration) against SPICE
 | --- | ---: | ---: | ---: |
 | vref_v | 0.6011 | 0.6017 | -0.001 V |
 | isup_ua | 183.3 | 183.5 | -0.127 % |
-| line_mv_per_v | 3.971 | 5.005 | -1.034 mV/V |
+| line_mv_per_v | 3.982 | 5.005 | -1.023 mV/V |
 | psrr_db | 46.42 | 46.4 | +0.026 dB |
-| vref_pp_mv | 1.633 | 1.936 | -15.118 % |
-| tc20_uv_per_c | 50.29 | 19.23 | +31.058  |
+| vref_pp_mv | 1.633 | 1.936 | -15.126 % |
+| tc20_uv_per_c | 50.34 | 19.23 | +31.110  |
 
 Every transistor's operating point, model against SPICE:
 
@@ -148,37 +148,37 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
 | pass | points | vref_v (V) | isup_ua (%) | line_mv_per_v (mV/V) | psrr_db (dB) | vref_pp_mv (%) | tc20_uv_per_c () |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 40 | **0.003** ✗<br><sub>tables 0.035 · widths 0.003</sub> | **0.461**<br><sub>tables 1.195 · widths 0.461</sub> | **1.733** ✗<br><sub>tables 42.834 · widths 1.733</sub> | **0.904**<br><sub>tables 5.930 · widths 0.904</sub> | **9.619**<br><sub>tables 26.576 · widths 9.619</sub> | **39.203** ✗<br><sub>tables 67.776 · widths 39.203</sub> |
-| 1 | 20 | **0.003** ✗<br><sub>tables 0.036 · widths 0.004</sub> | **0.316**<br><sub>tables 1.108 · widths 0.438</sub> | **1.032** ✗<br><sub>tables 13.441 · widths 1.032</sub> | **0.478**<br><sub>tables 2.544 · widths 0.478</sub> | **11.431**<br><sub>tables 25.622 · widths 11.431</sub> | **31.228** ✗<br><sub>tables 51.629 · widths 31.438</sub> |
-| 2 | 20 | **0.005** ✗<br><sub>tables 0.032 · widths 0.007</sub> | **0.145**<br><sub>tables 0.869 · widths 0.366</sub> | **1.287** ✗<br><sub>tables 6.885 · widths 1.287</sub> | **0.514**<br><sub>tables 2.585 · widths 0.514</sub> | **17.435** ✗<br><sub>tables 47.425 · widths 13.820</sub> | **43.623** ✗<br><sub>tables 46.556 · widths 35.266</sub> |
-| 3 | 20 | **0.002**<br><sub>tables 0.046 · widths 0.003</sub> | **0.482**<br><sub>tables 1.408 · widths 0.700</sub> | **2.413** ✗<br><sub>tables 4.112 · widths 2.413</sub> | **0.178**<br><sub>tables 3.250 · widths 0.178</sub> | **12.172**<br><sub>tables 34.212 · widths 12.172</sub> | **39.152** ✗<br><sub>tables 64.687 · widths 40.486</sub> |
+| 0 | 40 | **0.003** ✗<br><sub>tables 0.035 · widths 0.003</sub> | **0.460**<br><sub>tables 1.195 · widths 0.460</sub> | **1.733** ✗<br><sub>tables 42.834 · widths 1.733</sub> | **0.904**<br><sub>tables 5.930 · widths 0.904</sub> | **9.623**<br><sub>tables 26.575 · widths 9.623</sub> | **39.208** ✗<br><sub>tables 67.778 · widths 39.208</sub> |
+| 1 | 20 | **0.003** ✗<br><sub>tables 0.036 · widths 0.004</sub> | **0.316**<br><sub>tables 1.108 · widths 0.438</sub> | **1.043** ✗<br><sub>tables 13.440 · widths 1.043</sub> | **0.478**<br><sub>tables 2.544 · widths 0.478</sub> | **11.435**<br><sub>tables 25.622 · widths 11.435</sub> | **31.276** ✗<br><sub>tables 51.628 · widths 31.469</sub> |
+| 2 | 20 | **0.004** ✗<br><sub>tables 0.031 · widths 0.006</sub> | **0.139**<br><sub>tables 0.869 · widths 0.361</sub> | **1.181** ✗<br><sub>tables 6.615 · widths 1.181</sub> | **0.506**<br><sub>tables 2.566 · widths 0.506</sub> | **16.876** ✗<br><sub>tables 55.831 · widths 13.386</sub> | **43.277** ✗<br><sub>tables 46.053 · widths 34.818</sub> |
+| 3 | 20 | **0.002**<br><sub>tables 0.046 · widths 0.003</sub> | **0.482**<br><sub>tables 1.408 · widths 0.700</sub> | **2.423** ✗<br><sub>tables 4.112 · widths 2.423</sub> | **0.178**<br><sub>tables 3.250 · widths 0.178</sub> | **12.193**<br><sub>tables 34.211 · widths 12.193</sub> | **39.197** ✗<br><sub>tables 64.689 · widths 40.494</sub> |
 | tolerance | | 0.002 | 3.000 | 0.500 | 1.000 | 15.000 | 5.000 |
 
 ![Error on fresh points, pass by pass](plots/convergence.png)
 
 ### Pass 0
 
-1. **Draw.** 40 fresh points from a Latin hypercube, sized by the uncalibrated model (tables + widths). Of 240 candidates, 65 were realisable; rejected — MA5 not saturated: 102, MA4 not saturated: 26, M5 not saturated: 17, MA1 not saturated: 14, width out of range: 11, MA2 not saturated: 5.
+1. **Draw.** 40 fresh points from a Latin hypercube, sized by the uncalibrated model (tables + widths). Of 240 candidates, 64 were realisable; rejected — MA5 not saturated: 102, MA4 not saturated: 26, M5 not saturated: 17, MA1 not saturated: 14, width out of range: 12, MA2 not saturated: 5.
 2. **Simulate.** 40 points × 4 testbenches in SPICE. **0 did not converge in SPICE and 6 settled on a bias far from the circuit's** (a probed transistor's current more than 3× off) — excluded from scoring and fitting; SPICE's numbers there are not the circuit's.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
    | vref_v (V) | 0.035 | 0.003 | **0.003** ✗ | -0.002 | 0.008 | 0.002 |
-   | isup_ua (%) | 1.195 | 0.461 | **0.461** ✓ | -0.247 | 1.057 | 3.000 |
-   | line_mv_per_v (mV/V) | 42.834 | 1.733 | **1.733** ✗ | -47.828 | 1623.142 | 0.500 |
-   | psrr_db (dB) | 5.930 | 0.904 | **0.904** ✓ | 0.739 | 29.979 | 1.000 |
-   | vref_pp_mv (%) | 26.576 | 9.619 | **9.619** ✓ | -1.716 | 12.740 | 15.000 |
-   | tc20_uv_per_c () | 67.776 | 39.203 | **39.203** ✗ | -13.277 | 71.960 | 5.000 |
+   | isup_ua (%) | 1.195 | 0.460 | **0.460** ✓ | -0.247 | 1.057 | 3.000 |
+   | line_mv_per_v (mV/V) | 42.834 | 1.733 | **1.733** ✗ | -47.827 | 1623.153 | 0.500 |
+   | psrr_db (dB) | 5.930 | 0.904 | **0.904** ✓ | 0.739 | 29.968 | 1.000 |
+   | vref_pp_mv (%) | 26.575 | 9.623 | **9.623** ✓ | -1.716 | 12.745 | 15.000 |
+   | tc20_uv_per_c () | 67.778 | 39.208 | **39.208** ✗ | -13.277 | 71.957 | 5.000 |
 
 4. **Refit tier 2** on all 34 SPICE points so far — the form cross-validation chose: `vref_v` offset, `isup_ua` offset, `line_mv_per_v` none, `psrr_db` none, `vref_pp_mv` none, `tc20_uv_per_c` offset.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | core.gm_id | src.gm_id | pair.gm_id | load.gm_id | stage2.gm_id | bias.gm_id | core.L | src.L | pair.L | load.L | stage2.L | bias.L | K_out | K_tail | R_ptat | R_ctat | R_out | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 2 | 22.9 | 11.8 | 7.25 | 7.86 | 4.05 | 9.69 | 5 | 2.08 | 3 | 9.75 | 5 | 1.5 | 1.2 | 0.0462 | 109 | 105 | 65.4 | line_mv_per_v | -1623.142 mV/V |
-   | 6 | 19 | 8.95 | 13.5 | 5.18 | 6.63 | 9.46 | 2.08 | 3 | 5 | 5 | 7 | 2.08 | 0.751 | 0.0472 | 136 | 94.8 | 67.6 | psrr_db | +29.979 dB |
-   | 5 | 20.8 | 11.7 | 8.46 | 7.88 | 3.91 | 10.9 | 9.75 | 4 | 1.95 | 7 | 7 | 2.08 | 0.549 | 0.0396 | 100 | 67.5 | 128 | tc20_uv_per_c | -71.960  |
+   | 2 | 22.9 | 11.8 | 7.25 | 7.86 | 4.05 | 9.69 | 5 | 2.08 | 3 | 9.75 | 5 | 1.5 | 1.2 | 0.0462 | 109 | 105 | 65.4 | line_mv_per_v | -1623.153 mV/V |
+   | 6 | 19 | 8.95 | 13.5 | 5.18 | 6.63 | 9.46 | 2.08 | 3 | 5 | 5 | 7 | 2.08 | 0.751 | 0.0472 | 136 | 94.8 | 67.6 | psrr_db | +29.968 dB |
+   | 5 | 20.8 | 11.7 | 8.46 | 7.88 | 3.91 | 10.9 | 9.75 | 4 | 1.95 | 7 | 7 | 2.08 | 0.549 | 0.0396 | 100 | 67.5 | 128 | tc20_uv_per_c | -71.957  |
 
 ![Pass 0: error distributions](plots/pass-0.png)
 
@@ -192,71 +192,71 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
    | vref_v (V) | 0.036 | 0.004 | **0.003** ✗ | 0.000 | 0.007 | 0.002 |
    | isup_ua (%) | 1.108 | 0.438 | **0.316** ✓ | 0.077 | 1.102 | 3.000 |
-   | line_mv_per_v (mV/V) | 13.441 | 1.032 | **1.032** ✗ | 0.238 | 7.086 | 0.500 |
-   | psrr_db (dB) | 2.544 | 0.478 | **0.478** ✓ | 0.140 | 0.645 | 1.000 |
-   | vref_pp_mv (%) | 25.622 | 11.431 | **11.431** ✓ | -3.307 | 14.013 | 15.000 |
-   | tc20_uv_per_c () | 51.629 | 31.438 | **31.228** ✗ | 2.305 | 33.633 | 5.000 |
+   | line_mv_per_v (mV/V) | 13.440 | 1.043 | **1.043** ✗ | 0.234 | 7.071 | 0.500 |
+   | psrr_db (dB) | 2.544 | 0.478 | **0.478** ✓ | 0.140 | 0.644 | 1.000 |
+   | vref_pp_mv (%) | 25.622 | 11.435 | **11.435** ✓ | -3.307 | 14.016 | 15.000 |
+   | tc20_uv_per_c () | 51.628 | 31.469 | **31.276** ✗ | 2.314 | 33.595 | 5.000 |
 
 4. **Refit tier 2** on all 51 SPICE points so far — the form cross-validation chose: `vref_v` offset, `isup_ua` offset, `line_mv_per_v` none, `psrr_db` none, `vref_pp_mv` offset, `tc20_uv_per_c` offset.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | core.gm_id | src.gm_id | pair.gm_id | load.gm_id | stage2.gm_id | bias.gm_id | core.L | src.L | pair.L | load.L | stage2.L | bias.L | K_out | K_tail | R_ptat | R_ctat | R_out | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 12 | 21.6 | 9.42 | 13.5 | 6.73 | 7.37 | 8.76 | 3 | 7 | 1.95 | 7 | 7 | 1.5 | 0.82 | 0.0934 | 115 | 59.6 | 103 | line_mv_per_v | +7.086 mV/V |
-   | 13 | 23.3 | 7.08 | 10.9 | 7.84 | 7.19 | 9.74 | 3.7 | 5 | 1.95 | 9.75 | 7 | 2.08 | 0.918 | 0.0449 | 101 | 59 | 102 | tc20_uv_per_c | -33.633  |
-   | 3 | 20.5 | 9.23 | 13.4 | 7.21 | 4.46 | 8.16 | 5 | 7 | 1.5 | 7 | 7 | 2.08 | 1.32 | 0.0639 | 69.6 | 65 | 85.9 | tc20_uv_per_c | +31.547  |
+   | 12 | 21.6 | 9.42 | 13.5 | 6.73 | 7.37 | 8.76 | 3 | 7 | 1.95 | 7 | 7 | 1.5 | 0.82 | 0.0934 | 115 | 59.6 | 103 | line_mv_per_v | +7.071 mV/V |
+   | 13 | 23.3 | 7.08 | 10.9 | 7.84 | 7.19 | 9.74 | 3.7 | 5 | 1.95 | 9.75 | 7 | 2.08 | 0.918 | 0.0449 | 101 | 59 | 102 | tc20_uv_per_c | -33.595  |
+   | 3 | 20.5 | 9.23 | 13.4 | 7.21 | 4.46 | 8.16 | 5 | 7 | 1.5 | 7 | 7 | 2.08 | 1.32 | 0.0639 | 69.6 | 65 | 85.9 | tc20_uv_per_c | +31.596  |
 
 ![Pass 1: error distributions](plots/pass-1.png)
 
 ### Pass 2
 
-1. **Draw.** 20 fresh points from a Latin hypercube, sized by the surrogate of pass 1. Of 120 candidates, 34 were realisable; rejected — MA5 not saturated: 50, MA4 not saturated: 14, M5 not saturated: 8, width out of range: 7, MA1 not saturated: 6, MA2 not saturated: 1.
-2. **Simulate.** 20 points × 4 testbenches in SPICE. **0 did not converge in SPICE and 4 settled on a bias far from the circuit's** (a probed transistor's current more than 3× off) — excluded from scoring and fitting; SPICE's numbers there are not the circuit's.
+1. **Draw.** 20 fresh points from a Latin hypercube, sized by the surrogate of pass 1. Of 120 candidates, 33 were realisable; rejected — MA5 not saturated: 50, MA4 not saturated: 14, width out of range: 9, M5 not saturated: 7, MA1 not saturated: 6, MA2 not saturated: 1.
+2. **Simulate.** 20 points × 4 testbenches in SPICE. **0 did not converge in SPICE and 3 settled on a bias far from the circuit's** (a probed transistor's current more than 3× off) — excluded from scoring and fitting; SPICE's numbers there are not the circuit's.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | vref_v (V) | 0.032 | 0.007 | **0.005** ✗ | -0.001 | 0.009 | 0.002 |
-   | isup_ua (%) | 0.869 | 0.366 | **0.145** ✓ | -0.044 | 0.562 | 3.000 |
-   | line_mv_per_v (mV/V) | 6.885 | 1.287 | **1.287** ✗ | -0.406 | 3.368 | 0.500 |
-   | psrr_db (dB) | 2.585 | 0.514 | **0.514** ✓ | 0.110 | 0.622 | 1.000 |
-   | vref_pp_mv (%) | 47.425 | 13.820 | **17.435** ✗ | 2.706 | 25.009 | 15.000 |
-   | tc20_uv_per_c () | 46.556 | 35.266 | **43.623** ✗ | 12.498 | 51.243 | 5.000 |
+   | vref_v (V) | 0.031 | 0.006 | **0.004** ✗ | -0.001 | 0.009 | 0.002 |
+   | isup_ua (%) | 0.869 | 0.361 | **0.139** ✓ | -0.044 | 0.562 | 3.000 |
+   | line_mv_per_v (mV/V) | 6.615 | 1.181 | **1.181** ✗ | -0.384 | 3.381 | 0.500 |
+   | psrr_db (dB) | 2.566 | 0.506 | **0.506** ✓ | 0.109 | 0.622 | 1.000 |
+   | vref_pp_mv (%) | 55.831 | 13.386 | **16.876** ✗ | 2.695 | 25.049 | 15.000 |
+   | tc20_uv_per_c () | 46.053 | 34.818 | **43.277** ✗ | 12.733 | 51.232 | 5.000 |
 
-4. **Refit tier 2** on all 67 SPICE points so far — the form cross-validation chose: `vref_v` offset, `isup_ua` offset, `line_mv_per_v` none, `psrr_db` none, `vref_pp_mv` none, `tc20_uv_per_c` offset.
+4. **Refit tier 2** on all 68 SPICE points so far — the form cross-validation chose: `vref_v` offset, `isup_ua` offset, `line_mv_per_v` none, `psrr_db` none, `vref_pp_mv` none, `tc20_uv_per_c` offset.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | core.gm_id | src.gm_id | pair.gm_id | load.gm_id | stage2.gm_id | bias.gm_id | core.L | src.L | pair.L | load.L | stage2.L | bias.L | K_out | K_tail | R_ptat | R_ctat | R_out | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 5 | 25.2 | 9.52 | 10.9 | 5.32 | 6.2 | 9.97 | 3 | 7 | 4 | 7 | 5 | 3 | 0.937 | 0.063 | 98.4 | 111 | 83.5 | tc20_uv_per_c | +51.243  |
-   | 16 | 24.3 | 11.3 | 9.58 | 5.47 | 6.77 | 7.7 | 5 | 3 | 1.95 | 9.75 | 7 | 3 | 1.26 | 0.0929 | 116 | 73.2 | 90.7 | tc20_uv_per_c | +45.480  |
-   | 15 | 23.4 | 8.27 | 12.1 | 4.52 | 4.48 | 7.24 | 7 | 4 | 3 | 7 | 7 | 3 | 0.814 | 0.0557 | 68.2 | 57.7 | 95.3 | tc20_uv_per_c | +41.766  |
+   | 5 | 25.2 | 9.52 | 10.9 | 5.32 | 6.2 | 9.97 | 3 | 7 | 4 | 7 | 5 | 3 | 0.937 | 0.063 | 98.4 | 111 | 83.5 | tc20_uv_per_c | +51.232  |
+   | 15 | 24.3 | 11.3 | 9.58 | 5.47 | 6.77 | 7.7 | 5 | 3 | 1.95 | 9.75 | 7 | 3 | 1.26 | 0.0929 | 116 | 73.2 | 90.7 | tc20_uv_per_c | +45.484  |
+   | 14 | 23.4 | 8.27 | 12.1 | 4.52 | 4.48 | 7.24 | 7 | 4 | 3 | 7 | 7 | 3 | 0.814 | 0.0557 | 68.2 | 57.7 | 95.3 | tc20_uv_per_c | +41.805  |
 
 ![Pass 2: error distributions](plots/pass-2.png)
 
 ### Pass 3
 
-1. **Draw.** 20 fresh points from a Latin hypercube, sized by the surrogate of pass 2. Of 120 candidates, 35 were realisable; rejected — MA5 not saturated: 50, MA1 not saturated: 10, MA4 not saturated: 9, width out of range: 6, M5 not saturated: 4, MA2 not saturated: 4, M2 not saturated: 2.
+1. **Draw.** 20 fresh points from a Latin hypercube, sized by the surrogate of pass 2. Of 120 candidates, 36 were realisable; rejected — MA5 not saturated: 50, MA1 not saturated: 10, MA4 not saturated: 9, width out of range: 5, M5 not saturated: 4, MA2 not saturated: 4, M2 not saturated: 2.
 2. **Simulate.** 20 points × 4 testbenches in SPICE. **0 did not converge in SPICE and 3 settled on a bias far from the circuit's** (a probed transistor's current more than 3× off) — excluded from scoring and fitting; SPICE's numbers there are not the circuit's.
 3. **Score** — on these points, before any fitting on them:
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
    | vref_v (V) | 0.046 | 0.003 | **0.002** ✓ | 0.000 | 0.002 | 0.002 |
-   | isup_ua (%) | 1.408 | 0.700 | **0.482** ✓ | -0.084 | 0.835 | 3.000 |
-   | line_mv_per_v (mV/V) | 4.112 | 2.413 | **2.413** ✗ | -0.156 | 5.145 | 0.500 |
+   | isup_ua (%) | 1.408 | 0.700 | **0.482** ✓ | -0.084 | 0.834 | 3.000 |
+   | line_mv_per_v (mV/V) | 4.112 | 2.423 | **2.423** ✗ | -0.157 | 5.155 | 0.500 |
    | psrr_db (dB) | 3.250 | 0.178 | **0.178** ✓ | 0.089 | 0.459 | 1.000 |
-   | vref_pp_mv (%) | 34.212 | 12.172 | **12.172** ✓ | -0.062 | 25.817 | 15.000 |
-   | tc20_uv_per_c () | 64.687 | 40.486 | **39.152** ✗ | 6.145 | 67.875 | 5.000 |
+   | vref_pp_mv (%) | 34.211 | 12.193 | **12.193** ✓ | -0.062 | 25.837 | 15.000 |
+   | tc20_uv_per_c () | 64.689 | 40.494 | **39.197** ✗ | 5.943 | 67.665 | 5.000 |
 
-4. **Refit tier 2** on all 84 SPICE points so far — the form cross-validation chose: `vref_v` offset, `isup_ua` offset, `line_mv_per_v` none, `psrr_db` none, `vref_pp_mv` none, `tc20_uv_per_c` offset.
+4. **Refit tier 2** on all 85 SPICE points so far — the form cross-validation chose: `vref_v` offset, `isup_ua` offset, `line_mv_per_v` none, `psrr_db` none, `vref_pp_mv` none, `tc20_uv_per_c` none.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | core.gm_id | src.gm_id | pair.gm_id | load.gm_id | stage2.gm_id | bias.gm_id | core.L | src.L | pair.L | load.L | stage2.L | bias.L | K_out | K_tail | R_ptat | R_ctat | R_out | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 12 | 25.8 | 7.38 | 12.4 | 6.85 | 7.11 | 9.12 | 2.08 | 7 | 3 | 7 | 9.75 | 1.95 | 0.459 | 0.0938 | 67.3 | 73.8 | 95.5 | tc20_uv_per_c | +67.875  |
-   | 1 | 19.5 | 9.46 | 13.4 | 6.61 | 7.79 | 9.38 | 3 | 3 | 3.7 | 7 | 9.75 | 2.08 | 1.31 | 0.105 | 116 | 72.7 | 108 | line_mv_per_v | -5.145 mV/V |
-   | 3 | 26 | 7.45 | 10.9 | 7.32 | 6.69 | 9.62 | 2.08 | 7 | 1.5 | 5 | 7 | 3.7 | 0.541 | 0.113 | 68.5 | 57.5 | 107 | tc20_uv_per_c | +48.869  |
+   | 12 | 25.8 | 7.38 | 12.4 | 6.85 | 7.11 | 9.12 | 2.08 | 7 | 3 | 7 | 9.75 | 1.95 | 0.459 | 0.0938 | 67.3 | 73.8 | 95.5 | tc20_uv_per_c | +67.665  |
+   | 1 | 19.5 | 9.46 | 13.4 | 6.61 | 7.79 | 9.38 | 3 | 3 | 3.7 | 7 | 9.75 | 2.08 | 1.31 | 0.105 | 116 | 72.7 | 108 | line_mv_per_v | -5.155 mV/V |
+   | 3 | 26 | 7.45 | 10.9 | 7.32 | 6.69 | 9.62 | 2.08 | 7 | 1.5 | 5 | 7 | 3.7 | 0.541 | 0.113 | 68.5 | 57.5 | 107 | tc20_uv_per_c | +48.680  |
 
 ![Pass 3: error distributions](plots/pass-3.png)
 
@@ -266,12 +266,12 @@ Tier 2 as it stands after the last pass, and the final surrogate on every SPICE 
 
 | metric | correction | CV rms | mean | p90 | max | n |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| vref_v (V) | offset | 0.0019 | 0.000 | 0.002 | 0.008 | 84 |
-| isup_ua (%) | offset | 0.0026 (ln) | 0.000 | 0.432 | 1.104 | 84 |
-| line_mv_per_v (mV/V) | none | 177.1048 | -19.420 | 1.893 | 1623.142 | 84 |
-| psrr_db (dB) | none | 3.5671 | 0.367 | 0.529 | 29.979 | 84 |
-| vref_pp_mv (%) | none | 0.0592 (ln) | -1.359 | 11.373 | 25.817 | 84 |
-| tc20_uv_per_c () | offset | 22.2947 | 0.000 | 36.452 | 73.652 | 84 |
+| vref_v (V) | offset | 0.0019 | 0.000 | 0.002 | 0.008 | 85 |
+| isup_ua (%) | offset | 0.0027 (ln) | 0.000 | 0.432 | 1.104 | 85 |
+| line_mv_per_v (mV/V) | none | 176.0611 | -19.192 | 1.894 | 1623.153 | 85 |
+| psrr_db (dB) | none | 3.5452 | 0.363 | 0.521 | 29.968 | 85 |
+| vref_pp_mv (%) | none | 0.0589 (ln) | -1.352 | 11.389 | 25.837 | 85 |
+| tc20_uv_per_c () | none | 23.4605 | -8.134 | 39.096 | 71.957 | 85 |
 
 ![The final surrogate against SPICE, beside the bare tables](plots/parity.png)
 
@@ -283,10 +283,10 @@ What tier 2 has to correct is the error of the width-characterized model (levels
 | --- | --- | ---: | ---: | ---: | --- |
 | vref_v (V) | M4.W | -0.21 | 0.003 | 0.002 | yes |
 | isup_ua (%) | MA6.W | +0.23 | 0.700 | 0.482 | yes |
-| line_mv_per_v (mV/V) | pair.gm_id | +0.25 | 2.413 | 2.413 | no |
+| line_mv_per_v (mV/V) | pair.gm_id | +0.25 | 2.423 | 2.423 | no |
 | psrr_db (dB) | pair.L | +0.23 | 0.178 | 0.178 | yes |
-| vref_pp_mv (%) | core.gm_id | +0.27 | 12.172 | 12.172 | yes |
-| tc20_uv_per_c () | core.gm_id | +0.46 | 40.486 | 39.152 | no |
+| vref_pp_mv (%) | core.gm_id | +0.27 | 12.193 | 12.193 | yes |
+| tc20_uv_per_c () | core.gm_id | +0.46 | 40.494 | 39.197 | no |
 
 ![What tier 2 corrects, against the variable it follows most](plots/residuals.png)
 

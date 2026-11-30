@@ -82,7 +82,7 @@
         9500.0
       ],
       "spice_only": false,
-      "surrogate": 1643.8186376263516,
+      "surrogate": 1643.8192108101819,
       "spice": 1650.5,
       "confirmed": 1650.5,
       "met": true
@@ -285,7 +285,7 @@
     "optimise": 4920,
     "realisable": 7789,
     "feasible": 520,
-    "seconds": 392.6
+    "seconds": 370.1
   },
   "rounds": [
     {

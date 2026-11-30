@@ -1,6 +1,6 @@
 # Forward model — vthref-tt08
 
-Generated 2026-11-27 22:11 by `asz forward vthref-tt08`. Topology `vthref_tt08`; testbenches `siso_ref_OP`, `siso_ref_LINE`, `siso_ref_TEMP`, `siso_ref_START`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
+Generated 2026-11-29 20:19 by `asz forward vthref-tt08`. Topology `vthref_tt08`; testbenches `siso_ref_OP`, `siso_ref_LINE`, `siso_ref_TEMP`, `siso_ref_START`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
 
 > **Converged at pass 0.** Every metric's 90th-percentile error on fresh points is inside its tolerance.
 
@@ -68,18 +68,18 @@ Auto: square blocks (length/height 1), fingers 1-20 um, even counts, rows beyond
 
 | device | as drawn | fingers × rows (median, range) | finger width [µm] (median, range) | block [µm] (median) |
 | --- | --- | --- | --- | --- |
-| MMIR1L | 1 × 1 of 20 | 2 × 1 (1–4 × 1–2) | 10.9 (2.65–17.2) | 8.87 × 11 |
-| MMIR1R | 1 × 1 of 20 | 2 × 1 (1–4 × 1–2) | 10.9 (2.65–17.2) | 8.87 × 11 |
-| MSIT | 1 × 1 of 20 | 2 × 1 (1–4 × 1–2) | 10.9 (2.65–17.2) | 8.87 × 11 |
+| MMIR1L | 1 × 1 of 20 | 2 × 1 (1–4 × 1–2) | 10.9 (2.65–17.2) | 8.22 × 11 |
+| MMIR1R | 1 × 1 of 20 | 2 × 1 (1–4 × 1–2) | 10.9 (2.65–17.2) | 8.22 × 11 |
+| MSIT | 1 × 1 of 20 | 2 × 1 (1–4 × 1–2) | 10.9 (2.65–17.2) | 8.22 × 11 |
 | MFB | 1 × 10 of 9 | 4 × 1 (1–12 × 1–2) | 7.37 (2.6–19.1) | 7.74 × 7.37 |
-| MVTH | 1 × 20 of 9 | 4 × 1 (2–24 × 1–4) | 12.6 (2.86–19.9) | 14.9 × 13 |
+| MVTH | 1 × 20 of 9 | 4 × 1 (2–24 × 1–3) | 11.8 (2.86–19.9) | 14.9 × 13 |
 | MSUL | 1 × 1 of 20 | 4 × 1 (4–4 × 1–1) | 5 (5–5) | 9.45 × 5 |
 | MMCB1 | 1 × 1 of 10 | 2 × 1 (1–4 × 1–1) | 6.68 (1.78–18.8) | 6.06 × 6.68 |
 | MMCB2 | 1 × 1 of 10 | 2 × 1 (1–4 × 1–1) | 6.68 (1.78–18.8) | 6.06 × 6.68 |
 | MMCB3 | 1 × 1 of 10 | 2 × 1 (1–4 × 1–1) | 6.68 (1.78–18.8) | 6.06 × 6.68 |
-| MMB1 | 1 × 1 of 10 | 1 × 1 (1–2 × 1–3) | 7.82 (0.279–19) | 10.6 × 7.82 |
-| MMB2 | 1 × 1 of 10 | 1 × 1 (1–2 × 1–3) | 7.82 (0.279–19) | 10.6 × 7.82 |
-| MMB3 | 1 × 1 of 10 | 1 × 1 (1–2 × 1–3) | 7.82 (0.279–19) | 10.6 × 7.82 |
+| MMB1 | 1 × 1 of 10 | 1 × 1 (1–2 × 1–3) | 7.08 (0.279–17.8) | 9.58 × 7.08 |
+| MMB2 | 1 × 1 of 10 | 1 × 1 (1–2 × 1–3) | 7.08 (0.279–17.8) | 9.58 × 7.08 |
+| MMB3 | 1 × 1 of 10 | 1 × 1 (1–2 × 1–3) | 7.08 (0.279–17.8) | 9.58 × 7.08 |
 | MSOTL | 1 × 1 of 20 | 2 × 1 (1–4 × 1–2) | 9 (2.52–18.9) | 10.2 × 9 |
 | MSOTR | 1 × 1 of 20 | 2 × 1 (1–4 × 1–2) | 9 (2.52–18.9) | 10.2 × 9 |
 
@@ -89,11 +89,11 @@ The model (tables + width characterization, no metric calibration) against SPICE
 
 | metric | model | SPICE | error |
 | --- | ---: | ---: | ---: |
-| isink_ua | 9.095 | 9.102 | -0.086 % |
+| isink_ua | 9.094 | 9.102 | -0.086 % |
 | isource_ua | 9.105 | 9.113 | -0.088 % |
 | isup_ua | 53.06 | 53.11 | -0.101 % |
 | isink_line_pct_per_v | 1.292 | 1.291 | +0.001 %/V |
-| isink_pp_ua | 0.2053 | 0.1936 | +1.759 % |
+| isink_pp_ua | 0.2053 | 0.1936 | +1.758 % |
 | isource_pp_ua | 0.2005 | 0.1886 | +1.784 % |
 
 Every transistor's operating point, model against SPICE:
@@ -105,12 +105,12 @@ Every transistor's operating point, model against SPICE:
 | MSIT | 9.095 µA | 9.102 µA | 3.52 | 3.57 | 1.5422 | 1.5397 | 1.1114 | 1.1131 |
 | MFB | 9.138 µA | 9.146 µA | 14.77 | 15.52 | 1.0660 | 1.0642 | 1.2190 | 1.2210 |
 | MVTH | 9.153 µA | 9.159 µA | 21.35 | 21.51 | 0.5388 | 0.5391 | 1.6047 | 1.6033 |
-| MSUL | 7.475 µA | 7.488 µA | 0.21 | 1.21 | 1.6047 | 1.6032 | 0.0083 | 0.0078 |
+| MSUL | 7.475 µA | 7.490 µA | 0.21 | 1.21 | 1.6047 | 1.6032 | 0.0083 | 0.0078 |
 | MMCB1 | 9.095 µA | 9.102 µA | 9.98 | 10.14 | 1.2717 | 1.2701 | 1.2717 | 1.2700 |
-| MMCB2 | 9.095 µA | 9.102 µA | 9.94 | 10.10 | 1.2724 | 1.2707 | 0.7338 | 0.7341 |
+| MMCB2 | 9.094 µA | 9.102 µA | 9.94 | 10.10 | 1.2724 | 1.2707 | 0.7338 | 0.7341 |
 | MMCB3 | 9.095 µA | 9.102 µA | 9.95 | 10.11 | 1.2722 | 1.2706 | 0.8428 | 0.8453 |
 | MMB1 | 9.095 µA | 9.102 µA | 4.82 | 4.87 | 0.9169 | 0.9162 | 0.9169 | 0.9161 |
-| MMB2 | 9.095 µA | 9.102 µA | 4.82 | 4.87 | 0.9169 | 0.9162 | 0.9162 | 0.9155 |
+| MMB2 | 9.094 µA | 9.102 µA | 4.82 | 4.87 | 0.9169 | 0.9162 | 0.9162 | 0.9155 |
 | MMB3 | 9.095 µA | 9.102 µA | 4.82 | 4.87 | 0.9169 | 0.9162 | 0.9164 | 0.9156 |
 | MSOTL | 9.095 µA | 9.102 µA | 3.52 | 3.57 | 1.5408 | 1.5384 | 1.5408 | 1.5382 |
 | MSOTR | 9.105 µA | 9.113 µA | 3.52 | 3.57 | 1.5408 | 1.5384 | 1.6500 | 1.6496 |
@@ -120,7 +120,7 @@ sky130's model cards are binned by W and L; the tables describe W = 5 µm only. 
 
 | device | grid (W × L × VGS × VDS × VSB) | VGS shift [mV] | gds factor | cgs factor | cgd factor | cdd factor | JD strip share | JS strip share |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| nfet_01v8 | 22 × 7 × 3 × 7 × 3 | -19.6 … +95.2 | 0.27 … 6.39 | 0.86 … 1.03 | 0.86 … 1.92 | 0.88 … 1.83 | 0.01 … 0.53 | 0.01 … 0.19 |
+| nfet_01v8 | 22 × 10 × 3 × 7 × 3 | -19.6 … +95.2 | 0.27 … 6.39 | 0.86 … 1.03 | 0.86 … 1.92 | 0.88 … 1.83 | 0.01 … 0.53 | 0.01 … 0.19 |
 | nfet_g5v0d10v5 | 28 × 8 × 3 × 7 × 3 | -44.6 … +31.8 | 0.83 … 6.08 | 0.81 … 1.06 | 0.80 … 2.26 | 0.89 … 1.80 | 0.06 … 0.66 | 0.05 … 0.32 |
 | pfet_g5v0d10v5 | 25 × 7 × 3 × 7 × 3 | -113.0 … +10.7 | 0.53 … 2.46 | 0.82 … 1.22 | 0.65 … 1.42 | 0.81 … 1.30 | 0.04 … 0.65 | 0.03 … 0.32 |
 
@@ -132,7 +132,7 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
 | pass | points | isink_ua (%) | isource_ua (%) | isup_ua (%) | isink_line_pct_per_v (%/V) | isink_pp_ua (%) | isource_pp_ua (%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 40 | **0.149**<br><sub>tables 0.860 · widths 0.149</sub> | **0.168**<br><sub>tables 0.861 · widths 0.168</sub> | **0.121**<br><sub>tables 0.767 · widths 0.121</sub> | **0.026**<br><sub>tables 0.102 · widths 0.026</sub> | **3.175**<br><sub>tables 5.718 · widths 3.175</sub> | **3.195**<br><sub>tables 5.699 · widths 3.195</sub> |
+| 0 | 40 | **0.153**<br><sub>tables 0.862 · widths 0.153</sub> | **0.176**<br><sub>tables 0.863 · widths 0.176</sub> | **0.125**<br><sub>tables 0.768 · widths 0.125</sub> | **0.026**<br><sub>tables 0.102 · widths 0.026</sub> | **3.133**<br><sub>tables 5.460 · widths 3.133</sub> | **3.136**<br><sub>tables 5.456 · widths 3.136</sub> |
 | tolerance | | 2.000 | 2.000 | 3.000 | 0.300 | 15.000 | 15.000 |
 
 ![Error on fresh points, pass by pass](plots/convergence.png)
@@ -145,19 +145,19 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-   | isink_ua (%) | 0.860 | 0.149 | **0.149** ✓ | 0.017 | 3.334 | 2.000 |
-   | isource_ua (%) | 0.861 | 0.168 | **0.168** ✓ | 0.007 | 3.317 | 2.000 |
-   | isup_ua (%) | 0.767 | 0.121 | **0.121** ✓ | 0.003 | 2.090 | 3.000 |
-   | isink_line_pct_per_v (%/V) | 0.102 | 0.026 | **0.026** ✓ | -0.157 | 5.907 | 0.300 |
-   | isink_pp_ua (%) | 5.718 | 3.175 | **3.175** ✓ | -1.908 | 58.496 | 15.000 |
-   | isource_pp_ua (%) | 5.699 | 3.195 | **3.195** ✓ | -1.903 | 57.776 | 15.000 |
+   | isink_ua (%) | 0.862 | 0.153 | **0.153** ✓ | 0.020 | 3.412 | 2.000 |
+   | isource_ua (%) | 0.863 | 0.176 | **0.176** ✓ | 0.010 | 3.394 | 2.000 |
+   | isup_ua (%) | 0.768 | 0.125 | **0.125** ✓ | 0.005 | 2.141 | 3.000 |
+   | isink_line_pct_per_v (%/V) | 0.102 | 0.026 | **0.026** ✓ | -0.161 | 6.034 | 0.300 |
+   | isink_pp_ua (%) | 5.460 | 3.133 | **3.133** ✓ | -1.917 | 58.736 | 15.000 |
+   | isource_pp_ua (%) | 5.456 | 3.136 | **3.136** ✓ | -1.917 | 58.037 | 15.000 |
 
 4. **Refit tier 2** on all 39 SPICE points so far — the form cross-validation chose: `isink_ua` none, `isource_ua` none, `isup_ua` none, `isink_line_pct_per_v` none, `isink_pp_ua` none, `isource_pp_ua` none.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | mir.gm_id | fb.gm_id | vth.gm_id | casc.gm_id | sink.gm_id | src.gm_id | mir.L | fb.L | vth.L | casc.L | sink.L | src.L | R_ref | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 29 | 2.74 | 8.33 | 20.3 | 9.14 | 9.27 | 6.22 | 2 | 1.5 | 10 | 1.5 | 5 | 7 | 52.4 | isink_line_pct_per_v | -5.907 %/V |
+   | 29 | 2.74 | 8.33 | 20.3 | 9.14 | 9.27 | 6.22 | 2 | 1.5 | 8 | 1.5 | 5 | 7 | 52.4 | isink_line_pct_per_v | -6.034 %/V |
    | 3 | 5.67 | 16.8 | 13.2 | 12.3 | 2.94 | 2.76 | 5 | 2.5 | 3 | 1.5 | 10 | 3 | 68.7 | isink_line_pct_per_v | -0.158 %/V |
    | 14 | 5.04 | 17 | 17 | 11.7 | 3.08 | 2.84 | 10 | 4 | 3 | 1.5 | 5 | 2.5 | 75.4 | isink_line_pct_per_v | -0.154 %/V |
 
@@ -169,12 +169,12 @@ Tier 2 as it stands after the last pass, and the final surrogate on every SPICE 
 
 | metric | correction | CV rms | mean | p90 | max | n |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| isink_ua (%) | none | 0.0053 (ln) | 0.017 | 0.149 | 3.334 | 39 |
-| isource_ua (%) | none | 0.0054 (ln) | 0.007 | 0.168 | 3.317 | 39 |
-| isup_ua (%) | none | 0.0034 (ln) | 0.003 | 0.121 | 2.090 | 39 |
-| isink_line_pct_per_v (%/V) | none | 0.9466 | -0.157 | 0.026 | 5.907 | 39 |
-| isink_pp_ua (%) | none | 0.0654 (ln) | -1.908 | 3.175 | 58.496 | 39 |
-| isource_pp_ua (%) | none | 0.0651 (ln) | -1.903 | 3.195 | 57.776 | 39 |
+| isink_ua (%) | none | 0.0054 (ln) | 0.020 | 0.153 | 3.412 | 39 |
+| isource_ua (%) | none | 0.0055 (ln) | 0.010 | 0.176 | 3.394 | 39 |
+| isup_ua (%) | none | 0.0035 (ln) | 0.005 | 0.125 | 2.141 | 39 |
+| isink_line_pct_per_v (%/V) | none | 0.9669 | -0.161 | 0.026 | 6.034 | 39 |
+| isink_pp_ua (%) | none | 0.0662 (ln) | -1.917 | 3.133 | 58.736 | 39 |
+| isource_pp_ua (%) | none | 0.0659 (ln) | -1.917 | 3.136 | 58.037 | 39 |
 
 ![The final surrogate against SPICE, beside the bare tables](plots/parity.png)
 
@@ -184,12 +184,12 @@ What tier 2 has to correct is the error of the width-characterized model (levels
 
 | metric | model error follows most | r | p90 before tier 2 | p90 after (last pass) | inside tolerance |
 | --- | --- | ---: | ---: | ---: | --- |
-| isink_ua (%) | MMIR1R.W | -0.37 | 0.149 | 0.149 | yes |
-| isource_ua (%) | MMIR1R.W | -0.37 | 0.168 | 0.168 | yes |
-| isup_ua (%) | MMIR1R.W | -0.38 | 0.121 | 0.121 | yes |
+| isink_ua (%) | MMIR1R.W | -0.37 | 0.153 | 0.153 | yes |
+| isource_ua (%) | MMIR1R.W | -0.37 | 0.176 | 0.176 | yes |
+| isup_ua (%) | MMIR1R.W | -0.38 | 0.125 | 0.125 | yes |
 | isink_line_pct_per_v (%/V) | MMIR1R.W | +0.39 | 0.026 | 0.026 | yes |
-| isink_pp_ua (%) | MMIR1R.W | +0.34 | 3.175 | 3.175 | yes |
-| isource_pp_ua (%) | MMIR1R.W | +0.34 | 3.195 | 3.195 | yes |
+| isink_pp_ua (%) | MMIR1R.W | +0.34 | 3.133 | 3.133 | yes |
+| isource_pp_ua (%) | MMIR1R.W | +0.35 | 3.136 | 3.136 | yes |
 
 ![What tier 2 corrects, against the variable it follows most](plots/residuals.png)
 

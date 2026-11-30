@@ -3,7 +3,7 @@
 .param VDD_V=1.8 VCM_V=0.9 CL_F=1p
 .temp 27
 
-** sch_path: /foss/designs/scratch/worktrees/multicorner/projects/5t-ota-corners/testbenches/diso_amp_OP.sch
+** sch_path: /foss/designs/projects/5t-ota-corners/testbenches/diso_amp_OP.sch
 **.subckt diso_amp_OP
 x1 INP INN net1 VDD 0 OUT dut_amp
 Vinp INP 0 'VCM_V'
@@ -35,8 +35,8 @@ Vsup VDD 0 'VDD_V'
 **.ends
 
 * expanding   symbol:  dut_amp.sym # of pins=6
-** sym_path: /foss/designs/scratch/worktrees/multicorner/projects/5t-ota-corners/testbenches/dut_amp.sym
-** sch_path: /foss/designs/scratch/worktrees/multicorner/projects/5t-ota-corners/testbenches/dut_amp.sch
+** sym_path: /foss/designs/projects/5t-ota-corners/testbenches/dut_amp.sym
+** sch_path: /foss/designs/projects/5t-ota-corners/testbenches/dut_amp.sch
 .subckt dut_amp INP INN OUTN VDD VSS OUTP
 XDUT VDD OUTP INP INN VSS ota_5t_sized
 .ends

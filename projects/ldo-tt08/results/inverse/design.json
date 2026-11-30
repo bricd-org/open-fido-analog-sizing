@@ -18,7 +18,7 @@
         1.897
       ],
       "spice_only": false,
-      "surrogate": 1.7656423175449871,
+      "surrogate": 1.7656421590952964,
       "spice": 1.76589,
       "confirmed": 1.76589,
       "met": true
@@ -34,7 +34,7 @@
         9.5
       ],
       "spice_only": false,
-      "surrogate": 8.747927729732151,
+      "surrogate": 8.748808721146203,
       "spice": 8.44627,
       "confirmed": 8.44627,
       "met": true
@@ -50,7 +50,7 @@
         19.0
       ],
       "spice_only": false,
-      "surrogate": 6.200022512624742,
+      "surrogate": 6.20025930850725,
       "spice": 6.1398,
       "confirmed": 6.1398,
       "met": true
@@ -82,7 +82,7 @@
         null
       ],
       "spice_only": false,
-      "surrogate": 66.49872641421963,
+      "surrogate": 66.4987336571179,
       "spice": 66.2478,
       "confirmed": 66.2478,
       "met": true
@@ -98,7 +98,7 @@
         null
       ],
       "spice_only": false,
-      "surrogate": 85.36699508094438,
+      "surrogate": 85.36686985886736,
       "spice": 85.0475,
       "confirmed": 85.0475,
       "met": true
@@ -146,7 +146,7 @@
         null
       ],
       "spice_only": false,
-      "surrogate": 2100.3957781028744,
+      "surrogate": 2100.4131421262923,
       "spice": 2107.97,
       "confirmed": 2107.97,
       "met": true
@@ -392,7 +392,7 @@
     "optimise": 6396,
     "realisable": 8146,
     "feasible": 3557,
-    "seconds": 698.7
+    "seconds": 598.2
   },
   "rounds": [
     {

@@ -1,0 +1,26 @@
+step	start	end	seconds	rc
+vthref-tt08_forward	11-29 20:08	11-29 20:19	685	0
+vthref-tt08_inverse_drift	11-29 20:19	11-29 20:40	1244	0
+vthref-tt08_inverse	11-29 20:40	11-29 21:03	1363	0
+5t-ota_forward	11-29 21:03	11-29 21:16	764	0
+5t-ota_inverse	11-29 21:16	11-29 21:17	80	0
+5t-ota_campaign	11-29 21:17	11-29 21:33	983	0
+fdda-ina_forward	11-29 21:33	11-29 21:50	1025	0
+fdda-ina_inverse	11-29 21:50	11-29 22:05	876	0
+fdda-ina_campaign	11-29 22:05	11-29 22:53	2909	0
+ota-tt08_forward	11-29 22:53	11-29 22:57	225	0
+ota-tt08_inverse	11-29 22:57	11-29 23:03	377	0
+ldo-tt08_forward	11-29 23:03	11-29 23:10	398	0
+ldo-tt08_inverse	11-29 23:10	11-29 23:20	606	0
+bgr-tt08_forward	11-29 23:20	11-29 23:34	826	0
+bgr-tt08_inverse	11-29 23:34	11-30 00:09	2081	0
+bgr-ihp_forward	11-30 00:09	11-30 00:15	380	0
+bgr-ihp_inverse	11-30 00:15	11-30 00:49	2019	0
+opamp3-ttsky25a_forward	11-30 00:49	11-30 01:24	2115	0
+opamp3-ttsky25a_inverse	11-30 01:24	11-30 01:58	2043	0
+fdota-mmwave_forward	11-30 01:58	11-30 02:58	3594	0
+fdota-mmwave_inverse	11-30 02:58	11-30 03:32	2059	0
+5t-ota-corners_forward	11-30 03:32	11-30 04:04	1923	0
+5t-ota-corners_inverse	11-30 04:04	11-30 04:06	132	0
+fdda-ina-corners_forward	11-30 04:06	11-30 04:36	1788	0
+fdda-ina-corners_inverse	11-30 04:36	11-30 04:55	1154	0

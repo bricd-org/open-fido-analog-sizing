@@ -16,30 +16,30 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 vdd                                          0
-x1.xdut.vm                        -6.01646e-11
-x1.xdut.vp                        -1.22598e-13
-x1.xdut.n4                        -1.21613e-13
-x1.xdut.vo                        -2.04901e-07
-out                                -1.3416e-13
-x1.xdut.sn1                       -1.50644e-18
-x1.xdut.sn2                       -1.29456e-14
-x1.xdut.an1                       -4.62587e-09
-x1.xdut.an2                       -1.87289e-07
-x1.xdut.an3                       -4.65677e-09
-ib                                   -0.524429
+x1.xdut.vm                        -5.70318e-11
+x1.xdut.vp                        -1.67226e-13
+x1.xdut.n4                        -1.65688e-13
+x1.xdut.vo                        -4.02496e-07
+out                               -8.53277e-14
+x1.xdut.sn1                       -1.14021e-18
+x1.xdut.sn2                       -1.22736e-14
+x1.xdut.an1                       -2.92851e-08
+x1.xdut.an2                       -3.69689e-07
+x1.xdut.an3                       -2.94244e-08
+ib                                   -0.548301
 x1.xdut.xr1.dt                               0
 x1.xdut.xr2.dt                               0
 x1.xdut.xr3.dt                               0
-x1.xdut.xc1.1                     -1.29456e-14
-x1.xdut.xc3.1                      -1.3416e-13
-x1.xdut.xca2.1                    -4.65677e-09
+x1.xdut.xc1.1                     -1.22736e-14
+x1.xdut.xc3.1                     -8.53277e-14
+x1.xdut.xca2.1                    -2.94244e-08
 vsup#branch                             -8e-05
 
 
-No. of Data Rows : 10158
-vref_end_v          =  7.75952e-01
-t_up                =  1.00174e-05
-MEAS vref_end_v 0.775952
-MEAS startup_us 10.0174
+No. of Data Rows : 10329
+vref_end_v          =  6.19759e-01
+t_up                =  2.98949e-05
+MEAS vref_end_v 0.619759
+MEAS startup_us 29.895
 binary raw file "/foss/designs/projects/bgr-ihp/results/sim/siso_ref_START.raw"
 ngspice-47 done

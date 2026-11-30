@@ -9,18 +9,18 @@
   },
   "measurements": {
     "dido_fdota_OP": {
-      "isup_ua": 78.5733,
-      "power_uw": 141.432,
-      "vocm_v": 1.0272
+      "isup_ua": 77.6079,
+      "power_uw": 139.694,
+      "vocm_v": 1.03415
     },
     "dido_fdota_AC": {
-      "gain_db": 63.5003,
-      "gbw_mhz": 7.41416,
-      "pm_deg": 86.6635
+      "gain_db": 63.2559,
+      "gbw_mhz": 7.49246,
+      "pm_deg": 86.6319
     },
     "dido_fdota_NOISE": {
-      "vnoise_nv_rthz": 126.882,
-      "vnoise_rms_uv_rms": 875.717
+      "vnoise_nv_rthz": 119.109,
+      "vnoise_rms_uv_rms": 757.644
     }
   },
   "specs": {

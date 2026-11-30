@@ -44,3 +44,12 @@ docs/report/*.out
 docs/report/case_studies.pdf
 docs/report/cs5/*
 !docs/report/cs5/drift.csv
+
+# reproduce/: what the README there rebuilds (Mosplot's venv, source, tables and cache), and
+# the seeds' SPICE scratch
+reproduce/mosplot/venv/
+reproduce/mosplot/gmid-src/
+reproduce/mosplot/luts/
+reproduce/mosplot/cache/
+reproduce/mosplot/proj_*/
+reproduce/scalability/seeds/

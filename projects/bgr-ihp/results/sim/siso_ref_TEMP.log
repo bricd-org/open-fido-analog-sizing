@@ -11,10 +11,10 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 31
-vref_t20_v          =  6.17778e-01
-tc20                =  3.36997e-05
-MEAS vref_pp_mv 3.28458
-MEAS vref_t20_v 0.617778
-MEAS tc20_uv_per_c 33.6997
+vref_t20_v          =  5.97949e-01
+tc20                =  2.29755e-05
+MEAS vref_pp_mv 2.67245
+MEAS vref_t20_v 0.597949
+MEAS tc20_uv_per_c 22.9755
 binary raw file "/foss/designs/projects/bgr-ihp/results/sim/siso_ref_TEMP.raw"
 ngspice-47 done

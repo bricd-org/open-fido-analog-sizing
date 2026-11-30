@@ -7,12 +7,12 @@ inverse design: fdda-ina  (fdda_cmfb) -- minimise power_uw
   vnoise_nv_rthz   spec ≤ 250          designed to ≤ 242.5
   power_uw         spec ≤ 40           designed to ≤ 38.8
   area_um2         spec ≤ 5000         designed to ≤ 5000
-  screen: 3000 designs in 0 s -- 1171 realisable, 0 meet every spec with its margin
-  optimise: 12 generations of 60, 780 designs so far in 71 s -- best score 5970
+  screen: 3000 designs in 0 s -- 1265 realisable, 0 meet every spec with its margin
+  optimise: 12 generations of 60, 780 designs so far in 82 s -- best score 6019
 
 round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
-  #0: power_uw 40.21  misses vnoise_nv_rthz, power_uw
-  #1: power_uw 41.03  misses pm_deg, vnoise_nv_rthz, power_uw
-  #2: power_uw 39.73  misses gain_db, pm_deg, vnoise_nv_rthz
-  #3: power_uw 42.41  misses pm_deg, vnoise_nv_rthz, power_uw
+  #0: power_uw 39.51  misses gain_db, vnoise_nv_rthz
+  #1: power_uw 41.66  misses vnoise_nv_rthz, power_uw
+  #2: power_uw 42.45  misses vnoise_nv_rthz, power_uw
+  #3: power_uw 43.11  misses gain_db, vnoise_nv_rthz, power_uw
   the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

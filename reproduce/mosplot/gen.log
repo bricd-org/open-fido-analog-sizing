@@ -1,0 +1,211 @@
+----- Sample Netlist -----
+* Lookup Table Generation *
+.lib '/foss/pdks/sky130A/libs.tech/combined/sky130.lib.spice' tt
+VGS NG 0 DC=0
+VBS NB 0 DC=0.0
+VDS ND 0 DC=0
+xm1 ND NG 0 NB sky130_fd_pr__nfet_01v8 L=0.15 w=5 nf=1
+.options TEMP = 27
+.options TNOM = 27
+.control
+save i(vds)
+save @m.xm1.msky130_fd_pr__nfet_01v8[weff]
+save @m.xm1.msky130_fd_pr__nfet_01v8[vth]
+save @m.xm1.msky130_fd_pr__nfet_01v8[vdsat] @m.xm1.msky130_fd_pr__nfet_01v8[vdss]
+save @m.xm1.msky130_fd_pr__nfet_01v8[vdssat]
+save @m.xm1.msky130_fd_pr__nfet_01v8[gm]
+save @m.xm1.msky130_fd_pr__nfet_01v8[gmbs] @m.xm1.msky130_fd_pr__nfet_01v8[gmb]
+save @m.xm1.msky130_fd_pr__nfet_01v8[gds]
+save @m.xm1.msky130_fd_pr__nfet_01v8[cgg]
+save @m.xm1.msky130_fd_pr__nfet_01v8[cgs]
+save @m.xm1.msky130_fd_pr__nfet_01v8[cbg]
+save @m.xm1.msky130_fd_pr__nfet_01v8[cgd]
+save @m.xm1.msky130_fd_pr__nfet_01v8[cdd]
+dc VDS 0.025 1.8 0.025 VGS 0 1.8 0.025
+let i_vds = abs(i(vds))
+let m_vth = abs(@m.xm1.msky130_fd_pr__nfet_01v8[vth])
+let m_vdsat = abs(@m.xm1.msky130_fd_pr__nfet_01v8[vdsat])
+let m_vdss = abs(@m.xm1.msky130_fd_pr__nfet_01v8[vdss])
+let m_vdssat = abs(@m.xm1.msky130_fd_pr__nfet_01v8[vdssat])
+write output all
+.endc
+.end
+--------------------------
+Total simulation jobs: 70
+Progress: 1/70 jobs completed
+Progress: 2/70 jobs completed
+Progress: 3/70 jobs completed
+Progress: 4/70 jobs completed
+Progress: 5/70 jobs completed
+Progress: 6/70 jobs completed
+Progress: 7/70 jobs completed
+Progress: 8/70 jobs completed
+Progress: 9/70 jobs completed
+Progress: 10/70 jobs completed
+Progress: 11/70 jobs completed
+Progress: 12/70 jobs completed
+Progress: 13/70 jobs completed
+Progress: 14/70 jobs completed
+Progress: 15/70 jobs completed
+Progress: 16/70 jobs completed
+Progress: 17/70 jobs completed
+Progress: 18/70 jobs completed
+Progress: 19/70 jobs completed
+Progress: 20/70 jobs completed
+Progress: 21/70 jobs completed
+Progress: 22/70 jobs completed
+Progress: 23/70 jobs completed
+Progress: 24/70 jobs completed
+Progress: 25/70 jobs completed
+Progress: 26/70 jobs completed
+Progress: 27/70 jobs completed
+Progress: 28/70 jobs completed
+Progress: 29/70 jobs completed
+Progress: 30/70 jobs completed
+Progress: 31/70 jobs completed
+Progress: 32/70 jobs completed
+Progress: 33/70 jobs completed
+Progress: 34/70 jobs completed
+Progress: 35/70 jobs completed
+Progress: 36/70 jobs completed
+Progress: 37/70 jobs completed
+Progress: 38/70 jobs completed
+Progress: 39/70 jobs completed
+Progress: 40/70 jobs completed
+Progress: 41/70 jobs completed
+Progress: 42/70 jobs completed
+Progress: 43/70 jobs completed
+Progress: 44/70 jobs completed
+Progress: 45/70 jobs completed
+Progress: 46/70 jobs completed
+Progress: 47/70 jobs completed
+Progress: 48/70 jobs completed
+Progress: 49/70 jobs completed
+Progress: 50/70 jobs completed
+Progress: 51/70 jobs completed
+Progress: 52/70 jobs completed
+Progress: 53/70 jobs completed
+Progress: 54/70 jobs completed
+Progress: 55/70 jobs completed
+Progress: 56/70 jobs completed
+Progress: 57/70 jobs completed
+Progress: 58/70 jobs completed
+Progress: 59/70 jobs completed
+Progress: 60/70 jobs completed
+Progress: 61/70 jobs completed
+Progress: 62/70 jobs completed
+Progress: 63/70 jobs completed
+Progress: 64/70 jobs completed
+Progress: 65/70 jobs completed
+Progress: 66/70 jobs completed
+Progress: 67/70 jobs completed
+Progress: 68/70 jobs completed
+Progress: 69/70 jobs completed
+Progress: 70/70 jobs completed
+Done
+----- Sample Netlist -----
+* Lookup Table Generation *
+.lib '/foss/pdks/sky130A/libs.tech/combined/sky130.lib.spice' tt
+VGS NG 0 DC=0
+VBS NB 0 DC=0.0
+VDS ND 0 DC=0
+xm1 ND NG 0 NB sky130_fd_pr__pfet_01v8 L=0.15 w=5 nf=1
+.options TEMP = 27
+.options TNOM = 27
+.control
+save i(vds)
+save @m.xm1.msky130_fd_pr__pfet_01v8[weff]
+save @m.xm1.msky130_fd_pr__pfet_01v8[vth]
+save @m.xm1.msky130_fd_pr__pfet_01v8[vdsat] @m.xm1.msky130_fd_pr__pfet_01v8[vdss]
+save @m.xm1.msky130_fd_pr__pfet_01v8[vdssat]
+save @m.xm1.msky130_fd_pr__pfet_01v8[gm]
+save @m.xm1.msky130_fd_pr__pfet_01v8[gmbs] @m.xm1.msky130_fd_pr__pfet_01v8[gmb]
+save @m.xm1.msky130_fd_pr__pfet_01v8[gds]
+save @m.xm1.msky130_fd_pr__pfet_01v8[cgg]
+save @m.xm1.msky130_fd_pr__pfet_01v8[cgs]
+save @m.xm1.msky130_fd_pr__pfet_01v8[cbg]
+save @m.xm1.msky130_fd_pr__pfet_01v8[cgd]
+save @m.xm1.msky130_fd_pr__pfet_01v8[cdd]
+dc VDS -0.025 -1.8 -0.025 VGS 0 -1.8 -0.025
+let i_vds = abs(i(vds))
+let m_vth = -abs(@m.xm1.msky130_fd_pr__pfet_01v8[vth])
+let m_vdsat = -abs(@m.xm1.msky130_fd_pr__pfet_01v8[vdsat])
+let m_vdss = -abs(@m.xm1.msky130_fd_pr__pfet_01v8[vdss])
+let m_vdssat = -abs(@m.xm1.msky130_fd_pr__pfet_01v8[vdssat])
+write output all
+.endc
+.end
+--------------------------
+Total simulation jobs: 70
+Progress: 1/70 jobs completed
+Progress: 2/70 jobs completed
+Progress: 3/70 jobs completed
+Progress: 4/70 jobs completed
+Progress: 5/70 jobs completed
+Progress: 6/70 jobs completed
+Progress: 7/70 jobs completed
+Progress: 8/70 jobs completed
+Progress: 9/70 jobs completed
+Progress: 10/70 jobs completed
+Progress: 11/70 jobs completed
+Progress: 12/70 jobs completed
+Progress: 13/70 jobs completed
+Progress: 14/70 jobs completed
+Progress: 15/70 jobs completed
+Progress: 16/70 jobs completed
+Progress: 17/70 jobs completed
+Progress: 18/70 jobs completed
+Progress: 19/70 jobs completed
+Progress: 20/70 jobs completed
+Progress: 21/70 jobs completed
+Progress: 22/70 jobs completed
+Progress: 23/70 jobs completed
+Progress: 24/70 jobs completed
+Progress: 25/70 jobs completed
+Progress: 26/70 jobs completed
+Progress: 27/70 jobs completed
+Progress: 28/70 jobs completed
+Progress: 29/70 jobs completed
+Progress: 30/70 jobs completed
+Progress: 31/70 jobs completed
+Progress: 32/70 jobs completed
+Progress: 33/70 jobs completed
+Progress: 34/70 jobs completed
+Progress: 35/70 jobs completed
+Progress: 36/70 jobs completed
+Progress: 37/70 jobs completed
+Progress: 38/70 jobs completed
+Progress: 39/70 jobs completed
+Progress: 40/70 jobs completed
+Progress: 41/70 jobs completed
+Progress: 42/70 jobs completed
+Progress: 43/70 jobs completed
+Progress: 44/70 jobs completed
+Progress: 45/70 jobs completed
+Progress: 46/70 jobs completed
+Progress: 47/70 jobs completed
+Progress: 48/70 jobs completed
+Progress: 49/70 jobs completed
+Progress: 50/70 jobs completed
+Progress: 51/70 jobs completed
+Progress: 52/70 jobs completed
+Progress: 53/70 jobs completed
+Progress: 54/70 jobs completed
+Progress: 55/70 jobs completed
+Progress: 56/70 jobs completed
+Progress: 57/70 jobs completed
+Progress: 58/70 jobs completed
+Progress: 59/70 jobs completed
+Progress: 60/70 jobs completed
+Progress: 61/70 jobs completed
+Progress: 62/70 jobs completed
+Progress: 63/70 jobs completed
+Progress: 64/70 jobs completed
+Progress: 65/70 jobs completed
+Progress: 66/70 jobs completed
+Progress: 67/70 jobs completed
+Progress: 68/70 jobs completed
+Progress: 69/70 jobs completed
+Progress: 70/70 jobs completed
+Done
+merged /foss/designs/reproduce/mosplot/luts/sky130_tt.npz ['sky130_fd_pr__nfet_01v8', 'sky130_fd_pr__pfet_01v8']

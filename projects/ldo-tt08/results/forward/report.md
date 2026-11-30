@@ -1,6 +1,6 @@
 # Forward model — ldo-tt08
 
-Generated 2026-11-27 05:44 by `asz forward ldo-tt08`. Topology `ldo_tt08`; testbenches `siso_ldo_OP`, `siso_ldo_REG`, `siso_ldo_LOOP`, `siso_ldo_PSRR`, `siso_ldo_NOISE`, `siso_ldo_TRAN`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
+Generated 2026-11-29 23:10 by `asz forward ldo-tt08`. Topology `ldo_tt08`; testbenches `siso_ldo_OP`, `siso_ldo_REG`, `siso_ldo_LOOP`, `siso_ldo_PSRR`, `siso_ldo_NOISE`, `siso_ldo_TRAN`. The method in full: [the forward model](../../../../src/analog_sizing/forward/README.md).
 
 > **Converged at pass 0.** Every metric's 90th-percentile error on fresh points is inside its tolerance.
 
@@ -93,8 +93,8 @@ The model (tables + width characterization, no metric calibration) against SPICE
 | vout_v | 1.772 | 1.772 | +0.000 V |
 | isup_ua | 139.9 | 139.9 | -0.005 % |
 | iq_ua | 89.87 | 89.88 | -0.009 % |
-| load_reg_mv_per_ma | 2.43 | 2.334 | +2.414 % |
-| line_reg_mv_per_v | 4.384 | 4.318 | +1.091 % |
+| load_reg_mv_per_ma | 2.43 | 2.334 | +2.417 % |
+| line_reg_mv_per_v | 4.383 | 4.318 | +1.086 % |
 | psrr_db | 47.3 | 47.43 | -0.130 dB |
 | lg_db | 76.99 | 77.11 | -0.126 dB |
 | ugf_khz | 3821 | 3846 | -0.650 % |
@@ -138,7 +138,7 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
 
 | pass | points | vout_v (V) | isup_ua (%) | iq_ua (%) | load_reg_mv_per_ma (%) | line_reg_mv_per_v (%) | psrr_db (dB) | lg_db (dB) | ugf_khz (%) | pm_deg (deg) | pm_max_deg (deg) | vnoise_nv_rthz (%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 60 | **0.001**<br><sub>tables 0.009 · widths 0.001</sub> | **0.111**<br><sub>tables 1.524 · widths 0.111</sub> | **0.156**<br><sub>tables 2.178 · widths 0.156</sub> | **4.573**<br><sub>tables 16.716 · widths 4.573</sub> | **3.660**<br><sub>tables 19.114 · widths 3.660</sub> | **0.179**<br><sub>tables 2.424 · widths 0.179</sub> | **0.165**<br><sub>tables 2.016 · widths 0.165</sub> | **1.670**<br><sub>tables 7.012 · widths 1.670</sub> | **0.782**<br><sub>tables 1.669 · widths 0.782</sub> | **1.155**<br><sub>tables 1.878 · widths 1.155</sub> | **1.564**<br><sub>tables 6.819 · widths 1.564</sub> |
+| 0 | 60 | **0.001**<br><sub>tables 0.009 · widths 0.001</sub> | **0.111**<br><sub>tables 1.524 · widths 0.111</sub> | **0.156**<br><sub>tables 2.178 · widths 0.156</sub> | **4.566**<br><sub>tables 16.716 · widths 4.566</sub> | **3.660**<br><sub>tables 19.114 · widths 3.660</sub> | **0.179**<br><sub>tables 2.424 · widths 0.179</sub> | **0.165**<br><sub>tables 2.015 · widths 0.165</sub> | **1.671**<br><sub>tables 7.012 · widths 1.671</sub> | **0.782**<br><sub>tables 1.669 · widths 0.782</sub> | **1.156**<br><sub>tables 1.878 · widths 1.156</sub> | **1.564**<br><sub>tables 6.819 · widths 1.564</sub> |
 | tolerance | | 0.003 | 3.000 | 3.000 | 5.000 | 5.000 | 1.000 | 1.000 | 5.000 | 2.000 | 2.000 | 5.000 |
 
 ![Error on fresh points, pass by pass](plots/convergence.png)
@@ -152,24 +152,24 @@ The 90th percentile of |error| on each pass's fresh points — in the metric's u
    | metric | tables p90 | + widths p90 | surrogate p90 | surrogate mean | surrogate max | tolerance |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
    | vout_v (V) | 0.009 | 0.001 | **0.001** ✓ | 0.000 | 0.002 | 0.003 |
-   | isup_ua (%) | 1.524 | 0.111 | **0.111** ✓ | -0.024 | 0.191 | 3.000 |
-   | iq_ua (%) | 2.178 | 0.156 | **0.156** ✓ | -0.036 | 0.286 | 3.000 |
-   | load_reg_mv_per_ma (%) | 16.716 | 4.573 | **4.573** ✓ | 0.802 | 10.080 | 5.000 |
-   | line_reg_mv_per_v (%) | 19.114 | 3.660 | **3.660** ✓ | 0.400 | 7.969 | 5.000 |
+   | isup_ua (%) | 1.524 | 0.111 | **0.111** ✓ | -0.024 | 0.192 | 3.000 |
+   | iq_ua (%) | 2.178 | 0.156 | **0.156** ✓ | -0.036 | 0.285 | 3.000 |
+   | load_reg_mv_per_ma (%) | 16.716 | 4.566 | **4.566** ✓ | 0.803 | 10.078 | 5.000 |
+   | line_reg_mv_per_v (%) | 19.114 | 3.660 | **3.660** ✓ | 0.399 | 7.967 | 5.000 |
    | psrr_db (dB) | 2.424 | 0.179 | **0.179** ✓ | -0.024 | 0.380 | 1.000 |
-   | lg_db (dB) | 2.016 | 0.165 | **0.165** ✓ | 0.011 | 0.303 | 1.000 |
-   | ugf_khz (%) | 7.012 | 1.670 | **1.670** ✓ | 0.444 | 4.066 | 5.000 |
+   | lg_db (dB) | 2.015 | 0.165 | **0.165** ✓ | 0.011 | 0.303 | 1.000 |
+   | ugf_khz (%) | 7.012 | 1.671 | **1.671** ✓ | 0.444 | 4.067 | 5.000 |
    | pm_deg (deg) | 1.669 | 0.782 | **0.782** ✓ | 0.502 | 1.466 | 2.000 |
-   | pm_max_deg (deg) | 1.878 | 1.155 | **1.155** ✓ | 0.664 | 2.783 | 2.000 |
-   | vnoise_nv_rthz (%) | 6.819 | 1.564 | **1.564** ✓ | 0.010 | 2.142 | 5.000 |
+   | pm_max_deg (deg) | 1.878 | 1.156 | **1.156** ✓ | 0.663 | 2.783 | 2.000 |
+   | vnoise_nv_rthz (%) | 6.819 | 1.564 | **1.564** ✓ | 0.010 | 2.143 | 5.000 |
 
 4. **Refit tier 2** on all 60 SPICE points so far — the form cross-validation chose: `vout_v` offset, `isup_ua` offset, `iq_ua` offset, `load_reg_mv_per_ma` linear, `line_reg_mv_per_v` linear, `psrr_db` none, `lg_db` none, `ugf_khz` linear, `pm_deg` offset, `pm_max_deg` linear, `vnoise_nv_rthz` none.
 5. **Worst points** — the largest surrogate error, in multiples of its tolerance:
 
    | point | pair.id_w | pload.gm_id | nmir.id_w | bias.id_w | pass.gm_id | pair.L | pload.L | nmir.L | bias.L | pass.L | B | K_tail | K_out | worst metric | error |
    | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-   | 23 | 0.0629 | 9.21 | 0.0529 | 1.41 | 18.3 | 4 | 1.2 | 3 | 0.6 | 0.6 | 5.21 | 0.666 | 1.58 | load_reg_mv_per_ma | +10.080 % |
-   | 28 | 0.07 | 11.9 | 0.664 | 0.54 | 17.9 | 1.2 | 0.8 | 2.5 | 3 | 0.8 | 2.77 | 0.752 | 4.42 | load_reg_mv_per_ma | +7.260 % |
+   | 23 | 0.0629 | 9.21 | 0.0529 | 1.41 | 18.3 | 4 | 1.2 | 3 | 0.6 | 0.6 | 5.21 | 0.666 | 1.58 | load_reg_mv_per_ma | +10.078 % |
+   | 28 | 0.07 | 11.9 | 0.664 | 0.54 | 17.9 | 1.2 | 0.8 | 2.5 | 3 | 0.8 | 2.77 | 0.752 | 4.42 | load_reg_mv_per_ma | +7.254 % |
    | 13 | 0.141 | 16.7 | 0.187 | 0.439 | 18.6 | 2 | 0.7 | 2 | 2 | 0.5 | 6.31 | 2.78 | 3.4 | pm_max_deg | +2.783 deg |
 
 ![Pass 0: error distributions](plots/pass-0.png)
@@ -180,17 +180,17 @@ Tier 2 as it stands after the last pass, and the final surrogate on every SPICE 
 
 | metric | correction | CV rms | mean | p90 | max | n |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| vout_v (V) | offset | 0.0005 | 0.000 | 0.001 | 0.002 | 60 |
-| isup_ua (%) | offset | 0.0006 (ln) | 0.000 | 0.090 | 0.167 | 60 |
-| iq_ua (%) | offset | 0.0008 (ln) | 0.000 | 0.125 | 0.250 | 60 |
-| load_reg_mv_per_ma (%) | linear | 0.0170 (ln) | 0.033 | 3.366 | 5.491 | 60 |
-| line_reg_mv_per_v (%) | linear | 0.0157 (ln) | 0.014 | 2.973 | 3.938 | 60 |
+| vout_v (V) | offset | 0.0005 | -0.000 | 0.001 | 0.002 | 60 |
+| isup_ua (%) | offset | 0.0006 (ln) | 0.000 | 0.091 | 0.168 | 60 |
+| iq_ua (%) | offset | 0.0008 (ln) | 0.000 | 0.125 | 0.249 | 60 |
+| load_reg_mv_per_ma (%) | linear | 0.0170 (ln) | 0.033 | 3.359 | 5.499 | 60 |
+| line_reg_mv_per_v (%) | linear | 0.0157 (ln) | 0.014 | 2.977 | 3.942 | 60 |
 | psrr_db (dB) | none | 0.1104 | -0.024 | 0.179 | 0.380 | 60 |
 | lg_db (dB) | none | 0.1013 | 0.011 | 0.165 | 0.303 | 60 |
-| ugf_khz (%) | linear | 0.0090 (ln) | 0.002 | 1.102 | 2.005 | 60 |
+| ugf_khz (%) | linear | 0.0090 (ln) | 0.002 | 1.101 | 2.006 | 60 |
 | pm_deg (deg) | offset | 0.2951 | 0.000 | 0.332 | 1.377 | 60 |
 | pm_max_deg (deg) | linear | 0.4105 | 0.000 | 0.363 | 1.085 | 60 |
-| vnoise_nv_rthz (%) | none | 0.0104 (ln) | 0.010 | 1.564 | 2.142 | 60 |
+| vnoise_nv_rthz (%) | none | 0.0104 (ln) | 0.010 | 1.564 | 2.143 | 60 |
 
 ![The final surrogate against SPICE, beside the bare tables](plots/parity.png)
 
@@ -203,13 +203,13 @@ What tier 2 has to correct is the error of the width-characterized model (levels
 | vout_v (V) | pair.id_w | +0.34 | 0.001 | 0.001 | yes |
 | isup_ua (%) | pair.id_w | -0.39 | 0.111 | 0.111 | yes |
 | iq_ua (%) | pair.id_w | -0.39 | 0.156 | 0.156 | yes |
-| load_reg_mv_per_ma (%) | MDL.W | -0.35 | 4.573 | 4.573 | yes |
-| line_reg_mv_per_v (%) | MDL.W | -0.34 | 3.660 | 3.660 | yes |
+| load_reg_mv_per_ma (%) | MDL.W | -0.35 | 4.566 | 4.566 | yes |
+| line_reg_mv_per_v (%) | MDL.W | -0.33 | 3.660 | 3.660 | yes |
 | psrr_db (dB) | MDL.W | +0.42 | 0.179 | 0.179 | yes |
 | lg_db (dB) | MDL.W | +0.46 | 0.165 | 0.165 | yes |
-| ugf_khz (%) | MDL.W | +0.52 | 1.670 | 1.670 | yes |
+| ugf_khz (%) | MDL.W | +0.52 | 1.671 | 1.671 | yes |
 | pm_deg (deg) | B | +0.45 | 0.782 | 0.782 | yes |
-| pm_max_deg (deg) | K_tail | +0.60 | 1.155 | 1.155 | yes |
+| pm_max_deg (deg) | K_tail | +0.60 | 1.156 | 1.156 | yes |
 | vnoise_nv_rthz (%) | pair.L | +0.34 | 1.564 | 1.564 | yes |
 
 ![What tier 2 corrects, against the variable it follows most](plots/residuals.png)

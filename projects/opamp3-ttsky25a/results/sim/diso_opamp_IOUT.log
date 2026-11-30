@@ -15,7 +15,7 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 1
-MEAS verr_src_mv 0.0864728
-MEAS verr_snk_mv 0.153306
+MEAS verr_src_mv 0.0639498
+MEAS verr_snk_mv 0.153746
 binary raw file "/foss/designs/projects/opamp3-ttsky25a/results/sim/diso_opamp_IOUT.raw"
 ngspice-47 done

@@ -2,7 +2,7 @@
   "design": "ota-tt08",
   "source": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/ota-tt08/topology/ota_tt08.sch",
   "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/ota-tt08/results/sim/ota_tt08_sized.sch",
-  "written": "2026-11-27T05:51:21",
+  "written": "2026-11-29T23:03:51",
   "original_sizes": {
     "MMIR1": {
       "W": "5",

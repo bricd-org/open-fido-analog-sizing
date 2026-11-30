@@ -41,26 +41,26 @@ XDUT IB OUT VDD VSS bgr_ihp_sized
 .ends
 
 .subckt bgr_ihp_sized IB VREF VDD VSS
-XM1 VM VP VSS VSS sg13_lv_nmos w=3.40131u l=3u ng=1 m=1 mm_ok=1
-XM2 N4 N4 VSS VSS sg13_lv_nmos w=10.0039u l=3u ng=2 m=1 mm_ok=1
-XM3 VM VO VDD VDD sg13_lv_pmos w=12.7034u l=10u ng=1 m=1 mm_ok=1
-XM4 VP VO VDD VDD sg13_lv_pmos w=12.7034u l=10u ng=1 m=1 mm_ok=1
-XM5 VREF VO VDD VDD sg13_lv_pmos w=13.5503u l=10u ng=1 m=1 mm_ok=1
+XM1 VM VP VSS VSS sg13_lv_nmos w=4.5541u l=3u ng=1 m=1 mm_ok=1
+XM2 N4 N4 VSS VSS sg13_lv_nmos w=13.3944u l=3u ng=2 m=1 mm_ok=1
+XM3 VM VO VDD VDD sg13_lv_pmos w=4.56763u l=2.08u ng=1 m=1 mm_ok=1
+XM4 VP VO VDD VDD sg13_lv_pmos w=4.56763u l=2.08u ng=1 m=1 mm_ok=1
+XM5 VREF VO VDD VDD sg13_lv_pmos w=4.87214u l=2.08u ng=1 m=1 mm_ok=1
 XM6 SN1 SN1 VDD VDD sg13_lv_pmos w=1u l=1u ng=1 m=1 mm_ok=1
 XM7 SN2 SN1 VDD VDD sg13_lv_pmos w=1u l=1u ng=1 m=1 mm_ok=1
 XM8 SN1 VM VSS VSS sg13_lv_nmos w=0.01875u l=10u ng=1 m=8 mm_ok=1
 XM9 VM SN2 VDD VDD sg13_lv_pmos w=0.04u l=4u ng=1 m=5 mm_ok=1
-XMA1 AN1 VM AN2 VDD sg13_lv_pmos w=2.3009u l=2.08u ng=1 m=1 mm_ok=1
-XMA2 AN3 VP AN2 VDD sg13_lv_pmos w=2.3009u l=2.08u ng=1 m=1 mm_ok=1
-XMA3 AN1 AN1 VSS VSS sg13_lv_nmos w=0.332979u l=7u ng=1 m=3 mm_ok=1
-XMA4 AN3 AN1 VSS VSS sg13_lv_nmos w=0.332979u l=7u ng=1 m=3 mm_ok=1
-XMA5 AN2 IB VDD VDD sg13_lv_pmos w=3.55888u l=1.5u ng=1 m=1 mm_ok=1
-XMA6 VO AN3 VSS VSS sg13_lv_nmos w=10.744u l=9.75u ng=1 m=1 mm_ok=1
-XMA7 VO IB VDD VDD sg13_lv_pmos w=36.4875u l=1.5u ng=2 m=1 mm_ok=1
-XMA9 IB IB VDD VDD sg13_lv_pmos w=88.2193u l=1.5u ng=6 m=1 mm_ok=1
-XR1 VP VSS VSS rppd w=0.6e-6 l=0.000257021 m=1 b=0 mm_ok=1
-XR2 VREF VSS VSS rppd w=0.5e-6 l=0.000255174 m=1 b=0 mm_ok=1
-XR3 VP N4 VSS rppd w=0.5e-6 l=0.000236867 m=1 b=0 mm_ok=1
+XMA1 AN1 VM AN2 VDD sg13_lv_pmos w=6.68963u l=2u ng=2 m=1 mm_ok=1
+XMA2 AN3 VP AN2 VDD sg13_lv_pmos w=6.68963u l=2u ng=2 m=1 mm_ok=1
+XMA3 AN1 AN1 VSS VSS sg13_lv_nmos w=0.224404u l=7u ng=1 m=3 mm_ok=1
+XMA4 AN3 AN1 VSS VSS sg13_lv_nmos w=0.224404u l=7u ng=1 m=3 mm_ok=1
+XMA5 AN2 IB VDD VDD sg13_lv_pmos w=5.11856u l=2.08u ng=1 m=1 mm_ok=1
+XMA6 VO AN3 VSS VSS sg13_lv_nmos w=18.8729u l=9.75u ng=1 m=1 mm_ok=1
+XMA7 VO IB VDD VDD sg13_lv_pmos w=40.1046u l=2.08u ng=2 m=1 mm_ok=1
+XMA9 IB IB VDD VDD sg13_lv_pmos w=96.7055u l=2.08u ng=6 m=1 mm_ok=1
+XR1 VP VSS VSS rppd w=0.6e-6 l=0.000238861 m=1 b=0 mm_ok=1
+XR2 VREF VSS VSS rppd w=0.5e-6 l=0.000231013 m=1 b=0 mm_ok=1
+XR3 VP N4 VSS rppd w=0.5e-6 l=0.000168794 m=1 b=0 mm_ok=1
 XC1 SN2 VSS cap_cmim w=18.195e-6 l=18.195e-6 m=1 mm_ok=1
 XC3 VREF VSS cap_cmim w=72.965e-6 l=72.965e-6 m=1 mm_ok=1
 XCA2 AN3 VO cap_cmim w=22.295e-6 l=22.295e-6 m=1 mm_ok=1

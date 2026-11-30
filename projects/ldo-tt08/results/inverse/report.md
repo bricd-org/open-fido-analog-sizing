@@ -1,6 +1,6 @@
 # Inverse design — ldo-tt08
 
-Generated 2026-11-27 07:41 by `asz inverse ldo-tt08`: the specs in `project.yaml`, searched on the calibrated forward model, checked in SPICE. Method: [the inverse flow](../../../../src/analog_sizing/inverse/README.md).
+Generated 2026-11-29 23:20 by `asz inverse ldo-tt08`: the specs in `project.yaml`, searched on the calibrated forward model, checked in SPICE. Method: [the inverse flow](../../../../src/analog_sizing/inverse/README.md).
 
 > **Every spec met in SPICE.** Minimising area_um2: 67.44 (surrogate 67.44). Sized schematic: [`ldo_tt08_sized.sch`](ldo_tt08_sized.sch).
 
@@ -13,7 +13,7 @@ load_tran_mv, line_tran_mv: not predicted by the forward model, so not searched 
 | metric | spec | designed to | surrogate | SPICE | confirmed | met |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | vout_v | ≥ 1.7 ≤ 1.9 | ≥ 1.703 ≤ 1.897 | 1.766 | 1.766 | 1.766 | ✓ |
-| load_reg_mv_per_ma | ≤ 10 | ≤ 9.5 | 8.748 | 8.446 | 8.446 | ✓ |
+| load_reg_mv_per_ma | ≤ 10 | ≤ 9.5 | 8.749 | 8.446 | 8.446 | ✓ |
 | line_reg_mv_per_v | ≤ 20 | ≤ 19 | 6.2 | 6.14 | 6.14 | ✓ |
 | psrr_db | ≥ 40 | ≥ 41 | 44.72 | 44.82 | 44.82 | ✓ |
 | pm_deg | ≥ 45 | ≥ 47 | 66.5 | 66.25 | 66.25 | ✓ |
@@ -69,7 +69,7 @@ load_tran_mv, line_tran_mv: not predicted by the forward model, so not searched 
    | ---: | ---: | ---: | --- |
    | 0 | 4 | 4 | vout_v 0.003, load_reg_mv_per_ma 0.5, line_reg_mv_per_v 1, psrr_db 1, pm_deg 2, pm_max_deg 2, load_tran_mv 0, line_tran_mv 0, ugf_khz 0.05 |
 
-   A round where none passed widened each missed spec's margin by SPICE's shortfall and searched again. Total: 699 s.
+   A round where none passed widened each missed spec's margin by SPICE's shortfall and searched again. Total: 598 s.
 
 ![The search](plots/search.png)
 
@@ -79,10 +79,10 @@ load_tran_mv, line_tran_mv: not predicted by the forward model, so not searched 
 
 | round | # | area_um2 (surrogate → SPICE) | vout_v | load_reg_mv_per_ma | line_reg_mv_per_v | psrr_db | pm_deg | pm_max_deg | load_tran_mv | line_tran_mv | ugf_khz |
 | ---: | ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 0 | 67.44 → 67.44 | 1.766 → 1.766 ✓ | 8.748 → 8.446 ✓ | 6.2 → 6.14 ✓ | 44.72 → 44.82 ✓ | 66.5 → 66.25 ✓ | 85.37 → 85.05 ✓ | – → 6.361 ✓ | – → 31.72 ✓ | 2100 → 2108 ✓ |
-| 0 | 1 | 67.8 → 67.8 | 1.79 → 1.789 ✓ | 9.057 → 8.733 ✓ | 8.548 → 9.284 ✓ | 42.04 → 40.25 ✓ | 78.46 → 78.33 ✓ | 94.98 → 95.15 ✓ | – → 5.28 ✓ | – → 50 ✓ | 2135 → 2145 ✓ |
-| 0 | 2 | 68.45 → 68.45 | 1.768 → 1.768 ✓ | 8.66 → 8.757 ✓ | 6.361 → 6.273 ✓ | 44.57 → 44.62 ✓ | 67.88 → 67.72 ✓ | 86.42 → 86.16 ✓ | – → 5.849 ✓ | – → 29.96 ✓ | 2264 → 2257 ✓ |
-| 0 | 3 | 72.13 → 72.13 | 1.774 → 1.774 ✓ | 9.165 → 8.885 ✓ | 7.237 → 6.832 ✓ | 43.69 → 43.85 ✓ | 68.78 → 68.49 ✓ | 88.11 → 87.87 ✓ | – → 5.479 ✓ | – → 29.54 ✓ | 2343 → 2368 ✓ |
+| 0 | 0 | 67.44 → 67.44 | 1.766 → 1.766 ✓ | 8.749 → 8.446 ✓ | 6.2 → 6.14 ✓ | 44.72 → 44.82 ✓ | 66.5 → 66.25 ✓ | 85.37 → 85.05 ✓ | – → 6.361 ✓ | – → 31.72 ✓ | 2100 → 2108 ✓ |
+| 0 | 1 | 67.8 → 67.8 | 1.79 → 1.789 ✓ | 9.058 → 8.733 ✓ | 8.548 → 9.284 ✓ | 42.04 → 40.25 ✓ | 78.46 → 78.33 ✓ | 94.98 → 95.15 ✓ | – → 5.28 ✓ | – → 50 ✓ | 2135 → 2145 ✓ |
+| 0 | 2 | 68.45 → 68.45 | 1.768 → 1.768 ✓ | 8.661 → 8.757 ✓ | 6.361 → 6.273 ✓ | 44.57 → 44.62 ✓ | 67.88 → 67.72 ✓ | 86.42 → 86.16 ✓ | – → 5.849 ✓ | – → 29.96 ✓ | 2264 → 2257 ✓ |
+| 0 | 3 | 72.13 → 72.13 | 1.774 → 1.774 ✓ | 9.166 → 8.885 ✓ | 7.238 → 6.832 ✓ | 43.69 → 43.85 ✓ | 68.78 → 68.49 ✓ | 88.11 → 87.87 ✓ | – → 5.479 ✓ | – → 29.54 ✓ | 2343 → 2368 ✓ |
 
 ## 5 · Confirmed through the testbenches
 

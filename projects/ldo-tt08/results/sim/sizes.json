@@ -2,7 +2,7 @@
   "design": "ldo-tt08",
   "source": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/ldo-tt08/topology/ldo_tt08.sch",
   "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/ldo-tt08/results/sim/ldo_tt08_sized.sch",
-  "written": "2026-11-27T07:41:26",
+  "written": "2026-11-29T23:20:33",
   "original_sizes": {
     "MMIRL1": {
       "W": "20",
