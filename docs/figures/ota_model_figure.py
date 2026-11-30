@@ -160,7 +160,7 @@ def figure() -> str:
     g_lo, n_hi = sp["gbw_mhz"]["min"], sp["vnoise_nv_rthz"]["max"]
     spice = r"only marks, mark=o, mark size=1.3pt, mark options={draw=spice, line width=0.45pt}"
     out = [
-        r"\begin{groupplot}[base, width=2.9cm, height=2.05cm, group style={group size=2 by 1, horizontal sep=1.2cm}]",
+        r"\begin{groupplot}[base, width=2.75cm, height=2.05cm, group style={group size=2 by 1, horizontal sep=1.5cm}]",
         # (a) gain
         r"\nextgroupplot[title={(a) Open-loop gain}, xmode=log, xmin=1, xmax=1e9, ymin=-40, ymax=45, "
         r"xlabel={frequency (Hz)}, ylabel={$|A_v|$ (dB)}, xtick={1,1e3,1e6,1e9}, ytick={-40,0,40}, xmajorgrids, ymajorgrids, "

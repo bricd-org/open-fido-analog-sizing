@@ -769,6 +769,22 @@ surrogate", move it to page 3. The user will say what else goes in the 2 extra p
       cautious on drift (surrogate 0.2005 vs the 0.2016 designed-to bound): vth.L 2 -> 3,
       sink.L 4.8 -> 5, fb.L 1.5 -> 2. The paper's CS3 rows/text (510, 18.9 min, startup 8.35)
       change to the re-run's at the end with every other case. Chain now on 5t-ota (forward).
+    - Abstract lengthened 166 -> 197 words (TCAS-I <= 200): a motivating first sentence (hand-derived
+      equations fast but error unknown; SPICE in the loop accurate but thousands of simulations)
+      and "The framework and every result are open source." (edits_2026-11-29_abstract.py; Overleaf
+      sha ed9756b6faffedd3, 11 pages, clean). Figures/docs committed and pushed: **abe0423**
+      (projects/*/results left out while the re-run rewrites them).
+    - More touch-ups (user): Fig. 5's top panels 2.75 cm wide, 1.5 cm apart (phase y label clear
+      of (a); .tex patched like the generator, 5t-ota's results being rewritten); Fig. 4(a) gains
+      the OTA's symbol above it, as (c) has the FDDA's (v_INP at +, v_INN at -, v_OUT);
+      Table I: each spec symbol bold (A_0, P, v_n as bold-italic text -- mathptmx has no bold math;
+      GBW, PM, area, CMRR, PSRR bold) and "min. power" bold, each spec an \mbox tied to its bound,
+      the column ragged right (edits_2026-11-29_table1{bold,tie,wrap}.py). Overleaf sha
+      02cdf02422c37a57, 11 pages, clean. The user added "%200 words limit" after \begin{abstract}.
+    - **WHEN THE CHAIN ENDS, FIRST (user):** save the current Overleaf main.tex as
+      `backup_v2.tex` (upload to the root folder 6a42203d0e035ab06a117a1c) *before* any re-run
+      numbers go into the paper; then review, regenerate figures, update the paper, commit
+      results + tag, push.
       (then Table V's footnote / Scalability's CS3 clause may
     change); the Implementation \todo{Host CPU and RAM} (Table VI's footnote now says Apple M2).
   - CS6 realisability (scratch/cs6_realisable.py, .log; cs6_pairL*.py): 12.8 % of 1200 random

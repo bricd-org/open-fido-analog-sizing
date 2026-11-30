@@ -53,6 +53,17 @@
   \draw (2.0,2.75) -- (M5.D);  \draw (M5.S) -- (2.0,0.4);
   \draw (M5.G) -- ++(-0.25,0) node[net, anchor=east] {$V_{B}$};
   \node[dev, anchor=west] at ([xshift=2pt]M5.D |- M5.G) {$M_5$};
+  % the OTA's symbol, as (c) shows the FDDA's: M1's gate is the non-inverting input
+  \begin{scope}[shift={(0.9,7.95)}]
+    \def\h{2.0} \def\w{2.0}
+    \draw[line width=1.0pt, line join=round, fill=white] (0,0) -- (0,\h) -- (\w,\h/2) -- cycle;
+    \foreach \y/\n in {0.75/INP, 0.25/INN} {
+      \draw[line width=0.7pt] (-0.45,\y*\h) -- (0,\y*\h);
+      \node[io, anchor=east] at (-0.45,\y*\h) {\iovr{\n}};
+    }
+    \plus{(0.3,0.75*\h)} \minus{(0.3,0.25*\h)}
+    \draw[line width=0.7pt] (\w,\h/2) -- (\w+0.45,\h/2) node[io, anchor=west] {\iovr{OUT}};
+  \end{scope}
   \node[panel] at (2.0,-0.35) {(a)};
 \end{scope}
 
