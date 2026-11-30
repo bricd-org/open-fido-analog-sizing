@@ -6,9 +6,9 @@ ordinary user content.
 Source: the bandgap ``bmbg`` of devstdin's Tiny Tapeout 8 chip
 ``tt_um_devstdin_LDO_OSC`` (https://github.com/devstdin/tt08-ldo-bg-ref-osc,
 ``tt08/ip/bmbg/xschem``, commit 092864a, Apache-2.0; copies in
-``source/devstdin/``). Silicon proven: the chip's LDO (CS1) regulates from it.
+``source/devstdin/``). Silicon proven: the chip's LDO (CS2) regulates from it.
 
-``bmbg`` and its OTA ``bmbgota`` (CS2) become one cell, ``bgr_tt08``, with
+``bmbg`` and its OTA ``bmbgota`` (CS1) become one cell, ``bgr_tt08``, with
 devstdin's names -- the OTA's devices prefixed ``MA``/``RA``/``CA`` and its
 internal nets ``A*``, as the bandgap's own nets are called vl, vr and vt too.
 Sizes are checked against ``source/devstdin/`` when this runs. The bandgap's
@@ -25,7 +25,7 @@ devstdin's repository, so Xschem cannot netlist it), the resolver checked on
   VREF = VEB3 + I RREF1 ~ 1.21 V.
 - **startup**: MSIT3 (5 x 20/1) into RSU (640 kohm); while the core is off its
   drain VSU sits low and MSIT4 pulls VT down, turning the sources on.
-- **OTA**: CS2's two-stage Miller OTA, INN = VL, INP = VR, out VT; its bias
+- **OTA**: CS1's two-stage Miller OTA, INN = VL, INP = VR, out VT; its bias
   current IB (10 uA) leaves through the IB pin to the chip's reference.
 
 Left out: the two dummy PMOS and six dummy resistors (every terminal on a rail).
@@ -51,7 +51,7 @@ CORE = {
     "MSIT3": dict(model=P5, d="VSU", g="VT", s="VDD", b="VDD", L=1, W=20, mult=5, at=(-400, 0)),
     "MSIT4": dict(model=P5, d="VSS", g="VSU", s="VT", b="VDD", L=0.5, W=20, mult=1, at=(-300, 240)),
 }
-#: CS2's OTA, prefixed (bmbgota nets vl AVL, vr AVR, vt AVT, net1 ACZ)
+#: CS1's OTA, prefixed (bmbgota nets vl AVL, vr AVR, vt AVT, net1 ACZ)
 OTA = {
     "MAMIR1": dict(model=P5, d="IB", g="IB", s="VDD", b="VDD", L=2, W=5, mult=1, at=(0, 700)),
     "MAMIR2": dict(model=P5, d="AVT", g="IB", s="VDD", b="VDD", L=2, W=5, mult=2, at=(300, 700)),

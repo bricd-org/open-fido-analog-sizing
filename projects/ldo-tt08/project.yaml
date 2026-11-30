@@ -1,4 +1,4 @@
-# CS1 -- devstdin's LDO from the Tiny Tapeout 8 chip tt_um_devstdin_LDO_OSC
+# CS2 -- devstdin's LDO from the Tiny Tapeout 8 chip tt_um_devstdin_LDO_OSC
 # (silicon proven). 3.3 V in, 1.77 V out (1.47 x VREF), 0-250 uA, 10 uA bias in.
 # Reference for every key: projects/README.md. Source and import: source/make_drawings.py.
 

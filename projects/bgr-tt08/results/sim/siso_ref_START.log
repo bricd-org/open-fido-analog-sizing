@@ -18,37 +18,37 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 vdd                                          0
-x1.xdut.nl                         3.75776e-20
-x1.xdut.vt                       -2.94714e-169
-x1.xdut.nr                         2.92556e-14
-out                                1.23728e-20
-x1.xdut.vsu                       4.98916e-294
-ib                                    -1.09181
-x1.xdut.avt                        1.36666e-30
-x1.xdut.avl                        1.73883e-21
-x1.xdut.vl                         3.75776e-20
-x1.xdut.avr                        5.21002e-21
-x1.xdut.vr                         2.92556e-14
-x1.xdut.xrref8.x0.t1               3.75776e-20
-x1.xdut.xrref8.x0.t2               3.75776e-20
+x1.xdut.nl                          4.7207e-28
+x1.xdut.vt                        1.82294e-199
+x1.xdut.nr                        -1.40453e-31
+out                                2.69166e-20
+x1.xdut.vsu                      -4.26703e-311
+ib                                    -1.23505
+x1.xdut.avt                        7.60126e-29
+x1.xdut.avl                       -4.00575e-19
+x1.xdut.vl                          4.7207e-28
+x1.xdut.avr                        9.06143e-19
+x1.xdut.vr                        -1.40453e-31
+x1.xdut.xrref8.x0.t1                4.7207e-28
+x1.xdut.xrref8.x0.t2                4.7207e-28
 x1.xdut.xrref8.x0.rbody_3                    0
-x1.xdut.xrref7.x0.t1               2.92556e-14
-x1.xdut.xrref7.x0.t2               2.92556e-14
+x1.xdut.xrref7.x0.t1              -1.40453e-31
+x1.xdut.xrref7.x0.t2              -1.40453e-31
 x1.xdut.xrref7.x0.rbody_3                    0
-x1.xdut.e8                         2.92556e-14
-x1.xdut.xrref2.x0.t1               2.92556e-14
-x1.xdut.xrref2.x0.t2               2.92556e-14
+x1.xdut.e8                        -1.40453e-31
+x1.xdut.xrref2.x0.t1              -1.40453e-31
+x1.xdut.xrref2.x0.t2              -1.40453e-31
 x1.xdut.xrref2.x0.rbody_3                    0
-x1.xdut.e3                         1.23728e-20
-x1.xdut.xrref1.x0.t1               1.23728e-20
-x1.xdut.xrref1.x0.t2               1.23728e-20
+x1.xdut.e3                         2.69166e-20
+x1.xdut.xrref1.x0.t1               2.69166e-20
+x1.xdut.xrref1.x0.t2               2.69166e-20
 x1.xdut.xrref1.x0.rbody_3                    0
-x1.xdut.xrsu.x0.t1                7.16563e-298
-x1.xdut.xrsu.x0.t2                4.98845e-294
+x1.xdut.xrsu.x0.t1               -6.12771e-315
+x1.xdut.xrsu.x0.t2               -4.26642e-311
 x1.xdut.xrsu.x0.rbody_3                      0
-x1.xdut.xra1.x0.t1                 5.21002e-21
-x1.xdut.xra1.x0.t2                 5.21002e-21
-x1.xdut.acz                        5.21002e-21
+x1.xdut.xra1.x0.t1                 9.06143e-19
+x1.xdut.xra1.x0.t2                 9.06143e-19
+x1.xdut.acz                        9.06143e-19
 x1.xdut.xra1.x0.rbody_3                      0
 v.x1.xdut.xra1.x0.vrbody_3#branch               0
 v.x1.xdut.xrsu.x0.vrbody_3#branch               0
@@ -60,9 +60,9 @@ vsup#branch                             -1e-05
 
 
 No. of Data Rows : 5012
-vref_end_v          =  1.20763e+00
-t_up                =  4.50467e-06
-MEAS vref_end_v 1.20763
-MEAS startup_us 4.50467
+vref_end_v          =  1.21075e+00
+t_up                =  4.81160e-06
+MEAS vref_end_v 1.21075
+MEAS startup_us 4.8116
 binary raw file "/foss/designs/projects/bgr-tt08/results/sim/siso_ref_START.raw"
 ngspice-47 done

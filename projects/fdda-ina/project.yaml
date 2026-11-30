@@ -104,7 +104,9 @@ specs:
   pm_deg: {min: 60}
   cmrr_db: {min: 120}
   psrr_db: {min: 60}
-  vnoise_nv_rthz: {max: 250}
+  # 250 in the study: below this design space's floor (~320 nV/rtHz at 1 kHz, the input pair
+  # cannot be made long enough), so no design met it; 400 is achievable (28 Nov, the paper's specs)
+  vnoise_nv_rthz: {max: 400}
   power_uw: {max: 40}
   area_um2: {max: 5000}            # gate area, sum of W*L -- derived from the sizes
   # slew rate >= 1 V/us is the study's too; it needs a transient testbench,

@@ -1,6 +1,6 @@
 * vthref-tt08 on siso_ref_START
 .param asz_xhigh_po_tc=1
-.lib /foss/designs/src/analog_sizing/models/sky130A_xhigh_po_tc.lib.spice tt
+.lib /foss/designs/src/analog_sizing/models/sky130A_pd2nw_rs0_xhigh_po_tc.lib.spice tt
 .param VDD_V=3.3 VDD_LO_V=3.0 VDD_HI_V=3.6 VOUT_V=1.65
 .temp 27
 

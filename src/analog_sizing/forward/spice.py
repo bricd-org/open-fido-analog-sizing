@@ -21,6 +21,7 @@ import numpy as np
 
 from ..connector import parse_measurements
 from ..container import Container
+from ..ngspice import DECK_TIMEOUT_S
 from ..pdk import SKY130, pdk_of
 from .circuit import Circuit, cell_of, rppd_length, xhigh_po_length, _kv
 from .fingers import MAX_INSTANCE_W
@@ -160,6 +161,7 @@ class SpiceBatch:
         self.probes = [(m.cell, m.name, m.model) for m in decks[bias_tb].mosfets if m.cell]
         #: control lines to run first in a testbench (e.g. a supply probe), per testbench
         self.inject: dict[str, list[str]] = {}
+        self._home_init: str | None = None       # the container user's .spiceinit, once read
 
     def run(self, ev: Evaluation, label: str, jobs: int | None = None,
             corner: str | None = None) -> dict[str, np.ndarray]:
@@ -189,8 +191,13 @@ class SpiceBatch:
         if jobs is None:
             res = c.run_script("nproc", check=False)
             jobs = max(1, int(res.stdout.strip() or 4))
+        # one OpenMP thread per ngspice: xargs already runs ``jobs`` of them, and
+        # each would otherwise take every core (the image's spinit sets num_threads=8,
+        # which OMP_NUM_THREADS does not override -- a local .spiceinit does); a deck
+        # that runs past DECK_TIMEOUT_S is stopped and reports nothing (its point reads NaN)
+        self._single_thread(run_dir)
         script = (f"ls p*/*.spice | xargs -P {jobs} -I{{}} sh -c "
-                  f"{shlex.quote('ngspice -b {} > {}.out 2>&1')}")
+                  f"{shlex.quote(f'timeout {DECK_TIMEOUT_S} ngspice -b {{}} > {{}}.out 2>&1')}")
         c.run_script(script, workdir=run_dir, check=False)
         out: dict[str, np.ndarray] = {}
         status = np.zeros(N, dtype=int)
@@ -222,6 +229,21 @@ class SpiceBatch:
             out[k] = np.where(status == 0, out[k], np.nan)
         out["spice_status"] = status
         return out
+
+
+    def _single_thread(self, run_dir: Path) -> None:
+        """A ``.spiceinit`` in the run directory that sets ``num_threads=1``. ngspice
+        reads a local one in place of the home one, so it starts from the PDK's own
+        (IHP's, written by ``prepare``) or else the container user's."""
+        init = run_dir / ".spiceinit"
+        base = init.read_text(encoding="utf-8") if init.is_file() else None
+        if base is None:
+            if self._home_init is None:
+                self._home_init = self.container.run_script("cat ~/.spiceinit 2>/dev/null", check=False).stdout
+            base = self._home_init
+        if "num_threads" not in base:
+            base = base.rstrip("\n") + "\n* analog_sizing: one OpenMP thread per ngspice in a parallel batch\nset num_threads=1\n"
+        init.write_text(base, encoding="utf-8", newline="\n")
 
 
 def device_errors(ev: Evaluation, spice: dict[str, np.ndarray]) -> dict[str, dict[str, np.ndarray]]:

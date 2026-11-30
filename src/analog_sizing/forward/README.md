@@ -112,7 +112,7 @@ Three details that matter more than they look:
   gives, and solves again from there with them (twice more if the plan moves;
   `FINGER_ROUNDS`). The finger width matters: ngspice bins and scales a
   multi-finger transistor by W/nf, so a 160 µm pair drawn as 8 × 20 µm is eight
-  20 µm transistors — against one 160 µm instance, CS2's drawn OTA came out 11 %
+  20 µm transistors — against one 160 µm instance, CS1's drawn OTA came out 11 %
   low in GBW, 4.6° high in PM; looked up at its drawn finger, 1.1 % and 0.8°.
   And fingers share diffusion: an inner strip serves two gates, so at 8 fingers
   the drain junction falls to 40 % of 8 separate fingers', the source's to 60 %.
@@ -147,7 +147,7 @@ Three details that matter more than they look:
   supplies, then from its own DC walk.
 - **The drawn circuit's own start.** That operating point is solved from the DC
   walk, then by gmin stepping; where both miss it — a reference with a startup
-  circuit has a second DC state, and CS3's beta multiplier landed in it — the
+  circuit has a second DC state, and CS5's beta multiplier landed in it — the
   build's record of SPICE's operating point at the drawn sizes (`nodeset` in
   `model.json`, one ngspice `op` of the bias deck, SPICE's `.nodeset` in spirit)
   starts Newton. A model saved without one behaves as before.
@@ -171,7 +171,7 @@ ngspice operating-point run places a transistor at every width of a grid that
 samples **each bin separately** (lower edge, interior, just below the upper
 edge), at every length the design space uses, three inversion levels, three VDS
 and two VSB (`forward.characterize_vds`, `characterize_vsb` and `characterize_gm_id`
-widen them: CS3's triode resistor runs at ~2 S/A and 70 mV, where the default
+widen them: CS5's triode resistor runs at ~2 S/A and 70 mV, where the default
 levels and VDS points extrapolate the shift by 11 % of its current). Against the table at the same terminal voltages, each one gives
 
 ```
@@ -188,7 +188,7 @@ an edge — linearly in VGS, VDS and VSB, and exactly in L. The capacitance fact
 turn out to be ≈ 1 (the tables' capacitance per amp hardly depends on W); the
 VGS shift and the gds factor are what matter, and at short L the gm factor: there
 the bins differ in more than threshold, and a 21 µm × 0.5 µm 5 V PMOS at the
-shifted VGS has 5 % less gm/ID than SPICE's — CS2's GBW error, one for one. (A
+shifted VGS has 5 % less gm/ID than SPICE's — CS1's GBW error, one for one. (A
 table with the drain-to-bulk current has its shift fitted to the channel's
 current, `@m[id]`; the others to the drain terminal's.)
 
@@ -377,7 +377,7 @@ What each one would buy is visible in the report's per-pass tables and its
   the rest of the matrix — CDG, CSG, CDS, CSD — and the model stamps it whole;
   the 1.8 V tables predate them and get the five reciprocal capacitances. There
   the drawn 5T OTA's phase leaves SPICE's above ~100 MHz, 6× its unity-gain
-  frequency — a degree or two of phase margin. On CS1's LDO, a 1 mm input pair at
+  frequency — a degree or two of phase margin. On CS2's LDO, a 1 mm input pair at
   a few µA (fT ≈ 2 MHz under an 8 MHz loop) had put SPICE's phase margin 30° below
   the reciprocal model's; with the matrix, p90 on fresh points fell from 11.5° to
   1.2° (1.9° at the load step's top, from 16.8°) — before any metric calibration.
@@ -386,7 +386,7 @@ What each one would buy is visible in the report's per-pass tables and its
 - **Drain-to-bulk current** (impact ionization, GIDL) is in the tables swept with
   `ISUB`: a current of its own from drain to bulk, in DC and AC alike, since it
   rises steeply with VDS — for a 5 V device at 2.5 V its slope is twice gds.
-  `@m[gds]` holds the channel only, so without it CS1's supply rejection came
+  `@m[gds]` holds the channel only, so without it CS2's supply rejection came
   out up to 5 dB optimistic (p90 1.36 dB; with it 0.62 dB, and line regulation
   4.9 % from 6.1 %). The 1.8 V tables have none.
 - **Temperature is DC only.** A `dc temp` sweep re-solves the network at each

@@ -97,7 +97,7 @@ caches are keyed on it.
 | step | today | with *k* corners |
 | --- | --- | --- |
 | tables | once per device (sky130 5 V: tens of minutes each; `nfet_01v8_temp.npz` took 48 min) | × *k*, once per PDK and machine |
-| width characterization | ~20 min per project (CS5) | × *k*, cached across rebuilds as now |
+| width characterization | ~20 min per project (CS3) | × *k*, cached across rebuilds as now |
 | forward SPICE points | ~40–100 per project | × *k* (the same sizes at each corner; no extra model solves) |
 | surrogate search | seconds to minutes | about × *k* (vectorised per corner) |
 | SPICE check | 4 candidates | 4 × *k* |
@@ -126,7 +126,7 @@ times today's.
      the passives too)?
   2. **Objective corner:** typical (as above), or worst?
   3. **Starting project:** `projects/5t-ota` first (cheapest), then one silicon
-     case (CS2's OTA)?
+     case (CS1's OTA)?
   4. **Cost:** acceptable that the forward run costs × *k*, or calibrate the
      non-reference corners with fewer points (tier-2 offsets only)?
 

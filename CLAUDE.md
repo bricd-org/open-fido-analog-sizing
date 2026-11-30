@@ -59,12 +59,17 @@ There is **no test suite**. Verify with:
    0.02 % when capacitances began to be interpolated per width, not per amp.)
 5. `characterize()` refuses to finish if the shift at the table's own width
    exceeds 3 mV — it must reproduce the table there.
-6. SPICE can fail silently: ngspice may run AC on an operating point that did
+6. Every ngspice run is wrapped in GNU `timeout` (`ngspice.DECK_TIMEOUT_S`,
+   600 s): a stopped deck reports no measurements, so its specs read as
+   unverified. A parallel batch (`SpiceBatch`) writes a local `.spiceinit` with
+   `set num_threads=1` -- the image's spinit sets 8 OpenMP threads, which
+   `OMP_NUM_THREADS` does not override, and `xargs -P` already runs one deck per core.
+7. SPICE can fail silently: ngspice may run AC on an operating point that did
    not converge and print numbers. `SpiceBatch` flags such points
    (`spice_status`); never score or fit on them. Its "settled on a bias far from
    the circuit's" check compares only transistors that conduct
    (`SANE_ID_FLOOR`) — an off startup device once flagged 39 of 40 points.
-7. The finger plan (`forward/fingers.py`, `design: fingers:`) is part of every
+8. The finger plan (`forward/fingers.py`, `design: fingers:`) is part of every
    evaluation: a model is looked up at each transistor's *finger* width and its
    decks carry nf and m. A `model.json` saved before the plan has no `fingers`
    key and loads as `single` (one finger), which is why the 5T OTA anchors above
@@ -218,7 +223,7 @@ added to `cs_amp`. Bound the operating point when a circuit can run away.
   by `techsweep.py` also holds `CDG`, `CSG`, `CDS`, `CSD` (`Table.transcap`), and
   `smallsignal.py` then stamps the full matrix; the 1.8 V tables predate them and
   get the reciprocal network. It matters once a device runs near its fT — a wide
-  pair at low current puts a right-half-plane zero at ~gm/Cdg (CS1: 30° of PM).
+  pair at low current puts a right-half-plane zero at ~gm/Cdg (CS2: 30° of PM).
 - Ratios are interpolated in the form that is smooth in voltage
   (`lut.DENSITY_POWER`): a capacitance per width, not per amp — C/ID moves a
   decade per ~0.1 V of VSB in weak inversion.
@@ -270,33 +275,42 @@ Xschem passes it through verbatim.
 
 - `projects/5t-ota/` is the worked example and the regression anchor;
   `projects/cs-amp/` shows a single-ended stage biased by a testbench servo loop;
-  `projects/fdda-ina/` (CS6, a published design, not silicon proven) is a
+  `projects/fdda-ina/` (a drawn circuit of the paper with the 5T-OTA; published,
+  not silicon proven) is a
   23-transistor fully differential FDDA + CMFB imported from a netlist by
   `source/make_drawings.py` (via `analog_sizing.drawing`) — differential
   testbenches, node-voltage design variables, SPICE-only CMRR/PSRR;
   `projects/ldo/` is a textbook PMOS LDO, also drawn by script — multi-copy
   testbenches (regulation), a loop broken at FB, a SPICE-only transient;
   `projects/bgr/` is a proposal only (a Banba bandgap: topology and DESIGN.md);
-  `projects/ldo-tt08/`, `ota-tt08/` and `bgr-tt08/` are devstdin's silicon-proven
-  Tiny Tapeout 8 LDO, OTA and bandgap (case studies CS1, CS2, CS4a —
+  `projects/ota-tt08/`, `ldo-tt08/` and `bgr-tt08/` are devstdin's silicon-proven
+  Tiny Tapeout 8 OTA, LDO and bandgap (case studies CS1, CS2, CS4a —
   `docs/case-studies.md`), imported by `source/make_drawings.py` from the
   Xschem sources kept in `source/devstdin/`: 5 V devices, width-ratio and
   current-density design variables, PDK resistors as variables, substrate PNPs
   and a `dc temp` testbench. `projects/bgr-ihp/` (CS4b) is IHP's all-CMOS
   bandgap from the IHP-AnalogAcademy on **SG13G2** (`pdk: ihp-sg13g2`), drawn by
   `source/make_drawings.py` with IHP's symbols from copies in `source/ihp/`.
-  `projects/vthref-tt08/` (CS5) is devstdin's threshold-referenced 10 µA
+  `projects/vthref-tt08/` (CS3) is devstdin's threshold-referenced 10 µA
   current source, drawn from its published schematic PDF (no Xschem source is
   published) and checked against its LVS device list; it runs with
-  `pdk_fixes: [xhigh_po_tc]`, its flatness being VGS(MVTH)'s and RREF1's
-  drifts cancelling. (CS5 was a PLL until 27 Nov 2026; that work is in
-  `scratch/cs5_pll_dropped/`, untracked.) `projects/opamp3-ttsky25a/` (CS3) is
+  `pdk_fixes: [xhigh_po_tc, pd2nw_rs0]`, its flatness being VGS(MVTH)'s and RREF1's
+  drifts cancelling, and its startup diode without the 600 Ω series resistance
+  whose femtosecond node stalled ngspice's startup transient for hours. (The old CS5, a PLL, was dropped on 27 Nov 2026; that work is in
+  `scratch/cs5_pll_dropped/`, untracked.) `projects/opamp3-ttsky25a/` (CS5) is
   Rod Burt's silicon-proven three-stage op-amp from Tiny Tapeout SKY 25a, read by
   `source/make_drawings.py` from his netlist (copies in `source/burt/`) with its
   1 µA beta-multiplier bias generator flattened in: 62 transistors, LVT devices,
   a class-AB output, nested Miller; its build records SPICE's drawn operating
   point (`nodeset` in `model.json`), because the model's own DC walk lands in the
-  reference's other state. It replaced the FDDA as CS3 on 28 Nov 2026.
+  reference's other state. It replaced the FDDA as CS3 on 28 Nov 2026 and became
+  CS5 on 29 Nov, when the cases were renumbered to run from small to complex.
+  `projects/fdota-mmwave/` (CS6) is Nikhil Poole's fully differential
+  folded-cascode OTA from his measured mmWave motion-compensation IC (IEEE Access
+  2023; Stanford EE272B), drawn by `source/make_drawings.py` from the tapeout
+  repository's LVS schematic (copies in `source/poole/`): 37 transistors kept, the
+  layout dummies left out; IB and VOCM inside the cell; differential injection
+  testbenches.
 - **Two PDKs.** `src/analog_sizing/pdk.py` holds what differs: transistor
   model names (a model's PDK follows from its name), instance units (sky130 um,
   IHP metres), the finger parameter (`nf` / `ng`), model-library lines, IHP's
@@ -315,7 +329,7 @@ Xschem passes it through verbatim.
   project sets `pdk_fixes: [xhigh_po_tc]`: its decks then load a fixed copy of
   the PDK's library (`pdk.fixed_library`, kept in `src/analog_sizing/models/`)
   where body and heads carry their cards' TC through `temper`, and the model
-  applies the same, about tnom = 25 C — CS5's vthref). A later `.subckt` of the
+  applies the same, about tnom = 25 C — CS3's vthref). A later `.subckt` of the
   same name cannot replace a PDK's: ngspice keeps the first and spills the
   second's body into the netlist.
 - `.gitattributes` pins `*.sch`, `*.sym`, `*.spice`, `*.cir`, `*.log`, `*.sh` to
@@ -395,7 +409,12 @@ to `.pdf` and `.png` by `docs/figures/build.sh`; host TeX: pdflatex and
 Ghostscript); its Fig. 2, the framework overview, is
 `docs/figures/fig1_framework.tex`, built the same way. `docs/figures/forward-workflow.png` (and `.svg`), the forward flow
 at a glance for the READMEs, is drawn by `python docs/figures/forward_workflow.py`
-in the same colour roles. Change the source, not the image.
+in the same colour roles. The manuscript's Fig. 4, the two drawn circuits' schematics
+(5T-OTA, FDDA, its symbol and CMFB), is `docs/figures/fig_drawn_circuits.tex`
+(circuitikz, drawn by hand; signal I/O in bold italic text, since mathptmx has no
+bold math); Fig. 5, the 5T-OTA's model, is generated by
+`python docs/figures/ota_model_figure.py`, and Figs. 6–7 by `si_case_studies.py`.
+Change the source, not the image.
 
 There is no renderer in this repo. Check a changed diagram by rendering it —
 mermaid from a CDN in a scratch HTML page is enough. Assert, rather than

@@ -11,23 +11,23 @@
   },
   "measurements": {
     "siso_ref_OP": {
-      "vref_v": 1.20763,
-      "isup_ua": 72.9869
+      "vref_v": 1.21075,
+      "isup_ua": 78.1299
     },
     "siso_ref_LINE": {
-      "line_mv_per_v": 3.33107
+      "line_mv_per_v": 1.1287
     },
     "siso_ref_TEMP": {
-      "vref_pp_mv": 1.68731,
-      "vref_t20_v": 1.20761,
-      "tc20_uv_per_c": 4.75419
+      "vref_pp_mv": 1.55879,
+      "vref_t20_v": 1.21074,
+      "tc20_uv_per_c": 2.79192
     },
     "siso_ref_PSRR": {
-      "psrr_db": 49.6988
+      "psrr_db": 58.5717
     },
     "siso_ref_START": {
-      "vref_end_v": 1.20763,
-      "startup_us": 4.50467
+      "vref_end_v": 1.21075,
+      "startup_us": 4.8116
     }
   },
   "specs": {
@@ -75,6 +75,6 @@
     "tc20_uv_per_c": "",
     "psrr_db": "dB",
     "vref_end_v": "V",
-    "startup_us": ""
+    "startup_us": "us"
   }
 }

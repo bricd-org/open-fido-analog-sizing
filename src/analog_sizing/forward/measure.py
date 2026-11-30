@@ -25,7 +25,7 @@ def noise_spots(circuit: Circuit) -> dict[str, tuple[float, float]]:
     """Every spot density the noise testbench's code reads: ``key -> (frequency,
     scale)`` for each ``let <key> = inoise_spectrum[$&<idx>] * <scale>`` whose index
     is ``let <idx> = npd * log10(<fspot>/fstart)`` and ``let <fspot> = <number>`` --
-    so a testbench may report the input noise at several frequencies (CS3: 1 Hz and
+    so a testbench may report the input noise at several frequencies (CS5: 1 Hz and
     1 MHz) under its own keys. The default key reads ``fspot`` as before."""
     c = circuit.control
     out = {}
@@ -87,11 +87,14 @@ def noise_metrics(net: Network, ss: SmallSignal, circuit: Circuit) -> dict[str, 
         seg = np.where(np.abs(a + 1) > 1e-6,
                        s1 * fa / (a + 1) * ((fb / fa) ** (a + 1) - 1),
                        s1 * fa * np.log(fb / fa))
-    out = {"vnoise_nv_rthz": np.sqrt(S_in[:, idx]) * 1e9,
-           "vnoise_rms_uv_rms": np.sqrt(np.nansum(seg, axis=1)) * 1e6}
-    for key, (f, scale) in noise_spots(circuit).items():
-        if np.isfinite(f):
-            out[key] = np.sqrt(S_in[:, int(round(ppd * np.log10(f / f1)))]) * scale
+    # a point whose operating point did not converge can carry a negative PSD (a device's
+    # current of the wrong sign); its NaN marks it invalid, so the sqrt need not warn
+    with np.errstate(invalid="ignore"):
+        out = {"vnoise_nv_rthz": np.sqrt(S_in[:, idx]) * 1e9,
+               "vnoise_rms_uv_rms": np.sqrt(np.nansum(seg, axis=1)) * 1e6}
+        for key, (f, scale) in noise_spots(circuit).items():
+            if np.isfinite(f):
+                out[key] = np.sqrt(S_in[:, int(round(ppd * np.log10(f / f1)))]) * scale
     return out
 
 

@@ -525,6 +525,9 @@ class ForwardFlow:
             r["pass"], r["point"] = int(r["pass"]), int(r["point"])
         write_report(self, model, surrogate, baseline, doc["passes"], rows,
                      doc["final_in_sample"], doc["converged_at_pass"])
+        if doc.get("calibration_corners"):          # a run over several corners: their section too
+            self._corner_report(baseline, doc["passes"], doc["final_in_sample"],
+                                doc.get("final_in_sample_corners", {}))
         return self.out / "report.md"
 
 

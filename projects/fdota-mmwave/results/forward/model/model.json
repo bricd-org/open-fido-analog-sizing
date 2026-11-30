@@ -1,0 +1,290 @@
+{
+  "dut_subckt": "fdota_mmwave_sized",
+  "testbenches": [
+    "dido_fdota_OP",
+    "dido_fdota_AC",
+    "dido_fdota_NOISE"
+  ],
+  "bias_testbench": "dido_fdota_OP",
+  "metrics": [
+    "gain_db",
+    "gbw_mhz",
+    "pm_deg",
+    "isup_ua",
+    "power_uw",
+    "vocm_v",
+    "vnoise_nv_rthz"
+  ],
+  "testbench_of": {
+    "gain_db": "dido_fdota_AC",
+    "gbw_mhz": "dido_fdota_AC",
+    "pm_deg": "dido_fdota_AC",
+    "isup_ua": "dido_fdota_OP",
+    "power_uw": "dido_fdota_OP",
+    "vocm_v": "dido_fdota_OP",
+    "vnoise_nv_rthz": "dido_fdota_NOISE"
+  },
+  "design": {
+    "groups": {
+      "pair": {
+        "devices": [
+          "M8",
+          "M9"
+        ],
+        "gm_id": [
+          14.0,
+          26.0
+        ],
+        "L": [
+          0.5,
+          2.0
+        ]
+      },
+      "ncasc": {
+        "devices": [
+          "M11",
+          "M16"
+        ],
+        "gm_id": [
+          10.0,
+          22.0
+        ],
+        "L": [
+          1.0,
+          4.8
+        ]
+      },
+      "pcasc": {
+        "devices": [
+          "M12",
+          "M17"
+        ],
+        "gm_id": [
+          4.0,
+          10.0
+        ],
+        "L": [
+          1.0,
+          4.8
+        ]
+      },
+      "sink": {
+        "devices": [
+          "M44",
+          "M10",
+          "M14",
+          "M7"
+        ],
+        "gm_id": [
+          10.0,
+          20.0
+        ],
+        "L": [
+          2.0,
+          4.8
+        ],
+        "ratios": {
+          "M10": "K_s",
+          "M14": "K_s"
+        }
+      }
+    },
+    "currents": {
+      "I_B": {
+        "range": [
+          4.9999999999999996e-06,
+          1.9999999999999998e-05
+        ],
+        "source": "IB"
+      }
+    },
+    "ratios": {
+      "K_s": {
+        "range": [
+          0.5,
+          2.0
+        ],
+        "of": [
+          "M10",
+          "M44"
+        ]
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_01v8": 0.84,
+    "sky130_fd_pr__nfet_01v8_lvt": 1.2,
+    "sky130_fd_pr__pfet_01v8": 1.0,
+    "sky130_fd_pr__pfet_01v8_lvt": 0.88
+  },
+  "width_limits_um": [
+    0.42,
+    1000.0
+  ],
+  "saturation_margin_v": 0.0,
+  "triode": [
+    "M1",
+    "M2",
+    "M3",
+    "M6",
+    "M15",
+    "M18",
+    "M42"
+  ],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29,
+    "fixed": {
+      "M1": [
+        1,
+        6
+      ],
+      "M2": [
+        1,
+        6
+      ],
+      "M3": [
+        1,
+        6
+      ],
+      "M4": [
+        1,
+        6
+      ],
+      "M5": [
+        1,
+        18
+      ],
+      "M6": [
+        1,
+        6
+      ],
+      "M13": [
+        1,
+        6
+      ],
+      "M15": [
+        1,
+        12
+      ],
+      "M18": [
+        1,
+        12
+      ],
+      "M19": [
+        1,
+        18
+      ],
+      "M20": [
+        1,
+        4
+      ],
+      "M21": [
+        1,
+        4
+      ],
+      "M22": [
+        1,
+        4
+      ],
+      "M23": [
+        1,
+        4
+      ],
+      "M26": [
+        1,
+        4
+      ],
+      "M27": [
+        1,
+        56
+      ],
+      "M41": [
+        1,
+        50
+      ],
+      "M42": [
+        1,
+        2
+      ],
+      "M43": [
+        1,
+        18
+      ],
+      "M45": [
+        1,
+        1
+      ],
+      "M46": [
+        1,
+        4
+      ],
+      "M47": [
+        1,
+        4
+      ],
+      "M48": [
+        1,
+        8
+      ],
+      "M49": [
+        1,
+        8
+      ],
+      "M50": [
+        1,
+        4
+      ],
+      "M56": [
+        1,
+        8
+      ],
+      "M57": [
+        1,
+        8
+      ]
+    }
+  },
+  "corners": [
+    "tt",
+    "ss",
+    "ff"
+  ],
+  "nodeset": {
+    "x1.xdut.M3D": 1.535018695553945,
+    "x1.xdut.VB3": 0.8130145451622262,
+    "x1.xdut.VB4": 0.6097017515560312,
+    "x1.xdut.N1": 0.1661052074674252,
+    "x1.xdut.M13D": 0.9110693451853454,
+    "x1.xdut.CMT1": 0.4127173060277043,
+    "x1.xdut.IBIASN": 0.7227415416883122,
+    "x1.xdut.CMT2": 0.4127173060277612,
+    "x1.xdut.CMCN2": 0.8372666004940342,
+    "VDD": 1.8,
+    "x1.xdut.CMCN": 0.693393151178432,
+    "x1.xdut.CMC": 0.6420758302235716,
+    "x1.xdut.CMCN1": 0.837266600494093,
+    "x1.xdut.M1D": 1.6777862521653053,
+    "x1.xdut.VB1": 0.8709309527944502,
+    "x1.xdut.TAIL": 0.5267075815985088,
+    "x1.xdut.FOLDM": 1.6653731737916553,
+    "INP": 1.080877836902235,
+    "x1.xdut.VB2": 0.35794196988828486,
+    "x1.xdut.M2D": 1.6932168709274884,
+    "x1.xdut.M6D": 1.677806646176042,
+    "x1.xdut.CASCNM": 0.16748907452179124,
+    "x1.xdut.CASCNP": 0.1674890745218185,
+    "OUTN": 1.080877836902235,
+    "OUTP": 1.0808778369021674,
+    "x1.xdut.FOLDP": 1.6653731737922006,
+    "x1.xdut.VOCM": 1.0,
+    "INN": 1.0808778369021674
+  }
+}

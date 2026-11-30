@@ -11,9 +11,20 @@ option SCALE: Scale is set to 1e-06 for instance and model parameters
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
 Using SPARSE 1.3 as Direct Linear Solver
+Error: -799860 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -984.401 out of range for sqrt
+    in line b.x1.xdut.xrref1.x0.brbody_1
+
+Error: -1.11233e+06 out of range for sqrt
+    in line b.x1.xdut.xrref1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 161
-psrr_db             =  4.96988e+01
-MEAS psrr_db 49.6988
+psrr_db             =  5.85717e+01
+MEAS psrr_db 58.5717
 binary raw file "/foss/designs/projects/bgr-tt08/results/sim/siso_ref_PSRR.raw"
 ngspice-47 done

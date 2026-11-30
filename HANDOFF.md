@@ -250,6 +250,522 @@ forward, III campaign, IV silicon, V lut comparison. References start on p. 8.
 the intro's first paragraph, cited there; its caption brings back yin2024adollm and wang2020gcnrl).
 Still 10 pages, no `??` (Overleaf `c50de914…`); page 10 nearly full. Numbering: Fig. 1 cost-accuracy,
 Fig. 2 framework, Fig. 3 sizing flow, Fig. 4 silicon inverse. The user will handle further page work.
+References (user): biblatex `doi=false, isbn=false, eprint=false`, `\bibfont` footnotesize, `\bibitemsep` 0 (build_fi2.py); no DOIs left; still 10 pages, page 10 a quarter full (Overleaf `c6d3d187…`).
+Abstract (user: significantly smaller): ~1900 -> 974 chars (`ten/abstract.tex`); the paper is now **9 pages** (Overleaf `717b068c…`).
+References: papers lose their URL (`\AtEveryBibitem` clears url/urldate except for misc/online entries); no "[Online]. Available:" left; websites keep theirs (howpublished). Inserted into Overleaf directly because **the user is now editing main.tex in Overleaf** (it differed from build_fi2's output): Overleaf is the source of truth from here; do not push a full build_fi2 rebuild over it.
+
+## Paper restructure (user, 28 Nov ~21:00) -- DONE (Overleaf main.tex `9362ade0…`, 9 pages, no `??`)
+Then (user): framework figure (fig:flow) defined right after Fig. 1 so it sits at the top of p. 2; fig:si-forward restored after the silicon table and cited again -> Overleaf `68b4c9d6…`, 10 pages, no `??`; Figs. 1 cost (p1), 2 framework (p2), 3 flow (p4), 4 silicon forward (p7), 5 silicon inverse (p8).
+Then (user): CS2 dropped from the lookup-table comparison (Murmann replication paragraph, CS2 rows of Table V, footnote a removed; 5T-OTA rows with Script/Mosplot/This work kept) and the section moved before Silicon-Proven Designs (now VI-C, silicon VI-D) -> Overleaf `d121090d…`, 9 pages, no `??`. Table V footnotes re-lettered a, b, c (user). Then: tab:si-summary and fig:si-forward defined right after \label{sec:cs-silicon} -> Table V and Fig. 4 on p. 7, Fig. 5 on p. 8; 9 pages, no `??`.
+Mosplot paper (Watfa, Garcia-Ortiz, Sassatelli, TCAS-I, accepted; user's PDF) read and checked: it
+states bias and small-signal quantities within 3.5 % of Spectre (typically < 2 %) on its 25 built-in
+models (65 nm, 130 nm); widths W = ID/JD with capacitances per unit table width (no bin correction);
+CMA-ES outer + least-squares inner; three-corner benchmark vs a commercial simulator-in-the-loop flow
+(3900+ Spectre runs, 66x the time). Fixed in Overleaf: Sec. VI-C's "neither ... states the model's
+error" now credits the 3.5 % and limits our claim to bins and per-metric error-as-margin; Table V's
+Mosplot "Error vs. SPICE" = "<=3.5%, devices". The intro and Fig. 1 caption claims hold. 10 pages.
+Then (user, "log the run time of the hand drawn cases in table 3"): tab:campaign got a `Run (min)`
+column from projects/*/results/campaign/report.md -- 5T-OTA 24, FDDA INA 64, total 88 (whole
+campaign: surrogate searches + SPICE checks). Fits the column; 9 pages (the user's own trims since:
+37 references), no `??`.
+Open: Sec. "Comparison With Other Methods" still quotes the **old** FDDA result (357 nV/rtHz at
+39.9 uW, 2238 um^2) against the PSO study's 777 nV at 37.8 uW, 1311 um^2; the case study now gives
+the rerun under the 400 nV spec (396 nV, 34.7 uW, 1462 um^2). -> Updated (user: yes) to the rerun's
+396 nV at 34.7 uW and 1462 um^2 (the only stale occurrence); 9 pages, no `??`.
+CS5 question (user: its optimisation "does not seem impressive"; other choices?). Drift (the objective)
+is fixed by VGS(MVTH) vs RREF1's TC: best 0.197 vs drawn 0.194 uA. Over the 3688 spec-meeting designs
+in results/inverse/search.csv: supply current 53.45..61.7 uA (drawn 53.1 -- every branch carries the
+reference current: no headroom); line sensitivity best 0.98 %/V (drawn 1.29: -24 %); drawn transistor
+gate area 3050 um^2 (+ RREF1 56, RSU 97), the drift-optimised design ~1354 (-56 %) without trying,
+MVTH 850 of it. Proposed: rerun CS5 with `minimize: area_um2` under the taped-out design's own specs
+(10 uA +-10 %, drift <= its 0.194 uA, line <= its 1.29 %/V, startup) -- awaiting the user.
+-> User: yes. Drift <= 0.194 is out of reach (the drift run's best was 0.197 in SPICE), so
+project.yaml now holds drift <= 0.21 uA (the designer's published value), line <= 1.3 %/V,
+`minimize: area_um2`, margins = measured p90 (drift 4 %, line 0.05 %/V). Taped-out MOS gate area
+(the model's area_um2: sum W*L*m over every MOS, MSUL included) = **3050 um^2**. First run: search
+fine (best score 0.38 of the screen median), then Docker was down -> restarted Docker Desktop,
+reran (log `scratch/vthref_area_inverse.log`). Round 0: all 4 candidates meet current, drift
+(0.197-0.204 / 0.200-0.209) and line (1.14-1.24) in SPICE; startup transients running (they
+stalled ~75 min last time). results/inverse/ was cleared by the run (old drift run is in git).
+NEXT: areas from design.json -> Table V row (objective "gate area (um^2)", taped out 3050), its
+footnote (run time) and the CS5 inverse paragraph.
+CS6: a background search for a silicon-proven replacement for the FDDA (measured, citable, open
+SKY130/SG13G2 netlist, <= 60 MOS, DC/AC/noise metrics, preferably fully differential + CMFB).
+  Result: **none meets every requirement** -- measured open amplifiers beyond Burt's and devstdin's
+  do not turn up (TT silicon-proven list: only a trivial inverter PGA, TTSKY25A #527; IHP OpenMPW
+  amplifiers untested; Efabless Chipalooza EF_INSTRAMP/EF_LPOA targets only; OpenFASoC AFE is
+  GF180). Best type fit: EpitaXC fully differential two-stage op-amp with two CMFBs + beta
+  multiplier (TTSKY25A `tt_um_diff`, U. Moratuwa; github NethmalWDI/Fully_differential_opamp,
+  Apache-2.0; paper accepted at IEEE ICM 2026) -- README (checked 29 Nov): chips received,
+  testing in progress, **all figures post-layout** (A0 ~100 dB, UGB 2.3 MHz, PM >= 52 deg, CMRR
+  ~91 dB at 1 kHz, ~500 uW); ~60-95 FETs (unverified). Others fail a hard requirement (Stanford
+  iADC OTA: SC CMFB, ADC-level data; Hasler FPAA cells: floating gates). Asked the user.
+  Then (user): github.com/iic-jku checked, all 94 repos (29 Nov) -- **nothing suitable**: SKY130
+  SAR-ADC1 (Austrochip 2023 paper, characterised by post-layout simulation; an ADC), SG13G2
+  ATBS-ADC (master's thesis, event-based ADC, not measured), TO_May2024 / TO_Nov2024 (IHP testfields,
+  measurement folders are placeholders), mpw8-submission (SAR ADC, synthesizable temp sensor, digital
+  audio DAC; no measurements), tt03/tt06 temp sensors and TDCs (digital), tt05-analog-test (ring
+  oscillator, 3b DAC), SPARX and TinyWhisper (RF), wafer.space chip (GF180, "alive" only),
+  jku-sfl-test-cells (device test cells), course and chip-template repos (no measured designs).
+  Then (user): Harald Pretl's Google Scholar (user=yDlMlR0AAAAJ), 2021-2026 -- **nothing suitable**.
+  Measured amplifiers there are in a commercial **180-nm 1P6M CMOS**, not an open PDK: P. Fath, H.
+  Pretl, 370-nW bio-AFE (NorCAS 2023; TVLSI 32(1), 2024: CMRR 81.6 dB, 2.9-7.1 uVrms, 0.37-1 uW,
+  19.9-53.1 dB gain) -- the right type, wrong PDK, no open files; same process for the DCXO (LASCAS
+  2026) and the 90-nW POR (NorCAS 2025). The only measured open-PDK design is the SKY130 SAR-ADC
+  (Olyanasab et al., Austrochip 2025: 8.1 uW, SNDR 71.1 dB, ENOB 11.5) -- an ADC. The SKY130 CT-DSM
+  (Koefinger et al., NorCAS 2023) is design-level only. The rest is RF/THz (IHP BiCMOS), patents,
+  EEG and community news (the SSC-M 2026 "From Repo to Silicon: The Chipathon" note has no details).
+  Then (user): Stanford EE372 Spring 2022 (priyanka-raina.github.io/ee372-spring2022): analog = the
+  iADC (D&T 2024; ADC-level, SC CMFB), aloe bandgap layouts (no measurements stated), OpenPUF. Its
+  previous offering **EE272B Spring 2021** has the **best CS6 candidate so far**: N. Poole, A.
+  Arbabian, "A 130-nm fusion-based deconvolution kernel generator IC for real-time mmWave radar
+  motion compensation," IEEE Access 11, 132223-132238, 2023, doi 10.1109/ACCESS.2023.3336408 (open
+  access, CC BY; SKY130 chip measured: 35 dB average spur suppression). Analog front end: a **fully
+  differential folded-cascode OTA with CMFB** (the PGA core) + a Gm-C biquad of single-stage
+  differential OTAs with CMFB. Taped-out LVS schematics: github nhpoole/
+  mixed_signal_mmwave_accelerator_tapeout, xschem/diff_fold_casc_ota_lvs.sch (**Apache-2.0**; the
+  design repo nhpoole/mixed_signal_mmwave_edge_accelerator has an empty LICENSE): 72 FETs (nfet/pfet
+  01v8 + LVT, mostly W 3 / L 4.8 units with mult) + 6 MIM caps, its own bias (vbias1-4 from ibiasn)
+  and CMFB. Caveats: no block-level measured OTA numbers (the paper: "the filter's measured
+  second-order roll-off"), so specs = the taped-out design's SPICE (as Table V does anyway); 72 FETs
+  > the 60 guideline (CS3: 62); the PLL failed on silicon (charge pump), the analog front end worked.
+  Also EE272B 2021: J. Kustin's Banba bandgap (SKY130, "verified fully functional in silicon",
+  silicon-results PDF, course report only -- a third bandgap); OpenPMIC buck (measured, switching).
+  Asked the user whether to import the mmWave OTA as CS6.
+  -> **User: import it as CS6 and cite its references.** Done so far (29 Nov ~00:30-00:45):
+  - `projects/fdota-mmwave/` (cell `fdota_mmwave`): `source/poole/` = the tapeout repo's xschem
+    files at commit a8d5cbf (Apache-2.0, LICENSE copied) + the OTA's Xschem netlist;
+    `source/make_drawings.py` reads it, checks every device against the .sch, keeps 37 FETs + C1/C2,
+    drops 36 layout dummies (off / shorted) + 3 MIM fill caps; IB (10 uA into IBIASN) and VOCM (1.0 V)
+    inside the cell; testbenches dido_fdota_{OP, AC (differential injection in unity feedback),
+    NOISE (1 kHz, unity feedback driven by one injection source)}; CL_F 0.25 pF per output.
+  - Conditions = Poole's OTA testbench (simulations/diff_fold_casc_ota_lvs_commands.spice in the
+    design repo): VDD 1.8, vincm 1.0, vcmdes 1.0, ibias 10 uA.
+  - **SPICE baseline (drawn):** gain 62.50 dB, GBW 8.11 MHz, PM 80.2 deg, 116.6 uA / 209.9 uW,
+    vocm 1.081 V (CMFB error 81 mV: its pairs split 7.9 / 2.0 uA), 127.2 nV/rtHz at 1 kHz.
+    In triode as drawn: the PMOS LVT sources M1, M2, M6, M15, M18 (VDS 0.11-0.13 V vs vdsat 0.38),
+    M3, and the Sooch device M42. (Taped out so; the chip worked.)
+  - Tables lack its lengths: nfet_01v8 4.8; nfet_01v8_lvt 1.2, 4.8; pfet_01v8 4.8; pfet_01v8_lvt 4.8
+    -> `scratch/techsweep/poole/extend_tables.py` (running), then `extend_temp_corners.py`
+    (nfet_01v8_temp.npz + ss/ff of nfet/pfet_01v8 at 4.8; it asserts against the *installed*
+    table, so copy the extended .mat files in first -- after the CS5 run ends).
+  - Bib entries staged in `scratch/overleaf/refs_additions.bib`: poole2023access (IEEE Access 11,
+    132223-132238, doi 10.1109/ACCESS.2023.3336408), poole2021tapeout (the tapeout repo).
+  NEXT: install tables (check old lengths bit-identical, 5T-OTA anchors), design/forward keys
+  (draft: I_B source [5u, 20u]; groups pair [M8, M9], ncasc [M11, M16], pcasc [M12, M17], sink [M44,
+  M10, M14, M7] with M10 = M14 = K_s x M44; triode list above; fingers drawn), asz forward, specs at
+  the drawn values, asz inverse (min power), paper (Table V row, text, figures, citations).
+**CS3 (vthref) area run -- DONE** (log scratch/vthref_area_inverse.log; 9974 s = 166 min: search
+19 min, then the four startup transients sat at ~3 us of 20 ms for 2 h 16 min -- killed by hand
+(`pkill`), and a watcher would have killed the confirmation's after 10 min). Candidates 664, 701,
+737, 744 um^2, every SPICE-measured spec met; chosen **664.3 um^2 vs the taped-out 3050 (-78 %)**,
+9.31 / 9.30 uA, drift 0.202 / 0.203 uA (<= 0.21), line 1.14 %/V (<= 1.3), 54.1 uA; startup
+unverified. Overleaf: Table V row (gate area, 664, 3050, 166), footnote (19 min + 2.3 h), inverse
+sentence rewritten; figures regenerated (si_case_studies.py, new order) and pasted into
+figures/fig_si_forward.tex and fig_si_inverse.tex; 9 pages, no `??`. (A compile run while a figure
+file was open gave "No PDF" -- open main.tex, then recompile.)
+**CS4a cause found:** its width characterisation used the default grid (|VDS| 0.1-1.7 V, VSB 0/0.3,
+pfet gm/ID 5-13) while its PMOS sources and MAO run at |VDS| 1.55-2.51 V, the PMOS pair's body ~1 V
+above its source, and src/bias down to gm/ID 3-4 -- all extrapolated. CS2 (the same OTA) and CS1 use
+vds to 3.0, vsb to 1.6 and converged. Set in bgr-tt08/project.yaml (vds [0.1 .. 3.0], vsb [0 .. 1.6],
+pfet gm/ID [3, 5, 9, 13]); `asz forward bgr-tt08` rerunning (log scratch/cs4a_forward_rerun.log; old
+results copied to scratch/cs4a_forward_old/). If it converges: rerun its inverse, then fix the
+paper's "systematic offset x10" sentence and its Table V / Fig. 4 entries.
+**CS6 tables:** extended .mat files installed (backups in scratch/techsweep/poole/backup/);
+extend_temp_corners.py running (nfet_01v8_temp.npz + ss/ff at 4.8) -- copy its outputs in after.
+CS6 design/forward keys written (see project.yaml); next `asz forward fdota-mmwave`.
+**Multi-corner (user asked "do we ensure multi corner for all the cases?"):** no -- only
+5t-ota-corners; every silicon case is tt (references over temperature). Corner tables exist only for
+nfet/pfet_01v8; all cases would need g5v0d10v5, 01v8_lvt, sg13_lv and PNP tables at ss/ff (~14),
+corner temperature tables (code), and ~3x forward time. Recommended: say tt plainly, optionally add
+corners to CS2 or CS6. -> **User: corners for CS6 and for the FDDA.**
+  - CS6: `corners: [tt, ss, ff]` in fdota-mmwave/project.yaml itself (no tt-only run first).
+    Needs nfet/pfet_01v8_lvt at ss/ff: `scratch/techsweep/poole/lvt_corners.py` (sweep_like on
+    the extended tt grid) queued after extend_temp_corners.py; copy outputs into
+    lookup_tables/sky130_lookup/{ss,ff}/. Then `asz forward fdota-mmwave` (~3x a tt run).
+  - FDDA: new `projects/fdda-ina-corners/` = fdda-ina's topology/testbenches/project.yaml copied,
+    `corners: [tt, ss, ff]`, campaign block dropped; fdda-ina stays the tt project (the paper's
+    drawn-circuit results and campaign). Its tables (nfet/pfet_01v8 ss/ff) exist -- start its
+    forward once extend_temp_corners.py's ss/ff outputs are installed.
+  - ~02:30: nfet_01v8_temp.npz and ss/ff nfet/pfet_01v8 with 4.8 um installed (old lengths
+    bit-identical; backups in scratch/techsweep/poole/backup/). 5T-OTA anchors unchanged (38.342,
+    17.717, 88.078, 13.044, 0.596, 859.787; bare 37.957, 17.886, 88.111, 13.213, 0.590, 858.795);
+    vthref, opamp3, fdda-ina, ldo-tt08, ota-tt08 models load and analyze at their baselines.
+    Running: `asz forward fdda-ina-corners` (scratch/fdda_corners_forward.log), lvt_corners.py
+    (scratch/techsweep/poole/lvt_corners.log), `asz forward bgr-tt08` (scratch/cs4a_forward_rerun.log).
+  - **04:00-05:00: the three in parallel thrashed the host -- killed, Docker restarted, now one at a
+    time.** This Mac (MacBook Air M2) has **8 GB**, and Docker's VM is allowed 8 GB. 24 ngspice processes
+    (CS4a's 500-device decks are ~350 MB each) took ~5 GB in the guest. The host then held 10.8 GB of
+    swap and 21 GB in the compressor, and the VM got 20-50 % of one core (kernel_task ~110 %) while the
+    guest reported 8 x 88 %. Decks that took ~1 min in the first 25 min (CS4a pfet L00-L04) took
+    >1 h after. The guest never returns freed memory, so killing the jobs alone did not help;
+    restarting the VM did. **Use `docker desktop stop` then `docker desktop start`**: a plain quit
+    left it half-stopped, and `docker desktop restart` brought up a VM whose VirtioFS never saw host
+    deletions (a file the host unlinked stayed in the container; xschem then wrote its netlist into
+    the orphan, nlink 0, and every flow failed "xschem produced no netlist"). Check after any
+    restart: delete a file on the host, `ls` it in the container. Disk is 99 % full (3.1 GB free).
+    **Rule: one characterization at a time on this machine** (each runs nproc = 8 decks), and if a
+    long chain is planned, lower Docker's memory limit (~4-5 GB; the user's setting, not changed).
+    `scratch/run_chain.sh` (log scratch/run_chain.log) runs CS4a forward -> lvt_corners.py (now skips
+    ss/nfet_01v8_lvt, done in 5603 s) -> fdda-ina-corners forward; `scratch/memwatch.sh` logs swap,
+    free memory and the VM's CPU every 10 min (scratch/memwatch.log). Then: install the LVT tables,
+    `asz forward fdota-mmwave`, the inverses.
+  - **07:00, chain 1 done** (one at a time it held: VM 450-580 % CPU, kernel_task < 40 %, swap
+    3.2 -> 7.6 GB but host free 33-54 %; disk now 5.4 GB free, 98 %):
+    - CS4a forward (04:53-05:51) on the wider grid: baseline now exact (VREF 0.000 V, isup -0.02 %,
+      PSRR -0.06 dB, line -0.27 mV/V); last pass p90 **3 of 6 inside** (was 1): VREF 3 mV (was 6;
+      tol 2), isup 0.17 %, PSRR 0.77 dB (was 1.25), curvature 14.6 % (was 21), line 3.3 mV/V (tol 0.5),
+      tc20 120 uV/C (tol 20). Not converged after 4 passes; tier 2 still "none" for most metrics.
+      Relative to the spec windows (VREF 1.0-1.4, tc20 +-1200, line +-20) the misses are small.
+    - LVT ss/ff tables: ss/pfet 406 s, ff/nfet 576 s, ff/pfet 398 s. Checked
+      (scratch/techsweep/poole/check_lvt.py): same axes as tt, ID ss < tt < ff at every L sampled,
+      no transcaps (like every 1.8 V table), one NaN SFL at VGS = VDS = 0 (ID 6e-39; the loader
+      zeroes it). **Installed** in lookup_tables/sky130_lookup/{ss,ff}/ (untracked so far).
+    - FDDA corners forward (06:14-06:59): 5 passes, not converged -- tt all inside; ss gbw 4.2 %
+      (tol 3) and vnoise 5.3 % (3), ff vnoise 3.5 % (3). Everything else inside at every corner.
+    - Report fix: report.py's "Still outside:" line listed only the reference corner (printed an
+      empty list for the FDDA); it now names the corner of each miss, and `--report-only` keeps
+      the Process corners section (flow.py `report()` called write_report only). Re-rendered
+      fdda-ina-corners (only line 5 changed) and bgr-tt08 (unchanged).
+  - **Chain 2 running** (scratch/run_chain2.sh, same log): `asz inverse bgr-tt08`
+    (scratch/cs4a_inverse_rerun.log) -> `asz inverse fdda-ina-corners`
+    (scratch/fdda_corners_inverse.log) -> `asz forward fdota-mmwave` (scratch/cs6_forward.log).
+    Then: CS6 specs + inverse block (draft: gain >= 62, GBW >= 8 MHz, PM >= 60, noise <= 130,
+    vocm near 1.0 V, minimize power), `asz inverse fdota-mmwave`; paper rows.
+  - Chain 2 results so far: CS4a inverse (07:01-07:36) **every spec met in SPICE, curvature
+    1.553 mV** (surrogate 2.50; was 1.69 on the old surrogate; taped-out 7.41). FDDA corners inverse
+    (07:36-07:58) **not every spec met: vnoise_nv_rthz** at some corner (report:
+    projects/fdda-ina-corners/results/inverse/report.md -- not yet read in detail).
+  - **09:00 PAUSED at the user's request**, CS6 forward in pass 3 (characterization done; pass 3
+    drew only 36 of 360 candidates realisable; measure.py warns sqrt of a negative noise PSD --
+    look at that). Frozen, not killed: host PIDs 58675 (chain), 60473 (conda), 60490 (python),
+    62591 (docker exec) SIGSTOPped, container `docker pause`d. **Resume:**
+    `docker unpause iic-osic-tools_xserver` first, then `kill -CONT 62591 60490 60473 58675`.
+    (A new `docker exec` into a paused container fails, so never CONT the python before unpausing.)
+    A reboot or Docker restart loses the frozen run: rerun `asz forward fdota-mmwave` from scratch.
+    **10:28 resumed** (unpause, then CONT); ngspice running again in the container.
+  - **10:48 chain 2 done.** CS6 forward (`projects/fdota-mmwave/results/forward/`, 6 passes, ~2 h
+    of compute): drawn circuit at tt within 0.2 dB / 0.3 % / 0.4 % except **PM +6.6 deg (model
+    86.8 vs SPICE 80.2; ss +8.2, ff +5.6)** -- the 1.8 V/LVT tables have no transcapacitances (CDG..),
+    the likely cause (CLAUDE.md: a wide pair near fT); tier 2 takes it to ~1 deg. Last pass p90: tt
+    all inside; ss gain 0.62 dB (tol 0.5), PM 1.22 (1), vocm 7 mV (5); ff vocm 9 mV (5). Not
+    converged. Only ~8-10 % of drawn candidates realisable (no DC solution: KCL VDD / TAIL /
+    CASCN, pair gm/ID unreachable) -- scratch/cs6_realisable.py looks at which variables decide it.
+    Drawn circuit across corners (SPICE): gain 62.5/62.9/61.5 dB, GBW 8.11/9.99/6.79 MHz, PM
+    80.2/76.7/83.2, noise 127/100/157 nV/rtHz, VOCM 1.081/1.134/1.044, 210/214/205 uW (tt/ss/ff).
+  - measure.py's "invalid value in sqrt": negative sth/gm occur only on candidates already
+    rejected (no DC solution); 0 of 126 accepted points of 900 (scratch/cs6_noise_neg.py). The
+    sqrt is now inside np.errstate(invalid="ignore"); 5T-OTA anchors unchanged.
+  - FDDA corners inverse: closest design meets everything but noise at the worst corner: tt / ss /
+    ff 412.6 / **435.1** / 394.2 nV/rtHz (<= 400), with power 31.0 / 24.1 / **39.2** uW (<= 40).
+    The surrogate found no design meeting every spec with margin ("out of this design space's
+    reach"), so one round only. Cause: the bias is ideal voltage sources (V1-V4, the study's), so
+    the current -- power and noise -- moves with the corner: ff draws +26 % (caps tt power ~31 uW)
+    while ss is the noisiest. A corner-robust FDDA needs a current-referenced bias, or noise
+    ~440 at the worst corner. **User's call** for the paper (report it as the corner result, or
+    relax noise to ~450 for fdda-ina-corners and rerun).
+  - CS6 specs + inverse block written into fdota-mmwave/project.yaml: the drawn design's worst
+    corner, rounded past it (gain >= 61, GBW >= 6.5 MHz, PM >= 60, noise <= 160, VOCM 0.9-1.2),
+    minimize power.
+  - **CS6 inverse (11:05-11:38, 1961 s): 4/4 SPICE candidates met every spec at tt, ss and ff.**
+    Chosen: **141.4 uW vs the drawn 209.9 (-33 %)**, gain 63.5/66.1/61.8 dB, GBW 7.41/8.46/6.77 MHz,
+    PM 86.7/86.3/87.1, noise 127/109/141 nV/rtHz, VOCM 1.027/1.021/1.037 (tt/ss/ff); surrogate
+    within 0.1 dB / 1.1 % / 0.2 deg / 1.3 % of SPICE. Gate area unchanged (5349 vs 5363 um^2).
+    Design: pair gm/ID 25.2 at L 0.8 (drawn 21.8, 1.2; W 87 vs 54), ncasc 20.0 / 4.0, pcasc 9.8 /
+    3.0, sink 19.1 / 4.8, K_s 1.18, **I_B 6.71 uA (drawn 10)**. Caveat for the paper: every
+    current mirrors from IB through fixed ratios, so power ~ I_B (141.4/209.9 = 0.674, 6.71/10 =
+    0.671) -- the saving is running the reference at 6.7 uA, with the signal path resized (higher
+    pair gm/ID, shorter L) to hold every spec at every corner. Forward compute ~82 min
+    (07:58-09:00 + 10:28-10:48, paused between) + characterization; inverse 33 min.
+    Power at ss/ff is not recorded (the objective is evaluated at tt only); the drawn circuit's
+    spread was 205-214 uW, the bias being current-referenced.
+  - **User: FDDA corner miss -> "Report it as is".** Paper updated in Overleaf (29 Nov ~12:40 MST):
+    pulled main.tex (`2f3d7d93…`, saved as scratch/overleaf/pull/main_2026-11-29.tex), 18
+    exact-match edits by scratch/overleaf/edits_2026-11-29.py -> push/main_2026-11-29.tex, pushed
+    with a guard (abort if the editor text changed since the pull); Overleaf main.tex = `21f3f594…`
+    (CS6 circuit cell then shortened to "Folded-cascode OTA" in the editor: Table V was 6 pt
+    overfull). Edits: abstract/contributions/setup/conclusion "six" -> "seven" taped-out designs
+    (+ CS6's 33 % at every corner; CS4a 4.4 -> 4.8x); "CS3's 62" -> "CS5's 62" (missed in the
+    swap); FDDA paragraph + the corner result as is (435 vs 400 at ss, ideal-voltage bias, CS6
+    contrast); Table V CS4a (3 of 6, 1.55, run 34.7 min) and new CS6 row (37 MOS, 10 vars,
+    3x210 pts, tt: 7 of 7 (--), power 141.4 vs 209.9, 32.7 min) + footnote; Fig. 4 caption (CS6
+    at tt); silicon intro (seven designs, "schematics and sizes" public, Poole's OTA cited
+    poole2023access, poole2021tapeout, 36 dummies left out); CS6 forward sentence (PM 6.6 deg,
+    reciprocal caps); **CS4a cause corrected** (grid stopped short of its PMOS bias; offset x10
+    removed) and **its ranking claim removed** (new candidates: predicted 2.42-2.50, SPICE
+    1.55-5.18 mV); CS6 inverse sentences (specs past the drawn worst corner; I_B 6.7 vs 10 uA
+    caveat); Limits (corners on 5T-OTA, FDDA, CS6). refs.bib: the two Poole entries appended
+    (`72165ae1…`). figures/fig_si_forward.tex and fig_si_inverse.tex replaced (CS6 added, VOCM label;
+    si_case_studies.py CASES + LABEL). Compiled 19:42 UTC: no undefined citations/references, no
+    errors, but **10 pages** -- page 10 holds references [23]-end (~a column). The additions
+    (~25 body lines, a taller Fig. 4: right panel 31 rows vs 26, a Table V row, 2 rows in Fig. 5)
+    overflowed a full page 9. **User: keep 10 pages** (no trimming).
+  - docs/case-studies.md: CS4a, CS6 and FDDA status rows updated with today's results.
+**TCAS-I version (user, 29 Nov ~13:00): a) swap CS1/CS2, b) target TCAS-I Regular Papers (7-11
+pages typical, 14 max incl. refs and bios, $125/page past 11; abstract 100-200 words, >= 5 index
+terms -- the paper has 169 words, 7 terms), c) a Mosplot-Fig.-7-style schematic figure of the two
+drawn circuits, d) Section VI -> "Case Studies and Experimental Validations" + Scalability and
+Reproducibility subsections, e) a new figure of the 5T-OTA's model in VI-A, f) why CS3's inverse
+took 166 min (background agent, rerunning its SPICE in scratch/cs3_startup/), g) Fig. 3: name and
+highlight both tiers, h) Fig. 3: nicer arrowheads, gap under the stage headers, "Stage 3: Search
+surrogate", move it to page 3. The user will say what else goes in the 2 extra pages.**
+  - a) Repo: CS1 = two-stage OTA (ota-tt08), CS2 = LDO (ldo-tt08) in CLAUDE.md, projects/README.md,
+    project.yaml headers, make_drawings.py comments, docs/multicorner.md, docs/case-studies.md (rows
+    reordered, note added), src READMEs, si_case_studies.py CASES; docs/report/* left (old generator).
+  - c) docs/figures/fig_drawn_circuits.tex (circuitikz; (a) 5T-OTA, (b) FDDA core, (c) CMFB; device
+    names = the projects' instances; bias sources as net labels). e) docs/figures/ota_model_figure.py
+    -> fig_ota_model.tex (pgfplots): (a-c) model vs SPICE at the drawn sizes (baseline_curves.json:
+    re/im of H), (d-f) the calibrated surrogate over pair gm/ID x I_tail through the inverse design
+    (81x81 grid; spec boundaries, excluded regions, no-valid-design edge from the saturation margin).
+  - g/h) fig2_sizing_flow.tex: Level 0 "(tier 1)" and Level 4 "(tier 2)" boxes shaded blue (tierb
+    2A78D6); Stealth 4.4 x 3.4 pt heads, flow 0.6 pt; \H 8.74 -> 9.02 (header clear of first box);
+    Stage 3 renamed; Screen box no longer claims "thousands of designs a second" (measured: 5T-OTA
+    4.7 ms/design on one core, ~210/s; FDDA 101 ms; bandgaps 0.34-1.0 s).
+  - d) scratch/paper_tcas/scal_repro.py: scal.json (per project MOS, MNA unknowns, vars, eval
+    ms/design single-thread batch 256, forward points, inverse run time) and seeds.json (5T-OTA
+    search, seed 1 twice + seeds 2-10, each best design SPICE-checked once, timed). Versions:
+    IIC-OSIC-TOOLS 2026.10 (ngspice-47, Xschem 3.4.8RC, open_pdks 1689ac3f), Python 3.13.5,
+    NumPy 2.5.4, SciPy 1.18.1.
+  - Paper edits: scratch/overleaf/edits_2026-11-29_tcas.py (pull -> push; numbers from the JSON).
+    Overleaf "figures" folder id 6acdb30c4324ae7a94109b1c (new files via POST /project/<id>/upload).
+    The user edited main.tex meanwhile (pull c = `79805870…`: groups parenthetical commented out,
+    the FDDA paragraph's CS6 sentence removed) -- kept.
+  - Seed study (seeds.json): seed 1 twice -> bit-identical design; seeds 1-10 best design 21.1-21.3 uW
+    on the surrogate; one SPICE check each (k=1, no re-anchoring): 9/10 met every spec (21.2-21.6
+    uW); seed 6 missed noise, 406 vs 400 nV/rtHz (surrogate 5 % low vs the 3 % margin). Search
+    ~49 s per seed, one SPICE check ~9 s vs 4.7 ms per model evaluation.
+  - User mid-way: (c) gets the FDDA's symbol on top (as their sketch), then "bold the inputs and
+    outputs, make the symbol look better": io labels are \iov / \iovr (Times bold italic text --
+    mathptmx has no bold math, \boldmath silently does nothing), +/- drawn as 1.2 pt strokes,
+    symbol 2.45 x 2.85 cm, 1 pt outline. Fig. 3 first landed on p. 2 under Fig. 2; moved its
+    definition to the end of the Introduction -> p. 3.
+  - **Pushed (29 Nov ~13:50 MST):** main.tex (Overleaf = scratch/overleaf/pull/main_2026-11-29e.tex,
+    58 045 chars), figures/fig_drawn_circuits.tex + fig_ota_model.tex (new, uploaded), fig2_sizing_flow,
+    fig_si_forward, fig_si_inverse (overwritten by upload: same entity id, content replaced -- the
+    way to replace a figure without switching the user's editor). **11 pages**, no errors, no
+    undefined refs; floats: Fig. 1 p1, Fig. 2 p2, Fig. 3 p3, Tables I-II p5, Figs. 4-5 p6,
+    Tables III-IV p7, Table V + Fig. 6 p8, Fig. 7 p9, Table VI (scaling) p10, refs to p11.
+    Numbering: Fig. 4 = schematics (defined in V-C, where the circuits are introduced), Fig. 5 =
+    the 5T-OTA model (VI-A) -- the user asked for the model as "Fig. 4"; told them.
+  - User: "Move the Fig 5 to page 7" -> fig:ota-model's figure* moved from after the "What the
+    model is" paragraph to the end of VI-A (just before \subsection{FDDA-Based ...}); now Fig. 4 +
+    Table III p6, Fig. 5 + Table IV p7; still 11 pages, no errors or undefined refs (Overleaf =
+    scratch/overleaf/pull/main_2026-11-29f.tex).
+  - User: CS6 "3x210" -> "change it to only tt and update the text -- we don't need to show all the
+    corners for the silicon proven designs" (scratch/overleaf/edits_2026-11-29_tt.py): Table V CS6
+    210 / "all 7 (5)" (tt was all inside at pass 5), footnote "CS6 converged in its sixth (210)",
+    Fig. 6 caption, forward sentence ("met every tolerance in its sixth pass"), inverse sentence now
+    tt numbers (63.5 dB, 7.4 MHz, 87 deg, 127 nV vs taped-out 62.5, 8.1, 80, 127; GBW given up
+    inside its bound) -- one clause kept: the bounds ARE the taped-out design's worst case over
+    the process corners (else 6.5 MHz vs its 8.1 at tt would look arbitrary); Table VI 210, its
+    footnote; Limits "corners are reported for the 5T-OTA and the FDDA only"; abstract and
+    conclusion lose "at every process corner". Repo docs keep the corner results.
+  - User: remove [TODO: repository URL], cite the GitHub repo in Reproducibility as Mosplot does
+    ("available in the open-source repository [20]"): refs.bib + @misc{openfido2026repo} (url
+    github.com/bricd-org/llm-analog-sizing; authors = the paper's), cited in the contributions and
+    Reproducibility's first sentence; renders as [29]. refs.bib written by upload to the root folder
+    (id 6a42203d0e035ab06a117a1c; refs.bib doc id 6acdb301386ee42381ab960b, downloadable at
+    /project/<id>/doc/<docid>/download). Overleaf main.tex `a2ffae65…`, 11 pages, no undefined refs.
+    Not checked: whether that repo is public (no gh CLI here) -- and its name says "llm" while the
+    paper says the flow uses none.
+  - User: drop A. Herath's PSO study [herath2026hmvpso] everywhere, cite the LASCAS paper
+    (~/Downloads/A_CMOS_Instrumentation_Amplifier_Designed_with_Open-Source_Tools.pdf =
+    adornes2025lascas: post-layout 72 dB, 47.8 MHz, PM 55.5, CMRR 119.9 dB, PSRR > 60 dB, 275 nV
+    at 1 kHz, 219.6 uW, C_L 1 pF, HVT PMOS, W=L=1 um units). scratch/overleaf/edits_2026-11-29_lascas.py:
+    intro's "particle swarm [herath]" example dropped (LASCAS is not a sizer); FDDA "drawn here
+    with standard-threshold devices and re-sized for a 2 pF load (20 variables)"; "At its drawn
+    sizes"; specs "take the published design's gain, CMRR, and PSRR [adornes] and add GBW, noise,
+    power, and area bounds"; campaign "one asking 250 nV/rtHz, below this design space's floor";
+    herath dropped from the SPICE-in-the-loop list; the "777 nV at 37.8 uW for the PSO study's
+    design" comparison removed. NB: the FDDA project's drawn sizes and specs still come from the
+    PSO study (projects/fdda-ina/source) -- the paper no longer says so. **User confirmed: keep
+    the sizes and specs uncited.**
+  - Table IV (tab:lut) redesigned (scratch/overleaf/table4_2026-11-29.tex; booktabs + pifont added
+    to the preamble): features block; p90 error one row per metric x corner (tt/ss/ff), best in
+    bold, "lower is better"; least-power design with check/cross against GBW >= 20 MHz; one
+    footnote. Fits the column (tested in IEEEtran locally), p7.
+  - Fig. 6 (fig_si_forward): bare tables = open square (tbare border); each row bare -> tier 1 ->
+    tier 2 drawn as arrows (ink2 Stealth heads) where the markers leave >= 4.6 pt after shortening
+    by their half-widths (EDGE in si_case_studies.py), plain line or nothing otherwise; caption
+    gained "Arrows run from the bare tables (squares) through tier 1 to tier 2 ...". 11 pages,
+    no errors or undefined refs (Overleaf = pull/main_2026-11-29k.tex).
+  - The user added a red note in Reproducibility: "(Remove LLM mention from repo name)" -- theirs.
+  - Asked: are Bujana & Karsilayan (arXiv 2604.07387) and Ghosh, Harjani & Sapatnekar NEMESIS
+    (arXiv 2607.05657) published, and how does our method differ? (research agent, 29 Nov):
+    - Bujana: no acceptance found (v3 5 Oct 2026; v1 "Submitted to IEEE TCASAI"; DBLP/S2 not
+      reachable). LLM writes a Python sizing function from the netlist; square-law with per-device
+      params from one DC OP per round; SPICE every round (1.0-2.4 sims per matched run; LLM ~27 min
+      median per run); "add design margin proportional to the observed over-prediction" (Sec.
+      III-C) -- overlaps our "error as margin" claim; 8 OTA families 6-30 T, PTM + TSMC 40/180;
+      no corners/temp/bins/fingers found; no code found.
+    - NEMESIS: **published, IEEE ICLAD 2026 (Stanford, 30-31 Jul), pp. 162-168, DOI
+      10.1109/ICLAD71857.2026.00030**; code github.com/UMN-EDA/NEMESIS; follow-up arXiv 2611.18995
+      (NEMESIS2.0, not read). GPT-5.2 derives closed-form equations per metric from netlist +
+      schematic image, LLM repair loop to 15 %; device params from one SPICE .op per evaluation
+      (1.3-1.6 ms + .op); gm/ID tables only for sizing to labelled inversion ranges; no
+      spec-driven search, no margin, no noise, no corners; 5 OTAs, 65 nm, mean error 4.3-6.7 %.
+    - **User: "update both" (done, scratch/overleaf/edits_2026-11-29_related.py + a tightening
+      pass):** refs.bib ghosh2026nemesis -> @inproceedings ICLAD 2026, pp. 162-168, DOI above,
+      first author Subhadip Ghosh (Crossref); intro now "LLM-derived equations keep SPICE inside
+      the model, an operating point per evaluation [NEMESIS] or a simulation per round [Bujana],
+      while LLMs still struggle to derive circuit equations [akbari]"; Sec. IV margins: "A margin
+      proportional to each SPICE round's over-prediction is also used in [Bujana]; here it is
+      measured on unseen designs before any search." poole2021tapeout's note trimmed to
+      "Accessed: Nov. 2026". **Now 12 pages**: refs [38]-[39] (~5 lines) spill onto p. 12;
+      no errors or undefined refs (Overleaf = pull/main_2026-11-29n.tex). The user had said 2 more
+      pages are coming; TCAS-I charges past 11 pages. **User: keep 12 pages.**
+  - **(f) CS3's 166 min -- found (agent, scratch/cs3_startup/, 168 MB; verified here):**
+    OP/LINE/TEMP decks take 2.6-4.1 s for every design. The START transient stalls: the PDK's
+    sky130_fd_pr__diode_pd2nw_11v0 (DSU, 1 um^2) carries rs = 600e-12 (models_diodes.spice
+    l. 989) -> ~600 ohm and an internal node of ~1 fF (tau ~1 fs); while VDD ramps through
+    0.8-1.1 V the diode conducts and ngspice's step collapses to ~4e-15 s (9372 steps in 10 ns;
+    #0 crept 2.8087 -> 2.8110 us in 20 min). rs = 0 -> 4 s, no rejected steps; no option set
+    (gear, reltol, itl4, tmax, KLU, cshunt, slower ramp) helps. The drawn design passes by luck.
+    The flow had no per-deck timeout and ngspice's OpenMP took all 8 cores. With rs = 0 and
+    careful options (reltol 1e-4, gear, tran 1n 100u 0 2n) every START takes 9-19 s; reference
+    run: drawn 8.258 us, chosen #0 **8.230 us** (bench's loose settings were off by up to 6 %).
+    **Real circuit finding:** candidates #1-#3 oscillate at constant 3.3 V (4-5 MHz, 28-31 uA
+    pk-pk after a 20 fC kick; also in the START run, which still "passes" them at 5.5-6.1 us);
+    #0 and the drawn design settle (pA). DC specs cannot see it. Recommended: flow -- per-deck
+    timeout (600 s, killed = unverified) + OMP_NUM_THREADS=1 under xargs; model -- a pdk_fixes
+    entry zeroing that diode's rs (<= 60 uV error); testbench (user's) -- careful options and a
+    settling measurement (ik_pp over 80-100 us, a spec). Paper text on CS3 (Table V footnote,
+    Fig. 7 caption, inverse paragraph, Scalability) still says "stalled ... unverified".
+  - **User: "do both" (paper + flow fixes) -- done:**
+    - ngspice.py: every run wrapped in GNU `timeout DECK_TIMEOUT_S` (600 s; exit 124 noted in
+      stderr); forward/spice.py SpiceBatch: the same timeout per deck, and a local `.spiceinit`
+      with `set num_threads=1` (the image's spinit sets num_threads=8, which OMP_NUM_THREADS does
+      not override; the local file starts from the PDK's / the home .spiceinit). characterize.py
+      and techsweep.py xargs left as they were (long legitimate decks).
+    - pdk.py: FIXES += "pd2nw_rs0" (pd2nw_11v0's `.param rs_int = {600*1e-12}` -> 0, scoped to
+      that subckt; the same line also occurs in another diode); fixed_library now takes several
+      fixes -> one library (`sky130A_pd2nw_rs0_xhigh_po_tc.lib.spice`) and one copy per edited
+      file (`sky130A_models_diodes_pd2nw_rs0.spice`, new; the resistors copy unchanged);
+      workflow._lib_line passes all fixes, the xhigh_po flag only when that fix is on.
+      vthref-tt08/project.yaml: pdk_fixes [xhigh_po_tc, pd2nw_rs0].
+    - Verified (scratch/fixcheck/): 5T-OTA drawn 38.353 dB / 17.656 MHz / 87.868 / 0.596 V /
+      858.8 nV (anchors); CS3 START drawn 7.75 us in 5.2 s, chosen 8.14 us in 5.1 s (bench's own
+      loose options; careful reference 8.26 / 8.23); SpiceBatch seed-1 check identical to the
+      earlier one (6.7 s), .spiceinit ends "set num_threads=1"; `asz doctor` all checks passed.
+    - Paper (scratch/overleaf/edits_2026-11-29_cs3.py): Table V footnote (startup checked
+      afterwards; 2.3 h "stalled by a PDK diode model"), Fig. 7 caption, CS3 inverse sentence
+      (diode cause, 8.23 vs 8.26 us, three candidates oscillate at 4-5 MHz), Scalability (10 min
+      per run, ~5 s startup now), Limits (iii) (a settling check belongs among the specs).
+      12 pages, no errors or undefined refs (Overleaf = pull/main_2026-11-29p.tex).
+    - Docs: projects/README.md pdk_fixes row (+ stale "(CS5)" -> CS3), CLAUDE.md (vthref note,
+      verification item 6 on the timeout/threads).
+    - Not done: CS3's inverse rerun with the fixes (Table V still shows the 166 min run); the
+      testbench change (careful .tran options + a settling spec) is the user's.
+    - **User: rerun with the fixes (started ~16:20 MST, log scratch/cs3_inverse_rerun.log).**
+      The inverse SPICE check reads the forward model's saved decks, which still loaded the old
+      library: their `.lib` line was repointed to sky130A_pd2nw_rs0_xhigh_po_tc.lib.spice (the
+      line build_deck now writes; the model's calibration stays, fitted with rs = 600 -- <= 60 uV
+      in DC). Originals and the previous (166 min) inverse results: scratch/cs3_rerun_backup/.
+    - **Re-run done (16:03-16:22, 1134 s): every spec met in SPICE, 510.3 um^2 vs 3050 (-83 %)**,
+      9.25 uA, drift 0.202/0.206 uA, 1.196 %/V, startup 7.96 us (bench options); 3 of 4 candidates
+      passed (#1 source drift 0.2107 > 0.21). The design differs from the first run's (664) because
+      nfet_01v8.mat gained L = 4.8 um at 01:53 (for CS6), five minutes after that run; the sink now
+      takes L = 4.8 -- a length CS3's width characterisation never measured (its nfet_01v8 lengths:
+      1, 2, 3, 4, 5, 10, 20), yet SPICE agrees (9.247 -> 9.252 uA, drift 0.192 -> 0.202).
+      Stability/startup of the 4 new candidates (scratch/cs3_startup/rerun/, the agent's kick and
+      careful-reference templates on the new decks): all settle (pA pk-pk after a 20 fC kick);
+      careful startup 8.35 / 8.31 / 8.10 / 8.30 us (chosen #0: 8.35 vs taped-out 8.26).
+    - Paper (scratch/overleaf/edits_2026-11-29_cs3rerun.py): Table V CS3 510 / 3050 / 18.9;
+      footnote "first round." + "CS3's first run took 2.8 h, its startup transients stalled by a
+      PDK diode model"; Fig. 7 caption (CS3's rejected candidate, drift +0.3 %) and fig_si_inverse
+      regenerated (510 vs 3050); CS3 inverse text (new numbers; the first run's stall and its three
+      oscillating candidates; this run's four settle); Scalability (first run 2.8 h); Table VI
+      CS3 18.9; Limits wording. 12 pages, no errors/undefined (Overleaf = pull/main_2026-11-29r.tex).
+      docs/case-studies.md CS3 row updated. (then Table V's footnote / Scalability's CS3 clause may
+    change); the Implementation \todo{Host CPU and RAM} (Table VI's footnote now says Apple M2).
+  - CS6 realisability (scratch/cs6_realisable.py, .log; cs6_pairL*.py): 12.8 % of 1200 random
+    points valid. The "pair gm/ID" failures fall only at pair.L 1.0 and 2.0 (71 %, 0 % elsewhere),
+    but the same points re-solved at L 0.9 / 1.2 still fail, as KCL VDD / TAIL: only the label of
+    the worst residual changes. At a mid point every L and pair gm/ID 14-26 solves. Not a defect:
+    the drawn bias network and CMFB are fixed, so most combinations of sink current (K_s, low on
+    failures 0.94 vs 1.19) and cascode gm/ID have no DC solution; low ncasc gm/ID (10-13) is 1 %
+    valid, I_B in its top quartile 5.7 %. The flows oversample, so it costs only draw time.
+**CS4a outliers -- what they share** (analysis of results/forward/samples.csv + the saved SPICE OP
+decks' per-device MEAS, 97 points; model re-evaluated at the SPICE sizes, `evaluate_sizes`):
+- NOT marginal saturation: no OTA device near the edge at 27 C in either group (MSIT3 is in
+  triode by design everywhere).
+- NOT the amplifier offset: the model's OTA offset (VGS(MADL) - VGS(MADR)) matches SPICE to a median
+  0.04 mV, p90 0.19 mV; removing the offset term leaves VREF's p90 unchanged (4.89 vs 4.83 mV). The
+  paper's "systematic offset x10" explanation is therefore wrong as the cause.
+- The VREF error follows the PMOS sources' current error (corr 0.85-0.88 for MSIT, MSIT1, MSIT2).
+  The tail = the **8 points with src gm/ID < 5 S/A**, below the width characterisation's lowest
+  pfet level (5): shift extrapolated (CS5's triode-resistor story). There p90 |eVREF| 25.9 mV (max
+  57), line 37 mV/V, curvature 26 mV; elsewhere 2-6 mV.
+- The rest is tight absolute tolerances over a wide space, not a broken model: on the 89 other
+  points the model tracks SPICE with corr 1.000 (VREF), 0.982 (tc20), 0.953 (line), 0.993
+  (curvature), 0.964 (PSRR); p90 errors are 0.9 % (VREF), 7.1 % (tc20), 17 % (line), 3.6 %
+  (curvature), 13.5 % (PSRR) of each metric's p10-p90 spread -- against tolerances of 2 mV (0.4 %
+  of a 480 mV spread) and 20 uV/C (1.3 % of 1600). Line and PSRR (output-resistance metrics, gds)
+  are the weakest.
+- Fixes to try: (1) `characterize_gm_id: {pfet: [3.5, 5, 9, 13]}` (src reaches 4); (2) denser
+  `characterize_vds` for the PMOS mirrors' gds (line, PSRR); (3) a design space centred on the
+  reference's spec (VREF 1.0-1.4 V spans most of it now) -- then rerun `asz forward bgr-tt08`.
+**CS3 <-> CS5 swapped** (user, 29 Nov ~01:00: "so that we go from smaller to more complex projects"):
+CS3 = Vth current reference (vthref-tt08), CS5 = Burt's op-amp (opamp3-ttsky25a). Overleaf main.tex
+(`dfb00fab…`): Table V rows reordered and relabelled, footnote/captions/forward/bandgap/inverse
+paragraphs swapped, inverse paragraph reordered CS1 -> CS5 (op-amp sentence last: "CS5 met its
+specifications at 893 against 1000 uW ..."); 9 pages, no `??`. Repo: docs/case-studies.md
+(tables reordered, CS6 = Poole's OTA, FDDA = drawn), CLAUDE.md conventions, project.yaml headers,
+src comments (measure, characterize, model, circuit, control, dc, forward README),
+docs/multicorner.md, docs/figures/si_case_studies.py CASES (order CS1, CS2, CS3 vthref, CS4a,
+CS4b, CS5 op-amp). docs/report/* (an older generator, still CS3 = FDDA) left as it was.
+**Figures fig_si_forward/fig_si_inverse in Overleaf still carry the old labels** -- regenerate
+after the CS3 (vthref) area run, together with its Table V row and inverse sentences, and push both
+figure files.
+Bandgaps (user asked "good or bad", then "would more passes converge them?"): inverse results good
+(CS4a 1.69 vs 7.41 mV; CS4b -30 % current, trading curvature 1.94 -> 3.29 mV and tc20 19 -> 34
+uV/C); forward not converged and more passes would not help: fresh-point p90 flat over 4 passes,
+tier 2 chose "none" for every CS4a metric, and on CS4a's 97 points a linear fit of the error on the
+14 design variables explains 9-19 % in-sample, LOO R^2 < 0; no variable |corr| > 0.24; width bins
+<= 10 %. Heavy tails: VREF error median 0.87 / p90 4.8 / max 57 mV; tc20 25 / 124 / 835 uV/C.
+**User: after CS5 and CS6, dig into CS4a's outlier points** (what they share -- suspect marginal
+operating points: saturation edge, low loop gain -- then fix the device error or exclude them,
+rerun its forward).
+
+Request: (1) case studies = **two drawn circuits only (5T-OTA, FDDA INA); drop the LDO** (it was
+the initial testing phase) everywhere (abstract, intro contribution 3, setup, results, tables
+specs/forward/campaign, discussion, conclusion -- the 80-set campaign numbers include the LDO:
+recompute or restate for 5T-OTA + FDDA); (2) **FDDA INA specs made achievable** (the study's
+noise <= 250 nV/rtHz is below the design space's ~320 floor; PM 60 narrowly missed) and its inverse
+rerun; (3) cite the published INA paper the user gave
+(`~/Downloads/A_CMOS_Instrumentation_Amplifier_Designed_with_Open-Source_Tools.pdf`); (4) rewrite
+the silicon-proven section to say clearly: first tested on the drawn circuits, then on taped-out
+designs, re-sized under the **same specs** to see how far the technique optimises them.
+Overleaf main.tex is the source of truth now (the user edits it); apply targeted edits there,
+not a build_fi2 rebuild. Bridge: `scratch/overleaf/bridge.py` (start, `/push/<file>`, `/pull/<file>`).
+- INA paper: C. M. Adornes, G. Maranhao, D. G. Alves Neto, C. R. Rodrigues, M. C. Schneider, "A CMOS
+  instrumentation amplifier designed with open-source tools," 2025 IEEE 16th Latin America Symp.
+  Circuits and Systems (LASCAS), DOI 10.1109/LASCAS64004.2025.10966307 (UFSC; SKY130, taped out;
+  post-layout 72 dB, 47.8 MHz, 0.275 uV/rtHz at 1 kHz, CMRR 119.9 dB, PSRR > 60 dB; 178 x 241 um).
+  Bib key to add: adornes2025lascas.
+- FDDA specs: noise 250 -> 400 nV/rtHz in `projects/fdda-ina/project.yaml` (the rest unchanged:
+  gain >= 72, GBW >= 1, PM >= 60, CMRR >= 120 and PSRR >= 60 SPICE-only, power <= 40 uW, area <=
+  5000 um^2); `asz inverse fdda-ina` rerun (log `scratch/fdda_inverse.log`).
+  **Result:** round 0, 3 of 4 candidates met every spec in SPICE (one missed PM); chosen 34.74 uW:
+  gain 72.6 dB, GBW 2.33 MHz, PM 60.8 deg, noise 396.3 nV/rtHz, area 1462 um^2, CMRR 210.9 / PSRR
+  208.2 dB (nominal symmetric floor). Screen 3000 in 169 s (0 met with margin), DE 9840 in 478 s.
+  NEXT: paper edits in Overleaf (pull main.tex first; the user has edited it): drop the LDO
+  everywhere; FDDA = the LASCAS design [adornes2025lascas] (add bib entry), new specs and result;
+  silicon section rewritten as "first the drawn circuits, then taped-out designs re-sized under
+  the same specs"; campaign numbers (80 sets, 69/70, 317 sims) include the LDO -- restate for the
+  5T-OTA and FDDA from projects/*/results/campaign if per-circuit numbers exist, else say so.
+  Campaign without the LDO (projects/*/results/campaign/report.md): 5T-OTA 30/30 achievable met
+  (first round), 3/3 impossible flagged, 132 sims; FDDA 20/20, 4/4, 96 sims -> **57 sets, all 50
+  achievable met in the first round, all 7 infeasible flagged, 228 simulations (4.0 per set)**
+  (was 80 sets, 69/70, 10 infeasible, 317 sims with the LDO's 20+3 and 92).
+- Applied by `scratch/overleaf/restructure.py` to the pulled Overleaf text (exact-match edits, misses
+  reported): drawn LDO removed (contribution, decks example, setup sentence and tolerances, specs-table
+  row, results line, its subsection, campaign row; totals 57 / 50/50 / 7/7 / 32/32 / 228; SOTA and
+  conclusion counts; its two section refs now point to sec:cs-silicon); FDDA cited as the LASCAS
+  amplifier's core [adornes2025lascas, added to refs.bib], noise spec 400 in its table, new inverse
+  paragraph (34.7 uW ...); silicon section opens "first validated on the drawn circuits, then applied
+  unchanged to taped-out designs, re-sized for the specifications they were made to". CS1 (the
+  taped-out LDO) is kept everywhere.
 
 ## Where each case stands
 

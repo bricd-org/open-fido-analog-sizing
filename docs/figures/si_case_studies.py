@@ -31,14 +31,16 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 
 #: (id, circuit, project, PDK) -- the silicon-proven designs of docs/case-studies.md
-#: (CS6, the FDDA -- published, not silicon proven -- is reported with the earlier circuits)
+#: (numbered from small to complex). CS6 is sized across tt/ss/ff: the forward panel shows its
+#: reference corner (tt), as for every other case; its other corners are in the text
 CASES = [
-    ("CS1", "LDO", "ldo-tt08", "SKY130"),
-    ("CS2", "Two-stage OTA", "ota-tt08", "SKY130"),
-    ("CS3", "Three-stage op-amp", "opamp3-ttsky25a", "SKY130"),
+    ("CS1", "Two-stage OTA", "ota-tt08", "SKY130"),
+    ("CS2", "LDO", "ldo-tt08", "SKY130"),
+    ("CS3", r"$V_\mathrm{th}$ current ref.", "vthref-tt08", "SKY130"),
     ("CS4a", "Bandgap", "bgr-tt08", "SKY130"),
     ("CS4b", "Bandgap", "bgr-ihp", "SG13G2"),
-    ("CS5", r"$V_\mathrm{th}$ current ref.", "vthref-tt08", "SKY130"),
+    ("CS5", "Three-stage op-amp", "opamp3-ttsky25a", "SKY130"),
+    ("CS6", "FD folded-cascode OTA", "fdota-mmwave", "SKY130"),
 ]
 LEFT, RIGHT = CASES[:3], CASES[3:]          # the forward figure's two panels
 
@@ -53,6 +55,7 @@ LABEL = {
     "tc20_uv_per_c": r"slope at 20\,$^\circ$C", "isink_ua": r"$I_\mathrm{sink}$",
     "isource_ua": r"$I_\mathrm{source}$", "isink_line_pct_per_v": "line sensitivity",
     "isink_pp_ua": r"$I_\mathrm{sink}$ drift", "isource_pp_ua": r"$I_\mathrm{source}$ drift",
+    "vocm_v": r"$V_\mathrm{OCM}$",
 }
 #: the inverse objectives: (what it is, unit)
 OBJECTIVE = {
@@ -90,7 +93,10 @@ PREAMBLE = r"""\documentclass[border=2pt]{standalone}
 """
 # the model's three versions: tier 1 an open triangle large enough to frame the tier-2 dot,
 # so both show where tier 2 has nothing to correct and the two coincide
-BARE = r"only marks, mark=*, mark size=2.1pt, mark options={draw=tbare, fill=white, line width=0.8pt}"
+BARE = r"only marks, mark=square*, mark size=1.9pt, mark options={draw=tbare, fill=white, line width=0.8pt}"
+# each marker's half-width along a row (pt), for shortening the arrows that join them
+EDGE = {"tables": 2.3, "devices": 3.4, "surrogate": 1.6}
+ARROW = 4.6           # pt a segment needs, after shortening, to carry an arrowhead
 WIDTH = r"only marks, mark=triangle*, mark size=3.6pt, mark options={draw=twidth, fill=white, line width=0.8pt}"
 CAL = r"only marks, mark=*, mark size=1.45pt, mark options={fill=tcal, draw=tcal, line width=0.2pt}"
 
@@ -176,8 +182,18 @@ def _forward_panel(cases, name: str, at: str, n: int) -> str:
                        rf"-- (axis cs:{XMAX},{yh - 0.5});")
         out.append(rf"\node[anchor=west, font=\footnotesize\bfseries, text=ink, inner sep=0pt] "
                    rf"at ([xshift=-{LABW}cm]axis cs:{XMIN},{yh}) {{{title}}};")
+    # bare tables -> tier 1 -> tier 2, each step an arrow where the markers leave room for one
+    pt_per_decade = AXW / 2.54 * 72.27 / math.log10(XMAX / XMIN)
+    steps = (("tables", "devices"), ("devices", "surrogate"))
     for yr, r in rows:
-        out.append(rf"\draw[conn, line width=0.8pt] (axis cs:{min(r):.6g},{yr}) -- (axis cs:{max(r):.6g},{yr});")
+        x = dict(zip(("tables", "devices", "surrogate"), r))
+        for a, b in steps:
+            gap = abs(math.log10(x[b] / x[a])) * pt_per_decade - EDGE[a] - EDGE[b]
+            if gap <= 0.5:
+                continue                      # the markers touch: nothing to draw
+            tip = r", -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}" if gap >= ARROW else ""
+            out.append(rf"\draw[conn, line width=0.8pt{tip}, shorten <={EDGE[a]:.1f}pt, shorten >={EDGE[b]:.1f}pt] "
+                       rf"(axis cs:{x[a]:.6g},{yr}) -- (axis cs:{x[b]:.6g},{yr});")
     out.append(rf"\addplot[{BARE}] coordinates {{{_coords((r[0], yr) for yr, r in rows)}}};")
     out.append(rf"\addplot[{WIDTH}] coordinates {{{_coords((r[1], yr) for yr, r in rows)}}};")
     out.append(rf"\addplot[{CAL}] coordinates {{{_coords((r[2], yr) for yr, r in rows)}}};")
@@ -192,7 +208,7 @@ def forward_figure() -> str:
     mid = (-LABW + 2 * AXW + 0.7 + LABW) / 2 - 0.0
     legend = (
         rf"\node[anchor=south, font=\footnotesize, text=ink, inner sep=0pt] at ({mid:.2f}cm,0.35cm) {{"
-        r"\tikz[baseline=-0.6ex]\draw[tbare, fill=white, line width=0.8pt] (0,0) circle (2.1pt);~bare tables\quad"
+        r"\tikz[baseline=-0.6ex]\draw[tbare, fill=white, line width=0.8pt] (-1.9pt,-1.9pt) rectangle (1.9pt,1.9pt);~bare tables\quad"
         r"\tikz[baseline=-0.6ex]\draw[twidth, fill=white, line width=0.8pt] (90:3.6pt) -- (210:3.6pt) -- (330:3.6pt) -- cycle;~+ width characterisation (tier 1)\quad"
         r"\tikz[baseline=-0.6ex]\fill[tcal] (0,0) circle (1.45pt);~+ metric calibration (tier 2)\quad"
         r"\tikz[baseline=-0.6ex]{\fill[outside] (0,-0.1) rectangle (0.4,0.12); \draw[ink2, dashed, line width=0.6pt] (0,-0.1) -- (0,0.12);}"
@@ -226,7 +242,7 @@ def _inverse_data():
             taped = s["baseline"]["metrics"][key]["spice"]
         # the surrogate's error at every SPICE-checked candidate, over the tolerance, and
         # whether that candidate met every spec in SPICE -- except a SPICE-only spec SPICE
-        # reported nothing for (not modelled, not measured: CS5's startup, whose transient
+        # reported nothing for (not modelled, not measured: CS3's startup, whose transient
         # stalls), which is unverified, not failed; the caption says so
         errs = []
 

@@ -1,0 +1,241 @@
+{
+  "dut_subckt": "fdda_cmfb_sized",
+  "testbenches": [
+    "dido_fdda_AC",
+    "dido_fdda_OP",
+    "dido_fdda_CMRR",
+    "dido_fdda_PSRR",
+    "dido_fdda_NOISE"
+  ],
+  "bias_testbench": "dido_fdda_OP",
+  "metrics": [
+    "gain_db",
+    "gbw_mhz",
+    "pm_deg",
+    "power_uw",
+    "vocm_v",
+    "vnoise_nv_rthz"
+  ],
+  "testbench_of": {
+    "gain_db": "dido_fdda_AC",
+    "gbw_mhz": "dido_fdda_AC",
+    "pm_deg": "dido_fdda_AC",
+    "power_uw": "dido_fdda_OP",
+    "vocm_v": "dido_fdda_OP",
+    "vnoise_nv_rthz": "dido_fdda_NOISE"
+  },
+  "design": {
+    "groups": {
+      "pair": {
+        "devices": [
+          "MP1",
+          "MP2",
+          "MP3",
+          "MP4"
+        ],
+        "gm_id": [
+          17.0,
+          21.0
+        ],
+        "L": [
+          0.3,
+          0.8
+        ]
+      },
+      "tail": {
+        "devices": [
+          "MP11",
+          "MP12"
+        ],
+        "gm_id": [
+          11.0,
+          16.0
+        ],
+        "L": [
+          0.3,
+          2.0
+        ]
+      },
+      "sink": {
+        "devices": [
+          "MN9",
+          "MN10",
+          "MN7",
+          "MN8"
+        ],
+        "gm_id": [
+          9.0,
+          15.0
+        ],
+        "L": [
+          0.5,
+          3.0
+        ]
+      },
+      "ncasc": {
+        "devices": [
+          "MN3",
+          "MN4"
+        ],
+        "gm_id": [
+          12.0,
+          18.0
+        ],
+        "L": [
+          1.0,
+          3.0
+        ]
+      },
+      "pcasc": {
+        "devices": [
+          "MP7",
+          "MP8"
+        ],
+        "gm_id": [
+          11.0,
+          17.0
+        ],
+        "L": [
+          0.3,
+          2.0
+        ]
+      },
+      "pload": {
+        "devices": [
+          "MP13",
+          "MP5",
+          "MP6"
+        ],
+        "gm_id": [
+          11.0,
+          17.0
+        ],
+        "L": [
+          1.0,
+          3.0
+        ],
+        "ratios": {
+          "MP5": "I_casc / (I_tail + I_casc)",
+          "MP6": "I_casc / (I_tail + I_casc)"
+        }
+      },
+      "cmfb_pair": {
+        "devices": [
+          "MN1",
+          "MN2",
+          "MN5",
+          "MN6"
+        ],
+        "gm_id": [
+          16.0,
+          24.0
+        ],
+        "L": [
+          1.0,
+          3.0
+        ]
+      },
+      "cmfb_load": {
+        "devices": [
+          "MP9",
+          "MP10"
+        ],
+        "gm_id": [
+          11.0,
+          17.0
+        ],
+        "L": [
+          1.0,
+          3.0
+        ]
+      }
+    },
+    "currents": {
+      "I_tail": {
+        "range": [
+          2e-06,
+          9.999999999999999e-06
+        ],
+        "device": "MP11",
+        "solve": "V1"
+      },
+      "I_casc": {
+        "range": [
+          6e-07,
+          4e-06
+        ],
+        "device": "MN3",
+        "solve": "V2"
+      }
+    },
+    "voltages": {
+      "V_fold": {
+        "range": [
+          0.2,
+          0.45
+        ],
+        "node": "MN9.d",
+        "solve": "V3"
+      },
+      "V_load": {
+        "range": [
+          1.3,
+          1.6
+        ],
+        "node": "MP5.d",
+        "solve": "V4"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_01v8": 0.84,
+    "sky130_fd_pr__pfet_01v8": 1.0
+  },
+  "width_limits_um": [
+    0.42,
+    1000.0
+  ],
+  "saturation_margin_v": -0.05,
+  "triode": [],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29
+  },
+  "corners": [
+    "tt",
+    "ss",
+    "ff"
+  ],
+  "nodeset": {
+    "x1.xdut.f_net1": 1.6509037564361295,
+    "x1.xdut.V_B1": 0.6978000000000001,
+    "VDD": 1.8,
+    "x1.xdut.f_net5": 0.32889398623757793,
+    "PP": 0.9,
+    "x1.xdut.f_net6": 0.3288939862376274,
+    "PN": 0.9496919079937852,
+    "x1.xdut.f_net2": 1.6509037564348639,
+    "NP": 0.9,
+    "NN": 0.9496919079940277,
+    "x1.xdut.f_net3": 1.4020596989949508,
+    "x1.xdut.V_CMFB": 0.7359918935883857,
+    "ON": 0.9496919079940277,
+    "x1.xdut.V_B4": 0.339,
+    "x1.xdut.V_B3": 1.0602,
+    "x1.xdut.V_B2": 0.7133,
+    "x1.xdut.f_net4": 1.402059698994985,
+    "OP": 0.9496919079937852,
+    "x1.xdut.c_net1": 0.6592472541425691,
+    "x1.xdut.c_net2": 0.32605365980989665,
+    "x1.xdut.V_CM": 0.9,
+    "x1.xdut.c_net3": 0.32605365980995554,
+    "x1.xdut.c_net4": 0.6592472541422014
+  }
+}

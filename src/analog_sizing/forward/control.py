@@ -156,7 +156,7 @@ def dc_temperature(net: Network, op: OperatingPoint, rows: slice, temps: np.ndar
     A point whose operating point did not converge is invalid whatever its
     sweep says, so it is not swept: its rows are NaN. (Swept from a state that
     is not a solution, each temperature ran Newton to its limit -- five such
-    points of twenty took 80 % of CS5's evaluation time.)"""
+    points of twenty took 80 % of CS3's evaluation time.)"""
     idx = np.arange(op.V.shape[0])[rows]
     out = np.full((idx.size, temps.size, op.V.shape[1] + op.J.shape[1]), np.nan)
     live = op.converged[idx]

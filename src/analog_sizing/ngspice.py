@@ -24,6 +24,13 @@ class NgspiceError(RuntimeError):
 
 _ERROR_RE = re.compile(r"^\s*(Error|fatal|ERROR)\b.*", re.MULTILINE)
 
+#: seconds one ngspice run may take before GNU ``timeout`` stops it (exit 124). A
+#: transient whose time step collapses (CS3's startup, on a PDK diode's femtosecond
+#: series-resistance node) otherwise creeps for hours; a stopped run reports no
+#: measurements, so its specs read as unverified rather than met.
+DECK_TIMEOUT_S = 600
+TIMEOUT_EXIT = 124
+
 
 @dataclass
 class SimResult:
@@ -141,6 +148,7 @@ class Ngspice:
             PDKS[self.cfg.pdk.name].prepare(run_dir)
         c = self.container
         argv = [
+            "timeout", str(DECK_TIMEOUT_S),
             self.cfg.tools.ngspice,
             "-b",
             "-r", c.to_container(raw_path),
@@ -153,6 +161,8 @@ class Ngspice:
 
         res: ExecResult = c.run(argv, workdir=run_dir, env=env, check=False)
         stdout, stderr = res.stdout, res.stderr
+        if res.returncode == TIMEOUT_EXIT:
+            stderr += f"\nngspice stopped after {DECK_TIMEOUT_S} s (DECK_TIMEOUT_S)\n"
         if keep_log and log_path.is_file():
             stdout = log_path.read_text(encoding="utf-8", errors="replace") + stdout
 

@@ -7,7 +7,7 @@ Source: the OTA of the bandgap ``bmbg`` on devstdin's Tiny Tapeout 8 chip
 ``tt_um_devstdin_LDO_OSC`` (https://github.com/devstdin/tt08-ldo-bg-ref-osc,
 ``tt08/ip/bmbg/xschem/bmbgota.sch``, commit 092864a, Apache-2.0; copies in
 ``source/devstdin/``). Silicon proven inside the bandgap, whose reference the
-chip's LDO (CS1) regulates from.
+chip's LDO (CS2) regulates from.
 
 ``bmbgota`` becomes the cell ``ota_tt08`` with devstdin's device names and
 sizes -- checked against ``source/devstdin/bmbgota.sch`` when this runs. A

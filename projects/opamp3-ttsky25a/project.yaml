@@ -1,4 +1,4 @@
-# CS3 -- Rod Burt's three-stage PMOS op-amp on Tiny Tapeout SKY 25a,
+# CS5 -- Rod Burt's three-stage PMOS op-amp on Tiny Tapeout SKY 25a,
 # tt_um_rburt16_opamp_3stage (silicon proven). 1.8 V, LVT devices, class-AB output,
 # nested Miller compensation, its own 1 uA beta-multiplier bias generator.
 # Reference for every key: projects/README.md. Source and import: source/make_drawings.py.

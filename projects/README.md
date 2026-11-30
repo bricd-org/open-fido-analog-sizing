@@ -148,7 +148,7 @@ Measurement gotchas worth knowing:
 | `description` | one paragraph: what the circuit is |
 | `topology` | the cell, i.e. `topology/<cell>.sch` (optional when there is only one `.sch`) |
 | `pdk` | `sky130A` (default) or `ihp-sg13g2`: the symbols the netlister finds, the model libraries a deck loads (IHP's: its MOS, resistor and capacitor corners, `tt` → `mos_tt`), and the `.spiceinit` that loads IHP's OSDI models in every run directory. A transistor's PDK otherwise follows from its model name ([`pdk.py`](../src/analog_sizing/pdk.py)); its tables live in `lookup_tables/<pdk's>/` (`sky130_lookup`, `sg13g2_lookup`) |
-| `pdk_fixes` | fixes to the PDK's models, from `pdk.FIXES` — `[xhigh_po_tc]` (sky130A): xhigh_po with its model cards' temperature coefficients, which ngspice 47 does not apply to the resistor's behavioural body (in SPICE it does not move with temperature at all). The decks then load a fixed copy of the PDK's library, made from the container's PDK on first use (`src/analog_sizing/models/`), and carry `.param asz_xhigh_po_tc=1`, by which the forward model applies the same coefficients. For a circuit whose behaviour over temperature hangs on an xhigh_po resistor (CS5) |
+| `pdk_fixes` | fixes to the PDK's models, from `pdk.FIXES` — `[xhigh_po_tc]` (sky130A): xhigh_po with its model cards' temperature coefficients, which ngspice 47 does not apply to the resistor's behavioural body (in SPICE it does not move with temperature at all). The decks then load a fixed copy of the PDK's library, made from the container's PDK on first use (`src/analog_sizing/models/`), and carry `.param asz_xhigh_po_tc=1`, by which the forward model applies the same coefficients. For a circuit whose behaviour over temperature hangs on an xhigh_po resistor (CS3). `pd2nw_rs0` (sky130A): the pd2nw_11v0 diode without its 600 Ω series resistance, whose femtosecond internal node collapses ngspice's time step in a supply-ramp transient (CS3's startup stalled for hours; rs = 0 runs in seconds, at most ~60 µV of error, and the model's diode has none). Several fixes combine into one library copy (`[xhigh_po_tc, pd2nw_rs0]`) |
 
 ### How it meets its testbenches — used by every flow
 
@@ -191,7 +191,7 @@ design:
 | key | meaning |
 | --- | --- |
 | `design.groups.<g>.devices` | the matched transistors. The **first** is the one placed at the group's gm/ID; the others keep their drawn width ratio to it |
-| `design.groups.<g>.ratios` | optional: a member's width over the first's, as an expression of the currents and ratios — for a mirror whose ratio must track the currents (the FDDA's CMFB load), or whose gain is a design variable (CS1's `MO: "B"`) |
+| `design.groups.<g>.ratios` | optional: a member's width over the first's, as an expression of the currents and ratios — for a mirror whose ratio must track the currents (the FDDA's CMFB load), or whose gain is a design variable (CS2's `MO: "B"`) |
 | `design.groups.<g>.gm_id` | gm/ID range, S/A |
 | `design.groups.<g>.L` | length range, µm. Lengths are always the lookup table's own (0.15–0.2 in 0.01 steps, 0.3–1 in 0.1, then 2 and 3) |
 | `design.currents.<c>.range` | the current's range, A (SPICE suffixes allowed) |
@@ -200,7 +200,7 @@ design:
 | `design.voltages.<v>.range` | the voltage's range, V (searched linearly) |
 | `design.voltages.<v>.node` + `.solve` | the voltage at a transistor terminal, `<device>.<d\|g\|s\|b>`, held there by solving the bias source `solve` — a cascode's gate, so the transistor under it sits at a chosen VDS |
 | `design.voltages.<v>.source` | the voltage is that bias source's value, set directly |
-| `design.ratios.<r>.range` + `.of` | a width ratio W(`of[0]`)/W(`of[1]`) (searched in log), applied by the groups' `ratios` that name it. For a circuit whose bias current comes from outside (CS1's IB): its currents are then mirror gains, not sources to solve |
+| `design.ratios.<r>.range` + `.of` | a width ratio W(`of[0]`)/W(`of[1]`) (searched in log), applied by the groups' `ratios` that name it. For a circuit whose bias current comes from outside (CS2's IB): its currents are then mirror gains, not sources to solve |
 
 **The finger plan** (`design.fingers`) decides, for every point, how each
 transistor is drawn — nf fingers to an instance, m instances (rows) — from its
@@ -244,7 +244,7 @@ replaced — keep that share small by centring ranges on what the circuit can do
 | `forward.max_passes` | stop after this many passes if not converged |
 | `forward.seed` | makes the sampling repeatable |
 | `forward.saturation_margin` | V of VDS a transistor needs above 2/(gm/ID) to count as saturated (default 0; negative accepts the edge of triode, as a tail with little headroom by design needs) |
-| `forward.characterize_vsb` | the \|VSB\| points of the width characterization (default 0 and 0.3 V) — wider for a transistor whose body sits far from its source (CS2's PMOS pair: 1.25 V) |
+| `forward.characterize_vsb` | the \|VSB\| points of the width characterization (default 0 and 0.3 V) — wider for a transistor whose body sits far from its source (CS1's PMOS pair: 1.25 V) |
 | `forward.triode` | transistors meant to be out of saturation — a startup device, a switch — which the saturation check skips (CS4a's `[MSIT3, MSIT4]`) |
 | `forward.width_limits` | `[min, max]` widths a transistor may take, µm (default `[0.42, 500]`) |
 | `forward.characterize_vds` | the \|VDS\| points of the width characterization (default 7, from 0.1 to 1.7 V) — denser for metrics that hang on how current changes with VDS |

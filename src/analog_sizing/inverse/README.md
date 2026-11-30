@@ -107,7 +107,7 @@ margin widened by the typical shortfall SPICE measured — the median over the
 candidates, a met spec counting as none, so one far-off candidate does not move
 the margin for the rest — and the search continues from where it was — a local,
 output-space-mapping correction [2], at most `max_rounds` times. (Widening by the
-worst candidate's shortfall had grown CS1's margins past its specs within two
+worst candidate's shortfall had grown CS2's margins past its specs within two
 rounds: line regulation designed to ≤ −175 mV/V.)
 
 **5 · Confirm.** The chosen design goes through the framework (`Design.measure`):

@@ -545,8 +545,8 @@ class Network:
 
         Where every transistor is in deep subthreshold, the nodes between them
         all but float and the Jacobian is singular. Source stepping stalls
-        there (CS5's reference, at VDD ~ 0.6 V); the shunt carries Newton
-        through, until the circuit's own startup path (CS5's diode) has it
+        there (CS3's reference, at VDD ~ 0.6 V); the shunt carries Newton
+        through, until the circuit's own startup path (CS3's diode) has it
         running. Slower: the last retry for points nothing else solves. Points
         it cannot carry to the end come back unconverged."""
         N = Li.shape[0]

@@ -210,7 +210,16 @@ def pdk_of(model: str) -> Pdk | None:
 #: conversion slip, kept as ``-5e-7*(rs - 2000)``. A deck built with the fix
 #: carries ``.param asz_xhigh_po_tc=1``, by which the forward model applies the
 #: same coefficients (``circuit.XHIGH_PO_TC``).
-FIXES = ("xhigh_po_tc",)
+#:
+#: ``pd2nw_rs0`` (sky130A) -- the pd2nw_11v0 diode without its series resistance.
+#: Its card gives it ``rs_int = 600e-12`` (about 600 ohm at 1 um^2), an internal node
+#: of ~1 fF: a femtosecond time constant. In a supply-ramp transient that diode
+#: conducts while the supply passes 0.8-1.1 V (a self-biased reference's startup
+#: diode, CS3), and ngspice's time step collapses to ~1e-15 s -- the run creeps for
+#: hours (no option fixes it; rs = 0 runs in seconds). Neglecting it costs at most
+#: 600 ohm x 0.1 uA = 60 uV; the forward model's diode (circuit.PDK_DIODES) has no
+#: series resistance either. Several fixes combine into one library copy.
+FIXES = ("xhigh_po_tc", "pd2nw_rs0")
 XHIGH_PO_TC_PARAM = "asz_xhigh_po_tc"
 #: where the fixed libraries are kept (made on first use; committed)
 FIX_DIR = Path(__file__).resolve().parent / "models"
@@ -236,45 +245,79 @@ _XHIGH_PO_EDITS = (
 )
 
 
-def fixed_library(fix: str, container, pdk: str = "sky130A",
+#: the pd2nw_11v0 subcircuit's series resistance, (original, fixed), inside that subcircuit only
+_PD2NW_HEAD = ".subckt  sky130_fd_pr__diode_pd2nw_11v0 a c mult=1"
+_PD2NW_EDIT = (".param  rs_int = {600*1e-12}",
+               ".param  rs_int = {0*1e-12}\n* analog_sizing (pd2nw_rs0): series resistance removed -- "
+               "its femtosecond node stalls ngspice's transients")
+
+
+def _fix_resistors(text: str) -> str:
+    for old, new in _XHIGH_PO_EDITS:
+        if text.count(old) != 1:
+            raise RuntimeError("PDK fix xhigh_po_tc: the PDK's models_resistors.spice has changed "
+                               f"(expected once: {old.splitlines()[0]!r})")
+        text = text.replace(old, new)
+    return text
+
+
+def _fix_diodes(text: str) -> str:
+    i = text.find(_PD2NW_HEAD)
+    j = text.find(".ends", i)
+    old, new = _PD2NW_EDIT
+    if i < 0 or j < 0 or text[i:j].count(old) != 1:
+        raise RuntimeError("PDK fix pd2nw_rs0: the PDK's models_diodes.spice has changed "
+                           f"(expected {old!r} once inside {_PD2NW_HEAD!r})")
+    return text[:i] + text[i:j].replace(old, new) + text[j:]
+
+
+#: what each fix edits: the library file it swaps, and the edit
+_FIX_FILES = {"xhigh_po_tc": ("continuous/models_resistors.spice", "models_resistors", _fix_resistors),
+              "pd2nw_rs0": ("continuous/models_diodes.spice", "models_diodes", _fix_diodes)}
+
+
+def fixed_library(fixes, container, pdk: str = "sky130A",
                   model_library: str = "combined/sky130.lib.spice") -> Path:
-    """The host path of the model library with ``fix`` applied (``.lib <it>
-    <corner>`` in place of the PDK's), made from the container's PDK the first
-    time: the PDK's library with its includes made absolute, and its resistor
-    models with :data:`_XHIGH_PO_EDITS` applied beside it."""
+    """The host path of the model library with ``fixes`` applied (one fix or several;
+    ``.lib <it> <corner>`` in place of the PDK's), made from the container's PDK the
+    first time: the PDK's library with its includes made absolute, and each fixed
+    model file (a copy of the PDK's, edited) beside it."""
     import re
 
-    if fix not in FIXES:
-        raise ValueError(f"unknown PDK fix {fix!r}; known: {', '.join(FIXES)}")
+    fixes = (fixes,) if isinstance(fixes, str) else tuple(sorted(set(fixes)))
+    for fix in fixes:
+        if fix not in FIXES:
+            raise ValueError(f"unknown PDK fix {fix!r}; known: {', '.join(FIXES)}")
     if pdk != "sky130A":
-        raise ValueError(f"PDK fix {fix!r} is for sky130A, not {pdk}")
-    lib = FIX_DIR / f"{pdk}_{fix}.lib.spice"
-    resistors = FIX_DIR / f"{pdk}_models_resistors_{fix}.spice"
-    if lib.is_file() and resistors.is_file():
+        raise ValueError(f"PDK fixes {list(fixes)} are for sky130A, not {pdk}")
+    tag = "_".join(fixes)
+    lib = FIX_DIR / f"{pdk}_{tag}.lib.spice"
+    copies = {_FIX_FILES[f][0]: FIX_DIR / f"{pdk}_{_FIX_FILES[f][1]}_{f}.spice" for f in fixes}
+    if lib.is_file() and all(c.is_file() for c in copies.values()):
         return lib
     root = f"$PDK_ROOT/{pdk}/libs.tech/" + model_library.rsplit("/", 1)[0]
     lib_text = container.run_script(f"cat {root}/{model_library.rsplit('/', 1)[-1]}").stdout
-    res_text = container.run_script(f"cat {root}/continuous/models_resistors.spice").stdout
-    for old, new in _XHIGH_PO_EDITS:
-        if res_text.count(old) != 1:
-            raise RuntimeError(f"PDK fix {fix}: the PDK's models_resistors.spice has changed "
-                               f"(expected once: {old.splitlines()[0]!r})")
-        res_text = res_text.replace(old, new)
-    swapped = 0
+    head = (f"* {pdk}'s {model_library} with analog_sizing's PDK fixes {list(fixes)} (pdk.py: FIXES):\n"
+            f"* made from the container's PDK by analog_sizing.pdk.fixed_library -- do not edit.\n")
+    FIX_DIR.mkdir(parents=True, exist_ok=True)
+    for f in fixes:                       # each fixed file once, shared by every library using it
+        src, _, edit = _FIX_FILES[f]
+        if not copies[src].is_file():
+            text = edit(container.run_script(f"cat {root}/{src}").stdout)
+            copies[src].write_text(f"* {pdk}'s {src} with analog_sizing's PDK fix {f!r} (pdk.py: FIXES):\n"
+                                   f"* made from the container's PDK by analog_sizing.pdk.fixed_library -- do not edit.\n"
+                                   + text, encoding="utf-8", newline="\n")
+    swapped = set()
 
     def include(m):
-        nonlocal swapped
-        if m.group(1) == "continuous/models_resistors.spice":
-            swapped += 1
-            return f".include {resistors.name}"
+        if m.group(1) in copies:
+            swapped.add(m.group(1))
+            return f".include {copies[m.group(1)].name}"
         return f".include {root}/{m.group(1)}"
 
     lib_text = re.sub(r"^\.include\s+(\S+)", include, lib_text, flags=re.M | re.I)
-    if not swapped:
-        raise RuntimeError(f"PDK fix {fix}: the PDK's library includes no continuous/models_resistors.spice")
-    head = (f"* {pdk}'s {model_library} with analog_sizing's PDK fix {fix!r} (pdk.py: FIXES):\n"
-            f"* made from the container's PDK by analog_sizing.pdk.fixed_library -- do not edit.\n")
-    FIX_DIR.mkdir(parents=True, exist_ok=True)
-    resistors.write_text(head + res_text, encoding="utf-8", newline="\n")
+    if swapped != set(copies):
+        raise RuntimeError(f"PDK fixes {list(fixes)}: the PDK's library includes none of "
+                           f"{sorted(set(copies) - swapped)}")
     lib.write_text(head + lib_text, encoding="utf-8", newline="\n")
     return lib

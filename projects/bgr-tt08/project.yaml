@@ -1,5 +1,5 @@
 # CS4a -- devstdin's bandgap (bmbg) from the Tiny Tapeout 8 chip
-# tt_um_devstdin_LDO_OSC (silicon proven), with its OTA (CS2) inside.
+# tt_um_devstdin_LDO_OSC (silicon proven), with its OTA (CS1) inside.
 # 3.3 V, 1.21 V out, 10 uA bias in. Reference for every key: projects/README.md.
 # Source and import: source/make_drawings.py.
 #
@@ -74,6 +74,14 @@ forward:
               vref_pp_mv: 15% + 1, tc20_uv_per_c: 20}
   # the startup: MSIT3 pulls VSU up through RSU (triode by design); MSIT4 is off
   triode: [MSIT3, MSIT4]
+  # the width characterisation over the region this circuit runs in (as CS1, the same OTA):
+  # the PMOS sources and the second stage sit at |VDS| 1.6-2.5 V, past the default grid's 1.7 V;
+  # the PMOS pair's body is on VDD, ~1 V above its source; the sources and bias mirrors reach
+  # gm/ID 3-4 S/A. Without these, their gds and VGS shift were extrapolated, and the PMOS sources'
+  # current error (corr 0.85 with the VREF error) was what kept the model from converging
+  characterize_vds: [0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.8, 2.4, 3.0]
+  characterize_vsb: [0, 0.4, 0.8, 1.2, 1.6]
+  characterize_gm_id: {nfet: [6, 12, 20], pfet: [3, 5, 9, 13]}
 
 # What it must achieve -- devstdin's spec limits for bmbg (sky130artefacts_tt08)
 specs:

@@ -131,7 +131,7 @@ class Diode:
 #: PDK diodes the network models, DC only -- the cards' js (A per um^2 of the
 #: instance's area), jsw (A per um of perimeter) and n (models_diodes.spice); a
 #: startup diode, which decides which of a self-biased circuit's DC solutions
-#: SPICE finds (CS5's pd2nw: without it SPICE's reference never starts either).
+#: SPICE finds (CS3's pd2nw: without it SPICE's reference never starts either).
 #: The cards' high-injection knee, series resistance and temperature scaling are
 #: left out: once the circuit runs such a diode is reverse-biased. Other PDK
 #: diodes stay open.

@@ -1,0 +1,98 @@
+* fdda-ina-corners on dido_fdda_OP
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=1.8 VCM_V=0.9 CL_F=2p
+.temp 27
+
+** sch_path: /foss/designs/projects/fdda-ina-corners/testbenches/dido_fdda_OP.sch
+**.subckt dido_fdda_OP
+Vsup VDD 0 'VDD_V'
+x1 PP PN NP NN OP ON VDD 0 dut_fdda
+LFB1 PN OP 4G
+LFB2 NN ON 4G
+CFB1 PN 0 4G
+CFB2 NN 0 4G
+CLP OP 0 'CL_F'
+CLN ON 0 'CL_F'
+VPP PP 0 'VCM_V'
+VNP NP 0 'VCM_V'
+**** begin user architecture code
+
+.control
+  save all
+  op
+  * supply current [uA], power [uW], output common mode [V]
+  let isup = abs(i(vsup))
+  let isup_ua = isup * 1e6
+  let power_uw = isup * v(VDD) * 1e6
+  let vocm_v = (v(OP) + v(ON)) / 2
+  echo MEAS isup_ua $&isup_ua
+  echo MEAS power_uw $&power_uw
+  echo MEAS vocm_v $&vocm_v
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_fdda.sym # of pins=8
+** sym_path: /foss/designs/projects/fdda-ina-corners/testbenches/dut_fdda.sym
+** sch_path: /foss/designs/projects/fdda-ina-corners/testbenches/dut_fdda.sch
+.subckt dut_fdda PP PN NP NN OUTP OUTN VDD VSS
+XDUT PP PN NP NN OUTP OUTN VDD VSS fdda_cmfb_sized
+.ends
+
+.subckt fdda_cmfb_sized V_PP V_PN V_NP V_NN V_OP V_ON VDD VSS
+XMP11 f_net1 V_B1 VDD VDD sky130_fd_pr__pfet_01v8 L=0.4 W=3.2838 nf=2 ad=0.476151 as=0.952302 pd=3.8638 ps=7.7276
++ nrd=0.0883123210914185 nrs=0.0883123210914185 sa=0 sb=0 sd=0 mult=1
+XMP1 f_net5 V_PP f_net1 VDD sky130_fd_pr__pfet_01v8 L=0.4 W=567.418 nf=30 ad=82.27561 as=87.7606506666667 pd=576.118
++ ps=614.525866666667 nrd=0.000511087064562633 nrs=0.000511087064562633 sa=0 sb=0 sd=0 mult=1
+XMP2 f_net6 V_PN f_net1 VDD sky130_fd_pr__pfet_01v8 L=0.4 W=567.418 nf=30 ad=82.27561 as=87.7606506666667 pd=576.118
++ ps=614.525866666667 nrd=0.000511087064562633 nrs=0.000511087064562633 sa=0 sb=0 sd=0 mult=1
+XMP12 f_net2 V_B1 VDD VDD sky130_fd_pr__pfet_01v8 L=0.4 W=3.2838 nf=2 ad=0.476151 as=0.952302 pd=3.8638 ps=7.7276
++ nrd=0.0883123210914185 nrs=0.0883123210914185 sa=0 sb=0 sd=0 mult=1
+XMP3 f_net6 V_NP f_net2 VDD sky130_fd_pr__pfet_01v8 L=0.4 W=567.418 nf=30 ad=82.27561 as=87.7606506666667 pd=576.118
++ ps=614.525866666667 nrd=0.000511087064562633 nrs=0.000511087064562633 sa=0 sb=0 sd=0 mult=1
+XMP4 f_net5 V_NN f_net2 VDD sky130_fd_pr__pfet_01v8 L=0.4 W=567.418 nf=30 ad=82.27561 as=87.7606506666667 pd=576.118
++ ps=614.525866666667 nrd=0.000511087064562633 nrs=0.000511087064562633 sa=0 sb=0 sd=0 mult=1
+XMP5 f_net3 V_CMFB VDD VDD sky130_fd_pr__pfet_01v8 L=3 W=10.4848 nf=1 ad=3.040592 as=3.040592 pd=21.5496 ps=21.5496
++ nrd=0.0276590874408668 nrs=0.0276590874408668 sa=0 sb=0 sd=0 mult=1
+XMP7 V_ON V_B4 f_net3 VDD sky130_fd_pr__pfet_01v8 L=0.6 W=1.74339 nf=1 ad=0.5055831 as=0.5055831 pd=4.06678 ps=4.06678
++ nrd=0.166342585422654 nrs=0.166342585422654 sa=0 sb=0 sd=0 mult=1
+XMN3 V_ON V_B3 f_net5 VSS sky130_fd_pr__nfet_01v8 L=3 W=1.45071 nf=1 ad=0.4207059 as=0.4207059 pd=3.48142 ps=3.48142
++ nrd=0.199902116894486 nrs=0.199902116894486 sa=0 sb=0 sd=0 mult=1
+XMN9 f_net5 V_B2 VSS VSS sky130_fd_pr__nfet_01v8 L=3 W=7.4582 nf=2 ad=1.081439 as=2.162878 pd=8.0382 ps=16.0764
++ nrd=0.0388833766860637 nrs=0.0388833766860637 sa=0 sb=0 sd=0 mult=1
+XMP6 f_net4 V_CMFB VDD VDD sky130_fd_pr__pfet_01v8 L=3 W=10.4848 nf=1 ad=3.040592 as=3.040592 pd=21.5496 ps=21.5496
++ nrd=0.0276590874408668 nrs=0.0276590874408668 sa=0 sb=0 sd=0 mult=1
+XMP8 V_OP V_B4 f_net4 VDD sky130_fd_pr__pfet_01v8 L=0.6 W=1.74339 nf=1 ad=0.5055831 as=0.5055831 pd=4.06678 ps=4.06678
++ nrd=0.166342585422654 nrs=0.166342585422654 sa=0 sb=0 sd=0 mult=1
+XMN4 V_OP V_B3 f_net6 VSS sky130_fd_pr__nfet_01v8 L=3 W=1.45071 nf=1 ad=0.4207059 as=0.4207059 pd=3.48142 ps=3.48142
++ nrd=0.199902116894486 nrs=0.199902116894486 sa=0 sb=0 sd=0 mult=1
+XMN10 f_net6 V_B2 VSS VSS sky130_fd_pr__nfet_01v8 L=3 W=7.4582 nf=2 ad=1.081439 as=2.162878 pd=8.0382 ps=16.0764
++ nrd=0.0388833766860637 nrs=0.0388833766860637 sa=0 sb=0 sd=0 mult=1
+XMP9 c_net1 c_net1 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=5.33657 nf=2 ad=0.77380265 as=1.5476053 pd=5.91657 ps=11.83314
++ nrd=0.0543420211858928 nrs=0.0543420211858928 sa=0 sb=0 sd=0 mult=1
+XMN1 c_net1 V_OP c_net2 VSS sky130_fd_pr__nfet_01v8 L=3 W=6.78192 nf=1 ad=1.9667568 as=1.9667568 pd=14.14384 ps=14.14384
++ nrd=0.0427607521173945 nrs=0.0427607521173945 sa=0 sb=0 sd=0 mult=1
+XMP13 V_CMFB V_CMFB VDD VDD sky130_fd_pr__pfet_01v8 L=3 W=73.5403 nf=4 ad=10.6633435 as=15.99501525 pd=74.7003 ps=112.05045
++ nrd=0.00394341605894999 nrs=0.00394341605894999 sa=0 sb=0 sd=0 mult=1
+XMN2 V_CMFB V_CM c_net2 VSS sky130_fd_pr__nfet_01v8 L=3 W=6.78192 nf=1 ad=1.9667568 as=1.9667568 pd=14.14384 ps=14.14384
++ nrd=0.0427607521173945 nrs=0.0427607521173945 sa=0 sb=0 sd=0 mult=1
+XMN7 c_net2 V_B2 VSS VSS sky130_fd_pr__nfet_01v8 L=3 W=7.4582 nf=2 ad=1.081439 as=2.162878 pd=8.0382 ps=16.0764
++ nrd=0.0388833766860637 nrs=0.0388833766860637 sa=0 sb=0 sd=0 mult=1
+XMN5 V_CMFB V_CM c_net3 VSS sky130_fd_pr__nfet_01v8 L=3 W=6.78192 nf=1 ad=1.9667568 as=1.9667568 pd=14.14384 ps=14.14384
++ nrd=0.0427607521173945 nrs=0.0427607521173945 sa=0 sb=0 sd=0 mult=1
+XMP10 c_net4 c_net4 VDD VDD sky130_fd_pr__pfet_01v8 L=1 W=5.33657 nf=2 ad=0.77380265 as=1.5476053 pd=5.91657 ps=11.83314
++ nrd=0.0543420211858928 nrs=0.0543420211858928 sa=0 sb=0 sd=0 mult=1
+XMN6 c_net4 V_ON c_net3 VSS sky130_fd_pr__nfet_01v8 L=3 W=6.78192 nf=1 ad=1.9667568 as=1.9667568 pd=14.14384 ps=14.14384
++ nrd=0.0427607521173945 nrs=0.0427607521173945 sa=0 sb=0 sd=0 mult=1
+XMN8 c_net3 V_B2 VSS VSS sky130_fd_pr__nfet_01v8 L=3 W=7.4582 nf=2 ad=1.081439 as=2.162878 pd=8.0382 ps=16.0764
++ nrd=0.0388833766860637 nrs=0.0388833766860637 sa=0 sb=0 sd=0 mult=1
+V4 V_B4 VSS 0.251088
+V3 V_B3 VSS 0.900316
+V2 V_B2 VSS 0.663077
+V1 V_B1 VSS 0.773858
+VCM V_CM VSS 0.9
+.ends
+.end

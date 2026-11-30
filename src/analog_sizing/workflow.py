@@ -388,11 +388,11 @@ class Design:
             pdk = self.cfg.pdk.name
             if not self.pdk_fixes:
                 return f".lib $PDK_ROOT/{pdk}/libs.tech/{self.cfg.pdk.model_library} {corner}"
-            # a fixed copy of the PDK's library (pdk.FIXES), and a flag the forward model reads
-            (fix,) = self.pdk_fixes
-            lib = pdks.fixed_library(fix, self.container, pdk, self.cfg.pdk.model_library)
-            return (f".param {pdks.XHIGH_PO_TC_PARAM}=1\n"
-                    f".lib {self.container.to_container(lib)} {corner}")
+            # a fixed copy of the PDK's library (pdk.FIXES), and the flag the forward model
+            # reads for the xhigh_po temperature coefficients
+            lib = pdks.fixed_library(self.pdk_fixes, self.container, pdk, self.cfg.pdk.model_library)
+            flag = f".param {pdks.XHIGH_PO_TC_PARAM}=1\n" if "xhigh_po_tc" in self.pdk_fixes else ""
+            return flag + f".lib {self.container.to_container(lib)} {corner}"
         if self.pdk_fixes:
             raise DesignError(f"{self.name}: pdk_fixes {list(self.pdk_fixes)} are for sky130A")
         return "\n".join(self.pdk.lib_lines(corner))

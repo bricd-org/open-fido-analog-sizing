@@ -15,12 +15,12 @@ Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 361
-gain_db             =  7.35661e+01
-gbw_hz              =  2.31496e+06
-ph_dc               =  1.54130e-01
-ph_ugb              =  -1.20940e+02
-MEAS gain_db 73.5661
-MEAS gbw_mhz 2.31496
-MEAS pm_deg 58.9058
+gain_db             =  7.26040e+01
+gbw_hz              =  2.33193e+06
+ph_dc               =  1.80763e-01
+ph_ugb              =  -1.19023e+02
+MEAS gain_db 72.604
+MEAS gbw_mhz 2.33194
+MEAS pm_deg 60.7965
 binary raw file "/foss/designs/projects/fdda-ina/results/sim/dido_fdda_AC.raw"
 ngspice-47 done

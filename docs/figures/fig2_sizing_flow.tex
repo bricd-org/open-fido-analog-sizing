@@ -22,18 +22,21 @@
 \definecolor{artb}{HTML}{8C7BB5}
 \definecolor{verf}{HTML}{FFF3D1}
 \definecolor{verb}{HTML}{C9A227}
+\definecolor{tierf}{HTML}{E6F0FB}
+\definecolor{tierb}{HTML}{2A78D6}
 \newcommand{\gmid}{g_m/I_D}
 
 \begin{document}
 \begin{tikzpicture}[
   font=\fontsize{7.2}{8.4}\selectfont,
   every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
-  >={Stealth[length=6pt,width=5pt,inset=1.2pt]},
-  flow/.style={->,line width=0.8pt,draw=black!80},
-  hand/.style={->,line width=1.2pt,draw=black!80},
+  >={Stealth[length=4.4pt,width=3.4pt,inset=1pt,round]},
+  flow/.style={->,line width=0.6pt,draw=black!75,shorten >=0.4pt},
+  hand/.style={->,line width=0.95pt,draw=black!80,shorten >=0.4pt},
   box/.style={draw=stepb,fill=white,rounded corners=1.5pt,line width=0.5pt,align=center,
     inner sep=2pt,text width=3.08cm,minimum height=0.74cm},
   verify/.style={box,draw=verb,fill=verf},
+  tier/.style={draw=tierb,fill=tierf,line width=0.9pt},
   nb/.style={box,text width=2.8cm},
   nv/.style={verify,text width=2.8cm},
   dec/.style={diamond,aspect=2.6,draw=stepb,fill=white,line width=0.5pt,align=center,
@@ -53,7 +56,7 @@
   {\textbf{#5}\\[0.5pt]{\fontsize{6.3}{7.3}\selectfont #6}};}
 
 % geometry
-\def\H{8.74}\def\PW{3.55}\def\GW{1.333}
+\def\H{9.02}\def\PW{3.55}\def\GW{1.333}
 \pgfmathsetmacro{\xa}{0}
 \pgfmathsetmacro{\xb}{\PW+\GW}
 \pgfmathsetmacro{\xc}{2*(\PW+\GW)}
@@ -64,7 +67,7 @@
 
 % panels and headers
 \foreach \x/\c/\t in {\xa/fwd/{Stage 1: Analytical model},\xb/fwd/{Stage 2: Calibration},
-                     \xc/inv/{Stage 3: Search the surrogate},\xd/sig/{Stage 4: Sign-off}}{
+                     \xc/inv/{Stage 3: Search surrogate},\xd/sig/{Stage 4: Sign-off}}{
   \fill[panel] (\x,0) rectangle ++(\PW,\H);
   \draw[stepb!80,line width=0.6pt,rounded corners=2pt] (\x,0) rectangle ++(\PW,\H);
   \node[hdr,fill=\c] at (\x+\PW/2,\H-0.33) {\t};
@@ -75,7 +78,7 @@
 \pgfmathsetmacro{\ca}{\xa+\PW/2+0.1}
 \tikzset{na/.style={box,text width=3.0cm}}
 \st[na]{a1}{\ca}{\sA}{Read the decks}{the decks SPICE simulates;\\ no templates or primitives}
-\st[na]{a2}{\ca}{\sB}{Level 0 $\cdot$ device}{$\gmid$ tables, shifted to each\\ finger's width $W/n_f$ (tier~1)}
+\st[na,tier]{a2}{\ca}{\sB}{Level 0 $\cdot$ device \textcolor{tierb}{(tier~1)}}{$\gmid$ tables, shifted to each\\ finger's width $W/n_f$}
 \st[na]{a3}{\ca}{\sC}{Level 1 $\cdot$ bias}{Newton: $\gmid$, $L$, $I$ $\to$ $W$,\\ bias sources, node voltages}
 \st[na]{af}{\ca}{\sD}{Finger plan}{$n_f$ fingers $\times$ $m$ rows from $W$, $L$;\\ re-solve until the plan holds}
 \st[na]{a4}{\ca}{\sE}{Level 2 $\cdot$ small signal}{$g_m$, $g_{ds}$, $C$, noise per device;\\ MNA for AC, adjoint for noise}
@@ -90,7 +93,7 @@
 \st[nb]{b1}{\cb}{\yA}{Sample fresh designs}{Latin hypercube in $\gmid$, $L$,\\ $I$; keep the realisable ones}
 \st[nv]{b2}{\cb}{\yB}{Simulate}{the same decks, at the sizes\\ the model solved}
 \st[nb]{b3}{\cb}{\yC}{Score before fitting}{p90 $|$error$|$ on these fresh\\ points, per metric}
-\st[nb]{b4}{\cb}{\yD}{Refit tier 2}{per-metric residual, from none\\ to quadratic, chosen by CV}
+\st[nb,tier]{b4}{\cb}{\yD}{Level 4 $\cdot$ metrics \textcolor{tierb}{(tier~2)}}{refit the per-metric residual,\\ none to quadratic, by CV}
 \node[dec] (b5) at (\cb,1.75) {within\\ tolerance?};
 \foreach \i/\j in {b1/b2,b2/b3,b3/b4,b4/b5} \draw[flow] (\i) -- (\j);
 \draw[flow] (b5.west) -- node[sml,above,pos=0.45] {no} (\xb+0.12,1.75) |- (b1.west);
@@ -98,7 +101,7 @@
 % ---------------- Stage 3: search the surrogate (inverse) ----------------
 \pgfmathsetmacro{\cc}{\xc+\PW/2}
 \st{c1}{\cc}{\yA}{Move the specs inside}{by each metric's margin:\\ the surrogate's known error}
-\st{c2}{\cc}{\yB}{Screen}{thousands of designs a second,\\ Latin hypercube over the space}
+\st{c2}{\cc}{\yB}{Screen}{thousands of designs, a Latin\\ hypercube over the space}
 \st{c3}{\cc}{\yC}{Differential evolution}{min objective s.t.\ specs;\\ discrete $L$; real $\gmid$, $I$, $V$}
 \st{c4}{\cc}{\yD}{Pick the best distinct}{$k$ designs, far apart\\ in the design space}
 \foreach \i/\j in {c1/c2,c2/c3,c3/c4} \draw[flow] (\i) -- (\j);

@@ -1,0 +1,189 @@
+% The two circuits drawn for this study, as their topology schematics hold them
+% (projects/5t-ota/topology/ota_5t.sch, projects/fdda-ina/topology/fdda_cmfb.sch):
+% device names match the projects' instances (M1 -> M_1, MP1 -> M_{P1}).
+% Build: docs/figures/build.sh fig_drawn_circuits
+\documentclass[border=3pt]{standalone}
+\usepackage{amsmath}
+\usepackage{mathptmx}
+\usepackage[siunitx]{circuitikz}
+\usetikzlibrary{calc}
+\ctikzset{tripoles/mos style/arrows, tripoles/pmos style/nocircle}
+\tikzset{
+  dev/.style={font=\large, inner sep=1pt},
+  net/.style={font=\large, inner sep=1.5pt},
+  io/.style={font=\large, inner sep=1.5pt},
+  panel/.style={font=\large\bfseries},
+  rail/.style={line width=0.6pt},
+}
+% a signal input or output: bold italic (mathptmx has no bold math)
+\newcommand{\iov}[1]{\textbf{\textit{v}\textsubscript{\textit{#1}}}}
+\newcommand{\iovr}[1]{\textbf{\textit{v}\textsubscript{#1}}}
+% bold signs, drawn
+\newcommand{\plus}[1]{\draw[line width=1.2pt] ($#1+(-0.12,0)$) -- ($#1+(0.12,0)$) ($#1+(0,-0.12)$) -- ($#1+(0,0.12)$);}
+\newcommand{\minus}[1]{\draw[line width=1.2pt] ($#1+(-0.12,0)$) -- ($#1+(0.12,0)$);}
+% a node on a wire
+\newcommand{\dotat}[1]{\fill #1 circle (1.6pt);}
+\begin{document}
+\begin{circuitikz}[line width=0.5pt]
+
+%% ---------------------------------------------------------------- (a) 5T-OTA
+\begin{scope}[shift={(0,0)}]
+  \draw[rail] (0.2,7.2) -- (3.8,7.2) node[net, anchor=south east] {$V_{DD}$};
+  \draw[rail] (0.2,0.4) -- (3.8,0.4) node[net, anchor=north east] {$V_{SS}$};
+  % PMOS mirror
+  \draw (0.9,7.0) node[pmos, xscale=-1, anchor=S] (M3) {};
+  \draw (3.1,7.0) node[pmos, anchor=S] (M4) {};
+  \draw (0.9,7.2) -- (M3.S);  \draw (3.1,7.2) -- (M4.S);
+  \draw (M3.G) -- (M4.G);
+  \draw (2.0,0 |- M3.G) -- (2.0,5.05) -- (0.9,5.05);  \dotat{(0.9,5.05)} \dotat{(2.0,0 |- M3.G)}
+  \node[dev, anchor=east] at ([xshift=-2pt]M3.S |- M3.G) {$M_3$};
+  \node[dev, anchor=west] at ([xshift=2pt]M4.S |- M4.G) {$M_4$};
+  % NMOS pair
+  \draw (0.9,4.6) node[nmos, anchor=D] (M1) {};
+  \draw (3.1,4.6) node[nmos, xscale=-1, anchor=D] (M2) {};
+  \draw (M3.D) -- (M1.D);  \draw (M4.D) -- (M2.D);
+  \draw (3.1,5.05) -- (4.3,5.05) node[ocirc] {} node[io, anchor=south, yshift=3pt] {\iovr{OUT}};  \dotat{(3.1,5.05)}
+  \draw (M1.G) -- ++(-0.25,0) node[ocirc] {} node[io, anchor=south, yshift=3pt] {\iovr{INP}};
+  \draw (M2.G) -- ++(0.25,0) node[ocirc] {} node[io, anchor=south, yshift=3pt] {\iovr{INN}};
+  \node[dev, anchor=west] at ([xshift=2pt]M1.D |- M1.G) {$M_1$};
+  \node[dev, anchor=east] at ([xshift=-2pt]M2.D |- M2.G) {$M_2$};
+  % tail
+  \draw (M1.S) -- (0.9,2.75) -- (3.1,2.75) -- (M2.S);  \dotat{(2.0,2.75)}
+  \draw (2.0,2.45) node[nmos, anchor=D] (M5) {};
+  \draw (2.0,2.75) -- (M5.D);  \draw (M5.S) -- (2.0,0.4);
+  \draw (M5.G) -- ++(-0.25,0) node[net, anchor=east] {$V_{B}$};
+  \node[dev, anchor=west] at ([xshift=2pt]M5.D |- M5.G) {$M_5$};
+  \node[panel] at (2.0,-0.35) {(a)};
+\end{scope}
+
+%% ---------------------------------------------------------------- (b) FDDA core
+\begin{scope}[shift={(6.0,0)}]
+  \def\xL{0.9} \def\xR{10.45}
+  \draw[rail] (-0.9,9.6) -- (12.25,9.6) node[net, anchor=south east] {$V_{DD}$};
+  \draw[rail] (-0.9,0.4) -- (12.25,0.4) node[net, anchor=north east] {$V_{SS}$};
+  % PMOS load columns: MP5/MP7 (left), MP6/MP8 (right); gates outward
+  \draw (\xL,9.4) node[pmos, anchor=S] (MP5) {};
+  \draw (\xR,9.4) node[pmos, xscale=-1, anchor=S] (MP6) {};
+  \draw (\xL,7.6) node[pmos, anchor=S] (MP7) {};
+  \draw (\xR,7.6) node[pmos, xscale=-1, anchor=S] (MP8) {};
+  \draw (\xL,9.6) -- (MP5.S);  \draw (\xR,9.6) -- (MP6.S);
+  \draw (MP5.D) -- (MP7.S);  \draw (MP6.D) -- (MP8.S);
+  \draw (MP5.G) -- ++(-0.2,0) node[net, anchor=east] {$V_{\mathrm{CMFB}}$};
+  \draw (MP6.G) -- ++(0.2,0) node[net, anchor=west] {$V_{\mathrm{CMFB}}$};
+  \draw (MP7.G) -- ++(-0.2,0) node[net, anchor=east] {$V_{B4}$};
+  \draw (MP8.G) -- ++(0.2,0) node[net, anchor=west] {$V_{B4}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MP5.S |- MP5.G) {$M_{P5}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MP6.S |- MP6.G) {$M_{P6}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MP7.S |- MP7.G) {$M_{P7}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MP8.S |- MP8.G) {$M_{P8}$};
+  % NMOS cascodes MN3/MN4 and sinks MN9/MN10; gates outward
+  \draw (\xL,5.3) node[nmos, anchor=D] (MN3) {};
+  \draw (\xR,5.3) node[nmos, xscale=-1, anchor=D] (MN4) {};
+  \draw (\xL,2.45) node[nmos, anchor=D] (MN9) {};
+  \draw (\xR,2.45) node[nmos, xscale=-1, anchor=D] (MN10) {};
+  \draw (MP7.D) -- (MN3.D);  \draw (MP8.D) -- (MN4.D);
+  \draw (MN3.S) -- (MN9.D);  \draw (MN4.S) -- (MN10.D);
+  \draw (MN9.S) -- (\xL,0.4);  \draw (MN10.S) -- (\xR,0.4);
+  \draw (MN3.G) -- ++(-0.2,0) node[net, anchor=east] {$V_{B3}$};
+  \draw (MN4.G) -- ++(0.2,0) node[net, anchor=west] {$V_{B3}$};
+  \draw (MN9.G) -- ++(-0.2,0) node[net, anchor=east] {$V_{B2}$};
+  \draw (MN10.G) -- ++(0.2,0) node[net, anchor=west] {$V_{B2}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MN3.D |- MN3.G) {$M_{N3}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MN4.D |- MN4.G) {$M_{N4}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MN9.D |- MN9.G) {$M_{N9}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MN10.D |- MN10.G) {$M_{N10}$};
+  % outputs
+  \draw (\xL,5.5) -- (0.15,5.5) node[ocirc] {} node[io, anchor=north, yshift=-3pt] {\iov{ON}};  \dotat{(\xL,5.5)}
+  \draw (\xR,5.5) -- (11.2,5.5) node[ocirc] {} node[io, anchor=north, yshift=-3pt] {\iov{OP}};  \dotat{(\xR,5.5)}
+  % tails MP11, MP12 and the two PMOS input pairs
+  \draw (3.25,9.4) node[pmos, xscale=-1, anchor=S] (MP11) {};
+  \draw (8.05,9.4) node[pmos, anchor=S] (MP12) {};
+  \draw (3.25,9.6) -- (MP11.S);  \draw (8.05,9.6) -- (MP12.S);
+  \draw (MP11.G) -- ++(0.2,0) node[net, anchor=west] {$V_{B1}$};
+  \draw (MP12.G) -- ++(-0.2,0) node[net, anchor=east] {$V_{B1}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MP11.S |- MP11.G) {$M_{P11}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MP12.S |- MP12.G) {$M_{P12}$};
+  \draw (2.45,7.0) node[pmos, anchor=S] (MP1) {};
+  \draw (4.15,7.0) node[pmos, xscale=-1, anchor=S] (MP2) {};
+  \draw (7.2,7.0) node[pmos, anchor=S] (MP4) {};
+  \draw (8.9,7.0) node[pmos, xscale=-1, anchor=S] (MP3) {};
+  \draw (MP11.D) -- (3.25,7.3);  \draw (MP1.S) -- (2.45,7.3) -- (4.15,7.3) -- (MP2.S);  \dotat{(3.25,7.3)}
+  \draw (MP12.D) -- (8.05,7.3);  \draw (MP4.S) -- (7.2,7.3) -- (8.9,7.3) -- (MP3.S);  \dotat{(8.05,7.3)}
+  \draw (MP1.G) -- ++(-0.2,0) node[ocirc] {} node[io, anchor=north, yshift=-3pt] {\iov{PP}};
+  \draw (MP2.G) -- ++(0.2,0) node[ocirc] {} node[io, anchor=south, yshift=3pt] {\iov{PN}};
+  \draw (MP4.G) -- ++(-0.2,0) node[ocirc] {} node[io, anchor=north, yshift=-3pt] {\iov{NN}};
+  \draw (MP3.G) -- ++(0.2,0) node[ocirc] {} node[io, anchor=north, yshift=-3pt] {\iov{NP}};
+  \node[dev, anchor=west] at ([xshift=2pt]MP1.S |- MP1.G) {$M_{P1}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MP2.S |- MP2.G) {$M_{P2}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MP4.S |- MP4.G) {$M_{P4}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MP3.S |- MP3.G) {$M_{P3}$};
+  % folding: MP1, MP4 -> left node (MN3/MN9); MP2, MP3 -> right node (MN4/MN10)
+  \draw (\xL,3.15) -- (7.2,3.15);  \dotat{(\xL,3.15)}
+  \draw (MP1.D) -- (2.45,3.15);  \dotat{(2.45,3.15)}
+  \draw (MP4.D) -- (7.2,3.15);  \dotat{(7.2,3.15)}
+  \draw (MP2.D) -- (4.15,3.35) to[crossing] (4.15,2.95) -- (4.15,2.75) -- (\xR,2.75);  \dotat{(4.15,2.75)} \dotat{(\xR,2.75)}
+  \draw (MP3.D) -- (8.9,2.75);  \dotat{(8.9,2.75)}
+  \node[panel] at (5.7,-0.35) {(b)};
+\end{scope}
+
+%% ---------------------------------------------------------------- (c) CMFB
+\begin{scope}[shift={(19.95,0)}]
+  \draw[rail] (-0.9,7.2) -- (7.6,7.2) node[net, anchor=south east] {$V_{DD}$};
+  \draw[rail] (-0.9,0.4) -- (7.6,0.4) node[net, anchor=north east] {$V_{SS}$};
+  % diode loads MP9, MP13, MP10
+  \draw (0.5,7.0) node[pmos, xscale=-1, anchor=S] (MP9) {};
+  \draw (3.55,7.0) node[pmos, xscale=-1, anchor=S] (MP13) {};
+  \draw (6.6,7.0) node[pmos, anchor=S] (MP10) {};
+  \foreach \m/\x in {MP9/0.5, MP13/3.55, MP10/6.6} { \draw (\x,7.2) -- (\m.S); }
+  \draw (MP9.G) -- (MP9.G |- 0,5.15) -- (0.5,5.15);  \dotat{(0.5,5.15)}
+  \draw (MP13.G) -- (MP13.G |- 0,5.15) -- (3.55,5.15);  \dotat{(3.55,5.15)}
+  \draw (MP10.G) -- (MP10.G |- 0,5.15) -- (6.6,5.15);  \dotat{(6.6,5.15)}
+  \node[dev, anchor=east] at ([xshift=-2pt]MP9.S |- MP9.G) {$M_{P9}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MP13.S |- MP13.G) {$M_{P13}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MP10.S |- MP10.G) {$M_{P10}$};
+  % the two sensing pairs: MN1 (v_OP) / MN2 (V_CM) and MN5 (V_CM) / MN6 (v_ON)
+  \draw (0.5,4.6) node[nmos, anchor=D] (MN1) {};
+  \draw (2.3,4.6) node[nmos, xscale=-1, anchor=D] (MN2) {};
+  \draw (4.8,4.6) node[nmos, anchor=D] (MN5) {};
+  \draw (6.6,4.6) node[nmos, xscale=-1, anchor=D] (MN6) {};
+  \draw (MP9.D) -- (MN1.D);  \draw (MP10.D) -- (MN6.D);
+  \draw (MP13.D) -- (3.55,4.85);  \draw (MN2.D) -- (2.3,4.85) -- (4.8,4.85) -- (MN5.D);  \dotat{(3.55,4.85)}
+  \draw (3.55,4.85) -- (3.55,4.6) node[net, anchor=north] {$V_{\mathrm{CMFB}}$};
+  \draw (MN1.G) -- ++(-0.2,0) node[io, anchor=east] {\iov{OP}};
+  \draw (MN6.G) -- ++(0.2,0) node[io, anchor=west] {\iov{ON}};
+  \draw (MN2.G) -- (MN5.G);
+  \draw (3.55,0 |- MN2.G) -- ++(0,-0.35) node[net, anchor=north] {$V_{CM}$};  \dotat{(3.55,0 |- MN2.G)}
+  \node[dev, anchor=west] at ([xshift=2pt]MN1.D |- MN1.G) {$M_{N1}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MN2.D |- MN2.G) {$M_{N2}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MN5.D |- MN5.G) {$M_{N5}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MN6.D |- MN6.G) {$M_{N6}$};
+  % tails
+  \draw (MN1.S) -- (0.5,2.75) -- (2.3,2.75) -- (MN2.S);  \dotat{(1.4,2.75)}
+  \draw (MN5.S) -- (4.8,2.75) -- (6.6,2.75) -- (MN6.S);  \dotat{(5.7,2.75)}
+  \draw (1.4,2.45) node[nmos, anchor=D] (MN7) {};
+  \draw (5.7,2.45) node[nmos, xscale=-1, anchor=D] (MN8) {};
+  \draw (1.4,2.75) -- (MN7.D);  \draw (5.7,2.75) -- (MN8.D);
+  \draw (MN7.S) -- (1.4,0.4);  \draw (MN8.S) -- (5.7,0.4);
+  \draw (MN7.G) -- ++(-0.2,0) node[net, anchor=east] {$V_{B2}$};
+  \draw (MN8.G) -- ++(0.2,0) node[net, anchor=west] {$V_{B2}$};
+  \node[dev, anchor=west] at ([xshift=2pt]MN7.D |- MN7.G) {$M_{N7}$};
+  \node[dev, anchor=east] at ([xshift=-2pt]MN8.D |- MN8.G) {$M_{N8}$};
+  % the FDDA's symbol: two input pairs, a differential output
+  \begin{scope}[shift={(2.1,7.75)}]
+    \def\h{2.45} \def\w{2.85}
+    \draw[line width=1.0pt, line join=round, fill=white] (0,0) -- (0,\h) -- (\w,\h/2) -- cycle;
+    \draw[line width=0.7pt] (0.36*\w,\h-0.5*\h*0.36) -- (0.36*\w,0.5*\h*0.36);
+    \draw[line width=0.7pt] (0,\h/2) -- (0.36*\w,\h/2);
+    \foreach \y/\n in {0.86/PP, 0.64/PN, 0.36/NP, 0.14/NN} {
+      \draw[line width=0.7pt] (-0.5,\y*\h) -- (0,\y*\h);
+      \node[io, anchor=east] at (-0.5,\y*\h) {\iov{\n}};
+    }
+    \plus{(0.3,0.86*\h)} \minus{(0.3,0.64*\h)} \plus{(0.3,0.36*\h)} \minus{(0.3,0.14*\h)}
+    \draw[line width=0.7pt] (0.72*\w,\h-0.36*\h) -- (\w+0.5,\h-0.36*\h) node[io, anchor=west] {\iov{OP}};
+    \draw[line width=0.7pt] (0.72*\w,0.36*\h) -- (\w+0.5,0.36*\h) node[io, anchor=west] {\iov{ON}};
+    \plus{(0.54*\w,0.64*\h)} \minus{(0.54*\w,0.36*\h)}
+  \end{scope}
+  \node[panel] at (3.55,-0.35) {(c)};
+\end{scope}
+\end{circuitikz}
+\end{document}

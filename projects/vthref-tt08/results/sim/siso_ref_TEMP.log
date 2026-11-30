@@ -14,44 +14,12 @@ Warning: x1.xdut.xdsu:pdiode_h: IKR too small - model effect disabled!
 Using SPARSE 1.3 as Direct Linear Solver
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
-Error: -199558 out of range for sqrt
-    in line b.x1.xdut.xrsu.x0.brbody_1
-
-Note: Starting dynamic gmin stepping
-Error: -5.31572e+06 out of range for sqrt
-    in line b.x1.xdut.xrsu.x0.brbody_1
-
-Note: Dynamic gmin stepping completed
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Error: -1.65248e+07 out of range for sqrt
+Error: -3.19271e+06 out of range for sqrt
     in line b.x1.xdut.xrsu.x0.brbody_1
 
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Error: -233583 out of range for sqrt
-    in line b.x1.xdut.xrsu.x0.brbody_1
-
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Error: -37783.8 out of range for sqrt
-    in line b.x1.xdut.xrsu.x0.brbody_1
-
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Error: -118418 out of range for sqrt
+Error: -4.17126e+06 out of range for sqrt
     in line b.x1.xdut.xrsu.x0.brbody_1
 
 Note: Starting dynamic gmin stepping
@@ -59,37 +27,103 @@ Note: Dynamic gmin stepping completed
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 Note: Starting dynamic gmin stepping
-Error: -2.04921e+06 out of range for sqrt
-    in line b.x1.xdut.xrsu.x0.brbody_1
-
 Note: Dynamic gmin stepping completed
-Error: -578408 out of range for sqrt
-    in line b.x1.xdut.xrsu.x0.brbody_1
-
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
-Error: -1.18265e+06 out of range for sqrt
-    in line b.x1.xdut.xrsu.x0.brbody_1
-
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
-Error: -1.45109e+06 out of range for sqrt
-    in line b.x1.xdut.xrsu.x0.brbody_1
-
-Note: Starting dynamic gmin stepping
-Note: Dynamic gmin stepping completed
-Error: -1.20382e+06 out of range for sqrt
+Error: -5.67493e+06 out of range for sqrt
     in line b.x1.xdut.xrsu.x0.brbody_1
 
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -46745.8 out of range for sqrt
+    in line b.x1.xdut.xrref1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -176051 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -451180 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -1.12919e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -407190 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -870129 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -392399 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -3.27695e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -829347 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -418961 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3.85903e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1.80781e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1.70983e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3.26809e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
 Note: Starting dynamic gmin stepping
 Note: Dynamic gmin stepping completed
 
 No. of Data Rows : 37
-MEAS isink_pp_ua 0.197367
-MEAS isource_pp_ua 0.214394
+MEAS isink_pp_ua 0.20244
+MEAS isource_pp_ua 0.205741
 binary raw file "/foss/designs/projects/vthref-tt08/results/sim/siso_ref_TEMP.raw"
 ngspice-47 done

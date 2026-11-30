@@ -1,4 +1,4 @@
-# CS5 -- devstdin's threshold-referenced current source (vthref) from the Tiny
+# CS3 -- devstdin's threshold-referenced current source (vthref) from the Tiny
 # Tapeout 8 artefacts: 10 uA, sink and source outputs, 3.3 V. Reference for every
 # key: projects/README.md. Source and import: source/make_drawings.py.
 
@@ -13,7 +13,10 @@ topology: vthref_tt08              # topology/vthref_tt08.sch and .sym
 # RREF1's temperature coefficient sets this design's flatness: I = VGS(MVTH) /
 # RREF1, both falling with temperature. ngspice applies none of xhigh_po's
 # (pdk.py: FIXES), so this project runs on the PDK's library with them applied.
-pdk_fixes: [xhigh_po_tc]
+# The startup diode DSU (pd2nw_11v0) runs without its 600-ohm series resistance:
+# its femtosecond node stalled ngspice's startup transient for hours (29 Nov 2026,
+# scratch/cs3_startup); the error is at most ~60 uV, and the model has none either.
+pdk_fixes: [xhigh_po_tc, pd2nw_rs0]
 
 interface:
   input: single_ended              # a reference has no signal input; the socket carries none
@@ -44,12 +47,17 @@ conditions:
   corner: tt
 
 # What it must achieve -- devstdin's: "10 uA current reference"; output current
-# curvature (sink, source) <= 1 uA; startup <= 20 ms
+# curvature (sink, source) <= 1 uA; startup <= 20 ms. Held here to the taped-out design's
+# own performance instead, so that only its area is traded: the drift to the designer's
+# published value (about 0.21 uA over -40..140 C; 0.194 / 0.189 uA in SPICE here, which
+# no design in this space beats -- the drift-optimised run reached 0.197) and the line
+# sensitivity to the taped-out design's (1.29 %/V)
 specs:
   isink_ua: {min: 9, max: 11}
   isource_ua: {min: 9, max: 11}
-  isink_pp_ua: {max: 1}
-  isource_pp_ua: {max: 1}
+  isink_pp_ua: {max: 0.21}
+  isource_pp_ua: {max: 0.21}
+  isink_line_pct_per_v: {max: 1.3}
   startup_us: {max: 20000}
 
 # The design variables, centred on the drawn design (SPICE, 27 C: the PMOS
@@ -78,9 +86,15 @@ forward:
   # MFB's source rides on VTH (~0.53 V), the cascodes' on VSINKB (~0.92 V)
   characterize_vsb: [0, 0.5, 1.0]
 
-# What to optimise inside the specs: the drift over -40..140 C
+# What to optimise inside the specs: the gate area (the drift, set by how VGS(MVTH) and
+# RREF1's temperature coefficient cancel, barely moves with sizing: minimised, it reached
+# 0.197 against the taped-out 0.194 uA)
 inverse:
-  objective: {minimize: isink_pp_ua}
+  objective: {minimize: area_um2}
+  # each spec moved inside by the surrogate's measured p90 error on unseen points (3.2 %
+  # drift, 0.026 %/V line; rounded up) rather than the tolerance, whose 0.1 uA floor would
+  # put the drift target at half the taped-out design's
+  margin: {isink_pp_ua: 4%, isource_pp_ua: 4%, isink_line_pct_per_v: 0.05}
   screen: 3000
   generations: 40
   candidates: 4

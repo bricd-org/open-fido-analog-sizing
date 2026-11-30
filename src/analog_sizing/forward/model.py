@@ -604,7 +604,7 @@ class ForwardModel:
             ratios = np.column_stack([
                 np.broadcast_to(np.asarray(eval(g.ratios[d], {"__builtins__": {}}, env), float), (N,))  # noqa: S307
                 # the drawn ratio of total widths: W x m, as _base sizes them (a 2 x 30 um
-                # mirror leg is twice a 1 x 30 um one -- CS3's bias sources)
+                # mirror leg is twice a 1 x 30 um one -- CS5's bias sources)
                 if d in g.ratios else np.full(N, (net.mos[k].W * net.mos[k].m)
                                               / (net.mos[ks[0]].W * net.mos[ks[0]].m))
                 for d, k in zip(g.devices, ks)])
@@ -750,7 +750,7 @@ class ForwardModel:
             op = net.solve_gmin_stepped(**kw)
         if not op.converged[0] and self.nodeset:
             # a reference with a startup circuit has more than one DC state, and the walk
-            # can end in the wrong one (CS3's beta multiplier): start from SPICE's
+            # can end in the wrong one (CS5's beta multiplier): start from SPICE's
             V0 = net.initial_voltages(src, np.full((1, len(net.mos)), 0.7))
             for node, v in self.nodeset.items():
                 if node in net.ix:

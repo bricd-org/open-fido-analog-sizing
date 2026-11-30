@@ -1,4 +1,4 @@
-# CS2 -- the OTA of devstdin's bandgap (bmbgota) on the Tiny Tapeout 8 chip
+# CS1 -- the OTA of devstdin's bandgap (bmbgota) on the Tiny Tapeout 8 chip
 # tt_um_devstdin_LDO_OSC (silicon proven). Two-stage Miller OTA, 5 V devices,
 # 10 uA bias in, run as in the bandgap: 3.3 V supply, 0.7 V common mode.
 # Reference for every key: projects/README.md. Source and import: source/make_drawings.py.

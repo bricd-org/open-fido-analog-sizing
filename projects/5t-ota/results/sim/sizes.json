@@ -2,7 +2,7 @@
   "design": "5t-ota",
   "source": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/5t-ota/topology/ota_5t.sch",
   "sized_schematic": "/Users/kithminrw/BRICD/llm-analog-sizing/projects/5t-ota/results/sim/ota_5t_sized.sch",
-  "written": "2026-11-05T12:34:54",
+  "written": "2026-11-29T04:53:03",
   "original_sizes": {
     "M3": {
       "W": "4",

@@ -375,9 +375,19 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
         w(f"> **Converged at pass {converged_at}.** Every metric's 90th-percentile error on fresh "
           "points is inside its tolerance.\n")
     else:
-        bad = [m for m in flow.metrics if not last["within_tolerance"][m]]
-        good = [m for m in flow.metrics if last["within_tolerance"][m]]
-        w(f"> **Not converged after {len(history)} passes.** Inside tolerance on fresh points: "
+        # a metric is outside if it is at any corner: name the corners where it is
+        cs = list(getattr(flow, "corners", None) or [])
+        per = {c: sub["within_tolerance"] for c, sub in last.get("corners", {}).items()}
+        if cs:
+            per = {cs[0]: last["within_tolerance"], **per}
+        else:
+            per = {None: last["within_tolerance"]}
+        misses = {m: [c for c, wt in per.items() if not wt[m]] for m in flow.metrics}
+        good = [m for m in flow.metrics if not misses[m]]
+        bad = [m if len(per) == 1 else f"{m} (at {', '.join(misses[m])})"
+               for m in flow.metrics if misses[m]]
+        w(f"> **Not converged after {len(history)} passes.** Inside tolerance on fresh points"
+          f"{' at every corner' if len(per) > 1 else ''}: "
           f"{', '.join(good) or 'none'}. Still outside: {', '.join(bad)} — see "
           "[where the error is left](#7--where-the-error-is-left).\n")
     w("**Contents** — [1 · Workflow](#1--workflow) · [2 · Design space](#2--design-space) · "
