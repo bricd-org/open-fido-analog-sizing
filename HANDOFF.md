@@ -676,7 +676,19 @@ surrogate", move it to page 3. The user will say what else goes in the 2 extra p
       regenerated (510 vs 3050); CS3 inverse text (new numbers; the first run's stall and its three
       oscillating candidates; this run's four settle); Scalability (first run 2.8 h); Table VI
       CS3 18.9; Limits wording. 12 pages, no errors/undefined (Overleaf = pull/main_2026-11-29r.tex).
-      docs/case-studies.md CS3 row updated. (then Table V's footnote / Scalability's CS3 clause may
+      docs/case-studies.md CS3 row updated. **Committed: e7039be** (all work through the CS3 re-run).
+    - **Fig. 5 one column wide** (user: "difficult to understand, takes a lot of space"):
+      ota_model_figure.py now draws (a) gain and (b) noise, model vs SPICE, and (c) one design-space
+      map over pair gm/ID x I_tail -- the GBW = 20 MHz (dashed) and v_n = 400 (dotted) boundaries,
+      "fails a spec" / "no valid design" regions labelled in place, the inverse design as an orange
+      star (#D4600A, user's choice). Phase and the gain map dropped (gain 35-39 dB and PM 71-91 deg
+      never bind; the boundaries cross at gm/ID ~21.3, the design sits on the GBW one at 22).
+      250 x 231 pt. Overleaf (edits_2026-11-29_fig5col.py; fig_ota_model.tex uploaded): figure, not
+      figure*, `[!b]`, defined right after "What the model is" so it defers from p5 to the **bottom
+      of p6's left column** (user's request); caption and that paragraph rewritten for (a)-(c).
+      **11 pages** (was 12), no errors/undefined (Overleaf = push/main_2026-11-29t.tex, sha
+      505d9a682b21882a). The log's 259 pt overfull is p1's IEEE logo footer (template), the 3.8 pt
+      one Table I. (then Table V's footnote / Scalability's CS3 clause may
     change); the Implementation \todo{Host CPU and RAM} (Table VI's footnote now says Apple M2).
   - CS6 realisability (scratch/cs6_realisable.py, .log; cs6_pairL*.py): 12.8 % of 1200 random
     points valid. The "pair gm/ID" failures fall only at pair.L 1.0 and 2.0 (71 %, 0 % elsewhere),

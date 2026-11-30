@@ -4,13 +4,15 @@
     conda run -n gmid python docs/figures/ota_model_figure.py   # -> fig_ota_model.tex
     docs/figures/build.sh fig_ota_model                          # -> .pdf (manuscript) and .png
 
-Top row -- the model against SPICE at the drawn sizes (projects/5t-ota/results/forward/
-baseline_curves.json): the open-loop gain and phase and the input-referred noise density.
-Bottom row -- the calibrated model as a function over the design space: GBW, gain and noise
-over the input pair's gm/ID and the tail current, every other variable held at the inverse
-design (projects/5t-ota/results/inverse/design.json), with each specification's boundary and
-the region it excludes, and the design the inverse flow chose. Nothing is typed in.
-Colours follow fig_si_*: blue for the model, grey for SPICE and for excluded regions.
+One IEEE column wide. Top -- the model against SPICE at the drawn sizes (projects/5t-ota/
+results/forward/baseline_curves.json): (a) the open-loop gain, (b) the input-referred noise
+density. Bottom -- (c) the calibrated model as a function over the design space: over the
+input pair's gm/ID and the tail current, every other variable held at the inverse design
+(projects/5t-ota/results/inverse/design.json), the boundaries of the two specifications that
+bind (GBW, noise), the region they leave, where the model has no valid design, and the design
+the inverse flow chose. Nothing is typed in.
+Colours follow fig_si_*: blue for the model, grey for SPICE and for excluded regions; orange marks
+the inverse design.
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ PREAMBLE = r"""\documentclass[border=2pt]{standalone}
 \pgfplotsset{compat=1.18, set layers}
 \usepgfplotslibrary{groupplots}
 \definecolor{model}{HTML}{2A78D6}
+\definecolor{design}{HTML}{D4600A}
 \definecolor{spice}{HTML}{52514E}
 \definecolor{ink}{HTML}{0B0B0B}
 \definecolor{ink2}{HTML}{52514E}
@@ -147,79 +150,70 @@ def _poly(points, style) -> str:
     return rf"\addplot[{style}] coordinates {{{_coords(points[:, 0], points[:, 1])}}} -- cycle;"
 
 
-def _map_axis(d, metric, title, levels, spec, fmt, last=False) -> str:
-    X, Y, z = d["X"], d["Y"], d["Z"][metric]
-    out = [rf"\nextgroupplot[title={{{title}}}, xmode=normal, ymode=log, xmin={d['gm_range'][0]}, "
-           rf"xmax={d['gm_range'][1]}, ymin={d['i_range'][0]:g}, ymax={d['i_range'][1]:g}, height=3.35cm, "
-           r"xlabel={$g_m/I_D$ of $M_{1,2}$ (S/A)}, "
-           + (r"ylabel={$I_{\mathrm{tail}}$ ($\mu$A)}, " if metric == "gbw_mhz" else r"yticklabels={}, ")
-           + r"log ticks with fixed point, ytick={5,10,20,50,100}, xtick={10,14,18,22}]"]
-    # no DC solution / outside saturation: the model has no design there
-    # the region this specification excludes
-    if spec is not None:
-        lo, hi = (-1e9, spec["min"]) if spec.get("min") is not None else (spec["max"], 1e9)
-        bound = spec["min"] if spec.get("min") is not None else spec["max"]
-        for poly in _region(X, Y, z, lo, hi):
-            out.append(_poly(poly, "on layer=axis background, draw=none, fill=outside, forget plot"))
-    for poly in _region(X, Y, d["field"], -1e9, 0.0):
-        out.append(_poly(poly, "on layer=axis background, draw=none, fill=nodc, forget plot"))
-    for lev in levels:
-        segs = _lines(X, Y, z, lev)
-        if not segs:
-            continue
-        longest = max(segs, key=len)
-        for seg in segs:
-            lab = (rf" node[pos=0.5, sloped, fill=white, inner sep=0.6pt, font=\scriptsize, text=ink2] {{{fmt(lev)}}}"
-                   if seg is longest and len(seg) >= 12 else "")
-            out.append(rf"\addplot[draw=cont, line width=0.5pt, forget plot] coordinates {{{_coords(seg[:, 0], seg[:, 1])}}}{lab};")
-    if spec is not None:
-        for seg in _lines(X, Y, z, bound):
-            out.append(rf"\addplot[draw=ink, line width=1.1pt, dashed, forget plot] coordinates {{{_coords(seg[:, 0], seg[:, 1])}}};")
-    p0 = d["p0"]
-    out.append(rf"\addplot[only marks, mark=star, mark size=3.2pt, mark options={{draw=model, line width=1.1pt}}, forget plot] "
-               rf"coordinates {{({p0['pair.gm_id']:.6g},{p0['I_tail'] * 1e6:.6g})}};")
-    return "\n".join(out)
+def _seg_coords(seg) -> str:
+    return _coords(seg[:, 0], seg[:, 1])
 
 
 def figure() -> str:
     c, d = _curves(), _maps()
     sp = d["specs"]
-    top = [
-        r"\begin{groupplot}[base, group style={group size=3 by 2, horizontal sep=1.25cm, vertical sep=1.55cm}]",
+    X, Y, Z = d["X"], d["Y"], d["Z"]
+    g_lo, n_hi = sp["gbw_mhz"]["min"], sp["vnoise_nv_rthz"]["max"]
+    spice = r"only marks, mark=o, mark size=1.3pt, mark options={draw=spice, line width=0.45pt}"
+    out = [
+        r"\begin{groupplot}[base, width=2.9cm, height=2.05cm, group style={group size=2 by 1, horizontal sep=1.2cm}]",
         # (a) gain
-        r"\nextgroupplot[title={(a) Open-loop gain}, xmode=log, height=2.6cm, xmin=1, xmax=1e9, ymin=-40, ymax=45, "
-        r"xlabel={frequency (Hz)}, ylabel={$|A_v|$ (dB)}, xtick={1,1e3,1e6,1e9}, ytick={-40,-20,0,20,40}, xmajorgrids, ymajorgrids]",
-        rf"\addplot[draw=model, line width=1.0pt] coordinates {{{_coords(c['f'], c['gm'])}}};",
-        rf"\addplot[only marks, mark=o, mark size=1.5pt, mark options={{draw=spice, line width=0.5pt}}] coordinates {{{_coords(_sub(c['fs'], 12), _sub(c['gs'], 12))}}};",
-        # (b) phase
-        r"\nextgroupplot[title={(b) Phase}, xmode=log, height=2.6cm, xmin=1, xmax=1e9, ymin=-200, ymax=10, "
-        r"xlabel={frequency (Hz)}, ylabel={$\angle A_v$ ($^\circ$)}, xtick={1,1e3,1e6,1e9}, ytick={-180,-135,-90,-45,0}, xmajorgrids, ymajorgrids]",
-        rf"\addplot[draw=model, line width=1.0pt] coordinates {{{_coords(c['f'], c['pm'])}}};",
-        rf"\addplot[only marks, mark=o, mark size=1.5pt, mark options={{draw=spice, line width=0.5pt}}] coordinates {{{_coords(_sub(c['fs'], 12), _sub(c['ps'], 12))}}};",
-        # (c) noise
-        r"\nextgroupplot[title={(c) Input-referred noise}, xmode=log, ymode=log, height=2.6cm, xmin=1, xmax=1e9, "
-        r"xlabel={frequency (Hz)}, ylabel={$v_n$ (nV/$\sqrt{\mathrm{Hz}}$)}, xtick={1,1e3,1e6,1e9}, xmajorgrids, ymajorgrids]",
-        rf"\addplot[draw=model, line width=1.0pt] coordinates {{{_coords(c['nf'], c['nm'])}}};",
-        rf"\addplot[only marks, mark=o, mark size=1.5pt, mark options={{draw=spice, line width=0.5pt}}] coordinates {{{_coords(_sub(c['nfs'], 6), _sub(c['ns'], 6))}}};",
-    ]
-    bottom = [
-        _map_axis(d, "gbw_mhz", "(d) GBW (MHz)", [5, 10, 40, 80, 160], sp.get("gbw_mhz"), lambda v: f"{v:g}"),
-        _map_axis(d, "gain_db", "(e) Gain (dB)", [34, 35, 36, 37, 38], sp.get("gain_db"), lambda v: f"{v:g}"),
-        _map_axis(d, "vnoise_nv_rthz", r"(f) Noise at 1\,kHz (nV/$\sqrt{\mathrm{Hz}}$)", [300, 500, 700, 1000],
-                  sp.get("vnoise_nv_rthz"), lambda v: f"{v:g}", last=True),
+        r"\nextgroupplot[title={(a) Open-loop gain}, xmode=log, xmin=1, xmax=1e9, ymin=-40, ymax=45, "
+        r"xlabel={frequency (Hz)}, ylabel={$|A_v|$ (dB)}, xtick={1,1e3,1e6,1e9}, ytick={-40,0,40}, xmajorgrids, ymajorgrids, "
+        r"legend style={at={(0.02,0.03)}, anchor=south west, draw=none, fill=white, fill opacity=0.85, text opacity=1, "
+        r"font=\scriptsize, inner sep=1pt, row sep=-1.5pt, nodes={inner sep=1pt}}, legend cell align=left]",
+        rf"\addplot[draw=model, line width=0.9pt] coordinates {{{_coords(c['f'], c['gm'])}}};",
+        rf"\addplot[{spice}] coordinates {{{_coords(_sub(c['fs'], 16), _sub(c['gs'], 16))}}};",
+        r"\legend{model, SPICE}",
+        # (b) noise
+        r"\nextgroupplot[title={(b) Input-referred noise}, xmode=log, ymode=log, xmin=1, xmax=1e9, ymin=10, ymax=3e4, "
+        r"xlabel={frequency (Hz)}, ylabel={$v_n$ (nV/$\sqrt{\mathrm{Hz}}$)}, xtick={1,1e3,1e6,1e9}, ytick={10,100,1000,10000}, "
+        r"xmajorgrids, ymajorgrids]",
+        rf"\addplot[draw=model, line width=0.9pt] coordinates {{{_coords(c['nf'], c['nm'])}}};",
+        rf"\addplot[{spice}] coordinates {{{_coords(_sub(c['nfs'], 8), _sub(c['ns'], 8))}}};",
         r"\end{groupplot}",
+        # (c) the design space
+        r"\begin{axis}[base, at={($(group c1r1.south west)+(0,-1.5cm)$)}, anchor=north west, width=7.2cm, height=2.95cm, "
+        r"title={(c) Design space}, "
+        rf"xmin={d['gm_range'][0]}, xmax={d['gm_range'][1]}, ymode=log, ymin={d['i_range'][0]:g}, ymax={d['i_range'][1]:g}, "
+        r"xlabel={$g_m/I_D$ of the pair $M_{1,2}$ (S/A)}, ylabel={$I_{\mathrm{tail}}$ ($\mu$A)}, "
+        r"log ticks with fixed point, ytick={5,10,20,50,100}, xtick={10,12,14,16,18,20,22}, clip=true]",
     ]
-    legend = (
-        r"\node[anchor=north, font=\footnotesize, text=ink, inner sep=0pt, align=center] at ($(group c2r2.south)+(0,-1.05cm)$) {"
-        r"\tikz[baseline=-0.6ex]\draw[model, line width=1pt] (0,0) -- (0.45,0);~model\quad"
-        r"\tikz[baseline=-0.6ex]\draw[spice, line width=0.5pt] (0.1,0) circle (1.5pt);~SPICE\quad"
-        r"\tikz[baseline=-0.6ex]\draw[ink, line width=1.1pt, dashed] (0,0) -- (0.5,0);~specification\quad"
-        r"\tikz[baseline=-0.6ex]\fill[outside] (0,-0.1) rectangle (0.4,0.12);~excluded by it\quad"
-        r"\tikz[baseline=-0.6ex]\fill[nodc] (0,-0.1) rectangle (0.4,0.12);~no valid design\quad"
-        r"\tikz[baseline=-0.6ex]\draw[model, line width=1.1pt] plot[mark=star, mark size=3.2pt] coordinates {(0,0)};~inverse design};")
-    body = "\n".join(top + bottom) + "\n" + legend
-    return (PREAMBLE + "\\usetikzlibrary{calc,shapes.geometric}\n\\begin{document}\n\\begin{tikzpicture}\n"
-            + body + "\n\\end{tikzpicture}\n\\end{document}\n")
+    # the regions: where a spec fails (light), where the model has no valid design (dark)
+    for metric, lo, hi in (("gbw_mhz", -1e9, g_lo), ("vnoise_nv_rthz", n_hi, 1e9)):
+        for poly in _region(X, Y, Z[metric], lo, hi):
+            out.append(_poly(poly, "on layer=axis background, draw=none, fill=outside, forget plot"))
+    for poly in _region(X, Y, d["field"], -1e9, 0.0):
+        out.append(_poly(poly, "on layer=axis background, draw=none, fill=nodc, forget plot"))
+    # the two boundaries, labelled where they run
+    gseg = max(_lines(X, Y, Z["gbw_mhz"], g_lo), key=len)
+    nseg = max(_lines(X, Y, Z["vnoise_nv_rthz"], n_hi), key=len)
+    lab = r"node[pos={p}, sloped, {side}=1.6pt, inner sep=0.8pt, font=\scriptsize, text=ink] {{{t}}}"
+    out.append(rf"\addplot[draw=ink, line width=0.9pt, dashed] coordinates {{{_seg_coords(gseg)}}} "
+               + lab.format(p=0.3, side="above", t=rf"GBW $={g_lo:g}$\,MHz") + ";")
+    out.append(rf"\addplot[draw=ink, line width=0.9pt, densely dotted] coordinates {{{_seg_coords(nseg)}}} "
+               + lab.format(p=0.6, side="below", t=rf"$v_n={n_hi:g}$\,nV/$\sqrt{{\mathrm{{Hz}}}}$") + ";")
+    # region names
+    out += [
+        r"\node[font=\scriptsize, text=ink2, align=center, rotate=90] at (axis cs:11.5,22) {no valid design};",
+        r"\node[font=\scriptsize\bfseries, text=ink, align=center] at (axis cs:19.4,62) {meets every spec};",
+        r"\node[font=\scriptsize, text=ink2, align=center] at (axis cs:15.6,7.0) {fails a spec};",
+    ]
+    p0 = d["p0"]
+    x0, y0 = p0["pair.gm_id"], p0["I_tail"] * 1e6
+    out += [
+        rf"\addplot[only marks, mark=star, mark size=3pt, mark options={{draw=design, line width=1.0pt}}] coordinates {{({x0:.6g},{y0:.6g})}};",
+        rf"\draw[-{{Stealth[length=3.2pt, width=2.6pt]}}, draw=design, line width=0.5pt] (axis cs:20.3,6.3) -- (axis cs:{x0 - 0.2:.4g},{y0 * 0.9:.4g});",
+        r"\node[anchor=east, font=\scriptsize, text=design, inner sep=1pt] at (axis cs:20.35,6.3) {inverse design};",
+        r"\end{axis}",
+    ]
+    return (PREAMBLE + "\\usetikzlibrary{calc,arrows.meta}\n\\begin{document}\n\\begin{tikzpicture}\n"
+            + "\n".join(out) + "\n\\end{tikzpicture}\n\\end{document}\n")
 
 
 def main() -> None:
