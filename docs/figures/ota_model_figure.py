@@ -189,17 +189,18 @@ def figure() -> str:
             out.append(_poly(poly, "on layer=axis background, draw=none, fill=outside, forget plot"))
     for poly in _region(X, Y, d["field"], -1e9, 0.0):
         out.append(_poly(poly, "on layer=axis background, draw=none, fill=nodc, forget plot"))
-    # the two boundaries, labelled where they run
+    # the two boundaries, each labelled on its own side (GBW below, noise above) so the labels
+    # sit apart, clear of the other line (the noise line's points run from high to low gm/ID)
     gseg = max(_lines(X, Y, Z["gbw_mhz"], g_lo), key=len)
     nseg = max(_lines(X, Y, Z["vnoise_nv_rthz"], n_hi), key=len)
-    lab = r"node[pos={p}, sloped, {side}=1.6pt, inner sep=0.8pt, font=\scriptsize, text=ink] {{{t}}}"
+    lab = r"node[pos={p}, sloped, {side}=2.4pt, inner sep=0.8pt, font=\scriptsize, text=ink] {{{t}}}"
     out.append(rf"\addplot[draw=ink, line width=0.9pt, dashed] coordinates {{{_seg_coords(gseg)}}} "
-               + lab.format(p=0.3, side="above", t=rf"GBW $={g_lo:g}$\,MHz") + ";")
+               + lab.format(p=0.35, side="below", t=rf"GBW $={g_lo:g}$\,MHz") + ";")
     out.append(rf"\addplot[draw=ink, line width=0.9pt, densely dotted] coordinates {{{_seg_coords(nseg)}}} "
-               + lab.format(p=0.6, side="below", t=rf"$v_n={n_hi:g}$\,nV/$\sqrt{{\mathrm{{Hz}}}}$") + ";")
+               + lab.format(p=0.72, side="above", t=rf"$v_n={n_hi:g}$\,nV/$\sqrt{{\mathrm{{Hz}}}}$") + ";")
     # region names
     out += [
-        r"\node[font=\scriptsize, text=ink2, align=center, rotate=90] at (axis cs:11.5,22) {no valid design};",
+        r"\node[font=\scriptsize, text=ink2, align=center, rotate=90] at (axis cs:10.75,22) {no valid design};",
         r"\node[font=\scriptsize\bfseries, text=ink, align=center] at (axis cs:19.4,62) {meets every spec};",
         r"\node[font=\scriptsize, text=ink2, align=center] at (axis cs:15.6,7.0) {fails a spec};",
     ]
@@ -207,8 +208,9 @@ def figure() -> str:
     x0, y0 = p0["pair.gm_id"], p0["I_tail"] * 1e6
     out += [
         rf"\addplot[only marks, mark=star, mark size=3pt, mark options={{draw=design, line width=1.0pt}}] coordinates {{({x0:.6g},{y0:.6g})}};",
-        rf"\draw[-{{Stealth[length=4.2pt, width=3.4pt]}}, draw=design, line width=0.8pt] (axis cs:21.05,8.2) -- (axis cs:{x0 - 0.2:.4g},{y0 * 0.9:.4g});",
-        r"\node[anchor=east, font=\scriptsize, text=design, inner sep=1pt] at (axis cs:21.1,8.2) {inverse design};",
+        # the label above the star, in the open region: no boundary runs there
+        rf"\draw[-{{Stealth[length=4.2pt, width=3.4pt]}}, draw=design, line width=0.8pt] (axis cs:21.0,21) -- (axis cs:{x0 - 0.15:.4g},{y0 * 1.12:.4g});",
+        r"\node[anchor=south, font=\scriptsize, text=design, inner sep=1pt] at (axis cs:20.4,21) {inverse design};",
         r"\end{axis}",
     ]
     return (PREAMBLE + "\\usetikzlibrary{calc,arrows.meta}\n\\begin{document}\n\\begin{tikzpicture}\n"
