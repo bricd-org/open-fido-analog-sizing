@@ -1,4 +1,4 @@
-"""Lengths Nikhil Poole's folded-cascode OTA (CS6) draws that the sky130 tables lack, added by
+"""Lengths Nikhil Poole's folded-cascode OTA (CS5) draws that the sky130 tables lack, added by
 techsweep.extend (old lengths bit-identical). Outputs go to scratch/techsweep/poole/<device>.mat;
 copy them into lookup_tables/sky130_lookup/ by hand. Run on the host in the gmid env."""
 import time

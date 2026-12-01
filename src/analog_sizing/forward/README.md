@@ -147,7 +147,7 @@ Three details that matter more than they look:
   supplies, then from its own DC walk.
 - **The drawn circuit's own start.** That operating point is solved from the DC
   walk, then by gmin stepping; where both miss it — a reference with a startup
-  circuit has a second DC state, and CS5's beta multiplier landed in it — the
+  circuit has a second DC state, and CS6's beta multiplier landed in it — the
   build's record of SPICE's operating point at the drawn sizes (`nodeset` in
   `model.json`, one ngspice `op` of the bias deck, SPICE's `.nodeset` in spirit)
   starts Newton. A model saved without one behaves as before.
@@ -171,7 +171,7 @@ ngspice operating-point run places a transistor at every width of a grid that
 samples **each bin separately** (lower edge, interior, just below the upper
 edge), at every length the design space uses, three inversion levels, three VDS
 and two VSB (`forward.characterize_vds`, `characterize_vsb` and `characterize_gm_id`
-widen them: CS5's triode resistor runs at ~2 S/A and 70 mV, where the default
+widen them: CS6's triode resistor runs at ~2 S/A and 70 mV, where the default
 levels and VDS points extrapolate the shift by 11 % of its current). Against the table at the same terminal voltages, each one gives
 
 ```

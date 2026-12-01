@@ -1,4 +1,4 @@
-# CS6 -- the fully differential folded-cascode OTA of N. Poole and A. Arbabian's mmWave
+# CS5 -- the fully differential folded-cascode OTA of N. Poole and A. Arbabian's mmWave
 # motion-compensation IC (IEEE Access 11, 2023; Stanford EE272B, SKY130, measured).
 # 1.8 V, LVT input pair, two-pair continuous-time CMFB, Sooch cascode bias.
 # Reference for every key: projects/README.md. Source and import: source/make_drawings.py.

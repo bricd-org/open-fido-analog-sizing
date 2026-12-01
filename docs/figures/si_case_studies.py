@@ -40,7 +40,7 @@ REPO = HERE.parents[1]
 PROJECTS = Path(os.environ.get("SI_PROJECTS", REPO / "projects"))
 
 #: (id, circuit, project, PDK) -- the silicon-proven designs of docs/case-studies.md
-#: (numbered from small to complex). CS6 is sized across tt/ss/ff: the forward panel shows its
+#: (numbered from small to complex). CS5 is sized across tt/ss/ff: the forward panel shows its
 #: reference corner (tt), as for every other case; its other corners are in the text
 CASES = [
     ("CS1", "Two-stage OTA", "ota-tt08", "SKY130"),
@@ -48,8 +48,8 @@ CASES = [
     ("CS3", r"$V_\mathrm{th}$ current ref.", "vthref-tt08", "SKY130"),
     ("CS4a", "Bandgap", "bgr-tt08", "SKY130"),
     ("CS4b", "Bandgap", "bgr-ihp", "SG13G2"),
-    ("CS5", "Three-stage op-amp", "opamp3-ttsky25a", "SKY130"),
-    ("CS6", "FD folded-cascode OTA", "fdota-mmwave", "SKY130"),
+    ("CS5", "FD folded-cascode OTA", "fdota-mmwave", "SKY130"),
+    ("CS6", "Three-stage op-amp", "opamp3-ttsky25a", "SKY130"),
 ]
 PANELS = (CASES[:2], CASES[2:5], CASES[5:])   # the forward figure's three panels
 

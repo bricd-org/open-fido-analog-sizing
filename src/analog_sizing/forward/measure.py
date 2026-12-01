@@ -25,7 +25,7 @@ def noise_spots(circuit: Circuit) -> dict[str, tuple[float, float]]:
     """Every spot density the noise testbench's code reads: ``key -> (frequency,
     scale)`` for each ``let <key> = inoise_spectrum[$&<idx>] * <scale>`` whose index
     is ``let <idx> = npd * log10(<fspot>/fstart)`` and ``let <fspot> = <number>`` --
-    so a testbench may report the input noise at several frequencies (CS5: 1 Hz and
+    so a testbench may report the input noise at several frequencies (CS6: 1 Hz and
     1 MHz) under its own keys. The default key reads ``fspot`` as before."""
     c = circuit.control
     out = {}

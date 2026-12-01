@@ -191,7 +191,7 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     if channel:
         probes = sorted(set(probes) | {pdk.channel})
     # ``levels``: the gm/ID levels (S/A) the shift is measured at, default LEVELS --
-    # lower ones for a circuit with transistors in strong inversion (CS5's triode
+    # lower ones for a circuit with transistors in strong inversion (CS6's triode
     # resistor at ~2 S/A, beyond which the shift is extrapolated)
     levels = tuple(float(g) for g in levels) if levels else LEVELS["pfet" if pfet else "nfet"]
     lengths = sorted({float(L) for L in lengths})

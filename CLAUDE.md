@@ -304,15 +304,16 @@ Xschem passes it through verbatim.
   `pdk_fixes: [xhigh_po_tc, pd2nw_rs0]`, its flatness being VGS(MVTH)'s and RREF1's
   drifts cancelling, and its startup diode without the 600 Ω series resistance
   whose femtosecond node stalled ngspice's startup transient for hours. (The old CS5, a PLL, was dropped on 27 Nov 2026; that work is on the
-  branch `archive/cs5-pll`, in `archive/cs5_pll_dropped/`.) `projects/opamp3-ttsky25a/` (CS5) is
+  branch `archive/cs5-pll`, in `archive/cs5_pll_dropped/`.) `projects/opamp3-ttsky25a/` (CS6) is
   Rod Burt's silicon-proven three-stage op-amp from Tiny Tapeout SKY 25a, read by
   `source/make_drawings.py` from his netlist (copies in `source/burt/`) with its
   1 µA beta-multiplier bias generator flattened in: 62 transistors, LVT devices,
   a class-AB output, nested Miller; its build records SPICE's drawn operating
   point (`nodeset` in `model.json`), because the model's own DC walk lands in the
   reference's other state. It replaced the FDDA as CS3 on 28 Nov 2026 and became
-  CS5 on 29 Nov, when the cases were renumbered to run from small to complex.
-  `projects/fdota-mmwave/` (CS6) is Nikhil Poole's fully differential
+  CS5 on 29 Nov, when the cases were renumbered to run from small to complex, and
+  CS6 on 30 Nov, swapping with Poole's smaller OTA.
+  `projects/fdota-mmwave/` (CS5) is Nikhil Poole's fully differential
   folded-cascode OTA from his measured mmWave motion-compensation IC (IEEE Access
   2023; Stanford EE272B), drawn by `source/make_drawings.py` from the tapeout
   repository's LVS schematic (copies in `source/poole/`): 37 transistors kept, the

@@ -134,7 +134,7 @@ def topology(kept: list[dict]) -> None:
 # ----------------------------------------------------------------------
 # testbenches: Poole's conditions -- 1.8 V, inputs and outputs at 1.0 V -- in unity
 # differential feedback (OUTP -> INN, OUTN -> INP), the loop broken for AC by two
-# series sources (CS5's injection: the open-loop gain is v(OUTP,OUTN)/v(INP,INN)
+# series sources (CS6's injection: the open-loop gain is v(OUTP,OUTN)/v(INP,INN)
 # exactly), each output loaded by the second gain stage's feedback capacitance
 # ----------------------------------------------------------------------
 SOCKET_SYM, SOCKET_PINS = symbol(["INP", "INN"], ["OUTP", "OUTN"], ["VDD"], ["VSS"])

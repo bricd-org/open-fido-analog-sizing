@@ -71,11 +71,11 @@ The chain above ran first. Three steps were re-run afterwards, and `times.tsv` h
   (`projects/5t-ota/results/campaign/report.md`). The two forward logs of the 5T-OTA,
   [`5t-ota/rerun_reused_characterization.log`](5t-ota/rerun_reused_characterization.log) and
   [`5t-ota/fresh_characterization.log`](5t-ota/fresh_characterization.log), show the difference.
-- **CS5's inverse, at the standard search budget** (3000 screened, 40 generations, as the other
+- **CS6's inverse, at the standard search budget** (3000 screened, 40 generations, as the other
   cases but CS4b). At half of it the search's end point moved with the length grid: 893 µW,
-  then 953 µW once the tables gained 1.2 and 4.8 µm for CS6. At the full budget it reaches
+  then 953 µW once the tables gained 1.2 and 4.8 µm for CS5. At the full budget it reaches
   847 µW, with the forward model unchanged.
-- **CS6 with a seventh calibration pass** was tried and not kept: phase margin at tt went from
+- **CS5 with a seventh calibration pass** was tried and not kept: phase margin at tt went from
   1.03 to 1.46° p90 (tolerance 1°). The paper reports the six-pass run.
 
 The regression anchors of [`CLAUDE.md`](../CLAUDE.md) are this re-run's: `asz run 5t-ota` is
@@ -163,9 +163,9 @@ The committed files are the paper's.
 Every table the paper uses is committed in [`lookup_tables/`](../lookup_tables/). Two case
 studies needed lengths or corners the original sweep lacked:
 
-- CS5, Burt's op-amp: [`tables/burt/`](tables/burt/).
-- CS6, Poole's folded-cascode OTA: [`tables/poole/`](tables/poole/), including the LVT
+- CS5, Poole's folded-cascode OTA: [`tables/poole/`](tables/poole/), including the LVT
   devices at ss and ff.
+- CS6, Burt's op-amp: [`tables/burt/`](tables/burt/).
 
 The scripts there regenerate those tables with `analog_sizing.forward.techsweep`. They write
 to `scratch/techsweep/<case>/`, and the tables are then copied into `lookup_tables/` by hand,

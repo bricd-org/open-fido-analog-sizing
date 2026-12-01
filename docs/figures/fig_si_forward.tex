@@ -88,36 +88,36 @@
 \begin{axis}[sizing, xmode=log, name=P2, at={(12.00cm,0)}, anchor=north west,
   width=3.25cm, height=5.67cm, xmin=0.01, xmax=50.0, ymin=-0.6, ymax=20.6,
   xtick={0.01,0.1,1,10}, xticklabels={0.01,0.1,1,10}, xlabel={},
-  ytick={1,2,3,4,5,6,7,9,10,11,12,13,14},
-  yticklabels={{gain},{GBW},{PM},{PM, 50 pF},{$I_\mathrm{SUP}$, power},{noise},{noise, 1 Hz},{gain},{GBW},{PM},{$I_\mathrm{SUP}$, power},{$V_\mathrm{OCM}$},{noise}}]
+  ytick={1,2,3,4,5,6,8,9,10,11,12,13,14},
+  yticklabels={{gain},{GBW},{PM},{$I_\mathrm{SUP}$, power},{$V_\mathrm{OCM}$},{noise},{gain},{GBW},{PM},{PM, 50 pF},{$I_\mathrm{SUP}$, power},{noise},{noise, 1 Hz}}]
 \addplot[on layer=axis background, draw=none, fill=outside, forget plot] coordinates {(1,-0.6) (50.0,-0.6) (50.0,20.6) (1,20.6) (1,-0.6)};
 \draw[ink2, dashed, line width=0.6pt] (axis cs:1,-0.6) -- (axis cs:1,20.6);
-\node[anchor=west, font=\footnotesize\bfseries, text=ink, fill=white, inner xsep=1pt, inner ysep=0.4pt, xshift=-1pt] at ([xshift=-2.45cm]axis cs:0.01,0) {CS5 $\cdot$ Three-stage op-amp $\cdot$ SKY130};
-\draw[gridc, line width=0.6pt] ([xshift=-2.45cm]axis cs:0.01,7.5) -- (axis cs:50.0,7.5);
-\node[anchor=west, font=\footnotesize\bfseries, text=ink, fill=white, inner xsep=1pt, inner ysep=0.4pt, xshift=-1pt] at ([xshift=-2.45cm]axis cs:0.01,8) {CS6 $\cdot$ FD folded-cascode OTA $\cdot$ SKY130};
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:3.89825,1) -- (axis cs:0.29909,1);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:4.99368,2) -- (axis cs:0.34866,2);
-\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.34866,2) -- (axis cs:0.172749,2);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.717474,3) -- (axis cs:0.27224,3);
-\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:3.86213,4) -- (axis cs:1.83241,4);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:5.12333,5) -- (axis cs:0.326503,5);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.326503,5) -- (axis cs:0.0744349,5);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:2.22788,6) -- (axis cs:0.361427,6);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.361427,6) -- (axis cs:0.0865273,6);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:0.859005,7) -- (axis cs:0.195534,7);
-\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.195534,7) -- (axis cs:0.115189,7);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:7.87102,9) -- (axis cs:0.703671,9);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:18.8968,10) -- (axis cs:0.775925,10);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=3.4pt, shorten >=1.6pt] (axis cs:2.61736,11) -- (axis cs:1.02949,11);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:5.84786,12) -- (axis cs:0.24179,12);
-\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.24179,12) -- (axis cs:0.138535,12);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:43.6834,13) -- (axis cs:1.03421,13);
-\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:1.03421,13) -- (axis cs:0.487197,13);
-\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:29.3459,14) -- (axis cs:0.835733,14);
-\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.835733,14) -- (axis cs:0.471903,14);
-\addplot[only marks, mark=square*, mark size=1.9pt, mark options={draw=tbare, fill=white, line width=0.8pt}] coordinates {(3.89825,1) (4.99368,2) (0.680924,3) (2.26513,4) (5.12333,5) (2.22788,6) (0.859005,7) (7.87102,9) (18.8968,10) (2.61395,11) (5.84786,12) (43.6834,13) (29.3459,14)};
-\addplot[only marks, mark=triangle*, mark size=3.6pt, mark options={draw=twidth, fill=white, line width=0.8pt}] coordinates {(0.29909,1) (0.34866,2) (0.717474,3) (3.86213,4) (0.326503,5) (0.361427,6) (0.195534,7) (0.703671,9) (0.775925,10) (2.61736,11) (0.24179,12) (1.03421,13) (0.835733,14)};
-\addplot[only marks, mark=*, mark size=1.45pt, mark options={fill=tcal, draw=tcal, line width=0.2pt}] coordinates {(0.29909,1) (0.172749,2) (0.27224,3) (1.83241,4) (0.0744349,5) (0.0865273,6) (0.115189,7) (0.55496,9) (0.544284,10) (1.02949,11) (0.138535,12) (0.487197,13) (0.471903,14)};
+\node[anchor=west, font=\footnotesize\bfseries, text=ink, fill=white, inner xsep=1pt, inner ysep=0.4pt, xshift=-1pt] at ([xshift=-2.45cm]axis cs:0.01,0) {CS5 $\cdot$ FD folded-cascode OTA $\cdot$ SKY130};
+\draw[gridc, line width=0.6pt] ([xshift=-2.45cm]axis cs:0.01,6.5) -- (axis cs:50.0,6.5);
+\node[anchor=west, font=\footnotesize\bfseries, text=ink, fill=white, inner xsep=1pt, inner ysep=0.4pt, xshift=-1pt] at ([xshift=-2.45cm]axis cs:0.01,7) {CS6 $\cdot$ Three-stage op-amp $\cdot$ SKY130};
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:7.87102,1) -- (axis cs:0.703671,1);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:18.8968,2) -- (axis cs:0.775925,2);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=3.4pt, shorten >=1.6pt] (axis cs:2.61736,3) -- (axis cs:1.02949,3);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:5.84786,4) -- (axis cs:0.24179,4);
+\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.24179,4) -- (axis cs:0.138535,4);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:43.6834,5) -- (axis cs:1.03421,5);
+\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:1.03421,5) -- (axis cs:0.487197,5);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:29.3459,6) -- (axis cs:0.835733,6);
+\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.835733,6) -- (axis cs:0.471903,6);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:3.89825,8) -- (axis cs:0.29909,8);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:4.99368,9) -- (axis cs:0.34866,9);
+\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.34866,9) -- (axis cs:0.172749,9);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.717474,10) -- (axis cs:0.27224,10);
+\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:3.86213,11) -- (axis cs:1.83241,11);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:5.12333,12) -- (axis cs:0.326503,12);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.326503,12) -- (axis cs:0.0744349,12);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:2.22788,13) -- (axis cs:0.361427,13);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.361427,13) -- (axis cs:0.0865273,13);
+\draw[conn, line width=0.8pt, -{Stealth[length=3.2pt,width=2.8pt,color=ink2]}, shorten <=2.3pt, shorten >=3.4pt] (axis cs:0.859005,14) -- (axis cs:0.195534,14);
+\draw[conn, line width=0.8pt, shorten <=3.4pt, shorten >=1.6pt] (axis cs:0.195534,14) -- (axis cs:0.115189,14);
+\addplot[only marks, mark=square*, mark size=1.9pt, mark options={draw=tbare, fill=white, line width=0.8pt}] coordinates {(7.87102,1) (18.8968,2) (2.61395,3) (5.84786,4) (43.6834,5) (29.3459,6) (3.89825,8) (4.99368,9) (0.680924,10) (2.26513,11) (5.12333,12) (2.22788,13) (0.859005,14)};
+\addplot[only marks, mark=triangle*, mark size=3.6pt, mark options={draw=twidth, fill=white, line width=0.8pt}] coordinates {(0.703671,1) (0.775925,2) (2.61736,3) (0.24179,4) (1.03421,5) (0.835733,6) (0.29909,8) (0.34866,9) (0.717474,10) (3.86213,11) (0.326503,12) (0.361427,13) (0.195534,14)};
+\addplot[only marks, mark=*, mark size=1.45pt, mark options={fill=tcal, draw=tcal, line width=0.2pt}] coordinates {(0.55496,1) (0.544284,2) (1.02949,3) (0.138535,4) (0.487197,5) (0.471903,6) (0.29909,8) (0.172749,9) (0.27224,10) (1.83241,11) (0.0744349,12) (0.0865273,13) (0.115189,14)};
 \end{axis}
 \node[anchor=south, font=\footnotesize, text=ink, inner sep=0pt] at (6.40cm,0.35cm) {\tikz[baseline=-0.6ex]\draw[tbare, fill=white, line width=0.8pt] (-1.9pt,-1.9pt) rectangle (1.9pt,1.9pt);~bare tables\quad\tikz[baseline=-0.6ex]\draw[twidth, fill=white, line width=0.8pt] (90:3.6pt) -- (210:3.6pt) -- (330:3.6pt) -- cycle;~+ width characterisation (tier 1)\quad\tikz[baseline=-0.6ex]\fill[tcal] (0,0) circle (1.45pt);~+ metric calibration (tier 2)\quad\tikz[baseline=-0.6ex]{\fill[outside] (0,-0.1) rectangle (0.4,0.12); \draw[ink2, dashed, line width=0.6pt] (0,-0.1) -- (0,0.12);}~outside tolerance};
 \end{tikzpicture}

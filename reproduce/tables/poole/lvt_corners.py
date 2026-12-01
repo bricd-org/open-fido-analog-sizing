@@ -1,4 +1,4 @@
-"""CS6 across corners: the LVT tables at ss and ff, swept on the reference (tt) tables' own grid
+"""CS5 across corners: the LVT tables at ss and ff, swept on the reference (tt) tables' own grid
 (their lengths -- 1.2 and 4.8 um included -- VGS, VDS, VSB) by techsweep.sweep_like. Outputs in
 scratch/techsweep/poole/<corner>/; copy them into lookup_tables/sky130_lookup/<corner>/ by hand."""
 import time
