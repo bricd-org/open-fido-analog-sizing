@@ -1,4 +1,4 @@
-# LLM-Analog-Sizing
+# Open-FIDO-Analog-Sizing
 
 From a drawn analog circuit to transistor sizes that meet a specification —
 through a calibrated analytical model rather than SPICE in the loop.
