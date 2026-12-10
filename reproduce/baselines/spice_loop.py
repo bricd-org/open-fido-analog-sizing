@@ -26,7 +26,9 @@ from pathlib import Path
 import numpy as np
 
 from analog_sizing.forward.spice import SpiceBatch, supply_probe
+from analog_sizing.forward.flow import load_surrogate
 from analog_sizing.inverse.flow import InverseFlow
+from analog_sizing.forward.seek import violation
 from analog_sizing.inverse.search import Problem, worst_met, worst_violation
 
 REPO = Path(__file__).resolve().parents[2]
@@ -58,7 +60,10 @@ class SpiceLoop:
 
     def __init__(self, project: str, tag: str, log=print):
         self.log = log
-        self.flow = InverseFlow(project, log=lambda *a, **k: None)
+        # the whole declared space, also for a zoomed model: the baselines search what the
+        # project declares, from scratch, not the region this work's calibration zoomed to
+        self.flow = InverseFlow(project, surrogate=load_surrogate(project, region=False),
+                                log=lambda *a, **k: None)
         self.surrogate = self.flow.surrogate
         self.model = self.surrogate.model
         self.problem = Problem(self.surrogate, self.flow.searched, self.flow.objective)
@@ -123,7 +128,9 @@ class SpiceLoop:
                                       **{k: float(pts[k][i]) for k in names},
                                       "reason": ev.reason[i]})
         out = {"realisable": ok, "simulated": np.zeros(n, bool), "status": np.full(n, -1),
-               "feasible": np.zeros(n, bool), "metrics": {}, "violation": np.full(n, np.inf)}
+               "feasible": np.zeros(n, bool), "metrics": {}, "violation": np.full(n, np.inf),
+               # how far each unrealisable point is from buildable: the inverse search's grade
+               "unbuilt": violation(self.model, ev)}
         if not len(idx):
             return out
         sub = ev.select(idx)

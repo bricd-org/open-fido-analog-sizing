@@ -1,0 +1,77 @@
+{
+  "design": "ota-tt08-zoom",
+  "conditions": {
+    "VDD_V": 3.3,
+    "VCM_V": 0.7,
+    "VOUT_V": 2.0,
+    "IB_A": "10u",
+    "CL_F": "100f",
+    "CL_SLEW_F": "500f",
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "diso_ota_OP": {
+      "isup_ua": 16.7043,
+      "power_uw": 55.1241
+    },
+    "diso_ota_AC": {
+      "gain_db": 90.9574,
+      "gbw_mhz": 39.5724,
+      "pm_deg": 65.383,
+      "psrr_db": 93.909
+    },
+    "diso_ota_NOISE": {
+      "vnoise_nv_rthz": 968.214,
+      "vnoise_rms_uv_rms": 1128.01
+    },
+    "diso_ota_TRAN": {
+      "slew_up_vus": 20.0377,
+      "slew_dn_vus": 21.8178
+    }
+  },
+  "specs": {
+    "gain_db": {
+      "min": 90
+    },
+    "pm_deg": {
+      "min": 60
+    },
+    "gbw_mhz": {
+      "min": 25
+    },
+    "psrr_db": {
+      "min": 40
+    },
+    "vnoise_nv_rthz": {
+      "max": 10000
+    },
+    "slew_up_vus": {
+      "min": 10
+    },
+    "slew_dn_vus": {
+      "min": 10
+    }
+  },
+  "specs_met": {
+    "gain_db": true,
+    "pm_deg": true,
+    "gbw_mhz": true,
+    "psrr_db": true,
+    "vnoise_nv_rthz": true,
+    "slew_up_vus": true,
+    "slew_dn_vus": true
+  },
+  "units": {
+    "isup_ua": "uA",
+    "power_uw": "uW",
+    "gain_db": "dB",
+    "gbw_mhz": "MHz",
+    "pm_deg": "deg",
+    "psrr_db": "dB",
+    "vnoise_nv_rthz": "nV/sqrt(Hz)",
+    "vnoise_rms_uv_rms": "uVrms",
+    "slew_up_vus": "",
+    "slew_dn_vus": ""
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "design": "vthref-tt08-zoom",
+  "conditions": {
+    "VDD_V": 3.3,
+    "VDD_LO_V": 3.0,
+    "VDD_HI_V": 3.6,
+    "VOUT_V": 1.65,
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "siso_ref_OP": {
+      "isink_ua": 9.31594,
+      "isource_ua": 9.40075,
+      "isup_ua": 54.2172
+    },
+    "siso_ref_LINE": {
+      "isink_line_pct_per_v": 1.20813
+    },
+    "siso_ref_TEMP": {
+      "isink_pp_ua": 0.192199,
+      "isource_pp_ua": 0.198674
+    },
+    "siso_ref_START": {
+      "startup_us": 8.02993
+    }
+  },
+  "specs": {
+    "isink_ua": {
+      "min": 9,
+      "max": 11
+    },
+    "isource_ua": {
+      "min": 9,
+      "max": 11
+    },
+    "isink_pp_ua": {
+      "max": 0.21
+    },
+    "isource_pp_ua": {
+      "max": 0.21
+    },
+    "isink_line_pct_per_v": {
+      "max": 1.3
+    },
+    "startup_us": {
+      "max": 20000
+    }
+  },
+  "specs_met": {
+    "isink_ua": true,
+    "isource_ua": true,
+    "isink_pp_ua": true,
+    "isource_pp_ua": true,
+    "isink_line_pct_per_v": true,
+    "startup_us": true
+  },
+  "units": {
+    "isink_ua": "uA",
+    "isource_ua": "uA",
+    "isup_ua": "uA",
+    "isink_line_pct_per_v": "%/V",
+    "isink_pp_ua": "uA",
+    "isource_pp_ua": "uA",
+    "startup_us": "us"
+  }
+}

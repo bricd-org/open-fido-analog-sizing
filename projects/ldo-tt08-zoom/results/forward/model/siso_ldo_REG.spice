@@ -1,0 +1,90 @@
+* ldo-tt08-zoom on siso_ldo_REG
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=3.3 VDD_LO_V=3.0 VREF_V=1.2 IB_A=10u ILOAD_A=50u ILOAD_MIN_A=0 ILOAD_MAX_A=250u CL_F=10p CL_LOOP_F=50p
+.temp 27
+
+** sch_path: /foss/designs/projects/ldo-tt08-zoom/testbenches/siso_ldo_REG.sch
+**.subckt siso_ldo_REG
+Vref REF 0 'VREF_V'
+Vina INa 0 'VDD_V'
+xa REF FBa IBa OUTa FBa INa 0 dut_ldo_tt08
+Iba 0 IBa 'IB_A'
+ILa OUTa 0 'ILOAD_A'
+CLa OUTa 0 'CL_F'
+Vinb INb 0 'VDD_V'
+xb REF FBb IBb OUTb FBb INb 0 dut_ldo_tt08
+Ibb 0 IBb 'IB_A'
+VMb OUTb LDb 0
+ILb LDb 0 'ILOAD_MIN_A'
+CLb OUTb 0 'CL_F'
+Vinc INc 0 'VDD_V'
+xc REF FBc IBc OUTc FBc INc 0 dut_ldo_tt08
+Ibc 0 IBc 'IB_A'
+VMc OUTc LDc 0
+ILc LDc 0 'ILOAD_MAX_A'
+CLc OUTc 0 'CL_F'
+Vind INd 0 'VDD_LO_V'
+xd REF FBd IBd OUTd FBd INd 0 dut_ldo_tt08
+Ibd 0 IBd 'IB_A'
+ILd OUTd 0 'ILOAD_A'
+CLd OUTd 0 'CL_F'
+**** begin user architecture code
+
+.control
+  save all
+  op
+  * each a magnitude: the output moving either way is a regulation error
+  * load regulation [mV/mA = ohm]: no load (b) to the step's top (c)
+  let load_reg_mv_per_ma = abs(v(OUTb) - v(OUTc)) / abs(i(vmc) - i(vmb))
+  * line regulation [mV/V]: low supply (d) to nominal (a), nominal load
+  let line_reg_mv_per_v = abs(v(OUTa) - v(OUTd)) * 1e3 / (v(INa) - v(INd))
+  * quiescent current from the supply at no load [uA] (IB comes from the bench)
+  let iq_ua = abs(i(vinb)) * 1e6
+  echo MEAS load_reg_mv_per_ma $&load_reg_mv_per_ma
+  echo MEAS line_reg_mv_per_v $&line_reg_mv_per_v
+  echo MEAS iq_ua $&iq_ua
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_ldo_tt08.sym # of pins=7
+** sym_path: /foss/designs/projects/ldo-tt08-zoom/testbenches/dut_ldo_tt08.sym
+** sch_path: /foss/designs/projects/ldo-tt08-zoom/testbenches/dut_ldo_tt08.sch
+.subckt dut_ldo_tt08 REF FBIN IB OUT FBOUT VIN VSS
+XDUT REF FBIN IB OUT FBOUT VIN VSS ldo_tt08_sized
+.ends
+
+.subckt ldo_tt08_sized VREF FBIN IB VLDO FBOUT VDD VSS
+XMMIRL1 NM NL VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMIRL NL NL VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMIRR NR NR VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMO VOT NR VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=5 m=5
+XMOT VLDO VOT VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=20 m=20
+XMDL NL VREF TAIL VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=5 m=5
+XMDR NR FBIN TAIL VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=5 m=5
+XMMIR1 IB IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMIR2 TAIL IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMOB VLDO IB VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=4 m=4
+XMMIRL2 NM NM VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMIR3 VOT NM VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=5 m=5
+XR1 VLDO CZ VSS sky130_fd_pr__res_xhigh_po_1p41 L=2 mult=1
+XRT FBOUT VLDO VSS sky130_fd_pr__res_xhigh_po_1p41 L=40 mult=1
+XRB VSS FBOUT VSS sky130_fd_pr__res_xhigh_po_1p41 L=85 mult=1
+XC1 CZ VOT sky130_fd_pr__cap_mim_m3_1 W=20 L=20 MF=16 m=16
+.ends
+.end

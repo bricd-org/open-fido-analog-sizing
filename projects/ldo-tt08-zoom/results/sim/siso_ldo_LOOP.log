@@ -1,0 +1,39 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ldo-tt08-zoom on siso_ldo_loop
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Error: -50800.9 out of range for sqrt
+    in line b.xh.xdut.xrt.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -4464.66 out of range for sqrt
+    in line b.xh.xdut.xrt.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 241
+lg_db               =  6.85550e+01
+ugfn                =  2.11540e+06
+phn_dc              =  -1.79874e+02
+phn_u               =  -2.93963e+02
+MEAS lg_db 68.555
+MEAS ugf_khz 2115.4
+MEAS pm_deg 65.9112
+lg_max_db           =  6.90447e+01
+ugfh                =  2.61477e+06
+phh_dc              =  -1.79892e+02
+phh_u               =  -2.72888e+02
+MEAS lg_max_db 69.0447
+MEAS ugf_max_khz 2614.77
+MEAS pm_max_deg 87.0042
+binary raw file "/foss/designs/projects/ldo-tt08-zoom/results/sim/siso_ldo_LOOP.raw"
+ngspice-47 done

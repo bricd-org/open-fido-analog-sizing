@@ -1,0 +1,105 @@
+{
+  "design": "5t-ota-zoom",
+  "source": "/Users/kithminrw/BRICD/open-fido-analog-sizing/projects/5t-ota-zoom/topology/ota_5t.sch",
+  "sized_schematic": "/Users/kithminrw/BRICD/open-fido-analog-sizing/projects/5t-ota-zoom/results/sim/ota_5t_sized.sch",
+  "written": "2026-12-07T18:37:58",
+  "original_sizes": {
+    "M3": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M4": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M1": {
+      "W": "4",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M2": {
+      "W": "4",
+      "L": "0.5",
+      "nf": "1",
+      "mult": "1"
+    },
+    "M5": {
+      "W": "4",
+      "L": "1",
+      "nf": "1",
+      "mult": "1"
+    }
+  },
+  "applied_sizes": {
+    "M3": {
+      "W": "4.69759",
+      "L": "0.4",
+      "nf": "2",
+      "mult": "1"
+    },
+    "M4": {
+      "W": "4.69759",
+      "L": "0.4",
+      "nf": "2",
+      "mult": "1"
+    },
+    "M1": {
+      "W": "72.2231",
+      "L": "0.3",
+      "nf": "10",
+      "mult": "1"
+    },
+    "M2": {
+      "W": "72.2231",
+      "L": "0.3",
+      "nf": "10",
+      "mult": "1"
+    },
+    "M5": {
+      "W": "8.82496",
+      "L": "0.18",
+      "nf": "4",
+      "mult": "1"
+    },
+    "V1": {
+      "value": "0.681204"
+    }
+  },
+  "final_sizes": {
+    "M3": {
+      "W": "4.69759",
+      "L": "0.4",
+      "nf": "2",
+      "mult": "1"
+    },
+    "M4": {
+      "W": "4.69759",
+      "L": "0.4",
+      "nf": "2",
+      "mult": "1"
+    },
+    "M1": {
+      "W": "72.2231",
+      "L": "0.3",
+      "nf": "10",
+      "mult": "1"
+    },
+    "M2": {
+      "W": "72.2231",
+      "L": "0.3",
+      "nf": "10",
+      "mult": "1"
+    },
+    "M5": {
+      "W": "8.82496",
+      "L": "0.18",
+      "nf": "4",
+      "mult": "1"
+    }
+  }
+}

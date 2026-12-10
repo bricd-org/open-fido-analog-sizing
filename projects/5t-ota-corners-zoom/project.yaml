@@ -1,0 +1,92 @@
+# The 5T OTA with the generic design space of 5t-ota-generic, narrowed by zoom:
+# after each forward pass the specs are searched on the surrogate so far, and the
+# next pass draws only in the region around the best designs (forward.zoom).
+# Everything else is 5t-ota-generic's, so the three results compare directly.
+#
+# 5t-ota-generic's notes: the 5T OTA (projects/5t-ota) with a generic design space: every design variable
+# ranged by one rule set shared with ota-tt08-generic, vthref-tt08-generic and
+# fdda-ina-generic, taken from the PDK and nothing else -- not from the drawn design:
+#   gm/ID          3 - 25 S/A, strong to weak inversion, every group
+#   L              the device's lookup-table span (1.8 V nfet 0.15-20, 1.8 V pfet 0.15-8 um)
+#   bias currents  1 uA - 1 mA
+#   widths         0.42 - 1000 um
+# Conditions, specs, tolerances and the inverse settings are 5t-ota's, so the two
+# results compare directly. Reference for every key: projects/README.md.
+
+name: 5t-ota-corners-zoom
+description: >
+  Five-transistor OTA (as projects/5t-ota) sized from a generic design space: NMOS
+  differential pair M1/M2, PMOS current-mirror load M3/M4 (M3 the diode), NMOS tail
+  source M5 biased by the voltage source V1.
+topology: ota_5t                  # topology/ota_5t.sch and .sym
+
+interface:
+  input: differential             # -> "di"
+  output: single_ended            # -> "so": testbenches are diso_amp_<analysis>
+  kind: amp
+  dut_symbol: dut_amp
+  ports:
+    INP: INP
+    INN: INN
+    OUTP: OUTP
+    OUTN: NC
+    VDD: VDD
+    VSS: VSS
+
+analyses: [AC, OP, NOISE]
+
+conditions:
+  VDD_V: 1.8
+  VCM_V: 0.9
+  CL_F: 1p
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the generic design space
+# ---------------------------------------------------------------------------
+# Process corners: sized for every spec at its worst corner, as 5t-ota-corners
+corners: [tt, ss, ff]
+
+design:
+  groups:
+    pair: {devices: [M1, M2], gm_id: [3, 25], L: [0.15, 20]}   # 1.8 V nfet
+    load: {devices: [M3, M4], gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+    tail: {devices: [M5],     gm_id: [3, 25], L: [0.15, 20]}   # 1.8 V nfet
+  currents:
+    I_tail: {range: [1u, 1m], device: M5, solve: V1}
+
+forward:
+  metrics: [gain_db, gbw_mhz, pm_deg, isup_ua, vout_v, vnoise_nv_rthz]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    isup_ua: 3%
+    vout_v: 0.015
+    vnoise_nv_rthz: 3%
+  samples: {initial: 40, per_pass: 24}
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  seed: 1
+  zoom: true                       # narrow to the specs' region after each pass
+  width_limits: [0.42, 1000]
+  characterize_vsb: [0, 0.4, 0.8]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- as 5t-ota
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 30}
+  gbw_mhz: {min: 20}
+  pm_deg: {min: 60}
+  power_uw: {max: 1000}
+  vnoise_nv_rthz: {max: 400}
+
+inverse:
+  objective: {minimize: power_uw}
+  margin: tolerance
+  screen: 2000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

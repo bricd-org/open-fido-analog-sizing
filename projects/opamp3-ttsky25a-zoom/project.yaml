@@ -1,0 +1,157 @@
+# CS6, Burt's three-stage op-amp (projects/opamp3-ttsky25a) with a generic design space, narrowed by zoom. Every design
+# variable is ranged by the rule set of the other *-generic projects, taken from the
+# PDK and nothing else -- not from the drawn design:
+#   gm/ID          3 - 25 S/A, strong to weak inversion
+#   ID/W           10 nA/um - 10 uA/um (sky130's 5 V nfet groups: its gm/ID is flat
+#                  across weak inversion, so they are placed by current density)
+#   L              each device's lookup-table span
+#   width ratios   0.1 - 10 (but K_q, the output stage's current: see design.ratios)
+#   resistors      1 kohm - 1 Mohm
+#   bias currents  1 uA - 1 mA
+# After each forward pass the specs are searched on the surrogate so far, and the next
+# pass draws only in the region around the best designs (forward.zoom). Conditions,
+# specs, tolerances, characterization and the inverse settings are the case study's,
+# so the results compare directly. Reference for every key: projects/README.md.
+# The width guard stays the case study's 4000 um (its drawn input pair is 1280 um).
+
+# CS6 -- Rod Burt's three-stage PMOS op-amp on Tiny Tapeout SKY 25a,
+# tt_um_rburt16_opamp_3stage (silicon proven). 1.8 V, LVT devices, class-AB output,
+# nested Miller compensation, its own 1 uA beta-multiplier bias generator.
+# Reference for every key: projects/README.md. Source and import: source/make_drawings.py.
+
+name: opamp3-ttsky25a-zoom
+description: >
+  Rod Burt's three-stage op-amp, imported with its bias generator. PMOS LVT input
+  pair over NMOS LVT loads with a common-mode loop; PMOS second-stage pair into an
+  NMOS mirror; class-AB PMOS/NMOS output with a floating class-AB control; nested
+  Miller compensation (C1-C4); every bias current mirrored from a 1 uA cascoded
+  beta multiplier with startup.
+topology: opamp3_ttsky25a          # topology/opamp3_ttsky25a.sch and .sym
+
+interface:
+  input: differential              # -> "di"
+  output: single_ended             # -> "so": testbenches are diso_opamp_<analysis>
+  kind: opamp
+  dut_symbol: dut_opamp3
+  ports:
+    INP: INP
+    INN: INN
+    OUT: OUT
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, AC, NOISE, TRAN, IOUT]
+
+conditions:                        # Burt's testbench and design goals
+  VDD_V: 1.8
+  VCM_V: 0.9                       # inputs at mid supply
+  RL_OHM: 10k                      # to mid supply
+  CL_F: 50p                        # his heavier load: the phase margin with it, the slew
+  RLD_OHM: 500                     # IOUT: 1 mA out of and into a 500 ohm load at mid supply ...
+  VIO_V: 0.5                       # ... with the follower's input 0.5 V above / below it
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow
+# ---------------------------------------------------------------------------
+# Every current comes from the 1 uA beta multiplier (MB1..MB18) through the drawn
+# mirrors (M21..M44); those and the common-mode loop's devices keep their drawn size.
+# The signal path is placed by gm/ID, every range around Burt's drawn value. The output
+# transistors cannot take a gm/ID of their own -- the class-AB control fixes their gate
+# voltages -- so they are width ratios to the control's diodes (K_q: the quiescent
+# current); the input pair's tail is a ratio to the bias mirror's diode M26 (K_tail).
+design:
+  groups:
+    pair:  {devices: [M16, M15], gm_id: [3, 25], L: [0.35, 4.8]}           # 1.8 V LVT pfet
+    load1: {devices: [M13, M14, M19], gm_id: [3, 25], L: [0.15, 8]}       # 1.8 V LVT nfet
+    pair2: {devices: [M12, M11], gm_id: [3, 25], L: [0.15, 8]}            # 1.8 V pfet
+    load2: {devices: [M10, M9], gm_id: [3, 25], L: [0.15, 8]}             # 1.8 V LVT nfet
+    outp:  {devices: [M6, M7, M8, M2], gm_id: [3, 25], L: [0.35, 4.8],     # 1.8 V LVT pfet
+            ratios: {M2: "K_q"}}
+    outn:  {devices: [M4, M3, M5, M1], gm_id: [3, 25], L: [0.15, 8],       # 1.8 V LVT nfet
+            ratios: {M1: "K_q * 34 / 22"}}
+    psrc:  {devices: [M26, M25, M33, M36, M38, M40, M42], gm_id: [3, 25], L: [0.15, 8],  # 1.8 V pfet
+            ratios: {M40: "K_tail", M42: "K_tail"}}
+  ratios:
+    # K_q sets the output stage's quiescent current, so it takes the bias-current rule
+    # (1 uA - 1 mA), not the width-ratio one: M6 carries a fixed 9.9 uA from the bias
+    # devices that keep their drawn size, and the drawn M2 carries 394 uA at K_q = 22,
+    # 17.9 uA per unit, so 1 uA - 1 mA is K_q 0.056 - 56. As a width ratio (0.1 - 10)
+    # it held the current near or under 179 uA, where no design met every spec
+    K_q:    {range: [0.056, 56], of: [M2, M6]}
+    K_tail: {range: [0.1, 10], of: [M40, M26]}
+
+  fingers:
+    mode: auto
+    fixed: {M17: [1, 1], M18: [1, 1], M20: [1, 1], M21: [1, 1], M22: [1, 1], M23: [10, 1], M24:
+            [1, 10], M27: [1, 1], M28: [1, 1], M29: [1, 1], M30: [1, 1], M31: [1, 1], M32: [1,
+            1], M34: [1, 2], M35: [1, 1], M37: [1, 2], M39: [1, 2], M41: [1, 4], M43: [1, 4],
+            M44: [1, 1], MB1: [1, 1], MB2: [1, 8], MB3: [1, 1], MB4: [1, 1], MB5: [1, 2], MB6:
+            [1, 1], MB7: [1, 1], MB8: [1, 1], MB9: [1, 1], MB10: [1, 1], MB11: [1, 1], MB12: [1,
+            1], MB13: [1, 1], MB14: [1, 1], MB15: [1, 1], MB16: [1, 1], MB17: [1, 1], MB18: [1,
+            1]}
+
+forward:
+  zoom: true                       # narrow to the specs' region after each pass
+  metrics: [gain_db, gbw_mhz, pm_deg, pm_cl_deg, isup_ua, power_uw, vnoise_nv_rthz, vnoise_1hz_nv_rthz]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    pm_cl_deg: 1
+    isup_ua: 3%
+    power_uw: 3%
+    vnoise_nv_rthz: 5%
+    vnoise_1hz_nv_rthz: 5%
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  seed: 1
+  width_limits: [0.42, 4000]
+  # the beta multiplier's resistor MB5 and its gate stack's MB8 run in triode at 70-90 mV:
+  # the width characterization is measured down there too (the default grid starts at 0.1 V)
+  characterize_vds: [0.03, 0.06, 0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.7]
+  # ... and at their gm/ID (~2 S/A, strong inversion): the shift is measured from there up
+  characterize_gm_id: {nfet: [2.5, 6, 12, 20], pfet: [5, 9, 13]}
+  # the PMOS input pair's body is on VDD, its source ~0.4 V below
+  characterize_vsb: [0, 0.2, 0.4, 0.6, 0.8]
+  # out of saturation by design: the beta multiplier's triode resistor and gate stack,
+  # the startup sense, the LVT tops of the PMOS self-cascodes (20-40 mV), M44
+  triode: [MB5, MB8, MB17, M27, M35, M37, M39, M41, M43, M44, M30]   # M30: the I2 cascode, squeezed when the class-AB diodes take more headroom
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- Burt's design goals (design review, Sept 2024), except GBW
+# and the 1 MHz noise, held at his taped-out design's own values: it reads 8.83 MHz
+# and 11.8 nV/rtHz here against his goals of 10 MHz and 10 nV/rtHz, and no design in
+# this space reaches both (the noise floor is 9.3 nV/rtHz at its edge, and with GBW
+# >= 10.3 MHz and either phase margin nothing remains) -- as CS4b's limits sit around
+# IHP's design. Gain and the 50 pF phase margin near his design's (87.4 dB, 49.3 deg).
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 85}
+  gbw_mhz: {min: 8.8}                    # his goal 10 MHz; his design 8.83
+  pm_deg: {min: 60}                      # into 10 kohm
+  pm_cl_deg: {min: 45}                   # with 50 pF
+  vnoise_nv_rthz: {max: 12}              # input noise at 1 MHz; his goal 10, his design 11.8
+  vnoise_1hz_nv_rthz: {max: 2000}        # input noise at 1 Hz, 2 uV/sqrt(Hz)
+  slew_up_vus: {min: 5}                  # SPICE only
+  slew_dn_vus: {min: 5}                  # SPICE only
+  verr_src_mv: {max: 5}                  # SPICE only: Iout > 1 mA, sourcing (follower error)
+  verr_snk_mv: {max: 5}                  # SPICE only: ... and sinking
+
+inverse:
+  objective: {minimize: power_uw}
+  # each spec moved inside by the surrogate's measured p90 error on unseen points (the
+  # forward report's last pass, rounded up) rather than the calibration tolerance: 0.53 %
+  # GBW and 0.44 % noise against tolerances of 3 % and 5 %, which put both targets past
+  # the taped-out design; and 2 deg for the 50 pF margin, whose error exceeds its 1 deg
+  margin: {gain_db: 0.25, gbw_mhz: 1%, pm_deg: 0.5, pm_cl_deg: 2, vnoise_nv_rthz: 1%, vnoise_1hz_nv_rthz: 1%}
+  # the standard budget (as CS1-CS4a and CS5): at half of it (1500, 20) the search's
+  # end point moved with the length grid (893 uW, then 953 once the tables gained
+  # 1.2 and 4.8 um for CS5); here it reaches 847 uW
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

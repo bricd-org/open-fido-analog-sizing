@@ -90,10 +90,10 @@
 
 % ---------------- Stage 2: calibration (forward) ----------------
 \pgfmathsetmacro{\cb}{\xb+\PW/2+0.15}
-\st[nb]{b1}{\cb}{\yA}{Sample fresh designs}{Latin hypercube in $\gmid$, $L$,\\ $I$; keep the realisable ones}
+\st[nb]{b1}{\cb}{\yA}{Sample fresh designs}{realisable ones from a Latin\\ hypercube, or a model search}
 \st[nv]{b2}{\cb}{\yB}{Simulate in ngspice}{the same decks, at the solved\\ sizes, at every corner}
 \st[nb]{b3}{\cb}{\yC}{Score before fitting}{p90 $|$error$|$ on these fresh\\ points, per metric}
-\st[nb,tier]{b4}{\cb}{\yD}{Level 4 $\cdot$ metrics \textcolor{tierb}{(tier~2)}}{refit the per-metric residual,\\ none to quadratic, by CV}
+\st[nb,tier]{b4}{\cb}{\yD}{Level 4 $\cdot$ metrics \textcolor{tierb}{(tier~2)}}{refit near the last pass,\\ offset to quadratic, by CV}
 \node[dec] (b5) at (\cb,1.75) {within\\ tolerance?};
 \foreach \i/\j in {b1/b2,b2/b3,b3/b4,b4/b5} \draw[flow] (\i) -- (\j);
 \draw[flow] (b5.west) -- node[sml,above,pos=0.45] {no} (\xb+0.12,1.75) |- (b1.west);
@@ -101,16 +101,16 @@
 % ---------------- Stage 3: search the surrogate (inverse) ----------------
 \pgfmathsetmacro{\cc}{\xc+\PW/2}
 \st{c1}{\cc}{\yA}{Move the specs inside}{by each metric's margin:\\ the surrogate's known error}
-\st{c2}{\cc}{\yB}{Screen}{thousands of designs, a Latin\\ hypercube over the space}
+\st{c2}{\cc}{\yB}{Screen}{thousands of designs, a Latin\\ hypercube over the region}
 \st{c3}{\cc}{\yC}{Differential evolution}{min objective s.t.\ specs;\\ discrete $L$; real $\gmid$, $I$, $V$}
 \st{c4}{\cc}{\yD}{Pick the best distinct}{$k$ designs, far apart\\ in the design space}
 \foreach \i/\j in {c1/c2,c2/c3,c3/c4} \draw[flow] (\i) -- (\j);
 \node[outp,text width=3.08cm,minimum height=0.8cm] at (\cc,0.85)
-  {\textbf{Reusable}\\[0.5pt] one surrogate serves any\\ number of spec sets};
+  {\textbf{Reusable}\\[0.5pt] one surrogate serves many\\ spec sets (campaigns)};
 
 % ---------------- Stage 4: sign-off (verification) ----------------
 \pgfmathsetmacro{\cd}{\xd+\PW/2-0.15}
-\st[nb]{d1}{\cd}{\yA}{Re-anchor}{add SPICE's shortfall to each\\ missed margin; search again}
+\st[nb,text width=3.0cm]{d1}{\cd}{\yA}{Re-anchor or learn}{add SPICE's shortfall to missed\\ margins, or fit a SPICE-only\\ spec on the simulations}
 \st[nv]{d2}{\cd}{\yB}{Simulate in ngspice}{the $k$ candidates, on every\\ testbench and corner}
 \node[dec] (d3) at (\cd,4.75) {all specs\\ met?};
 \st[nb]{d4}{\cd}{3.13}{Confirm}{sized schematic, every\\ testbench, plots}
@@ -131,6 +131,9 @@
 \draw[hand] (b5.south) -- (\cb,0.25) -| node[sml,above,pos=0.25] {yes} (\gb,\yC) -- (\xc,\yC);
 \draw[hand] (c4.east) -- (\gd+0.35,\yD) |- (d2.west);
 \draw[flow] (d1.west) -- (\gd-0.3,\yA) |- (c3.east);
+% zoom: after each pass that has not converged, Stage 3's search runs on the surrogate so
+% far (no SPICE), and the next pass samples the box around its best designs
+\draw[flow,draw=inv,dashed] (c1.west) -- node[sml,text=inv,above,align=center,text width=1.25cm] {zoom: trust\\ region} (b1.east);
 
 % ---------------- inputs ----------------
 \def\yI{\H+0.68}

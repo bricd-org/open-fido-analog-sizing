@@ -20,7 +20,10 @@ The rule, per transistor (``auto``):
 3. **Even.** Beyond one finger, an even count: the drain sits inside (shared by
    two fingers each), both outer strips are source, and a pair interdigitates.
 4. **Rows.** A row that the finger width limit leaves more than ``max_aspect``
-   times longer than tall folds into m rows (instances) of nf fingers each.
+   times longer than tall folds into m rows (instances) of nf fingers each --
+   at most one row per finger: a single finger stays one instance, since cutting
+   it into narrower parallel ones leaves its block as tall and can take it under
+   the PDK's minimum width.
 5. **Matched devices alike.** A group's transistors of one width are planned
    identically; one of another width (a ratio) takes the group's first device's
    finger width as its unit, and the nearest whole number of fingers.
@@ -144,7 +147,7 @@ class FingerRules:
         p = L + self.sd
         X, Y = n * p + self.sd, W / n
         m = np.where(X > self.max_aspect * self.aspect * Y,
-                     np.maximum(1.0, np.round(np.sqrt(X / (self.aspect * Y)))), 1.0)
+                     np.clip(np.round(np.sqrt(X / (self.aspect * Y))), 1.0, np.maximum(n, 1.0)), 1.0)
         nf = np.ceil(n / m)
         if self.even:
             nf = np.where((nf > 1) & (m > 1) & (nf % 2 == 1), nf + 1, nf)

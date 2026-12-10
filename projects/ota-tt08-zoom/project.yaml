@@ -1,0 +1,107 @@
+# ota-tt08 with the generic design space of projects/ota-tt08-generic, narrowed by zoom:
+# after each forward pass the specs are searched on the surrogate so far, and the next
+# pass draws only in the region around the best designs (forward.zoom).
+# CS1 with a generic design space: devstdin's bandgap OTA (projects/ota-tt08), every
+# design variable ranged by one rule set shared with vthref-tt08-generic, taken from
+# the PDK and nothing else -- not from the drawn design:
+#   gm/ID         3 - 25 S/A, strong to weak inversion (every group placed by gm/ID)
+#   ID/W          10 nA/um - 10 uA/um (the 5 V nfet's groups: its gm/ID is flat across
+#                 weak inversion, so they are placed by current density)
+#   L             the device's lookup-table span (5 V nfet 0.5-5, 5 V pfet 0.5-10 um)
+#   width ratios  0.1 - 10
+#   resistors     1 kohm - 1 Mohm
+#   capacitors    0.1 - 10 pF
+#   widths        0.42 - 1000 um
+# The Miller compensation (R1, C1) is sized too. Conditions, specs, tolerances and the
+# inverse settings are ota-tt08's, so the two results compare directly.
+# Reference for every key: projects/README.md.
+
+name: ota-tt08-zoom
+description: >
+  devstdin's bandgap OTA (as projects/ota-tt08) sized from a generic design space:
+  PMOS pair MDL/MDR over an NMOS mirror load, PMOS tail; NMOS second stage MO with its
+  PMOS source MMIR3; tail and MMIR3 mirrored from the external bias current IB through
+  MMIR1; R1 + C1 Miller compensation. All devices 5 V (g5v0d10v5).
+topology: ota_tt08                 # topology/ota_tt08.sch and .sym
+
+interface:
+  input: differential              # -> "di"
+  output: single_ended             # -> "so": testbenches are diso_ota_<analysis>
+  kind: ota
+  dut_symbol: dut_ota_tt08
+  ports:
+    INP: INP
+    INN: INN
+    IB: IB
+    OUT: VOUT
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, AC, NOISE, TRAN]
+
+conditions:
+  VDD_V: 3.3                       # the chip's analog supply
+  VCM_V: 0.7                       # the bandgap's emitter nodes, about one VEB
+  VOUT_V: 2.0                      # the output: the bandgap's PMOS gates, VDD - VSG
+  IB_A: 10u                        # from the chip's reference current source
+  CL_F: 100f                       # the bandgap's three PMOS gates (devstdin's bench: 10 fF)
+  CL_SLEW_F: 500f                  # devstdin's slew-rate load
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the generic design space
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    pair:   {devices: [MDL, MDR], gm_id: [3, 25], L: [0.5, 10]}                 # 5 V pfet
+    load:   {devices: [MMIRL, MMIRR], id_w: [10n, 10u], L: [0.5, 5]}            # 5 V nfet
+    stage2: {devices: [MO], id_w: [10n, 10u], L: [0.5, 5]}                      # 5 V nfet
+    bias:   {devices: [MMIR1, MMIR2, MMIR3], gm_id: [3, 25], L: [0.5, 10],      # 5 V pfet
+             ratios: {MMIR2: "K_tail", MMIR3: "K_2"}}
+  ratios:
+    K_tail: {range: [0.1, 10], of: [MMIR2, MMIR1]}
+    K_2:    {range: [0.1, 10], of: [MMIR3, MMIR1]}
+  resistors:
+    R_z: {device: R1, range: [1k, 1Meg]}
+  capacitors:
+    C_c: {device: C1, range: [0.1p, 10p]}
+
+forward:
+  zoom: true                       # narrow to the specs' region after each pass
+  # PSRR is SPICE-only, as in ota-tt08
+  metrics: [gain_db, gbw_mhz, pm_deg, isup_ua, power_uw, vnoise_nv_rthz]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    isup_ua: 3%
+    power_uw: 3%
+    vnoise_nv_rthz: 5%
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  seed: 1
+  width_limits: [0.42, 1000]
+  characterize_vds: [0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.8, 2.4, 3.0]
+  characterize_vsb: [0, 0.4, 0.8, 1.2, 1.6]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- devstdin's spec limits for bmbgota, as ota-tt08
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 90}                     # open-loop gain at 1 Hz
+  pm_deg: {min: 60}
+  gbw_mhz: {min: 25}                     # unity-gain bandwidth
+  psrr_db: {min: 40}                     # PSRR+ at 10 Hz
+  vnoise_nv_rthz: {max: 10000}           # input noise at 10 Hz <= 10 uV/sqrt(Hz)
+  slew_up_vus: {min: 10}                 # SPICE only
+  slew_dn_vus: {min: 10}                 # SPICE only
+
+inverse:
+  objective: {minimize: power_uw}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

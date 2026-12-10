@@ -158,6 +158,14 @@ class WEIBO:
         P = loop.lhs(pool, seed + 1000)
         self.pool = P[loop.realisable(P)]
         self.log(f"  pool: {len(self.pool)} of {pool} LHS points realisable ({time.time() - t:.0f} s)")
+        need = max(4 * self.n_init, 100)
+        if len(self.pool) < need:          # a space random sampling barely fills: the model searched
+            from analog_sizing.forward.seek import seek   # for buildable designs, as this work's pass 0
+            found, st = seek(loop.surrogate, need - len(self.pool), seed + 2000)
+            if found is not None:
+                self.pool = np.vstack([self.pool, loop.snap(loop.problem.encode(found.points))])
+            self.log(f"  pool: a search of the model added {0 if found is None else len(found)} "
+                     f"buildable designs ({st})")
 
     def u(self, X):
         return (X - self.lo) / self.span
@@ -189,6 +197,10 @@ class WEIBO:
                                         "reason": "model cannot size"} for x in P[~ok]]
             X0 += list(P[ok])
             k += 1
+        if len(X0) < self.n_init:          # too few from the LHS: the pool's buildable designs
+            rng = np.random.default_rng(self.seed)
+            take = rng.choice(len(self.pool), min(self.n_init - len(X0), len(self.pool)), replace=False)
+            X0 += list(self.pool[take])
         X0 = np.array(X0[:self.n_init])
         return X0
 

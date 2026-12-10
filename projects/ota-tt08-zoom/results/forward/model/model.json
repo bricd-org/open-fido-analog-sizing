@@ -1,0 +1,166 @@
+{
+  "dut_subckt": "ota_tt08_sized",
+  "testbenches": [
+    "diso_ota_OP",
+    "diso_ota_AC",
+    "diso_ota_NOISE",
+    "diso_ota_TRAN"
+  ],
+  "bias_testbench": "diso_ota_OP",
+  "metrics": [
+    "gain_db",
+    "gbw_mhz",
+    "pm_deg",
+    "isup_ua",
+    "power_uw",
+    "vnoise_nv_rthz"
+  ],
+  "testbench_of": {
+    "gain_db": "diso_ota_AC",
+    "gbw_mhz": "diso_ota_AC",
+    "pm_deg": "diso_ota_AC",
+    "isup_ua": "diso_ota_OP",
+    "power_uw": "diso_ota_OP",
+    "vnoise_nv_rthz": "diso_ota_NOISE"
+  },
+  "design": {
+    "groups": {
+      "pair": {
+        "devices": [
+          "MDL",
+          "MDR"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.5,
+          10.0
+        ]
+      },
+      "load": {
+        "devices": [
+          "MMIRL",
+          "MMIRR"
+        ],
+        "id_w": [
+          1e-08,
+          9.999999999999999e-06
+        ],
+        "L": [
+          0.5,
+          5.0
+        ]
+      },
+      "stage2": {
+        "devices": [
+          "MO"
+        ],
+        "id_w": [
+          1e-08,
+          9.999999999999999e-06
+        ],
+        "L": [
+          0.5,
+          5.0
+        ]
+      },
+      "bias": {
+        "devices": [
+          "MMIR1",
+          "MMIR2",
+          "MMIR3"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.5,
+          10.0
+        ],
+        "ratios": {
+          "MMIR2": "K_tail",
+          "MMIR3": "K_2"
+        }
+      }
+    },
+    "currents": {},
+    "ratios": {
+      "K_tail": {
+        "range": [
+          0.1,
+          10.0
+        ],
+        "of": [
+          "MMIR2",
+          "MMIR1"
+        ]
+      },
+      "K_2": {
+        "range": [
+          0.1,
+          10.0
+        ],
+        "of": [
+          "MMIR3",
+          "MMIR1"
+        ]
+      }
+    },
+    "resistors": {
+      "R_z": {
+        "range": [
+          1000.0,
+          1000000.0
+        ],
+        "device": "R1"
+      }
+    },
+    "capacitors": {
+      "C_c": {
+        "range": [
+          1e-13,
+          1e-11
+        ],
+        "device": "C1"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_g5v0d10v5": 0.89,
+    "sky130_fd_pr__pfet_g5v0d10v5": 0.88
+  },
+  "width_limits_um": [
+    0.42,
+    1000.0
+  ],
+  "saturation_margin_v": 0.0,
+  "triode": [],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29
+  },
+  "corners": [
+    "tt"
+  ],
+  "nodeset": {
+    "IB": 1.8317415893880908,
+    "VDD": 3.3000000000000003,
+    "x1.xdut.VT": 2.048838597120271,
+    "OUT": 2.000687833118908,
+    "x1.xdut.VL": 0.915748531925227,
+    "INN": 0.700687833118908,
+    "x1.xdut.VR": 1.0284881755802733,
+    "CM": 0.7,
+    "x1.xdut.CZ": 1.028488175580255
+  }
+}

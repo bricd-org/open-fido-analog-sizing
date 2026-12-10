@@ -23,7 +23,7 @@ from ..connector import parse_measurements
 from ..container import Container
 from ..ngspice import DECK_TIMEOUT_S
 from ..pdk import SKY130, pdk_of
-from .circuit import Circuit, cell_of, rppd_length, xhigh_po_length, _kv
+from .circuit import Circuit, cell_of, mim_side, rppd_length, xhigh_po_length, _kv
 from .fingers import MAX_INSTANCE_W
 from .model import Evaluation
 
@@ -100,6 +100,11 @@ def rewrite_deck(text: str, dut_subckt: str, sizes: dict[str, dict[str, float]],
                 elif model.lower() == "rppd" and "value" in s:
                     kv["l"] = f"{rppd_length(kv, float(s['value'])):.6g}"
                     line = f"{name} {' '.join(pos)} " + " ".join(f"{k}={v}" for k, v in kv.items())
+                elif "cap_mim_m3" in model.lower() and "value" in s:
+                    # a capacitor the design varies: the square that gives its value
+                    side = mim_side(float(s["value"]))
+                    pins = tok[1:tok.index(model)]
+                    line = f"{name} {' '.join(pins)} {model} W={side:.6g} L={side:.6g} MF=1"
                 elif name[0].upper() == "R" and "value" in s:
                     line = f"{name} {tok[1]} {tok[2]} {float(s['value']):.9g}"
                 elif name[0].upper() == "X" and pdk_of(model) is not None:

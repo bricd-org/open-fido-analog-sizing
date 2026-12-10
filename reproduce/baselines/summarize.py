@@ -168,7 +168,7 @@ def main():
               "5 x 40 (FDDA). For the FDDA, CMRR and PSRR (SPICE-only specs, ~200 dB with no mismatch) were "
               "checked in SPICE on every design and modelled by a GP only after SPICE saw one missed (it did, "
               "late in the run). DE: scipy, population 12 per variable, mutation (0.5, 1), recombination 0.7, "
-              "the inverse flow's penalty score with no margin; FDDA DE not run.",
+              "the inverse flow's penalty score with no margin; stops at the budget, or 10 generations after the best feasible design last improved (patience starts at the first feasible design).",
               "- The SPICE-in-the-loop optimisers check specs with no margin and end on the bounds "
               "(5T-OTA WEIBO: GBW 20.00 MHz; FDDA WEIBO: gain 72.0 dB, noise 400 nV/rtHz); this work designs "
               "inside each spec by the model's tolerance (5T-OTA: GBW 20.35 MHz), which costs it some power.",

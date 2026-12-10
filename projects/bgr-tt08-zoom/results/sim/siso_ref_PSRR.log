@@ -1,0 +1,32 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * bgr-tt08-zoom on siso_ref_psrr
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Error: -2.24866e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -3.71821e+06 out of range for sqrt
+    in line b.x1.xdut.xrsu.x0.brbody_1
+
+Error: -3086.9 out of range for sqrt
+    in line b.x1.xdut.xrref7.x0.brbody_1
+
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Note: True gmin stepping completed
+
+No. of Data Rows : 161
+psrr_db             =  6.20346e+01
+MEAS psrr_db 62.0346
+binary raw file "/foss/designs/projects/bgr-tt08-zoom/results/sim/siso_ref_PSRR.raw"
+ngspice-47 done

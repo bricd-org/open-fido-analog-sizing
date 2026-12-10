@@ -1,0 +1,59 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * vthref-tt08-zoom on siso_ref_start
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Warning: x1.xdut.xdsu:pdiode_h: IKR too small - model effect disabled!
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                          0
+x1.xdut.vp                        -1.39573e-12
+x1.xdut.vm                        -2.07407e-14
+vsinkt                             2.55698e-19
+x1.xdut.vth                        2.52304e-21
+x1.xdut.vs                        -6.14798e-19
+vsinkb                             -7.6761e-20
+isink                                        0
+x1.xdut.vm2                        4.71915e-19
+vsource                           -1.66958e-18
+x1.xdut.vm3                         5.4583e-19
+isource                                      0
+x1.xdut.xrref1.x0.t1                2.8337e-24
+x1.xdut.xrref1.x0.rend1_3                    0
+x1.xdut.xrref1.x0.t2               2.52021e-21
+x1.xdut.xrref1.x0.rend2_3                    0
+x1.xdut.xrref1.x0.rbody_3                    0
+x1.xdut.xrsu.x0.t1                -6.14669e-19
+x1.xdut.xrsu.x0.rend1_3                      0
+x1.xdut.xrsu.x0.t2                -1.28435e-22
+x1.xdut.xrsu.x0.rend2_3                      0
+x1.xdut.xrsu.x0.rbody_3                      0
+v.x1.xdut.xrsu.x0.vrbody_3#branch               0
+v.x1.xdut.xrsu.x0.vrend2_3#branch               0
+v.x1.xdut.xrsu.x0.vrend1_3#branch               0
+v.x1.xdut.xrref1.x0.vrbody_3#branch               0
+v.x1.xdut.xrref1.x0.vrend2_3#branch               0
+v.x1.xdut.xrref1.x0.vrend1_3#branch               0
+vr#branch                                    0
+vk#branch                         -3.35446e-30
+vsup#branch                       -2.82084e-24
+
+
+No. of Data Rows : 5011
+ik_end              =  9.31594e-06
+t_up                =  8.02993e-06
+MEAS startup_us 8.02993
+binary raw file "/foss/designs/projects/vthref-tt08-zoom/results/sim/siso_ref_START.raw"
+ngspice-47 done

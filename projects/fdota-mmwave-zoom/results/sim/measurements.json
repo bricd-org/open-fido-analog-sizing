@@ -1,0 +1,61 @@
+{
+  "design": "fdota-mmwave-zoom",
+  "conditions": {
+    "VDD_V": 1.8,
+    "VCM_V": 1.0,
+    "CL_F": "0.25p",
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "dido_fdota_OP": {
+      "isup_ua": 57.9076,
+      "power_uw": 104.234,
+      "vocm_v": 1.02454
+    },
+    "dido_fdota_AC": {
+      "gain_db": 64.5055,
+      "gbw_mhz": 7.62996,
+      "pm_deg": 133.768
+    },
+    "dido_fdota_NOISE": {
+      "vnoise_nv_rthz": 104.705,
+      "vnoise_rms_uv_rms": 155.757
+    }
+  },
+  "specs": {
+    "gain_db": {
+      "min": 61
+    },
+    "gbw_mhz": {
+      "min": 6.5
+    },
+    "pm_deg": {
+      "min": 60
+    },
+    "vnoise_nv_rthz": {
+      "max": 160
+    },
+    "vocm_v": {
+      "min": 0.9,
+      "max": 1.2
+    }
+  },
+  "specs_met": {
+    "gain_db": true,
+    "gbw_mhz": true,
+    "pm_deg": true,
+    "vnoise_nv_rthz": true,
+    "vocm_v": true
+  },
+  "units": {
+    "isup_ua": "uA",
+    "power_uw": "uW",
+    "vocm_v": "V",
+    "gain_db": "dB",
+    "gbw_mhz": "MHz",
+    "pm_deg": "deg",
+    "vnoise_nv_rthz": "nV/sqrt(Hz)",
+    "vnoise_rms_uv_rms": "uVrms"
+  }
+}

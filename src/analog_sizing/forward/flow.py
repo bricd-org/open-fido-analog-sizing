@@ -19,6 +19,11 @@
 4. **Stop** once every metric's error on fresh points is inside its
    tolerance, or after ``max_passes``. Save the surrogate, every sample and
    the report.
+
+With ``forward: zoom:`` (:mod:`.zoom`) the design space may be the generic one:
+after each pass the specs are searched on the surrogate so far, and the next
+pass draws only inside the region around the best designs found -- the region
+the tolerance is then reached in, and the inverse flow searches.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ import csv
 import re
 import json
 import shutil
+import time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -39,11 +45,19 @@ from ..units import unit_for
 from ..workflow import PROJECT_FILE, Design
 from .calibrate import CornerSurrogate, Surrogate
 from .fingers import FingerRules
-from .model import WIDTH_LIMITS, Evaluation, DesignSpace, ForwardModel
+from .model import DERIVED, WIDTH_LIMITS, Evaluation, DesignSpace, ForwardModel
 from .spice import SpiceBatch
+from .seek import seek
+from .zoom import describe as describe_space, locate, narrowed, settings as zoom_settings
 
 ABSOLUTE = ("_db", "_deg", "_v")      # key suffixes whose error is absolute; the rest relative
 PERCENTILE = 90                       # the error statistic the tolerance is checked against
+#: batches of 3n model-only candidates a draw may take to find n realisable points
+#: (no SPICE is spent on the rejected ones; a wide design space rejects most)
+MAX_DRAW_TRIES = 40
+#: after this many draws, a space whose yield cannot reach n within MAX_DRAW_TRIES is
+#: searched for buildable designs instead (:mod:`.seek`)
+SEEK_AFTER = 5
 VERSIONS = ("tables", "devices", "surrogate")
 
 
@@ -98,23 +112,29 @@ def stats(e) -> dict:
             "max": float(np.abs(e).max()), "rms": float(np.sqrt(np.mean(e ** 2)))}
 
 
-def _concat(a: dict, b: dict) -> dict:
-    """Append b's arrays to a's, nested one level for sizes."""
+def _concat(a: dict, b: dict, na: int | None = None, nb: int | None = None) -> dict:
+    """Append b's arrays to a's, nested one level for sizes. Given both lengths, a
+    key only one side holds is NaN over the other's rows, so every array keeps
+    one row per point; without them, the side that has it is kept as it is."""
     out = {}
     for k in set(a) | set(b):
         va, vb = a.get(k), b.get(k)
         if isinstance(va, dict) or isinstance(vb, dict):
-            out[k] = _concat(va or {}, vb or {})
+            out[k] = _concat(va or {}, vb or {}, na, nb)
+        elif na is not None and nb is not None:
+            out[k] = np.concatenate([np.full(na, np.nan) if va is None else va,
+                                     np.full(nb, np.nan) if vb is None else vb])
         else:
             out[k] = vb if va is None else (va if vb is None else np.concatenate([va, vb]))
     return out
 
 
 def _merge(a: Evaluation, b: Evaluation) -> Evaluation:
-    return Evaluation(_concat(a.points, b.points), _concat(a.metrics, b.metrics),
-                      _concat(a.sizes, b.sizes), _concat(a.devices, b.devices),
+    na, nb = len(a), len(b)
+    return Evaluation(_concat(a.points, b.points, na, nb), _concat(a.metrics, b.metrics, na, nb),
+                      _concat(a.sizes, b.sizes, na, nb), _concat(a.devices, b.devices, na, nb),
                       np.concatenate([a.valid, b.valid]), a.reason + b.reason,
-                      _concat(a.raw_metrics, b.raw_metrics))
+                      _concat(a.raw_metrics, b.raw_metrics, na, nb))
 
 
 def draw(surrogate: Surrogate, n: int, seed: int):
@@ -122,16 +142,27 @@ def draw(surrogate: Surrogate, n: int, seed: int):
     how many candidates were drawn and why the others were rejected."""
     space, model = surrogate.model.space, surrogate.model
     kept, tries, drawn, reasons = None, 0, 0, Counter()
-    while (kept is None or len(kept) < n) and tries < 8:
+    while (kept is None or len(kept) < n) and tries < MAX_DRAW_TRIES:
         ev = surrogate.predict(space.sample(max(3 * n, 32), seed + 7919 * tries, model.models))
         drawn += len(ev)
         reasons.update(r for r in ev.reason if r)
         good = ev.select(ev.valid)
         kept = good if kept is None else _merge(kept, good)
         tries += 1
+        if tries >= SEEK_AFTER and len(kept) * MAX_DRAW_TRIES < n * tries:
+            break                                  # this yield would not fill the pass
+    stats = {"candidates": drawn, "realisable": int(drawn - sum(reasons.values())),
+             "rejected": dict(reasons.most_common())}
+    if len(kept) < n:                              # search the model for the rest
+        found, stats["seek"] = seek(surrogate, n - len(kept), seed + 104729)
+        if found is not None:
+            kept = found if not len(kept) else _merge(kept, found)
+    if not len(kept):
+        top = ", ".join(f"{r} {c}" for r, c in reasons.most_common(3))
+        raise ValueError(f"no realisable design in {drawn} candidates drawn from the design space "
+                         f"(most rejected for: {top}), and a search of the model for one found none")
     ev = kept.select(np.arange(min(n, len(kept))))
-    return ev, {"candidates": drawn, "realisable": int(drawn - sum(reasons.values())),
-                "rejected": dict(reasons.most_common())}
+    return ev, stats
 
 
 class ForwardFlow:
@@ -159,6 +190,8 @@ class ForwardFlow:
         self.reference = str(self.design.topology.conditions.get("corner", "tt"))
         listed = [str(c) for c in (self.raw.get("corners") or [])]
         self.corners = [self.reference] + [c for c in dict.fromkeys(listed) if c != self.reference]
+        #: narrow the declared space to the specs' region pass by pass (``forward.zoom``)
+        self.zoom = zoom_settings(self.cfg.get("zoom"))
 
     # ------------------------------------------------------------------
     def run(self, *, passes=None, initial=None, per_pass=None, jobs=None) -> Path:
@@ -204,10 +237,24 @@ class ForwardFlow:
                      "the others evaluate the same sizes, each with its own tables, width "
                      "characterization and tier 2)")
 
+        # specs on metrics a testbench reports but the model does not predict (SPICE-only):
+        # with zoom, calibration simulates their testbenches too, so zoom can learn them
+        self.spice_only = self._spice_only(model) if self.zoom else []
+        self._zoom_learned: set = set()
         batch = SpiceBatch(self.out / "model", self.out / "spice", f"{self.design.cell}_sized",
                            model.decks, model.bias_tb, self.design.container,
                            testbenches=set(model.testbench_of.values()),   # what the model measures
                            corner=self.reference)
+        # their testbenches run as a batch of their own, so a transient that fails cannot
+        # take a point's modelled metrics with it: calibration is what it was without them
+        extra = {tb for tb, deck in model.decks.items() if set(deck.reports) & set(self.spice_only)} \
+            - set(model.testbench_of.values())
+        blind_batch = SpiceBatch(self.out / "model", self.out / "spice-only", f"{self.design.cell}_sized",
+                                 model.decks, model.bias_tb, self.design.container, testbenches=extra,
+                                 corner=self.reference) if extra else None
+        if self.spice_only:
+            self.log(f"  SPICE-only specs: {', '.join(self.spice_only)} -- calibration also simulates "
+                     f"{', '.join(sorted(extra)) or 'them'}, for zoom to learn them")
         baseline = self._baseline(model, batch)
         surrogate = Surrogate(model, self.kinds, crossover=self.crossover)
         others = self.corners[1:]
@@ -218,8 +265,16 @@ class ForwardFlow:
         else:
             drawer = surrogate
         corner_spice: dict[str, dict] = {c: {} for c in others}
+        generic = model.space                  # the declared space; zoom draws inside a region of it
+        if self.zoom:
+            z = self.zoom
+            how = (f"a trust region around the best design, {z.radius:.0%} of each span to either side, "
+                   f"shrinking by {z.shrink:g} per pass to {z.min_radius:.0%}" if z.region == "trust" else
+                   f"keep {z.keep:.0%} of the best objective, pad {z.pad:.0%} of each span")
+            self.log(f"  zoom: after each pass, locate the specs' region on the surrogate and draw "
+                     f"the next pass inside it ({how})")
 
-        data_sizes, data_spice = {}, {}
+        data_sizes, data_spice, data_points, data_blind = {}, {}, {}, {}
         history, rows = [], []
         converged_at = None
         for k in range(passes):
@@ -246,6 +301,8 @@ class ForwardFlow:
             entry = {"pass": k, "points": len(ev), "draw": drawn, "spice_failed": failed,
                      "spice_no_convergence": int(np.sum(status == 1)),
                      "spice_wrong_bias": int(np.sum(status == 2)), "metrics": {}}
+            if model.space is not generic:     # drawn inside the zoomed region
+                entry["region"] = model.space.to_yaml()
             for m in self.metrics:
                 ref = sp.get(m, np.full(len(ev), np.nan))
                 entry["metrics"][m] = {
@@ -255,6 +312,17 @@ class ForwardFlow:
             entry["within_tolerance"] = self._within(entry)
             self._log_pass(entry)
             new_rows = [self._row(k, i, ev, bare, sp) for i in range(len(ev))]
+            if self.spice_only:                        # what SPICE alone measures, for zoom to learn
+                spb = blind_batch.run(ev, f"pass-{k}", jobs) if blind_batch is not None else {}
+                blind = {m: np.asarray(sp[m] if m in sp else spb.get(m, np.full(len(ev), np.nan)), float)
+                         for m in self.spice_only}
+                data_blind = _concat(data_blind, blind)
+                for i, row in enumerate(new_rows):
+                    for m in self.spice_only:
+                        row[f"spice.{m}"] = float(blind[m][i])
+                self.log("  SPICE-only: " + ", ".join(
+                    f"{m} met by {int(np.sum(self._meets(m, blind[m])))} of {int(np.sum(np.isfinite(blind[m])))}"
+                    for m in self.spice_only))
             # the same points at every other corner: SPICE there, each scored before fitting
             if others:
                 entry["corners"] = {}
@@ -287,18 +355,20 @@ class ForwardFlow:
 
             data_sizes = _concat(data_sizes, ev.sizes)
             data_spice = _concat(data_spice, dict(sp))
+            data_points = _concat(data_points, {n: np.asarray(v, float) for n, v in ev.points.items()})
             inside = all(entry["within_tolerance"].values()) and all(
                 all(entry["corners"][c]["within_tolerance"].values()) for c in others)
             if inside:
                 converged_at = k
                 self.log("  every metric is inside its tolerance on fresh points"
                          + (" at every corner" if others else "") + " -> converged")
-            surrogate.refit(data_sizes, data_spice)
+            focus = len(ev) if self.zoom else None      # zoomed: fit where the last pass drew
+            surrogate.refit(data_sizes, data_spice, focus)
             entry["refit"] = {m: {"form": c.form, "cv_rmse": c.cv_rmse, "points": c.n}
                               for m, c in surrogate.metric.items()}
             self._log_fit(surrogate)
             for c in others:
-                by_corner[c].refit(data_sizes, corner_spice[c])
+                by_corner[c].refit(data_sizes, corner_spice[c], focus)
                 entry["corners"][c]["refit"] = {m: {"form": x.form, "cv_rmse": x.cv_rmse, "points": x.n}
                                                 for m, x in by_corner[c].metric.items()}
                 self.log(f"  at {c}:")
@@ -306,10 +376,17 @@ class ForwardFlow:
             history.append(entry)
             if converged_at is not None:
                 break
+            if self.zoom and k < passes - 1:
+                learn = ({"points": data_points, "active": set(self._zoom_learned), "values": data_blind}
+                         if self.spice_only else None)
+                entry["zoom"] = self._zoom(model, drawer, generic, seed + 1000 * k + 17, k, learn)
 
+        region = model.space if model.space is not generic else None
+        model.space = generic                  # the report shows the declared space, and the region
         final = self._final(surrogate, data_sizes, data_spice)
         final_corners = {c: self._final(by_corner[c], data_sizes, corner_spice[c]) for c in others}
-        path = self._save(surrogate, baseline, history, rows, final, converged_at, by_corner, final_corners)
+        path = self._save(surrogate, baseline, history, rows, final, converged_at, by_corner, final_corners,
+                          region)
         from .report import write_report
         write_report(self, model, surrogate, baseline, history, rows, final, converged_at)
         if others:
@@ -317,6 +394,62 @@ class ForwardFlow:
         self.log(f"\nsurrogate: {path}")
         self.log(f"report   : {self.out / 'report.md'}")
         return path
+
+    def _zoom(self, model: ForwardModel, drawer, generic: DesignSpace, seed: int, step: int = 0,
+              learn: dict | None = None) -> dict:
+        """Locate the specs' region on the surrogate so far, over the whole declared
+        space, and make it the space the next pass draws from. ``learn``: the SPICE-only
+        metrics calibration has simulated, for zoom to learn (:func:`.zoom.locate`)."""
+        t0 = time.time()
+        model.space = generic
+        found = locate(self.design.name, drawer, self._tolerance_doc(), self.zoom, seed, step,
+                       None if step == 0 else getattr(self, "_centre", None), learn,
+                       carried=getattr(self, "_carry", None))
+        self._centre = found["centre"]
+        self._carry = found["carry"]           # its best buildable designs, for the next zoom's screen
+        top = found.get("topup")
+        if top:
+            self.log(f"  zoom: {top['random']} of {self.zoom.screen} random designs buildable; the screen "
+                     f"took {top['carried']} from the last zoom and {top['sought']} from a search of the "
+                     f"model ({top['seconds']:.0f} s)")
+        self._zoom_learned = set(found.get("learned") or ())
+        if found.get("added"):
+            n = len(next(iter(learn["points"].values())))
+            self.log(f"  zoom: the best design on the modelled specs was predicted to miss "
+                     f"{', '.join(found['added'])} -- learned from {n} calibration points and searched again")
+        model.space = narrowed(generic, found)
+        best = (f"best {found['objective']} {found['best']:.4g}" if np.isfinite(found["best"])
+                else "no design meets every spec yet: the least violating")
+        kept = "" if found.get("moved", True) else "; the centre kept (no design better by more than the move)"
+        self.log(f"  zoom: {found['designs']} designs searched, {found['feasible']} meet every spec "
+                 f"with its margin; {best}{kept}; the region spans {found['kept']} of them "
+                 f"({found['fraction']:.0%} of each range on average), {time.time() - t0:.0f} s")
+        self.log(f"    {describe_space(model.space)}")
+        return {k: found[k] for k in ("objective", "best", "designs", "feasible", "kept", "fraction",
+                                      "moved", "learned", "added", "topup")} | {
+            "seconds": round(time.time() - t0, 1), "region": model.space.to_yaml()}
+
+    def _meets(self, metric: str, y) -> np.ndarray:
+        """Whether each value meets ``specs:`` on ``metric`` (no margin); NaN does not."""
+        b = (self.raw.get("specs") or {}).get(metric) or {}
+        y = np.asarray(y, float)
+        ok = np.isfinite(y)
+        if b.get("min") is not None:
+            ok &= y >= float(b["min"])
+        if b.get("max") is not None:
+            ok &= y <= float(b["max"])
+        return ok
+
+    def _spice_only(self, model: ForwardModel) -> list[str]:
+        """The specs on metrics a testbench reports but the model neither predicts nor derives."""
+        specs = self.raw.get("specs") or {}
+        modelled = set(model.metrics) | set(DERIVED)
+        reported = set().union(*(set(deck.reports) for deck in model.decks.values()))
+        return [m for m in specs if m not in modelled and m in reported]
+
+    def _tolerance_doc(self) -> dict:
+        return {m: {"value": t, "kind": self.kinds[m], **({"floor": self.floor[m]} if self.floor.get(m) else {})}
+                for m, t in self.tolerance.items()}
 
     # ------------------------------------------------------------------
     def _baseline(self, model: ForwardModel, batch: SpiceBatch) -> dict:
@@ -475,7 +608,7 @@ class ForwardFlow:
         return {m: stats(error(self.kinds[m], ev.metrics[m], spice[m], self.crossover.get(m))) for m in self.metrics}
 
     def _save(self, surrogate, baseline, history, rows, final, converged_at,
-              by_corner=None, final_corners=None) -> Path:
+              by_corner=None, final_corners=None, region: DesignSpace | None = None) -> Path:
         with open(self.out / "samples.csv", "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
@@ -488,9 +621,13 @@ class ForwardFlow:
             "design": self.space.to_yaml(),
             "fingers": self.fingers.to_yaml(),
             "metrics": self.metrics,
-            "tolerance": {m: {"value": t, "kind": self.kinds[m],
-                              **({"floor": self.floor[m]} if self.floor.get(m) else {})}
-                          for m, t in self.tolerance.items()},
+            "tolerance": self._tolerance_doc(),
+            # the zoomed region the last pass drew in, and the inverse flow searches
+            **({"region": region.to_yaml()} if region is not None else {}),
+            # SPICE-only specs calibration simulated, and those zoom learned (the inverse
+            # flow searches under these from the start, fitted on samples.csv)
+            **({"spice_only": list(self.spice_only), "zoom_learned": sorted(self._zoom_learned)}
+               if getattr(self, "spice_only", None) else {}),
             "error_statistic": f"p{PERCENTILE} of |error| on fresh points",
             "converged_at_pass": converged_at,
             "baseline": {k: v for k, v in baseline.items() if k != "curves"},
@@ -548,11 +685,14 @@ def surrogate_from_doc(model: ForwardModel, doc: dict, crossover: dict | None = 
     return CornerSurrogate(model, reference.kinds, by, crossover)
 
 
-def load_surrogate(project: str):
+def load_surrogate(project: str, region: bool = True):
     """The calibrated forward model a previous ``asz forward`` saved (over every
-    corner it was built for)."""
+    corner it was built for). A zoomed model's space is the region it was verified
+    in; ``region=False`` keeps the declared space instead."""
     design = Design(project)
     out = design.results_dir / "forward"
     doc = json.loads((out / "surrogate.json").read_text(encoding="utf-8"))
     model = ForwardModel.load(out / "model")
+    if region and doc.get("region"):           # a zoomed model: verified, and searched, there
+        model.space = DesignSpace.from_yaml(doc["region"])
     return surrogate_from_doc(model, doc)

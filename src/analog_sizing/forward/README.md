@@ -47,7 +47,8 @@ a flat 17–19 S/A across all of weak inversion — a group is placed by its cur
 density ID/W instead (`id_w:`); where the bias current comes from outside the
 circuit, its currents are mirror ratios (`ratios:`); and a resistor that sets a
 circuit's behaviour (a bandgap's) can be a variable too (`resistors:`), its value
-turned into the PDK resistor's length for SPICE.
+turned into the PDK resistor's length for SPICE. So can a sky130 MIM capacitor
+(`capacitors:`, e.g. a Miller capacitor), drawn for SPICE as the square of its value.
 
 **Bipolar transistors** are level 0 the same way: a table swept in SPICE
 ([bjtsweep.py](bjtsweep.py), read by [bjt.py](bjt.py)) of IC, IB and every

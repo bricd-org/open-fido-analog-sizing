@@ -28,8 +28,9 @@ DATA = HERE / "data" / "lut_errors_tt.csv"
 METRICS = (("gain_db", "(a) Gain", "dB", False, 4.0, (0, 1, 2, 3, 4)),
            ("gbw_mhz", "(b) GBW", r"\%", True, 30.0, (0, 10, 20, 30)),
            ("pm_deg", "(c) Phase margin", r"$^\circ$", False, 10.0, (0, 5, 10)))
-#: (column prefix, row label, colour); top to bottom, Table IV's column order
-PREDICTORS = (("script", "Script", "script"), ("mosplot", "Mosplot", "mosplot"), ("ours", "This work", "ours"))
+#: (column prefix, row label, colour); top to bottom, Table IV's column order and names
+#: (Murmann: the first-order equations; Watfa et al.: Mosplot)
+PREDICTORS = (("script", "Murmann", "script"), ("mosplot", "Watfa et al.", "mosplot"), ("ours", "This work", "ours"))
 
 PREAMBLE = r"""\documentclass[border=2pt]{standalone}
 \usepackage{amsmath,amssymb}
@@ -75,7 +76,7 @@ def figure() -> str:
     for col, (key, title, unit, rel, xmax, ticks) in enumerate(METRICS):
         opts = [f"title={{{title}}}", f"xmax={xmax:g}", f"xtick={{{','.join(map(str, ticks))}}}",
                 f"xlabel={{$|$error$|$ ({unit})}}"]
-        opts.append(r"yticklabels={Script, Mosplot, This work}, yticklabel style={font=\scriptsize, text=ink}"
+        opts.append("yticklabels={" + ", ".join(label for _, label, _ in PREDICTORS) + r"}, yticklabel style={font=\scriptsize, text=ink}"
                     if col == 0 else "yticklabels={}")
         out.append(rf"\nextgroupplot[{', '.join(opts)}]")
         for row, (prefix, _, colour) in enumerate(PREDICTORS, start=1):

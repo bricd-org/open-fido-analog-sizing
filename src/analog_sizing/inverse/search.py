@@ -32,6 +32,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from ..forward.seek import violation
+
 PENALTY = 100.0
 INVALID = 1e6
 
@@ -89,6 +91,47 @@ def worst_violation(spec: "Spec", metrics: dict, n: int | None = None, *, with_m
     if not keys:
         return np.full(n or 0, np.inf)
     return np.max([spec.violation(np.asarray(metrics[k], float), with_margin=with_margin) for k in keys], axis=0)
+
+
+def inside(spec: "Spec", y) -> np.ndarray:
+    """How far inside the spec (no margin) ``y`` sits, in units of violation; negative outside."""
+    y = np.asarray(y, float)
+    d = np.full(y.shape, np.inf)
+    if spec.lo is not None:
+        d = np.minimum(d, (y - spec.lo) / (spec.unit_scale if spec.kind == "abs" else 0.01 * abs(spec.lo)))
+    if spec.hi is not None:
+        d = np.minimum(d, (spec.hi - y) / (spec.unit_scale if spec.kind == "abs" else 0.01 * abs(spec.hi)))
+    return d
+
+
+def needed_margin(spec: "Spec", predicted: dict, spice: dict) -> np.ndarray:
+    """The margin each design needed for the surrogate's prediction to have held in
+    SPICE, at the corner where SPICE found it worst (NaN where SPICE has no value): in
+    the metric's unit for an "abs" spec (the surrogate's error), and as a fraction for a
+    "rel" one (the ratio of the surrogate to SPICE, as a relative error scales with
+    the metric). Not above zero where the surrogate was not optimistic."""
+    keys = [k for k in spice if (k == spec.metric or k.startswith(spec.metric + "@")) and k in predicted]
+    if not keys:
+        n = len(next(iter(spice.values()))) if spice else 0
+        return np.full(n, np.nan)
+    Y = np.array([np.asarray(spice[k], float) for k in keys])
+    P = np.array([np.asarray(predicted[k], float) for k in keys])
+    D = np.array([inside(spec, y) for y in Y])
+    D = np.where(np.isnan(D), np.inf, D)
+    w = np.argmin(D, axis=0)
+    i = np.arange(D.shape[1])
+    y, p, d = Y[w, i], P[w, i], D[w, i]
+    if spec.kind == "abs":
+        need = (inside(spec, p) - d) * spec.unit_scale
+    else:
+        # the side SPICE is nearest to (or beyond): a lower bound needs p / y - 1,
+        # an upper bound 1 - p / y
+        lo_side = np.ones_like(y, bool) if spec.hi is None else (
+            np.zeros_like(y, bool) if spec.lo is None else
+            (y - spec.lo) / abs(spec.lo) <= (spec.hi - y) / abs(spec.hi))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            need = np.where(lo_side, p / y - 1.0, 1.0 - p / y)
+    return np.where(np.isfinite(d) & np.isfinite(need), need, np.nan)
 
 
 def worst_met(spec: "Spec", metrics: dict, n: int | None = None) -> np.ndarray:
@@ -167,6 +210,12 @@ class Problem:
         self.integer = np.array(self.integer)
         self.reference = 1.0
         self.history = History()
+        #: further violations, as functions of the design vector: the SPICE-only
+        #: specs the flow has learned from its SPICE checks (:mod:`.learned`)
+        self.extra = []
+        #: a floor on the objective (the flow's ladder of designs at rising cost):
+        #: a design below it violates by its shortfall, in percent of the floor
+        self.floor = None
 
     @property
     def dim(self) -> int:
@@ -197,10 +246,18 @@ class Problem:
                 cols.append(np.log(v))
         return np.column_stack(cols)
 
-    def fvalue(self, obj, viol, valid):
-        """The score: objective over its reference, plus the penalty."""
-        return np.where(valid, obj / self.reference + PENALTY * np.where(np.isfinite(viol), viol, 0),
-                        INVALID)
+    def below_floor(self, obj) -> np.ndarray:
+        """How far each objective lies under :attr:`floor`, in percent of it (0 above)."""
+        if not self.floor:
+            return np.zeros(np.shape(obj))
+        return np.maximum(0.0, self.floor - np.asarray(obj, float)) / (0.01 * abs(self.floor))
+
+    def fvalue(self, obj, viol, valid, unbuilt=None):
+        """The score: objective over its reference, plus the penalty; an unbuildable
+        design INVALID, raised by how far it is from buildable (``unbuilt``), so the
+        search climbs towards buildable designs."""
+        bad = INVALID if unbuilt is None else INVALID * (1.0 + unbuilt)
+        return np.where(valid, obj / self.reference + PENALTY * np.where(np.isfinite(viol), viol, 0), bad)
 
     def score(self, X, stage: str):
         """Evaluate designs on the surrogate; returns (f, Evaluation)."""
@@ -208,28 +265,61 @@ class Problem:
         ev = self.s.predict(self.decode(X))
         obj = self.objective(ev, self.model)
         viol = np.sum([worst_violation(sp, ev.metrics, len(ev)) for sp in self.specs], axis=0)
+        for extra in self.extra:
+            viol = viol + extra(X)
+        if self.floor:
+            viol = viol + self.below_floor(obj)
         ok = ev.valid & np.isfinite(obj) & np.isfinite(viol)
         self.history.add(X, obj, viol, ok, stage, ev.metrics)
-        return self.fvalue(obj, viol, ok), ev
+        return self.fvalue(obj, viol, ok, violation(self.model, ev)), ev
 
 
-def screen_cache(surrogate, n: int, seed: int) -> dict:
+def screen_cache(surrogate, n: int, seed: int, buildable: int = 0, log=None) -> dict:
     """The screen's surrogate evaluations, which do not depend on the specs:
-    computed once, they serve any number of spec sets (``screen(cache=...)``)."""
-    points = surrogate.model.space.sample(n, seed, surrogate.model.models)
+    computed once, they serve any number of spec sets (``screen(cache=...)``).
+
+    A generic space can leave a random screen with almost nothing buildable; then
+    the model is searched for buildable designs (:func:`..forward.seek.seek`, as the
+    forward flow's draws are) until the screen holds ``buildable`` of them."""
+    model = surrogate.model
+    points = model.space.sample(n, seed, model.models)
     parts = []
+
+    def add(ev):
+        area = np.sum([ev.sizes[c]["W"] * ev.sizes[c]["L"] for c in model.cells], axis=0)
+        parts.append((ev.metrics, np.asarray(ev.valid, bool), area))
+
     for i in range(0, n, 500):
-        ev = surrogate.predict({k: v[i:i + 500] for k, v in points.items()})
-        area = np.sum([ev.sizes[c]["W"] * ev.sizes[c]["L"] for c in surrogate.model.cells], axis=0)
-        parts.append((ev.metrics, ev.valid, area))
-    metrics = {k: np.concatenate([p[0][k] for p in parts]) for k in parts[0][0]}
+        add(surrogate.predict({k: v[i:i + 500] for k, v in points.items()}))
+    have = int(sum(p[1].sum() for p in parts))
+    if have < buildable:
+        from ..forward.seek import seek
+        t = time.time()
+        found, stats = seek(surrogate, buildable - have, seed + 104729)
+        if log:
+            log(f"  {have} of {n} random designs buildable; a search of the model for more "
+                f"evaluated {stats['evaluated']} and kept {stats.get('kept', 0)} "
+                f"({time.time() - t:.0f} s)")
+        if found is not None:
+            add(found)
+            points = {k: np.concatenate([v, np.asarray(found.points[k], float)]) for k, v in points.items()}
+    keys = [k for k in parts[0][0] if all(k in p[0] for p in parts)]
+    metrics = {k: np.concatenate([p[0][k] for p in parts]) for k in keys}
     return {"points": points, "metrics": metrics, "valid": np.concatenate([p[1] for p in parts]),
             "area": np.concatenate([p[2] for p in parts])}
 
 
-def screen(problem: Problem, n: int, seed: int, log=print, cache: dict | None = None):
-    """Stage 1: a Latin hypercube over the design space (or a precomputed one)."""
+def screen(problem: Problem, n: int, seed: int, log=print, cache: dict | None = None,
+           buildable: int = 0, carried=None):
+    """Stage 1: a Latin hypercube over the design space (or a precomputed one).
+
+    ``buildable``: a generic space can leave the hypercube with almost nothing buildable,
+    and the search then has nothing to start from. Short of that many realisable
+    designs, the screen takes ``carried`` (encoded designs known to be buildable, such
+    as an earlier search's best), then designs the buildability search finds on the
+    model (:func:`..forward.seek.seek`). What was added is in ``problem.topup``."""
     t = time.time()
+    problem.topup = None
     if cache is not None:
         X = problem.encode(cache["points"])
         m = cache["metrics"]
@@ -243,6 +333,29 @@ def screen(problem: Problem, n: int, seed: int, log=print, cache: dict | None = 
         X = problem.encode(problem.space.sample(n, seed, problem.model.models))
         for i in range(0, len(X), 500):
             problem.score(X[i:i + 500], "screen")
+        have = int(problem.history.arrays()[3].sum())
+        if have < buildable:
+            top = {"random": have, "carried": 0, "sought": 0, "seconds": 0.0}
+            if carried is not None and len(carried):
+                C = np.clip(np.asarray(carried, float), problem.lo, problem.hi)
+                problem.score(C, "screen")
+                top["carried"] = int(problem.history.arrays()[3].sum()) - have
+            short = buildable - have - top["carried"]
+            if short > 0:
+                from ..forward.seek import seek
+                t1 = time.time()
+                found, stats = seek(problem.s, short, seed + 104729)
+                if found is not None:
+                    before = int(problem.history.arrays()[3].sum())
+                    problem.score(problem.encode(found.points), "screen")
+                    top["sought"] = int(problem.history.arrays()[3].sum()) - before
+                top["evaluated"] = int(stats.get("evaluated", 0))
+                top["seconds"] = round(time.time() - t1, 1)
+            problem.topup = top
+            log(f"  screen: {have} of {n} random designs buildable; added {top['carried']} carried over "
+                f"and {top['sought']} from a search of the model ({top['seconds']:.0f} s)")
+        X = problem.history.arrays()[0]
+        n = len(X)
     _, obj, viol, valid, _, _ = problem.history.arrays()
     if valid.any():                          # the objective's scale: its median over the space
         problem.reference = float(np.median(obj[valid])) or 1.0
@@ -276,17 +389,34 @@ def optimise(problem: Problem, X0, f0, generations: int, seed: int, log=print, s
     return res
 
 
-def distinct_best(problem: Problem, k: int, min_distance: float = 0.08):
+def distinct_best(problem: Problem, k: int, min_distance: float = 0.08, *, viol=None,
+                  avoid=None, below: float | None = None):
     """Up to k feasible designs, best objective first, no two closer than
     ``min_distance`` in the unit cube -- so SPICE checks alternatives, not
-    one design k times. Falls back to the least-violating if none is feasible."""
-    X, obj, viol, valid, stage, metrics = problem.history.arrays()
-    unit = (X - problem.lo) / np.where(problem.hi > problem.lo, problem.hi - problem.lo, 1)
-    feasible = valid & (viol == 0)
-    order = np.flatnonzero(feasible)[np.argsort(obj[feasible])] if feasible.any() else \
-        np.flatnonzero(valid)[np.argsort(viol[valid])]
+    one design k times. Falls back to the least-violating if none is feasible.
+
+    ``viol`` re-scores the history (the flow's learned specs), ``avoid`` keeps the
+    picks that far from designs SPICE has already checked, and ``below`` keeps only
+    designs cheaper than that objective (no fallback then: none may be returned)."""
+    X, obj, v, valid, stage, metrics = problem.history.arrays()
+    if viol is not None:
+        v = viol
+    span = np.where(problem.hi > problem.lo, problem.hi - problem.lo, 1)
+    unit = (X - problem.lo) / span
+    near = None if avoid is None or len(avoid) == 0 else (np.atleast_2d(avoid) - problem.lo) / span
+    feasible = valid & (v == 0)
+    if below is not None:
+        feasible &= obj < below
+    if feasible.any():
+        order = np.flatnonzero(feasible)[np.argsort(obj[feasible])]
+    elif below is not None or avoid is not None:
+        order = np.zeros(0, int)
+    else:
+        order = np.flatnonzero(valid)[np.argsort(v[valid])]
     chosen = []
     for i in order:
+        if near is not None and np.min(np.linalg.norm(near - unit[i], axis=1)) <= min_distance:
+            continue
         if all(np.linalg.norm(unit[i] - unit[j]) > min_distance for j in chosen):
             chosen.append(i)
         if len(chosen) == k:

@@ -1,0 +1,454 @@
+{
+  "project": "ldo-tt08-zoom",
+  "topology": "ldo_tt08",
+  "objective": {
+    "minimize": "area_um2",
+    "surrogate": 61.87781900469716,
+    "spice": 61.87781900469716
+  },
+  "specs": [
+    {
+      "metric": "vout_v",
+      "min": 1.7,
+      "max": 1.9,
+      "kind": "abs",
+      "margin": 0.003,
+      "designed_to": [
+        1.7029999999999998,
+        1.897
+      ],
+      "spice_only": false,
+      "surrogate": 1.7721052276884777,
+      "spice": 1.77126,
+      "confirmed": 1.77126,
+      "met": true
+    },
+    {
+      "metric": "load_reg_mv_per_ma",
+      "min": null,
+      "max": 10,
+      "kind": "abs",
+      "margin": 0.5,
+      "designed_to": [
+        null,
+        9.5
+      ],
+      "spice_only": false,
+      "surrogate": 9.159364786674418,
+      "spice": 9.68533,
+      "confirmed": 9.68533,
+      "met": true
+    },
+    {
+      "metric": "line_reg_mv_per_v",
+      "min": null,
+      "max": 20,
+      "kind": "abs",
+      "margin": 1.0,
+      "designed_to": [
+        null,
+        19.0
+      ],
+      "spice_only": false,
+      "surrogate": 6.191131576340001,
+      "spice": 6.43065,
+      "confirmed": 6.43065,
+      "met": true
+    },
+    {
+      "metric": "psrr_db",
+      "min": 40,
+      "max": null,
+      "kind": "abs",
+      "margin": 1.0,
+      "designed_to": [
+        41.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 44.48259320233281,
+      "spice": 44.5381,
+      "confirmed": 44.5381,
+      "met": true
+    },
+    {
+      "metric": "pm_deg",
+      "min": 45,
+      "max": null,
+      "kind": "abs",
+      "margin": 2.0,
+      "designed_to": [
+        47.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 65.96658610100229,
+      "spice": 65.9112,
+      "confirmed": 65.9112,
+      "met": true
+    },
+    {
+      "metric": "pm_max_deg",
+      "min": 45,
+      "max": null,
+      "kind": "abs",
+      "margin": 2.0,
+      "designed_to": [
+        47.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 86.97261074034195,
+      "spice": 87.0042,
+      "confirmed": 87.0042,
+      "met": true
+    },
+    {
+      "metric": "load_tran_mv",
+      "min": null,
+      "max": 50,
+      "kind": "rel",
+      "margin": 0.0,
+      "designed_to": [
+        null,
+        50
+      ],
+      "spice_only": true,
+      "surrogate": null,
+      "spice": 6.39,
+      "confirmed": 6.39,
+      "met": true
+    },
+    {
+      "metric": "line_tran_mv",
+      "min": null,
+      "max": 50,
+      "kind": "rel",
+      "margin": 0.0,
+      "designed_to": [
+        null,
+        50
+      ],
+      "spice_only": true,
+      "surrogate": null,
+      "spice": 31.154,
+      "confirmed": 31.154,
+      "met": true
+    },
+    {
+      "metric": "ugf_khz",
+      "min": 2000,
+      "max": null,
+      "kind": "rel",
+      "margin": 0.05,
+      "designed_to": [
+        2100.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 2104.032375566428,
+      "spice": 2115.4,
+      "confirmed": 2115.4,
+      "met": true
+    }
+  ],
+  "design_point": {
+    "pair.id_w": 8.179552964948429e-07,
+    "pload.gm_id": 6.1825415366107475,
+    "nmir.id_w": 9.885794971684103e-06,
+    "bias.id_w": 2.1659734673705584e-06,
+    "pass.gm_id": 10.5000776511249,
+    "pair.L": 0.7,
+    "pload.L": 1.0,
+    "nmir.L": 2.0,
+    "bias.L": 0.5,
+    "pass.L": 0.5,
+    "B": 4.398194185497144,
+    "K_tail": 1.4978170960504513,
+    "K_out": 1.041500249670272
+  },
+  "sizes": {
+    "MMIRL1": {
+      "W": 2.238343717982578,
+      "L": 1.0,
+      "nf": 1.0,
+      "m": 1.0
+    },
+    "MMIRL": {
+      "W": 2.238343717982578,
+      "L": 1.0,
+      "nf": 1.0,
+      "m": 1.0
+    },
+    "MMIRR": {
+      "W": 2.238343717982578,
+      "L": 1.0,
+      "nf": 1.0,
+      "m": 1.0
+    },
+    "MO": {
+      "W": 9.844670325575033,
+      "L": 1.0,
+      "nf": 4.0,
+      "m": 1.0
+    },
+    "MOT": {
+      "W": 47.07635063462423,
+      "L": 0.5,
+      "nf": 8.0,
+      "m": 1.0
+    },
+    "MDL": {
+      "W": 5.847701967662613,
+      "L": 0.7,
+      "nf": 2.0,
+      "m": 1.0
+    },
+    "MDR": {
+      "W": 5.847701967662613,
+      "L": 0.7,
+      "nf": 2.0,
+      "m": 1.0
+    },
+    "MMIR1": {
+      "W": 4.616861725522058,
+      "L": 0.5,
+      "nf": 2.0,
+      "m": 1.0
+    },
+    "MMIR2": {
+      "W": 6.915214422587924,
+      "L": 0.5,
+      "nf": 3.0,
+      "m": 1.0
+    },
+    "MOB": {
+      "W": 4.808462639824346,
+      "L": 0.5,
+      "nf": 2.0,
+      "m": 1.0
+    },
+    "MMIRL2": {
+      "W": 0.5022874199057772,
+      "L": 2.0,
+      "nf": 1.0,
+      "m": 1.0
+    },
+    "MMIR3": {
+      "W": 2.2091576096779515,
+      "L": 2.0,
+      "nf": 1.0,
+      "m": 4.0
+    }
+  },
+  "devices": {
+    "MMIRL1": {
+      "gm_id": 6.180374676983067,
+      "id": 4.965510450035606e-06,
+      "vgs": 1.2701881728940854,
+      "vds": 1.8633168051349902,
+      "vsb": -0.0,
+      "vds_margin": 1.539711828975795,
+      "v_d": 1.4366831948650096,
+      "v_g": 2.0298118271059145,
+      "v_s": 3.3,
+      "v_b": 3.3
+    },
+    "MMIRL": {
+      "gm_id": 6.182541536610717,
+      "id": 4.783158867896863e-06,
+      "vgs": 1.2701881728940854,
+      "vds": 1.2701881728940854,
+      "vsb": -0.0,
+      "vds_margin": 0.9466966139362132,
+      "v_d": 2.0298118271059145,
+      "v_g": 2.0298118271059145,
+      "v_s": 3.3,
+      "v_b": 3.3
+    },
+    "MMIRR": {
+      "gm_id": 5.9457641154580925,
+      "id": 5.109454983302352e-06,
+      "vgs": 1.2811072531332113,
+      "vds": 1.2811072531332113,
+      "vsb": -0.0,
+      "vds_margin": 0.9447333302592276,
+      "v_d": 2.0188927468667885,
+      "v_g": 2.0188927468667885,
+      "v_s": 3.3,
+      "v_b": 3.3
+    },
+    "MO": {
+      "gm_id": 5.9987112001250615,
+      "id": 2.1721077665828823e-05,
+      "vgs": 1.2811072531332113,
+      "vds": 1.06829077407505,
+      "vsb": -0.0,
+      "vds_margin": 0.7348858253656833,
+      "v_d": 2.23170922592495,
+      "v_g": 2.0188927468667885,
+      "v_s": 3.3,
+      "v_b": 3.3
+    },
+    "MOT": {
+      "gm_id": 10.500077651124897,
+      "id": 7.41692057185447e-05,
+      "vgs": 1.06829077407505,
+      "vds": 1.5283536930192372,
+      "vsb": -0.0,
+      "vds_margin": 1.3378789111698157,
+      "v_d": 1.7716463069807626,
+      "v_g": 2.23170922592495,
+      "v_s": 3.3,
+      "v_b": 3.3
+    },
+    "MDL": {
+      "gm_id": 15.721320252347224,
+      "id": 4.783158796773105e-06,
+      "vgs": 0.9491567821603211,
+      "vds": 1.7789686092662356,
+      "vsb": 0.25084321783967883,
+      "vds_margin": 1.6517528304450264,
+      "v_d": 2.0298118271059145,
+      "v_g": 1.2,
+      "v_s": 0.25084321783967883,
+      "v_b": 0.0
+    },
+    "MDR": {
+      "gm_id": 15.557239878052195,
+      "id": 5.109454919438713e-06,
+      "vgs": 0.9537080156914295,
+      "vds": 1.7680495290271097,
+      "vsb": 0.25084321783967883,
+      "vds_margin": 1.6394920203895038,
+      "v_d": 2.0188927468667885,
+      "v_g": 1.2045512335311084,
+      "v_s": 0.25084321783967883,
+      "v_b": 0.0
+    },
+    "MMIR1": {
+      "gm_id": 13.766029496653934,
+      "id": 9.999999999999427e-06,
+      "vgs": 0.8855906891563358,
+      "vds": 0.8855906891563358,
+      "vsb": 0.0,
+      "vds_margin": 0.7403055144815224,
+      "v_d": 0.8855906891563358,
+      "v_g": 0.8855906891563358,
+      "v_s": 0.0,
+      "v_b": 0.0
+    },
+    "MMIR2": {
+      "gm_id": 14.80172230064366,
+      "id": 9.892613716211153e-06,
+      "vgs": 0.8855906891563358,
+      "vds": 0.25084321783967883,
+      "vsb": 0.0,
+      "vds_margin": 0.1157238067753982,
+      "v_d": 0.25084321783967883,
+      "v_g": 0.8855906891563358,
+      "v_s": 0.0,
+      "v_b": 0.0
+    },
+    "MOB": {
+      "gm_id": 12.644144436587029,
+      "id": 1.4579031652977616e-05,
+      "vgs": 0.8855906891563358,
+      "vds": 1.7716463069807626,
+      "vsb": 0.0,
+      "vds_margin": 1.6134703220392421,
+      "v_d": 1.7716463069807626,
+      "v_g": 0.8855906891563358,
+      "v_s": 0.0,
+      "v_b": 0.0
+    },
+    "MMIRL2": {
+      "gm_id": 2.8819193178367373,
+      "id": 4.96551045004501e-06,
+      "vgs": 1.4366831948650096,
+      "vds": 1.4366831948650096,
+      "vsb": 0.0,
+      "vds_margin": 0.7427012406785665,
+      "v_d": 1.4366831948650096,
+      "v_g": 1.4366831948650096,
+      "v_s": 0.0,
+      "v_b": 0.0
+    },
+    "MMIR3": {
+      "gm_id": 2.9024979231806296,
+      "id": 2.1721060073649835e-05,
+      "vgs": 1.4366831948650096,
+      "vds": 2.23170922592495,
+      "vsb": 0.0,
+      "vds_margin": 1.5426475787047684,
+      "v_d": 2.23170922592495,
+      "v_g": 1.4366831948650096,
+      "v_s": 0.0,
+      "v_b": 0.0
+    }
+  },
+  "search": {
+    "screen": 3000,
+    "optimise": 6396,
+    "realisable": 8538,
+    "feasible": 2655,
+    "seconds": 585.5
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "candidates": 4,
+      "feasible_on_surrogate": true,
+      "passed_in_spice": 4,
+      "margins": {
+        "vout_v": 0.003,
+        "load_reg_mv_per_ma": 0.5,
+        "line_reg_mv_per_v": 1.0,
+        "psrr_db": 1.0,
+        "pm_deg": 2.0,
+        "pm_max_deg": 2.0,
+        "load_tran_mv": 0.0,
+        "line_tran_mv": 0.0,
+        "ugf_khz": 0.05
+      }
+    }
+  ],
+  "confirmed": {
+    "schematic": "/Users/kithminrw/BRICD/open-fido-analog-sizing/projects/ldo-tt08-zoom/results/inverse/ldo_tt08_sized.sch",
+    "measurements": {
+      "vout_v": 1.77126,
+      "isup_ua": 110.901,
+      "load_reg_mv_per_ma": 9.68533,
+      "line_reg_mv_per_v": 6.43065,
+      "iq_ua": 60.8076,
+      "lg_db": 68.555,
+      "ugf_khz": 2115.4,
+      "pm_deg": 65.9112,
+      "lg_max_db": 69.0447,
+      "ugf_max_khz": 2614.77,
+      "pm_max_deg": 87.0042,
+      "psrr_db": 44.5381,
+      "vnoise_nv_rthz": 315.569,
+      "vnoise_rms_uv_rms": 451.721,
+      "load_tran_mv": 6.39,
+      "line_tran_mv": 31.154
+    },
+    "plots": [
+      "siso_ldo_LOOP.png",
+      "siso_ldo_PSRR.png",
+      "siso_ldo_NOISE.png"
+    ],
+    "specs_met": {
+      "vout_v": true,
+      "load_reg_mv_per_ma": true,
+      "line_reg_mv_per_v": true,
+      "psrr_db": true,
+      "pm_deg": true,
+      "pm_max_deg": true,
+      "load_tran_mv": true,
+      "line_tran_mv": true,
+      "ugf_khz": true
+    }
+  },
+  "all_specs_met": true
+}

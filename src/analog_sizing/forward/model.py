@@ -106,6 +106,8 @@ class Current:
     of: tuple[str, str] | None = None
     #: or: this resistor's value (ohm) -- a PDK poly resistor's length in SPICE
     resistor: str | None = None
+    #: or: this capacitor's value (F) -- a square sky130 MIM capacitor's side in SPICE
+    capacitor: str | None = None
 
 
 @dataclass
@@ -157,6 +159,11 @@ class DesignSpace:
             if not r.get("device"):
                 raise ValueError(f"resistor {name}: 'device: <resistor>' -- the instance it sets")
             currents.append(Current(name, lo, hi, resistor=str(r["device"])))
+        for name, r in (data.get("capacitors") or {}).items():  # capacitor values, F
+            lo, hi = (spice_number(str(x)) for x in r["range"])
+            if not r.get("device"):
+                raise ValueError(f"capacitor {name}: 'device: <capacitor>' -- the instance it sets")
+            currents.append(Current(name, lo, hi, capacitor=str(r["device"])))
         if not groups:
             raise ValueError("design: needs at least one group of transistors")
         return cls(groups, currents)
@@ -167,13 +174,17 @@ class DesignSpace:
                           for g in self.groups},
                "currents": {c.name: {k: v for k, v in (("range", [c.lo, c.hi]), ("device", c.device),
                                                         ("solve", c.solve), ("source", c.source)) if v}
-                            for c in self.currents if c.log and not c.of and not c.resistor}}
+                            for c in self.currents if c.log and not c.of and not c.resistor
+                            and not c.capacitor}}
         ratios = {c.name: {"range": [c.lo, c.hi], "of": list(c.of)} for c in self.currents if c.of}
         if ratios:
             out["ratios"] = ratios
         res = {c.name: {"range": [c.lo, c.hi], "device": c.resistor} for c in self.currents if c.resistor}
         if res:
             out["resistors"] = res
+        caps = {c.name: {"range": [c.lo, c.hi], "device": c.capacitor} for c in self.currents if c.capacitor}
+        if caps:
+            out["capacitors"] = caps
         volts = {c.name: {"range": [c.lo, c.hi],
                           **({"node": c.node, "solve": c.solve} if c.node else {"source": c.source})}
                  for c in self.currents if not c.log}
@@ -200,6 +211,8 @@ class DesignSpace:
             return 1.0, "", True
         if c.resistor:
             return 1e-3, "kΩ", True
+        if c.capacitor:
+            return 1e12, "pF", True
         return (1e6, "µA", True) if c.log else (1.0, "V", False)
 
     def lengths(self, group: Group, model: str) -> np.ndarray:
@@ -211,7 +224,13 @@ class DesignSpace:
         from scipy.stats import qmc
 
         d = 2 * len(self.groups) + len(self.currents)
-        u = qmc.LatinHypercube(d=d, seed=seed).random(n)
+        return self.from_unit(qmc.LatinHypercube(d=d, seed=seed).random(n), models)
+
+    def from_unit(self, u: np.ndarray, models: dict[str, str]) -> dict[str, np.ndarray]:
+        """Design points from the unit cube (one row each, columns as ``sample``
+        draws them): gm/ID uniform, L log-uniform snapped to the table, currents
+        log-uniform."""
+        u = np.atleast_2d(u)
         out: dict[str, np.ndarray] = {}
         col = 0
         for g in self.groups:
@@ -547,6 +566,8 @@ class ForwardModel:
                 value = ev.sizes[c.of[0]]["W"] / ev.sizes[c.of[1]]["W"]
             elif c.resistor:
                 value = ev.sizes[c.resistor]["value"]
+            elif c.capacitor:
+                value = ev.sizes[c.capacitor]["value"]
             else:
                 value = np.abs(ev.sizes[c.source]["value"])
             cols.append(np.log(np.maximum(value, 1e-15)) if c.log else value)
@@ -625,7 +646,7 @@ class ForwardModel:
         rcells = {c.resistor: points[c.name] for c in self.space.currents if c.resistor}
         rval = net.resistor_values(rcells, N)
         for c in self.space.currents:
-            if c.of or c.resistor:            # a width ratio (the groups' ratios apply it), a resistor
+            if c.of or c.resistor or c.capacitor:   # a width ratio (the groups' ratios apply it), a passive
                 continue
             if c.source:
                 srcv[:, src[c.source]] = points[c.name]
@@ -639,7 +660,8 @@ class ForwardModel:
             else:
                 solved.append((mos[c.device], src[c.solve]))
                 targets.append(points[c.name])
-        logs = [np.log(points[c.name]) for c in self.space.currents if c.log and not c.of and not c.resistor]
+        logs = [np.log(points[c.name]) for c in self.space.currents
+                if c.log and not c.of and not c.resistor and not c.capacitor]
         iscale = np.exp(np.mean(logs, axis=0)) if logs else np.full(N, 1e-5)
         targets = np.column_stack(targets) if targets else np.zeros((N, 0))
         pins = np.column_stack(pins) if pins else np.zeros((N, 0))
@@ -707,6 +729,8 @@ class ForwardModel:
             cold = redo[(plan.nf[redo] != op.nf[redo]).any(axis=1) | (plan.m[redo] != op.m[redo]).any(axis=1)]
             if cold.size:                           # the warm start failed: from scratch
                 _merge(op, solve(cold, 0.0, fingers=plan[cold], maxit=RETRY_MAXIT), cold)
+        ccells = {c.capacitor: points[c.name] for c in self.space.currents if c.capacitor}
+        op.cval = net.capacitor_values(ccells, N)
         return self._complete(op, iscale, points, unreachable)
 
     def _seed(self, n2: Network, op: OperatingPoint, s2: np.ndarray) -> np.ndarray:
@@ -808,6 +832,9 @@ class ForwardModel:
             _merge(op, net.solve_gmin_stepped(Li=Li[again], W=W[again], src=srcv[again], iscale=iscale[again],
                                               rval=None if rval is None else rval[again],
                                               fingers=fingers[again]), again)
+        ccells = {p.cell: np.asarray(sizes[p.cell]["value"], float) for p in net.capacitors
+                  if p.cell and p.cell in sizes and "value" in sizes[p.cell]}
+        op.cval = net.capacitor_values(ccells, N)
         return self._complete(op, iscale, {})
 
     def _complete(self, op: OperatingPoint, iscale, points, unreachable=None) -> "Evaluation":
@@ -830,6 +857,13 @@ class ForwardModel:
                 # as solved, or -- for sizes that leave them out -- as drawn
                 value = op.rval[:, r] if op.rval is not None else np.full(op.V.shape[0], p.value)
                 rcells[p.cell] = value
+                sizes[p.cell] = {"value": value}
+        ccells = {}
+        cvaried = {c.capacitor for c in self.space.currents if c.capacitor}
+        for j, p in enumerate(net.capacitors):         # the capacitors this design varies
+            if p.cell in cvaried:
+                value = op.cval[:, j] if op.cval is not None else np.full(N, p.value)
+                ccells[p.cell] = value
                 sizes[p.cell] = {"value": value}
 
         for tb in self.decks:                       # the same circuit on every bench a metric needs
@@ -868,6 +902,7 @@ class ForwardModel:
                 _merge(ops[tb], n2.solve(Li=L2[again], W=W2[again], src=s2[again],
                                          iscale=iscale[again], rval=None if r2 is None else r2[again],
                                          fingers=f2[again], **kw), again)
+            ops[tb].cval = n2.capacitor_values(ccells, N)
             converged &= ops[tb].converged
 
         metrics: dict[str, np.ndarray] = {}
@@ -901,7 +936,10 @@ class ForwardModel:
                                 zip("dgsb", (net.mos[k].d, net.mos[k].g, net.mos[k].s, net.mos[k].b))}}
 
         W_all = np.column_stack([sizes[c]["W"] for c in mos])
-        widths_ok = (W_all >= self.width_limits[0]).all(axis=1) & (W_all <= self.width_limits[1]).all(axis=1)
+        # the lower limit is the PDK's narrowest model bin, which holds per finger:
+        # a transistor drawn as nf fingers in m rows is W/(nf m) wide to SPICE
+        W_finger = np.column_stack([sizes[c]["W"] / (sizes[c]["nf"] * sizes[c]["m"]) for c in mos])
+        widths_ok = (W_finger >= self.width_limits[0]).all(axis=1) & (W_all <= self.width_limits[1]).all(axis=1)
         finite = (np.all([np.isfinite(v) for v in metrics.values()], axis=0)
                   if metrics else np.ones(N, bool))
         valid = converged & margin_ok & widths_ok & finite

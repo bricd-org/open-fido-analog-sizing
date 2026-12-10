@@ -34,15 +34,14 @@
   xmin=0.6, xmax=20000.0, ymin=0.3, ymax=40, xmajorgrids, ymajorgrids, xtick={1,10,100,1000,10000}, xticklabels={1,10,100,1000,10\,000}, xticklabels={},
   ytick={1,10}, yticklabels={1,10}, ylabel={model error vs.\ SPICE (\%)}]
 \fill[ours, opacity=0.07] (axis cs:0.6,0.3) rectangle (axis cs:10,5);
-\draw[-{Stealth[length=5pt, width=3.8pt]}, ink2, line width=0.9pt] (axis cs:1120,3.65) -- (axis cs:250,2.2) node[pos=0, anchor=south west, font=\scriptsize\itshape, text=ink2, inner sep=1pt] {better};
 \fill[white] (axis cs:1,6.82) circle (2.4pt); \draw[prior, line width=0.8pt] (axis cs:1,6.82) circle (2.4pt);
 \node[anchor=west, font=\scriptsize, text=ink, inner sep=4pt] at (axis cs:1,6.82) {hand-derived equations};
 \fill[white] (axis cs:1,2) circle (2.4pt); \draw[prior, line width=0.8pt] (axis cs:1,2) circle (2.4pt);
 \node[anchor=west, font=\scriptsize, text=ink, inner sep=4pt] at (axis cs:1,2) {hand-derived $g_m/I_D$ eqs.};
 \fill[prior] (axis cs:4.3,15.2) circle (2.4pt); \draw[prior, line width=0.8pt] (axis cs:4.3,15.2) circle (2.4pt);
 \node[anchor=west, font=\scriptsize, text=ink, inner sep=4pt] at (axis cs:4.3,15.2) {LLM-derived equations};
-\node[star, star points=5, star point ratio=2.3, fill=ours, draw=white, line width=0.3pt, minimum size=10pt, inner sep=0pt] at (axis cs:4.36,1.19) {};
-\node[anchor=west, font=\scriptsize, text=ours, inner sep=5pt, align=left] at (axis cs:4.36,1.19) {\textbf{this work} (generated from the netlist)};
+\node[star, star points=5, star point ratio=2.3, fill=ours, draw=white, line width=0.3pt, minimum size=10pt, inner sep=0pt] at (axis cs:4.37,1.19) {};
+\node[anchor=west, font=\scriptsize, text=ours, inner sep=5pt, align=left] at (axis cs:4.37,1.19) {\textbf{this work} (generated from the netlist)};
 \end{axis}
 \begin{axis}[base, xmode=log, at={(0,-0.72cm)}, anchor=south west, width=5.6cm, height=0.62cm,
   xmin=0.6, xmax=20000.0, ymin=0, ymax=1, xmajorgrids, xtick={1,10,100,1000,10000}, xticklabels={1,10,100,1000,10\,000},

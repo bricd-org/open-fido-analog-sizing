@@ -1,0 +1,128 @@
+# The LDO (projects/ldo-tt08) with a generic design space, narrowed by zoom. Every
+# design variable is ranged by the rule set of the other *-generic projects, taken
+# from the PDK and nothing else -- not from the drawn design:
+#   gm/ID          3 - 25 S/A, strong to weak inversion (the 5 V pfet groups)
+#   ID/W           10 nA/um - 10 uA/um (the 5 V nfet groups: its gm/ID is flat across
+#                  weak inversion)
+#   L              the device's lookup-table span (5 V nfet 0.5-5, 5 V pfet 0.5-10 um)
+#   width ratios   0.1 - 10
+#   widths         0.42 - 1000 um
+# The design variables are ldo-tt08's: R1, C1, RT and RB stay as drawn (the
+# objective, gate area, would not see a capacitor's or a resistor's area).
+# After each forward pass the specs are searched on the surrogate so far, and the
+# next pass draws only in the region around the best designs (forward.zoom).
+# Conditions, specs, tolerances and the inverse settings are ldo-tt08's, so the
+# results compare directly. Reference for every key: projects/README.md.
+
+name: ldo-tt08-zoom
+description: >
+  devstdin's Tiny Tapeout 8 LDO, imported. A symmetrical OTA (NMOS pair MDL/MDR,
+  PMOS diode loads mirrored 1:5 into MO and, through an NMOS mirror, into MMIR3)
+  drives the PMOS pass device MOT; MOB sinks 4 x IB at the output; C1 + R1 from
+  the OTA's output to VLDO compensate the loop; RT/RB set VLDO = 1.47 VREF. All
+  devices 5 V (g5v0d10v5). The bias current IB comes from outside (the chip's
+  reference, 10 uA).
+topology: ldo_tt08                 # topology/ldo_tt08.sch and .sym
+
+# ---------------------------------------------------------------------------
+# How the circuit meets its testbenches
+# ---------------------------------------------------------------------------
+interface:
+  input: single_ended              # -> "si" (the reference)
+  output: single_ended             # -> "so": testbenches are siso_ldo_<analysis>
+  kind: ldo
+  dut_symbol: dut_ldo_tt08
+  ports:
+    REF: VREF
+    FBIN: FBIN
+    IB: IB
+    OUT: VLDO
+    FBOUT: FBOUT
+    VIN: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, REG, LOOP, PSRR, NOISE, TRAN]
+
+# devstdin's testbench (source/devstdin/ldo_tb.sch) at the chip's 3.3 V supply
+conditions:
+  VDD_V: 3.3                       # Tiny Tapeout 8's analog supply; devstdin measured at 3.3 V
+  VDD_LO_V: 3.0                    # line regulation: from here to VDD_V
+  VREF_V: 1.2                      # the bandgap (CS4a) gives 1.21 V
+  IB_A: 10u                        # from the chip's reference current source
+  ILOAD_A: 50u                     # devstdin's nominal load
+  ILOAD_MIN_A: 0
+  ILOAD_MAX_A: 250u                # the top of devstdin's load step (50 -> 250 uA)
+  CL_F: 10p                        # devstdin's load capacitor ...
+  CL_LOOP_F: 50p                   # ... and the one its loop-gain testbench uses
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the design variables of the analytical model
+# ---------------------------------------------------------------------------
+# One inversion variable and one L per matched group, at the bias testbench's
+# point (nominal load, 3.3 V); the currents are mirror ratios off the chip's IB.
+design:
+  groups:
+    pair:  {devices: [MDL, MDR], id_w: [10n, 10u], L: [0.5, 5]}                # 5 V nfet
+    pload: {devices: [MMIRL, MMIRR, MMIRL1, MO], gm_id: [3, 25], L: [0.5, 10],  # 5 V pfet
+            ratios: {MO: "B"}}
+    nmir:  {devices: [MMIRL2, MMIR3], id_w: [10n, 10u], L: [0.5, 5],          # 5 V nfet
+            ratios: {MMIR3: "B"}}
+    bias:  {devices: [MMIR1, MMIR2, MOB], id_w: [10n, 10u], L: [0.5, 5],      # 5 V nfet
+            ratios: {MMIR2: "K_tail", MOB: "K_out"}}
+    pass:  {devices: [MOT], gm_id: [3, 25], L: [0.5, 10]}                      # 5 V pfet
+  ratios:
+    B:      {range: [0.1, 10], of: [MO, MMIRR]}
+    K_tail: {range: [0.1, 10], of: [MMIR2, MMIR1]}
+    K_out:  {range: [0.1, 10], of: [MOB, MMIR1]}
+
+forward:
+  metrics: [vout_v, isup_ua, iq_ua, load_reg_mv_per_ma, line_reg_mv_per_v, psrr_db,
+            lg_db, ugf_khz, pm_deg, pm_max_deg, vnoise_nv_rthz]
+  tolerance:
+    vout_v: 0.003
+    isup_ua: 3%
+    iq_ua: 3%
+    load_reg_mv_per_ma: 5% + 0.2
+    line_reg_mv_per_v: 5% + 0.3
+    psrr_db: 1
+    lg_db: 1
+    ugf_khz: 5%
+    pm_deg: 2
+    pm_max_deg: 2
+    vnoise_nv_rthz: 5%
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  seed: 1
+  zoom: true                       # narrow to the specs' region after each pass
+  width_limits: [0.42, 1000]
+  # 5 V devices on a 3.3 V supply: the width characterization's |VDS| up to 3 V
+  characterize_vds: [0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.8, 2.4, 3.0]
+  characterize_vsb: [0, 0.4, 0.8, 1.2, 1.6]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- devstdin's own spec limits (sky130artefacts_tt08)
+# ---------------------------------------------------------------------------
+specs:
+  vout_v: {min: 1.7, max: 1.9}           # "LDO voltage at 3.3 V"
+  load_reg_mv_per_ma: {max: 10}          # |sensitivity at 100 uA| <= 10 V/A
+  line_reg_mv_per_v: {max: 20}           # |sensitivity at 3.3 V| <= 20 mV/V
+  psrr_db: {min: 40}                     # PSRR+ at 10 Hz <= -40 dB
+  pm_deg: {min: 45}                      # loop-gain phase margin, 50 pF
+  pm_max_deg: {min: 45}                  # ... and at the load step's top
+  load_tran_mv: {max: 50}                # 50 -> 250 uA step: SPICE only
+  line_tran_mv: {max: 50}                # 1 V supply step: SPICE only
+  # A modelled proxy for the line step, which the model cannot see: the loop's
+  # bandwidth. The drawn LDO has 3.85 MHz and a 22 mV dip; minimum area without
+  # this floor reached 0.71 MHz and 102 mV (the dip ~ 1/UGF).
+  ugf_khz: {min: 2000}
+
+inverse:
+  objective: {minimize: area_um2}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

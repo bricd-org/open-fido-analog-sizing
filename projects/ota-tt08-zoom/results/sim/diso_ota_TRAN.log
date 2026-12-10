@@ -1,0 +1,46 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ota-tt08-zoom on diso_ota_tran
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                        3.3
+cm                                         0.4
+ib                                     1.80563
+x1.xdut.vt                             1.78767
+out                                    1.70132
+x1.xdut.vl                            0.774592
+inn                                   0.401325
+x1.xdut.vr                            0.955985
+x1.xdut.xr1.x0.t1                     0.955985
+x1.xdut.xr1.x0.t2                     0.955985
+x1.xdut.cz                            0.955985
+x1.xdut.xr1.x0.rbody_3                       0
+v.x1.xdut.xr1.x0.vrbody_3#branch               0
+vsh#branch                        -7.92625e-18
+vin#branch                                   0
+vsup#branch                       -1.67293e-05
+
+
+No. of Data Rows : 2220
+sr_up               =  2.00377e+07 at=  2.00100e-07
+sr_dn               =  -2.18179e+07 at=  1.20405e-06
+MEAS slew_up_vus 20.0377
+MEAS slew_dn_vus 21.8178
+binary raw file "/foss/designs/projects/ota-tt08-zoom/results/sim/diso_ota_TRAN.raw"
+ngspice-47 done

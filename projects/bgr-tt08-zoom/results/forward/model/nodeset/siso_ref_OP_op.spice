@@ -1,0 +1,75 @@
+* bgr-tt08-zoom on siso_ref_OP
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=3.3 VDD_LO_V=3.0 VDD_HI_V=3.6 IB_A=10u CL_F=1f
+.temp 27
+
+** sch_path: /foss/designs/projects/bgr-tt08-zoom/testbenches/siso_ref_OP.sch
+**.subckt siso_ref_OP
+Vsup VDD 0 'VDD_V'
+x1 IB OUT VDD 0 dut_bgr_tt08
+Ib IB 0 'IB_A'
+CL OUT 0 'CL_F'
+**** begin user architecture code
+
+.control
+  op
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_bgr_tt08.sym # of pins=4
+** sym_path: /foss/designs/projects/bgr-tt08-zoom/testbenches/dut_bgr_tt08.sym
+** sch_path: /foss/designs/projects/bgr-tt08-zoom/testbenches/dut_bgr_tt08.sch
+.subckt dut_bgr_tt08 IB OUT VDD VSS
+XDUT IB OUT VDD VSS bgr_tt08_sized
+.ends
+
+.subckt bgr_tt08_sized IB VREF VDD VSS
+XMSIT NL VT VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMSIT1 NR VT VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMSIT2 VREF VT VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMSIT3 VSU VT VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=5 m=5
+XMSIT4 VSS VSU VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMAMIR1 IB IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=1
+XMAMIR2 AVT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=2 m=2
+XMAMIR3 VT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=3 m=3
+XMADL AVL VL AVT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=8 m=8
+XMADR AVR VR AVT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=8 m=8
+XMAMIRL AVL AVL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=4 m=4
+XMAMIRR AVR AVL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=4 m=4
+XMAO VT AVR VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0 sd=0
++ mult=4 m=4
+XRREF8 VL NL VSS sky130_fd_pr__res_xhigh_po_1p41 L=21 mult=1
+XRREF7 VR NR VSS sky130_fd_pr__res_xhigh_po_1p41 L=21 mult=1
+XRREF2 E8 VR VSS sky130_fd_pr__res_xhigh_po_1p41 L=7 mult=1
+XRREF1 E3 VREF VSS sky130_fd_pr__res_xhigh_po_1p41 L=67 mult=1
+XRSU VSS VSU VSS sky130_fd_pr__res_xhigh_po_0p69 L=203 mult=1
+XRA1 AVR ACZ VSS sky130_fd_pr__res_xhigh_po_1p41 L=7 mult=1
+XQ1 VSS VSS VL sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ2 VSS VSS E8 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ4 VSS VSS E8 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ5 VSS VSS E8 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ6 VSS VSS E8 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ7 VSS VSS E8 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ8 VSS VSS E8 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ9 VSS VSS E8 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ10 VSS VSS E8 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XQ3 VSS VSS E3 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=1 mult=1
+XCA1 ACZ VT sky130_fd_pr__cap_mim_m3_1 W=16 L=30 MF=1
+.ends
+.end

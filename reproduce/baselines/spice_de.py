@@ -8,8 +8,9 @@ which needs the surrogate). Each generation is one SPICE batch.
 
 The score is the inverse flow's (search.py ``Problem.fvalue``) with SPICE in place of the
 surrogate and no margins:  f = power / reference + 100 * sum of spec violations (each in
-units of the metric's tolerance, or 1 % of the bound), 1e6 for a point the model cannot size
-or SPICE failed on; ``reference`` is the median power of the first generation's SPICE results.
+units of the metric's tolerance, or 1 % of the bound), 1e6 for a point SPICE failed on, and
+1e6 x (1 + how far from buildable) for a point the model cannot size (the inverse search's
+grade, forward/seek.py); ``reference`` is the median power of the first generation's SPICE results.
 
 Stops at 3000 SPICE designs, or once the best feasible power has not improved (by more than
 0.01 %) for 10 generations.
@@ -62,11 +63,13 @@ def main():
         if state["ref"] is None:
             state["ref"] = float(np.median(pw[ok])) if ok.any() else 1.0
         viol = np.where(np.isfinite(res["violation"]), res["violation"], 0.0)
-        f = np.where(ok, pw / state["ref"] + PENALTY * viol, INVALID)
+        # unrealisable: graded by how far from buildable, as the inverse search grades them
+        bad = np.where(res["realisable"], INVALID, INVALID * (1.0 + res["unbuilt"]))
+        f = np.where(ok, pw / state["ref"] + PENALTY * viol, bad)
         best = loop.best_feasible()
         if np.isfinite(best) and best < state["best"] * (1 - 1e-4):
             state["best"], state["stale"] = best, 0
-        elif state["gen"] > 0:
+        elif state["gen"] > 0 and np.isfinite(state["best"]):   # patience starts at the first feasible design
             state["stale"] += 1
         print(f"  gen {state['gen']:3d}: {int(res['simulated'].sum()):3d} SPICE "
               f"({int((~res['realisable']).sum())} unrealisable), {int(res['feasible'].sum())} feasible, "

@@ -265,7 +265,15 @@ def characterize(model: str, lengths, container: Container, workdir: Path,
     def read(deck):
         out = Path(f"{deck}.out")
         text = out.read_text(errors="replace") if out.is_file() else ""
-        return {m.group(1): float(m.group(2)) for m in re.finditer(r"MEAS\s+(\w+)\s+([-+0-9.eE]+)", text)}
+        # a sweep point ngspice could not solve prints NAN or -NAN, and its warnings can
+        # land inside a MEAS line ("MEAS cdd70 Warning from checkvalid ..."): NaN, not a number
+        found = {}
+        for m in re.finditer(r"MEAS\s+(\w+)\s+(\S+)", text):
+            try:
+                found[m.group(1)] = float(m.group(2))
+            except ValueError:
+                found[m.group(1)] = np.nan
+        return found
 
     values, strips = {}, {}
     for deck, deck3, local in decks:
