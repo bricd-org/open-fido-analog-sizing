@@ -1,0 +1,115 @@
+# The FDDA with the generic design space of fdda-ina-generic, narrowed by zoom:
+# after each forward pass the specs are searched on the surrogate so far, and the
+# next pass draws only in the region around the best designs (forward.zoom).
+# Everything else is fdda-ina-generic's, so the results compare directly.
+#
+# fdda-ina-generic's notes:
+# The FDDA with CMFB (projects/fdda-ina) with a generic design space: every design
+# variable ranged by one rule set shared with ota-tt08-generic, vthref-tt08-generic and
+# 5t-ota-generic, taken from the PDK and nothing else -- not from the PSO study's ranges
+# or the drawn design:
+#   gm/ID          3 - 25 S/A, strong to weak inversion, every group
+#   L              the device's lookup-table span (1.8 V nfet 0.15-20, 1.8 V pfet 0.15-8 um)
+#   bias currents  1 uA - 1 mA
+#   node voltages  0.1 V to VDD - 0.1 V
+#   widths         0.42 - 1000 um
+# The CMFB load's mirror ratio follows the currents, as in fdda-ina (the circuit's own
+# balance, not a choice). Conditions, specs, tolerances, the saturation margin and the
+# inverse settings are fdda-ina's, so the two results compare directly.
+# Reference for every key: projects/README.md.
+
+name: fdda-ina-corners-zoom
+description: >
+  Fully differential difference amplifier with CMFB (as projects/fdda-ina) sized from a
+  generic design space: folded cascode, two PMOS input pairs MP1/MP2 and MP3/MP4 with
+  tails MP11/MP12, NMOS sinks MN9/MN10 and cascodes MN3/MN4, PMOS cascode load MP5-MP8,
+  CMFB pairs MN1/MN2 and MN5/MN6 with tails MN7/MN8, loads MP9/MP10, MP13 driving V_CMFB.
+topology: fdda_cmfb                # topology/fdda_cmfb.sch and .sym
+
+interface:
+  input: differential              # -> "di"
+  output: differential             # -> "do": testbenches are dido_fdda_<analysis>
+  kind: fdda
+  dut_symbol: dut_fdda
+  ports:
+    PP: V_PP
+    PN: V_PN
+    NP: V_NP
+    NN: V_NN
+    OUTP: V_OP
+    OUTN: V_ON
+    VDD: VDD
+    VSS: VSS
+
+analyses: [AC, OP, CMRR, PSRR, NOISE]
+
+conditions:
+  VDD_V: 1.8
+  VCM_V: 0.9
+  CL_F: 2p
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the generic design space
+# ---------------------------------------------------------------------------
+# Process corners: sized for every spec at its worst corner, as fdda-ina-corners
+corners: [tt, ss, ff]
+
+design:
+  groups:
+    pair:      {devices: [MP1, MP2, MP3, MP4], gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+    tail:      {devices: [MP11, MP12],         gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+    sink:      {devices: [MN9, MN10, MN7, MN8], gm_id: [3, 25], L: [0.15, 20]}  # 1.8 V nfet; MN7/MN8 share V_B2
+    ncasc:     {devices: [MN3, MN4],           gm_id: [3, 25], L: [0.15, 20]}   # 1.8 V nfet
+    pcasc:     {devices: [MP7, MP8],           gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+    pload:     {devices: [MP13, MP5, MP6],     gm_id: [3, 25], L: [0.15, 8],    # 1.8 V pfet; one gate: V_CMFB
+                ratios: {MP5: "I_casc / (I_tail + I_casc)", MP6: "I_casc / (I_tail + I_casc)"}}
+    cmfb_pair: {devices: [MN1, MN2, MN5, MN6], gm_id: [3, 25], L: [0.15, 20]}   # 1.8 V nfet
+    cmfb_load: {devices: [MP9, MP10],          gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+  currents:
+    I_tail: {range: [1u, 1m], device: MP11, solve: V1}
+    I_casc: {range: [1u, 1m], device: MN3, solve: V2}
+  voltages:
+    V_fold: {range: [0.1, 1.7], node: MN9.d, solve: V3}
+    V_load: {range: [0.1, 1.7], node: MP5.d, solve: V4}
+
+forward:
+  # CMRR and PSRR are not modelled, as in fdda-ina: the inverse flow checks them in SPICE
+  metrics: [gain_db, gbw_mhz, pm_deg, power_uw, vocm_v, vnoise_nv_rthz]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    power_uw: 3%
+    vocm_v: 0.015
+    vnoise_nv_rthz: 3%
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  seed: 1
+  zoom: true                       # narrow to the specs' region after each pass
+  saturation_margin: -0.05
+  width_limits: [0.42, 1000]
+  characterize_vsb: [0, 0.4, 0.8]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- as fdda-ina (the paper's specs)
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 72}
+  gbw_mhz: {min: 1}
+  pm_deg: {min: 60}
+  cmrr_db: {min: 120}
+  psrr_db: {min: 60}
+  vnoise_nv_rthz: {max: 400}
+  power_uw: {max: 40}
+  area_um2: {max: 5000}
+
+inverse:
+  objective: {minimize: power_uw}
+  margin: tolerance
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

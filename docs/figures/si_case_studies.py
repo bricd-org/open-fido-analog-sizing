@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""The manuscript's figures of the six silicon-proven case studies, from their saved results.
+"""The manuscript's figures of the silicon-proven case studies, from their saved results.
+
+Every case is sized from its generic design space (PDK ranges) with zoom: projects/<name>-zoom.
 
     conda run -n gmid python docs/figures/si_case_studies.py   # -> fig_si_forward.tex, fig_si_inverse.tex
     docs/figures/build.sh fig_si_forward fig_si_inverse         # -> .pdf (manuscript) and .png
 
 Name figures to write only those (`... si_case_studies.py fig_si_forward`). SI_PROJECTS points
 the reading at another projects/ tree, e.g. a commit's results unpacked by `git archive`.
+SI_CASES=CS2,CS3 draws only those cases and marks the others as pending (while a rerun is on).
 
 fig_si_forward -- the forward model's p90 |error| on unseen SPICE points over each metric's
 tolerance, for the model's three versions (bare tables, + the width characterisation,
@@ -43,15 +46,16 @@ PROJECTS = Path(os.environ.get("SI_PROJECTS", REPO / "projects"))
 #: (numbered from small to complex). CS5 is sized across tt/ss/ff: the forward panel shows its
 #: reference corner (tt), as for every other case; its other corners are in the text
 CASES = [
-    ("CS1", "Two-stage OTA", "ota-tt08", "SKY130"),
-    ("CS2", "LDO", "ldo-tt08", "SKY130"),
-    ("CS3", r"$V_\mathrm{th}$ current ref.", "vthref-tt08", "SKY130"),
-    ("CS4a", "Bandgap", "bgr-tt08", "SKY130"),
-    ("CS4b", "Bandgap", "bgr-ihp", "SG13G2"),
-    ("CS5", "FD folded-cascode OTA", "fdota-mmwave", "SKY130"),
-    ("CS6", "Three-stage op-amp", "opamp3-ttsky25a", "SKY130"),
+    ("CS1", "Two-stage OTA", "ota-tt08-zoom", "SKY130"),
+    ("CS2", "LDO", "ldo-tt08-zoom", "SKY130"),
+    ("CS3", r"$V_\mathrm{th}$ current ref.", "vthref-tt08-zoom", "SKY130"),
+    ("CS4", "Bandgap", "bgr-tt08-zoom", "SKY130"),
+    ("CS5", "FD folded-cascode OTA", "fdota-mmwave-zoom", "SKY130"),
+    ("CS6", "Three-stage op-amp", "opamp3-ttsky25a-zoom", "SKY130"),
 ]
-PANELS = (CASES[:2], CASES[2:5], CASES[5:])   # the forward figure's three panels
+#: the cases to draw; the others are marked pending
+DONE = set(os.environ["SI_CASES"].split(",")) if os.environ.get("SI_CASES") else {c[0] for c in CASES}
+PANELS = (CASES[:2], CASES[2:4], CASES[4:])   # the forward figure's three panels
 
 LABEL = {
     "vout_v": r"$V_\mathrm{OUT}$", "isup_ua": r"$I_\mathrm{SUP}$", "iq_ua": r"$I_Q$",
@@ -174,8 +178,8 @@ def _case_rows(s: dict) -> list:
 
 def _panel_rows(cases) -> int:
     """A panel's rows: a header per case and a row per metric."""
-    return sum(1 + len(_case_rows(_load(PROJECTS / p / "results/forward/surrogate.json")))
-               for _, _, p, _ in cases)
+    return sum(1 + (len(_case_rows(_load(PROJECTS / p / "results/forward/surrogate.json"))) if c in DONE else 0)
+               for c, _, p, _ in cases)
 
 
 def _forward_panel(cases, name: str, at: str, n: int, xlabel: bool) -> str:
@@ -183,6 +187,10 @@ def _forward_panel(cases, name: str, at: str, n: int, xlabel: bool) -> str:
     rows, headers, ticks, labels = [], [], [], []
     y = 0
     for cid, circuit, project, pdk in cases:
+        if cid not in DONE:
+            headers.append((y, f"{cid} $\\cdot$ {circuit} $\\cdot$ (pending)"))
+            y += 1
+            continue
         s = _load(PROJECTS / project / "results/forward/surrogate.json")
         headers.append((y, f"{cid} $\\cdot$ {circuit} $\\cdot$ {pdk}"))
         y += 1
@@ -236,7 +244,7 @@ def forward_figure() -> str:
     legend = (
         rf"\node[anchor=south, font=\footnotesize, text=ink, inner sep=0pt] at ({mid:.2f}cm,0.35cm) {{"
         r"\tikz[baseline=-0.6ex]\draw[tbare, fill=white, line width=0.8pt] (-1.9pt,-1.9pt) rectangle (1.9pt,1.9pt);~bare tables\quad"
-        r"\tikz[baseline=-0.6ex]\draw[twidth, fill=white, line width=0.8pt] (90:3.6pt) -- (210:3.6pt) -- (330:3.6pt) -- cycle;~+ width characterisation (tier 1)\quad"
+        r"\tikz[baseline=-0.6ex]\draw[twidth, fill=white, line width=0.8pt] (90:3.6pt) -- (210:3.6pt) -- (330:3.6pt) -- cycle;~+ width characterization (tier 1)\quad"
         r"\tikz[baseline=-0.6ex]\fill[tcal] (0,0) circle (1.45pt);~+ metric calibration (tier 2)\quad"
         r"\tikz[baseline=-0.6ex]{\fill[outside] (0,-0.1) rectangle (0.4,0.12); \draw[ink2, dashed, line width=0.6pt] (0,-0.1) -- (0,0.12);}"
         r"~outside tolerance};")
@@ -250,22 +258,29 @@ def forward_figure() -> str:
 BWA, BWB, BGAP, BPITCH = 2.35, 2.95, 0.45, 0.34  # cm: (a)'s and (b)'s plot widths, the gap, row pitch
 
 
+def _objective(R: Path, key: str, d: dict) -> float:
+    """The confirmed design's objective: its sized schematic through the testbenches (or its
+    gate area, from its geometry)."""
+    if key == "area_um2":
+        return sum(v["W"] * v["L"] for v in d["sizes"].values() if "W" in v and "L" in v)
+    return d["confirmed"]["measurements"].get(key, d["objective"]["spice"])
+
+
 def _inverse_data():
     out = []
     for cid, circuit, project, pdk in CASES:
         R = PROJECTS / project / "results"
         d = _load(R / "inverse/design.json")
         s = _load(R / "forward/surrogate.json")
-        if d is None or s is None:
+        if cid not in DONE or d is None or s is None:
             out.append((cid, None, None))
             continue
         key = d["objective"].get("minimize") or d["objective"].get("maximize")
         # the design as confirmed: its sized schematic through the testbenches (or its geometry)
+        ours = _objective(R, key, d)
         if key == "area_um2":
-            ours = sum(v["W"] * v["L"] for v in d["sizes"].values() if "W" in v and "L" in v)
             taped = _drawn_area(project)
         else:
-            ours = d["confirmed"]["measurements"].get(key, d["objective"]["spice"])
             taped = s["baseline"]["metrics"][key]["spice"]
         # the surrogate's error at every SPICE-checked candidate, over the tolerance, and
         # whether that candidate met every spec in SPICE -- except a SPICE-only spec SPICE
@@ -404,7 +419,7 @@ def _gmid_points(project: str):
 
 def gmid_figure() -> str:
     panels = []
-    for k, (cid, circuit, project, pdk) in enumerate(CASES):
+    for k, (cid, circuit, project, pdk) in enumerate([c for c in CASES if c[0] in DONE]):
         pts, goal = _gmid_points(project)
         x0 = k * (CW + CGAP)
         first = k == 0

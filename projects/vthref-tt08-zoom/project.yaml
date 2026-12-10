@@ -1,0 +1,97 @@
+# vthref-tt08 with the generic design space of projects/vthref-tt08-generic, narrowed by zoom:
+# after each forward pass the specs are searched on the surrogate so far, and the next
+# pass draws only in the region around the best designs (forward.zoom).
+# CS3 with a generic design space: devstdin's threshold-referenced current source
+# (projects/vthref-tt08), every design variable ranged by one rule set shared with
+# ota-tt08-generic, taken from the PDK and nothing else -- not from the drawn design:
+#   gm/ID         3 - 25 S/A, strong to weak inversion (every group placed by gm/ID)
+#   ID/W          10 nA/um - 10 uA/um (the 5 V nfet's groups: its gm/ID is flat across
+#                 weak inversion, so they are placed by current density)
+#   L             the device's lookup-table span (5 V nfet 0.5-5, 5 V pfet 0.5-10,
+#                 1.8 V nfet 0.15-20 um)
+#   width ratios  0.1 - 10
+#   resistors     1 kohm - 1 Mohm
+#   capacitors    0.1 - 10 pF
+#   widths        0.42 - 1000 um
+# Only the startup branch (MSUL, RSU, DSU), off once the reference runs, keeps its drawn
+# size. Conditions, specs, tolerances and the inverse settings are vthref-tt08's, so the
+# two results compare directly. Reference for every key: projects/README.md.
+
+name: vthref-tt08-zoom
+description: >
+  devstdin's Tiny Tapeout 8 Vth current reference (as projects/vthref-tt08) sized from a
+  generic design space: MVTH (a 1.8 V nfet) holds its VGS across RREF1, so the loop
+  through MFB and the PMOS mirror sets I = VGS(MVTH) / RREF1; a cascoded NMOS stack
+  copies it to the sink ISINK and through a PMOS mirror to the source ISOURCE. RSU, the
+  pd2nw diode DSU and MSUL start it up.
+topology: vthref_tt08              # topology/vthref_tt08.sch and .sym
+# as vthref-tt08: xhigh_po's temperature coefficient applied; DSU without its series resistance
+pdk_fixes: [xhigh_po_tc, pd2nw_rs0]
+
+interface:
+  input: single_ended              # a reference has no signal input; the socket carries none
+  output: single_ended             # -> testbenches siso_ref_<analysis>
+  kind: ref
+  dut_symbol: dut_vthref_tt08
+  ports:
+    ISINK: ISINK
+    ISOURCE: ISOURCE
+    VSINKT: VSINKT
+    VSINKB: VSINKB
+    VSOURCE: VSOURCE
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, LINE, TEMP, START]
+
+conditions:
+  VDD_V: 3.3
+  VDD_LO_V: 3.0
+  VDD_HI_V: 3.6
+  VOUT_V: 1.65
+  temp: 27
+  corner: tt
+
+# What it must achieve -- as vthref-tt08 (the taped-out design's own performance)
+specs:
+  isink_ua: {min: 9, max: 11}
+  isource_ua: {min: 9, max: 11}
+  isink_pp_ua: {max: 0.21}
+  isource_pp_ua: {max: 0.21}
+  isink_line_pct_per_v: {max: 1.3}
+  startup_us: {max: 20000}
+
+# ---------------------------------------------------------------------------
+# Forward flow: the generic design space
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    mir:  {devices: [MMIR1R, MMIR1L, MSIT], gm_id: [3, 25], L: [0.5, 10]}    # 5 V pfet
+    fb:   {devices: [MFB], id_w: [10n, 10u], L: [0.5, 5]}                     # 5 V nfet
+    vth:  {devices: [MVTH], gm_id: [3, 25], L: [0.15, 20]}                    # 1.8 V nfet
+    casc: {devices: [MMCB1, MMCB2, MMCB3], id_w: [10n, 10u], L: [0.5, 5]}     # 5 V nfet
+    sink: {devices: [MMB1, MMB2, MMB3], gm_id: [3, 25], L: [0.15, 20]}        # 1.8 V nfet
+    src:  {devices: [MSOTL, MSOTR], gm_id: [3, 25], L: [0.5, 10]}             # 5 V pfet
+  resistors:
+    R_ref: {device: RREF1, range: [1k, 1Meg]}
+
+forward:
+  zoom: true                       # narrow to the specs' region after each pass
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  metrics: [isink_ua, isource_ua, isup_ua, isink_line_pct_per_v, isink_pp_ua, isource_pp_ua]
+  tolerance: {isink_ua: 2%, isource_ua: 2%, isup_ua: 3%, isink_line_pct_per_v: 0.3,
+              isink_pp_ua: 15% + 0.1, isource_pp_ua: 15% + 0.1}
+  # the startup: MSUL sits in triode once the reference runs, by design
+  triode: [MSUL]
+  width_limits: [0.42, 1000]
+  characterize_vsb: [0, 0.4, 0.8, 1.2, 1.6]
+
+inverse:
+  objective: {minimize: area_um2}
+  margin: {isink_pp_ua: 4%, isource_pp_ua: 4%, isink_line_pct_per_v: 0.05}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

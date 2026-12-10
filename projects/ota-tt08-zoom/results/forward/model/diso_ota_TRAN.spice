@@ -1,0 +1,61 @@
+* ota-tt08-zoom on diso_ota_TRAN
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=3.3 VCM_V=0.7 VOUT_V=2.0 IB_A=10u CL_F=100f CL_SLEW_F=500f
+.temp 27
+
+** sch_path: /foss/designs/projects/ota-tt08-zoom/testbenches/diso_ota_TRAN.sch
+**.subckt diso_ota_TRAN
+Vsup VDD 0 'VDD_V'
+Vin CM 0 pulse('VCM_V - 0.3' 'VCM_V + 0.3' 0.2u 1n 1n 1u 2u)
+x1 CM INN IB OUT VDD 0 dut_ota_tt08
+Ib IB 0 'IB_A'
+CL OUT 0 'CL_SLEW_F'
+Vsh OUT INN 'VOUT_V - VCM_V'
+**** begin user architecture code
+
+.control
+  save all
+  tran 1n 2.2u
+  * slew rates [V/us]: the steepest edge of the output, up and down
+  let dv = deriv(v(OUT))
+  meas tran sr_up max dv from=0.2u to=1.2u
+  meas tran sr_dn min dv from=1.2u to=2.2u
+  let slew_up_vus = sr_up / 1e6
+  let slew_dn_vus = -sr_dn / 1e6
+  echo MEAS slew_up_vus $&slew_up_vus
+  echo MEAS slew_dn_vus $&slew_dn_vus
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_ota_tt08.sym # of pins=6
+** sym_path: /foss/designs/projects/ota-tt08-zoom/testbenches/dut_ota_tt08.sym
+** sch_path: /foss/designs/projects/ota-tt08-zoom/testbenches/dut_ota_tt08.sch
+.subckt dut_ota_tt08 INP INN IB OUT VDD VSS
+XDUT INP INN IB OUT VDD VSS ota_tt08_sized
+.ends
+
+.subckt ota_tt08_sized INP INN IB VOUT VDD VSS
+XMMIR1 IB IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=1
+XMMIR2 VT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=2 m=2
+XMMIR3 VOUT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=3 m=3
+XMDL VL INN VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=8 m=8
+XMDR VR INP VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=8 m=8
+XMMIRL VL VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=4 m=4
+XMMIRR VR VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0
++ sd=0 mult=4 m=4
+XMO VOUT VR VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.058 nrs=0.058 sa=0 sb=0 sd=0
++ mult=4 m=4
+XR1 VR CZ VSS sky130_fd_pr__res_xhigh_po_1p41 L=7 mult=1
+XC1 CZ VOUT sky130_fd_pr__cap_mim_m3_1 W=16 L=30 MF=1
+.ends
+.end

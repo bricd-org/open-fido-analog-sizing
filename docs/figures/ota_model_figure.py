@@ -4,7 +4,7 @@
     conda run -n gmid python docs/figures/ota_model_figure.py   # -> fig_ota_model.tex
     docs/figures/build.sh fig_ota_model                          # -> .pdf (manuscript) and .png
 
-One IEEE column wide. Top -- the model against SPICE at the drawn sizes (projects/5t-ota/
+One IEEE column wide. Top -- the model against SPICE at the drawn sizes (projects/5t-ota-zoom/
 results/forward/baseline_curves.json): (a) the open-loop gain, (b) its phase. Bottom -- (c) the calibrated model as a function over the design space: over the
 input pair's gm/ID and the tail current, every other variable held at the inverse design
 (projects/5t-ota/results/inverse/design.json), the boundaries of the two specifications that
@@ -17,6 +17,7 @@ the inverse design.
 from __future__ import annotations
 
 import json
+import os
 import warnings
 from pathlib import Path
 
@@ -24,8 +25,19 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-PROJECT = "5t-ota"
+#: the 5T-OTA sized from its generic design space with zoom: (c) spans that space and outlines
+#: the region zoom settled on (OTA_PROJECT=5t-ota draws the earlier, designer-range version)
+PROJECT = os.environ.get("OTA_PROJECT", "5t-ota-zoom")
 N = 81                                       # grid per axis of the maps
+#: where (c)'s ticks and labels go, per project (axis coordinates: gm/ID in S/A, I_tail in uA)
+LAYOUT = {
+    "5t-ota": dict(xtick="10,12,14,16,18,20,22", ytick="5,10,20,50,100", nodc=(10.75, 22), nodc_rot=90,
+                   meets=(19.4, 62), fails=(15.6, 7.0), arrow_from=(21.0, 21), label_at=(20.4, 21),
+                   gbw_pos=0.35, noise_pos=0.72),
+    "5t-ota-zoom": dict(xtick="3,5,10,15,20,25", ytick="1,10,100,1000", nodc=(5.0, 20), nodc_rot=90,
+                        meets=(19.3, 520), fails=(16.6, 60), arrow_from=(22.6, 4.3), label_at=(21.2, 2.4),
+                        gbw_pos=0.06, noise_pos=0.72, gbw_sloped=False, box_label_lift=1.15),
+}
 
 PREAMBLE = r"""\documentclass[border=2pt]{standalone}
 \usepackage{amsmath,amssymb}
@@ -88,11 +100,20 @@ def _sub(x, every):                     # SPICE as markers: one per ``every`` po
 def _maps():
     from analog_sizing.forward.flow import load_surrogate
 
+    from analog_sizing.forward.model import ForwardModel
+
     surrogate = load_surrogate(PROJECT)
     inv = _load(REPO / "projects" / PROJECT / "results/inverse/design.json")
     p0 = inv["design_point"]
     specs = {s["metric"] if "metric" in s else s["key"]: s for s in inv["specs"]}
-    space = surrogate.model.space
+    # the declared space (a zoomed surrogate's own is the region it was verified in)
+    region = surrogate.model.space
+    space = ForwardModel.load(REPO / "projects" / PROJECT / "results/forward/model").space
+    box = None
+    if _load(REPO / "projects" / PROJECT / "results/forward/surrogate.json").get("region"):
+        rg = next(g for g in region.groups if g.name == "pair")
+        rc = next(c for c in region.currents if c.name == "I_tail")
+        box = (rg.gm_id[0], rg.gm_id[1], rc.lo * 1e6, rc.hi * 1e6)
     g = next(g for g in space.groups if g.name == "pair")
     cur = next(c for c in space.currents if c.name == "I_tail")
     gx = np.linspace(g.gm_id[0], g.gm_id[1], N)
@@ -128,7 +149,7 @@ def _maps():
     for m in Z:                       # hide metrics where the model has no design
         Z[m] = np.where(field > -0.01, Z[m], np.nan)
     return dict(gx=gx, iy=iy * 1e6, X=X, Y=Y * 1e6, valid=valid, field=field, Z=Z, p0=p0, specs=specs, conf=conf,
-                gm_range=g.gm_id, i_range=(cur.lo * 1e6, cur.hi * 1e6))
+                gm_range=g.gm_id, i_range=(cur.lo * 1e6, cur.hi * 1e6), box=box)
 
 
 def _lines(x, y, z, level):
@@ -155,6 +176,7 @@ def _seg_coords(seg) -> str:
 
 def figure() -> str:
     c, d = _curves(), _maps()
+    lay = LAYOUT[PROJECT]
     sp = d["specs"]
     X, Y, Z = d["X"], d["Y"], d["Z"]
     g_lo, n_hi = sp["gbw_mhz"]["min"], sp["vnoise_nv_rthz"]["max"]
@@ -181,7 +203,7 @@ def figure() -> str:
         r"title={(c) Design space}, "
         rf"xmin={d['gm_range'][0]}, xmax={d['gm_range'][1]}, ymode=log, ymin={d['i_range'][0]:g}, ymax={d['i_range'][1]:g}, "
         r"xlabel={$g_m/I_D$ of the pair $M_{1,2}$ (S/A)}, ylabel={$I_{\mathrm{tail}}$ ($\mu$A)}, "
-        r"log ticks with fixed point, ytick={5,10,20,50,100}, xtick={10,12,14,16,18,20,22}, clip=true]",
+        rf"log ticks with fixed point, ytick={{{lay['ytick']}}}, xtick={{{lay['xtick']}}}, clip=true]",
     ]
     # the regions: where a spec fails (light), where the model has no valid design (dark)
     for metric, lo, hi in (("gbw_mhz", -1e9, g_lo), ("vnoise_nv_rthz", n_hi, 1e9)):
@@ -193,24 +215,36 @@ def figure() -> str:
     # sit apart, clear of the other line (the noise line's points run from high to low gm/ID)
     gseg = max(_lines(X, Y, Z["gbw_mhz"], g_lo), key=len)
     nseg = max(_lines(X, Y, Z["vnoise_nv_rthz"], n_hi), key=len)
-    lab = r"node[pos={p}, sloped, {side}=2.4pt, inner sep=0.8pt, font=\scriptsize, text=ink] {{{t}}}"
+    lab = r"node[pos={p}, {slope}{side}=2.4pt, inner sep=0.8pt, font=\scriptsize, text=ink] {{{t}}}"
     out.append(rf"\addplot[draw=ink, line width=0.9pt, dashed] coordinates {{{_seg_coords(gseg)}}} "
-               + lab.format(p=0.35, side="below", t=rf"GBW $={g_lo:g}$\,MHz") + ";")
+               + lab.format(p=lay["gbw_pos"], slope="sloped, " if lay.get("gbw_sloped", True) else "",
+                            side="below", t=rf"GBW $={g_lo:g}$\,MHz") + ";")
     out.append(rf"\addplot[draw=ink, line width=0.9pt, densely dotted] coordinates {{{_seg_coords(nseg)}}} "
-               + lab.format(p=0.72, side="above", t=rf"$v_n={n_hi:g}$\,nV/$\sqrt{{\mathrm{{Hz}}}}$") + ";")
+               + lab.format(p=lay["noise_pos"], slope="sloped, ", side="above",
+                            t=rf"$v_n={n_hi:g}$\,nV/$\sqrt{{\mathrm{{Hz}}}}$") + ";")
     # region names
+    (nx, ny), (mx, my), (fx, fy) = lay["nodc"], lay["meets"], lay["fails"]
     out += [
-        r"\node[font=\scriptsize, text=ink2, align=center, rotate=90] at (axis cs:10.75,22) {no valid design};",
-        r"\node[font=\scriptsize\bfseries, text=ink, align=center] at (axis cs:19.4,62) {meets every spec};",
-        r"\node[font=\scriptsize, text=ink2, align=center] at (axis cs:15.6,7.0) {fails a spec};",
+        rf"\node[font=\scriptsize, text=ink2, align=center, rotate={lay['nodc_rot']}] at (axis cs:{nx},{ny}) {{no valid design}};",
+        rf"\node[font=\scriptsize\bfseries, text=ink, align=center] at (axis cs:{mx},{my}) {{meets every spec}};",
+        rf"\node[font=\scriptsize, text=ink2, align=center] at (axis cs:{fx},{fy}) {{fails a spec}};",
     ]
+    if d["box"] is not None:          # the region zoom drew its last pass in, and the search ran in
+        x0b, x1b, y0b, y1b = d["box"]
+        out += [rf"\draw[draw=model, line width=0.9pt, dash pattern=on 3pt off 1.5pt] (axis cs:{x0b:.6g},{y0b:.6g}) "
+                rf"rectangle (axis cs:{x1b:.6g},{y1b:.6g});",
+                # above the box, flush with its right edge, in the region that meets every spec:
+                # two lines, so it stays clear of the noise boundary bending over the box
+                rf"\node[anchor=south east, align=right, font=\scriptsize, text=model, inner sep=1.5pt] "
+                rf"at (axis cs:{x1b:.6g},{y1b * lay.get('box_label_lift', 1.0):.6g}) "
+                r"{zoomed\\region};"]
     p0 = d["p0"]
     x0, y0 = p0["pair.gm_id"], p0["I_tail"] * 1e6
     out += [
         rf"\addplot[only marks, mark=star, mark size=3pt, mark options={{draw=design, line width=1.0pt}}] coordinates {{({x0:.6g},{y0:.6g})}};",
         # the label above the star, in the open region: no boundary runs there
-        rf"\draw[-{{Stealth[length=4.2pt, width=3.4pt]}}, draw=design, line width=0.8pt] (axis cs:21.0,21) -- (axis cs:{x0 - 0.15:.4g},{y0 * 1.12:.4g});",
-        r"\node[anchor=south, font=\scriptsize, text=design, inner sep=1pt] at (axis cs:20.4,21) {inverse design};",
+        rf"\draw[-{{Stealth[length=4.2pt, width=3.4pt]}}, draw=design, line width=0.8pt] (axis cs:{lay['arrow_from'][0]},{lay['arrow_from'][1]}) -- (axis cs:{x0 - 0.15:.4g},{y0 * 1.12:.4g});",
+        rf"\node[anchor=south, font=\scriptsize, text=design, inner sep=1pt] at (axis cs:{lay['label_at'][0]},{lay['label_at'][1]}) {{inverse design}};",
         r"\end{axis}",
     ]
     return (PREAMBLE + "\\usetikzlibrary{calc,arrows.meta}\n\\begin{document}\n\\begin{tikzpicture}\n"
@@ -219,7 +253,7 @@ def figure() -> str:
 
 def main() -> None:
     path = HERE / "fig_ota_model.tex"
-    path.write_text("% Generated by docs/figures/ota_model_figure.py from projects/5t-ota/results -- edit that, not this.\n"
+    path.write_text(f"% Generated by docs/figures/ota_model_figure.py from projects/{PROJECT}/results -- edit that, not this.\n"
                     + figure(), encoding="utf-8", newline="\n")
     print(path.relative_to(REPO))
 

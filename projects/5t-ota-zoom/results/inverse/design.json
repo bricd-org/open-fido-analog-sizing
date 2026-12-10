@@ -1,0 +1,244 @@
+{
+  "project": "5t-ota-zoom",
+  "topology": "ota_5t",
+  "objective": {
+    "minimize": "power_uw",
+    "surrogate": 19.85337409028005,
+    "spice": 20.0751
+  },
+  "specs": [
+    {
+      "metric": "gain_db",
+      "min": 30,
+      "max": null,
+      "kind": "abs",
+      "margin": 0.5,
+      "designed_to": [
+        30.5,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 33.357522140194455,
+      "spice": 33.345,
+      "confirmed": 33.345,
+      "met": true
+    },
+    {
+      "metric": "gbw_mhz",
+      "min": 20,
+      "max": null,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        20.6,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 20.600306062716353,
+      "spice": 20.5853,
+      "confirmed": 20.5852,
+      "met": true
+    },
+    {
+      "metric": "pm_deg",
+      "min": 60,
+      "max": null,
+      "kind": "abs",
+      "margin": 1.0,
+      "designed_to": [
+        61.0,
+        null
+      ],
+      "spice_only": false,
+      "surrogate": 86.41466453475209,
+      "spice": 86.1487,
+      "confirmed": 86.1487,
+      "met": true
+    },
+    {
+      "metric": "power_uw",
+      "min": null,
+      "max": 1000,
+      "kind": "rel",
+      "margin": 0.02,
+      "designed_to": [
+        null,
+        980.0
+      ],
+      "spice_only": false,
+      "surrogate": 19.85337409028005,
+      "spice": 20.0751,
+      "confirmed": 20.0749,
+      "met": true
+    },
+    {
+      "metric": "vnoise_nv_rthz",
+      "min": null,
+      "max": 400,
+      "kind": "rel",
+      "margin": 0.03,
+      "designed_to": [
+        null,
+        388.0
+      ],
+      "spice_only": false,
+      "surrogate": 298.8461328739433,
+      "spice": 297.712,
+      "confirmed": 297.712,
+      "met": true
+    }
+  ],
+  "design_point": {
+    "pair.gm_id": 24.53160791504839,
+    "load.gm_id": 13.15956077173942,
+    "tail.gm_id": 20.517769519349397,
+    "pair.L": 0.3,
+    "load.L": 0.39999999999999997,
+    "tail.L": 0.18,
+    "I_tail": 1.1029652272377804e-05
+  },
+  "sizes": {
+    "M3": {
+      "W": 4.697594794631553,
+      "L": 0.39999999999999997,
+      "nf": 2.0,
+      "m": 1.0
+    },
+    "M4": {
+      "W": 4.697594794631553,
+      "L": 0.39999999999999997,
+      "nf": 2.0,
+      "m": 1.0
+    },
+    "M1": {
+      "W": 72.223117585915,
+      "L": 0.3,
+      "nf": 10.0,
+      "m": 1.0
+    },
+    "M2": {
+      "W": 72.223117585915,
+      "L": 0.3,
+      "nf": 10.0,
+      "m": 1.0
+    },
+    "M5": {
+      "W": 8.82495842660344,
+      "L": 0.18,
+      "nf": 4.0,
+      "m": 1.0
+    },
+    "V1": {
+      "value": 0.681204333403361
+    }
+  },
+  "devices": {
+    "M3": {
+      "gm_id": 13.15956077173942,
+      "id": 5.514826136188868e-06,
+      "vgs": 1.0271155513707504,
+      "vds": 1.0271155513707504,
+      "vsb": -0.0,
+      "vds_margin": 0.8751347949692856,
+      "v_d": 0.7728844486292497,
+      "v_g": 0.7728844486292497,
+      "v_s": 1.8,
+      "v_b": 1.8
+    },
+    "M4": {
+      "gm_id": 13.159560771739418,
+      "id": 5.51482613618887e-06,
+      "vgs": 1.0271155513707504,
+      "vds": 1.0271155513707522,
+      "vsb": -0.0,
+      "vds_margin": 0.8751347949692874,
+      "v_d": 0.7728844486292479,
+      "v_g": 0.7728844486292497,
+      "v_s": 1.8,
+      "v_b": 1.8
+    },
+    "M1": {
+      "gm_id": 24.53160791504839,
+      "id": 5.514826136188919e-06,
+      "vgs": 0.5995334849405074,
+      "vds": 0.472417933569757,
+      "vsb": 0.3004665150594927,
+      "vds_margin": 0.3908904606488669,
+      "v_d": 0.7728844486292497,
+      "v_g": 0.9,
+      "v_s": 0.3004665150594927,
+      "v_b": 0.0
+    },
+    "M2": {
+      "gm_id": 24.53160791504839,
+      "id": 5.514826136188915e-06,
+      "vgs": 0.5995334849405074,
+      "vds": 0.4724179335697552,
+      "vsb": 0.3004665150594927,
+      "vds_margin": 0.3908904606488651,
+      "v_d": 0.7728844486292479,
+      "v_g": 0.9,
+      "v_s": 0.3004665150594927,
+      "v_b": 0.0
+    },
+    "M5": {
+      "gm_id": 20.5177695193494,
+      "id": 1.1029652272377773e-05,
+      "vgs": 0.681204333403361,
+      "vds": 0.3004665150594927,
+      "vsb": 0.0,
+      "vds_margin": 0.20299003263220503,
+      "v_d": 0.3004665150594927,
+      "v_g": 0.681204333403361,
+      "v_s": 0.0,
+      "v_b": 0.0
+    }
+  },
+  "search": {
+    "screen": 2000,
+    "optimise": 3444,
+    "realisable": 5444,
+    "feasible": 1987,
+    "seconds": 49.6
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "candidates": 4,
+      "feasible_on_surrogate": true,
+      "passed_in_spice": 4,
+      "margins": {
+        "gain_db": 0.5,
+        "gbw_mhz": 0.03,
+        "pm_deg": 1.0,
+        "power_uw": 0.02,
+        "vnoise_nv_rthz": 0.03
+      }
+    }
+  ],
+  "confirmed": {
+    "schematic": "/Users/kithminrw/BRICD/open-fido-analog-sizing/projects/5t-ota-zoom/results/inverse/ota_5t_sized.sch",
+    "measurements": {
+      "gain_db": 33.345,
+      "gbw_mhz": 20.5852,
+      "pm_deg": 86.1487,
+      "isup_ua": 11.1527,
+      "power_uw": 20.0749,
+      "vout_v": 0.772342,
+      "vnoise_nv_rthz": 297.712,
+      "vnoise_rms_uv_rms": 955.806
+    },
+    "plots": [
+      "diso_amp_AC.png",
+      "diso_amp_NOISE.png"
+    ],
+    "specs_met": {
+      "gain_db": true,
+      "gbw_mhz": true,
+      "pm_deg": true,
+      "power_uw": true,
+      "vnoise_nv_rthz": true
+    }
+  },
+  "all_specs_met": true
+}

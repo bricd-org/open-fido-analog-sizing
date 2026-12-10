@@ -35,6 +35,23 @@ Q_ELECTRON = 1.602176634e-19
 CHUNK = 64          # design points per batched solve
 
 
+def _solve(A: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """``np.linalg.solve`` over a batch whose first axis is the design points. A
+    point whose matrix is singular -- a node a degenerate design leaves floating --
+    gets NaN (its metrics undefined) instead of failing the whole batch."""
+    try:
+        return np.linalg.solve(A, b)
+    except np.linalg.LinAlgError:
+        shape = np.broadcast_shapes(A.shape[:-1], b.shape[:-1]) + b.shape[-1:]
+        out = np.full(shape, np.nan, dtype=np.result_type(A, b))
+        for i in range(A.shape[0]):
+            try:
+                out[i] = np.linalg.solve(A[i], b[i])
+            except np.linalg.LinAlgError:
+                pass
+        return out
+
+
 class SmallSignal:
     def __init__(self, net: Network, op: OperatingPoint):
         self.net = net
@@ -168,9 +185,9 @@ class SmallSignal:
         rv = self.op.rval
         for r, p in enumerate(net.resistors):
             conductance(G, p.a, p.b, np.full(N, 1.0 / net.r0[r]) if rv is None else 1.0 / (rv[:, r] * net.rscale[r]))
-        for p in net.c.passives:
-            if p.kind == "C":
-                conductance(C, p.a, p.b, np.full(N, p.value))
+        cv = self.op.cval
+        for j, p in enumerate(net.capacitors):
+            conductance(C, p.a, p.b, np.full(N, p.value) if cv is None else cv[:, j])
         if net.diodes:                       # a diode's conductance at the operating point
             _, gd = net.diode_currents(self.op.V)
             for k, dd in enumerate(net.diodes):
@@ -238,7 +255,7 @@ class SmallSignal:
         rhs = self._excitation()
         w = 2j * np.pi * freqs
         A = self.G[rows][:, None] + w[None, :, None, None] * self.C[rows][:, None]
-        return np.linalg.solve(A, np.broadcast_to(rhs, A.shape[:-1])[..., None])[..., 0]
+        return _solve(A, np.broadcast_to(rhs, A.shape[:-1])[..., None])[..., 0]
 
     def ac(self, freqs: np.ndarray, node) -> np.ndarray:
         """V(node) -- or V(node) - V(reference) for ``(node, reference)`` -- for
@@ -251,7 +268,7 @@ class SmallSignal:
         for lo in range(0, self.N, CHUNK):
             sl = slice(lo, lo + CHUNK)
             A = self.G[sl, None] + w[None, :, None, None] * self.C[sl, None]
-            x = np.linalg.solve(A, np.broadcast_to(rhs, A.shape[:-1])[..., None])[..., 0]
+            x = _solve(A, np.broadcast_to(rhs, A.shape[:-1])[..., None])[..., 0]
             H[sl] = x[..., out] - (x[..., ref] if ref is not None else 0.0)
         return H
 
@@ -279,7 +296,7 @@ class SmallSignal:
         for lo in range(0, self.N, CHUNK):
             sl = slice(lo, lo + CHUNK)
             A = self.G[sl, None] + w[None, :, None, None] * self.C[sl, None]
-            z = np.linalg.solve(np.swapaxes(A, -1, -2), np.broadcast_to(e, A.shape[:-1])[..., None])[..., 0]
+            z = _solve(np.swapaxes(A, -1, -2), np.broadcast_to(e, A.shape[:-1])[..., None])[..., 0]
             gain[sl] = z[..., src_branch]
 
             def zt(node):

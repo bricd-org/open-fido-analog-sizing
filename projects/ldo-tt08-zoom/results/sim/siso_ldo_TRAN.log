@@ -1,0 +1,82 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ldo-tt08-zoom on siso_ldo_tran
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vin                                        3.3
+ref                                        1.2
+xl.xdut.nm                              1.4348
+xl.xdut.nl                              2.0294
+xl.xdut.nr                             2.01795
+xl.xdut.vot                            2.23193
+outl                                   1.77126
+xl.xdut.tail                          0.254022
+fbl                                    1.20441
+ibl                                   0.885732
+xl.xdut.xr1.x0.t1                      1.77126
+xl.xdut.xr1.x0.t2                      1.77126
+xl.xdut.cz                             1.77126
+xl.xdut.xr1.x0.rbody_3                       0
+xl.xdut.xrt.x0.t1                      1.20506
+xl.xdut.xrt.x0.t2                      1.77061
+xl.xdut.xrt.x0.rbody_3                       0
+xl.xdut.xrb.x0.t1                  0.000652755
+xl.xdut.xrb.x0.t2                      1.20375
+xl.xdut.xrb.x0.rbody_3                       0
+inv                                        3.3
+vstep                                        0
+xv.xdut.nm                              1.4348
+xv.xdut.nl                              2.0294
+xv.xdut.nr                             2.01795
+xv.xdut.vot                            2.23193
+outv                                   1.77126
+xv.xdut.tail                          0.254022
+fbv                                    1.20441
+ibv                                   0.885732
+xv.xdut.xr1.x0.t1                      1.77126
+xv.xdut.xr1.x0.t2                      1.77126
+xv.xdut.cz                             1.77126
+xv.xdut.xr1.x0.rbody_3                       0
+xv.xdut.xrt.x0.t1                      1.20506
+xv.xdut.xrt.x0.t2                      1.77061
+xv.xdut.xrt.x0.rbody_3                       0
+xv.xdut.xrb.x0.t1                  0.000652755
+xv.xdut.xrb.x0.t2                      1.20375
+xv.xdut.xrb.x0.rbody_3                       0
+v.xv.xdut.xrb.x0.vrbody_3#branch               0
+v.xv.xdut.xrt.x0.vrbody_3#branch               0
+v.xv.xdut.xr1.x0.vrbody_3#branch               0
+v.xl.xdut.xrb.x0.vrbody_3#branch               0
+v.xl.xdut.xrt.x0.vrbody_3#branch               0
+v.xl.xdut.xr1.x0.vrbody_3#branch               0
+vstep#branch                      -0.000110901
+vsupv#branch                      -0.000110901
+vref#branch                                  0
+vsup#branch                       -0.000110901
+
+
+No. of Data Rows : 420
+lmax                =  1.77415e+00 at=  1.50000e-05
+lmin                =  1.76776e+00 at=  1.32500e-06
+vmax                =  1.79056e+00 at=  5.00000e-06
+vmin                =  1.75941e+00 at=  1.50000e-05
+MEAS load_tran_mv 6.39
+MEAS line_tran_mv 31.154
+binary raw file "/foss/designs/projects/ldo-tt08-zoom/results/sim/siso_ldo_TRAN.raw"
+ngspice-47 done

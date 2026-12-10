@@ -50,8 +50,8 @@ EXACT = [
 ]
 
 # -- this work, from the results ----------------------------------------------------
-#: the paper's circuits: the two drawn ones (with their campaigns) and the seven taped out
-PAPER = ["5t-ota", "fdda-ina", "ota-tt08", "ldo-tt08", "vthref-tt08", "bgr-tt08", "bgr-ihp",
+#: the paper's circuits: the two drawn ones (with their campaigns) and the six taped out
+PAPER = ["5t-ota", "fdda-ina", "ota-tt08", "ldo-tt08", "vthref-tt08", "bgr-tt08",
          "opamp3-ttsky25a", "fdota-mmwave"]
 CAMPAIGNS = ["5t-ota", "fdda-ina"]
 
@@ -99,7 +99,7 @@ PREAMBLE = r"""\documentclass[border=2pt]{standalone}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18, set layers}
-\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{shapes.geometric, arrows.meta}
 \definecolor{ours}{HTML}{2A78D6}
 \definecolor{prior}{HTML}{6B6A66}
 \definecolor{priorl}{HTML}{E4E3DF}
@@ -129,9 +129,7 @@ def tex() -> str:
     main = [rf"\begin{{axis}}[base, name=M, xmode=log, ymode=log, at={{(0,0)}}, anchor=south west, width={W}cm, height={H}cm,",
             rf"  xmin={XMIN}, xmax={XMAX}, ymin=0.3, ymax=40, xmajorgrids, ymajorgrids, {xt}, xticklabels={{}},",
             r"  ytick={1,10}, yticklabels={1,10}, ylabel={model error vs.\ SPICE (\%)}]",
-            rf"\fill[ours, opacity=0.07] (axis cs:{XMIN},0.3) rectangle (axis cs:10,5);",
-            r"\draw[-{Stealth[length=5pt, width=3.8pt]}, ink2, line width=0.9pt] (axis cs:1120,3.65) -- (axis cs:250,2.2) "
-            r"node[pos=0, anchor=south west, font=\scriptsize\itshape, text=ink2, inner sep=1pt] {better};"]
+            rf"\fill[ours, opacity=0.07] (axis cs:{XMIN},0.3) rectangle (axis cs:10,5);"]
     for (x, y), label, fill, anchor in ((hand, "hand-derived equations", "white", "west"),
                                         (mos, "hand-derived $g_m/I_D$ eqs.", "white", "west"),
                                         (llm, "LLM-derived equations", "prior", "west")):
@@ -154,7 +152,7 @@ def tex() -> str:
              r"\node[anchor=north east, font=\scriptsize, text=ink2, inner sep=3pt] at (M.north east) {"
              r"\tikz[baseline=-0.7ex]{\fill[ours, opacity=0.15] (0,-0.09) rectangle (0.3,0.12);}"
              r"~fast and accurate: $<$\,10 runs, $<$\,5\,\% error};"]
-    return (PREAMBLE.replace(r"\usetikzlibrary{shapes.geometric}", r"\usetikzlibrary{shapes.geometric, arrows.meta}")
+    return (PREAMBLE
             + "\\begin{document}\n\\begin{tikzpicture}\n" + "\n".join(main) + "\n"
             + "\n".join(strip) + "\n\\end{tikzpicture}\n\\end{document}\n")
 

@@ -1,0 +1,28 @@
+** sch_path: /foss/designs/projects/ota-tt08-zoom/results/sim/ota_tt08_sized.sch
+**.subckt ota_tt08_sized INP INN IB VOUT VDD VSS
+*.ipin INP
+*.ipin INN
+*.opin VOUT
+*.iopin IB
+*.iopin VDD
+*.iopin VSS
+XMMIR1 IB IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=5 W=12.3209 nf=2 ad=1.7865305 as=3.573061 pd=12.9009 ps=25.8018
++ nrd=0.0235372415976106 nrs=0.0235372415976106 sa=0 sb=0 sd=0 mult=1
+XMMIR2 VT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=5 W=3.27726 nf=1 ad=0.9504054 as=0.9504054 pd=7.13452 ps=7.13452
++ nrd=0.0884885544631796 nrs=0.0884885544631796 sa=0 sb=0 sd=0 mult=1
+XMMIR3 VOUT IB VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=5 W=4.87857 nf=1 ad=1.4147853 as=1.4147853 pd=10.33714 ps=10.33714
++ nrd=0.0594436484461635 nrs=0.0594436484461635 sa=0 sb=0 sd=0 mult=1
+XMDL VL INN VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1.5 W=45.664 nf=6 ad=6.62128 as=8.82837333333333 pd=47.404 ps=63.2053333333333
++ nrd=0.00635073580939033 nrs=0.00635073580939033 sa=0 sb=0 sd=0 mult=1
+XMDR VR INP VT VDD sky130_fd_pr__pfet_g5v0d10v5 L=1.5 W=45.664 nf=6 ad=6.62128 as=8.82837333333333 pd=47.404 ps=63.2053333333333
++ nrd=0.00635073580939033 nrs=0.00635073580939033 sa=0 sb=0 sd=0 mult=1
+XMMIRL VL VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=3 W=36.1385 nf=4 ad=5.2400825 as=7.86012375 pd=37.2985 ps=55.94775
++ nrd=0.00802468281749381 nrs=0.00802468281749381 sa=0 sb=0 sd=0 mult=1
+XMMIRR VR VL VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=3 W=36.1385 nf=4 ad=5.2400825 as=7.86012375 pd=37.2985 ps=55.94775
++ nrd=0.00802468281749381 nrs=0.00802468281749381 sa=0 sb=0 sd=0 mult=1
+XMO VOUT VR VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=1.2 W=2.92356 nf=1 ad=0.8478324 as=0.8478324 pd=6.42712 ps=6.42712
++ nrd=0.0991941331800955 nrs=0.0991941331800955 sa=0 sb=0 sd=0 mult=1
+XR1 VR CZ VSS sky130_fd_pr__res_xhigh_po_1p41 L=75.346 mult=1
+XC1 CZ VOUT sky130_fd_pr__cap_mim_m3_1 W=23.231 L=23.231 MF=1
+**.ends
+.end

@@ -1,0 +1,74 @@
+* vthref-tt08-zoom on siso_ref_LINE
+.param asz_xhigh_po_tc=1
+.lib /foss/designs/src/analog_sizing/models/sky130A_pd2nw_rs0_xhigh_po_tc.lib.spice tt
+.param VDD_V=3.3 VDD_LO_V=3.0 VDD_HI_V=3.6 VOUT_V=1.65
+.temp 27
+
+** sch_path: /foss/designs/projects/vthref-tt08-zoom/testbenches/siso_ref_LINE.sch
+**.subckt siso_ref_LINE
+Vlo VLO 0 'VDD_LO_V'
+Vhi VHI 0 'VDD_HI_V'
+xl ISINKl ISOURCEl VSINKTl VSINKBl VSOURCEl VLO 0 dut_vthref_tt08
+Vkl ISINKl 0 'VOUT_V'
+Vrl ISOURCEl 0 'VOUT_V'
+xh ISINKh ISOURCEh VSINKTh VSINKBh VSOURCEh VHI 0 dut_vthref_tt08
+Vkh ISINKh 0 'VOUT_V'
+Vrh ISOURCEh 0 'VOUT_V'
+**** begin user architecture code
+
+.control
+  save all
+  op
+  * the sink current's sensitivity to the supply [%/V]
+  let ikl = abs(i(vkl))
+  let ikh = abs(i(vkh))
+  let isink_line_pct_per_v = (ikh - ikl) / (0.5 * (ikh + ikl)) * 100 / (v(VHI) - v(VLO))
+  echo MEAS isink_line_pct_per_v $&isink_line_pct_per_v
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_vthref_tt08.sym # of pins=7
+** sym_path: /foss/designs/projects/vthref-tt08-zoom/testbenches/dut_vthref_tt08.sym
+** sch_path: /foss/designs/projects/vthref-tt08-zoom/testbenches/dut_vthref_tt08.sch
+.subckt dut_vthref_tt08 ISINK ISOURCE VSINKT VSINKB VSOURCE VDD VSS
+XDUT ISINK ISOURCE VSINKT VSINKB VSOURCE VDD VSS vthref_tt08_sized
+.ends
+
+.subckt vthref_tt08_sized ISINK ISOURCE VSINKT VSINKB VSOURCE VDD VSS
+XMMIR1L VP VM VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=7 W=11.2587 nf=1 ad=3.265023 as=3.265023 pd=23.0974 ps=23.0974
++ nrd=0.0257578583673071 nrs=0.0257578583673071 sa=0 sb=0 sd=0 mult=1
+XMMIR1R VM VM VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=7 W=11.2587 nf=1 ad=3.265023 as=3.265023 pd=23.0974 ps=23.0974
++ nrd=0.0257578583673071 nrs=0.0257578583673071 sa=0 sb=0 sd=0 mult=1
+XMSIT VSINKT VM VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=7 W=11.2587 nf=1 ad=3.265023 as=3.265023 pd=23.0974 ps=23.0974
++ nrd=0.0257578583673071 nrs=0.0257578583673071 sa=0 sb=0 sd=0 mult=1
+XMFB VM VP VTH VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.6 W=3.29266 nf=2 ad=0.4774357 as=0.9548714 pd=3.87266 ps=7.74532
++ nrd=0.08807468733486 nrs=0.08807468733486 sa=0 sb=0 sd=0 mult=1
+XMVTH VP VTH VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=43.9006 nf=8 ad=6.365587 as=7.95698375 pd=46.2206 ps=57.77575
++ nrd=0.00660583226652939 nrs=0.00660583226652939 sa=0 sb=0 sd=0 mult=1
+XMSUL VS VP VSS VSS sky130_fd_pr__nfet_g5v0d10v5 L=2 W=20 nf=4 ad=2.9 as=4.35 pd=21.16 ps=31.74 nrd=0.0145 nrs=0.0145 sa=0 sb=0
++ sd=0 mult=1
+XMMCB1 VSINKT VSINKT VSINKB VSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4.3679 nf=2 ad=0.6333455 as=1.266691 pd=4.9479 ps=9.8958
++ nrd=0.0663934613887681 nrs=0.0663934613887681 sa=0 sb=0 sd=0 mult=1
+XMMCB2 ISINK VSINKT VM2 VSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4.3679 nf=2 ad=0.6333455 as=1.266691 pd=4.9479 ps=9.8958
++ nrd=0.0663934613887681 nrs=0.0663934613887681 sa=0 sb=0 sd=0 mult=1
+XMMCB3 VSOURCE VSINKT VM3 VSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4.3679 nf=2 ad=0.6333455 as=1.266691 pd=4.9479 ps=9.8958
++ nrd=0.0663934613887681 nrs=0.0663934613887681 sa=0 sb=0 sd=0 mult=1
+XMMB1 VSINKB VSINKB VSS VSS sky130_fd_pr__nfet_01v8 L=0.8 W=2.44697 nf=1 ad=0.7096213 as=0.7096213 pd=5.47394 ps=5.47394
++ nrd=0.118513917211899 nrs=0.118513917211899 sa=0 sb=0 sd=0 mult=1
+XMMB2 VM2 VSINKB VSS VSS sky130_fd_pr__nfet_01v8 L=0.8 W=2.44697 nf=1 ad=0.7096213 as=0.7096213 pd=5.47394 ps=5.47394
++ nrd=0.118513917211899 nrs=0.118513917211899 sa=0 sb=0 sd=0 mult=1
+XMMB3 VM3 VSINKB VSS VSS sky130_fd_pr__nfet_01v8 L=0.8 W=2.44697 nf=1 ad=0.7096213 as=0.7096213 pd=5.47394 ps=5.47394
++ nrd=0.118513917211899 nrs=0.118513917211899 sa=0 sb=0 sd=0 mult=1
+XMSOTL VSOURCE VSOURCE VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=3 W=17.7596 nf=2 ad=2.575142 as=5.150284 pd=18.3396 ps=36.6792
++ nrd=0.0163291966035271 nrs=0.0163291966035271 sa=0 sb=0 sd=0 mult=1
+XMSOTR ISOURCE VSOURCE VDD VDD sky130_fd_pr__pfet_g5v0d10v5 L=3 W=17.7596 nf=2 ad=2.575142 as=5.150284 pd=18.3396 ps=36.6792
++ nrd=0.0163291966035271 nrs=0.0163291966035271 sa=0 sb=0 sd=0 mult=1
+XRREF1 VSS VTH VSS sky130_fd_pr__res_xhigh_po_1p41 L=41.093 mult=1
+XRSU VS VDD VSS sky130_fd_pr__res_xhigh_po_0p69 L=140 mult=1
+XDSU VS VP sky130_fd_pr__diode_pd2nw_11v0 area=1 perim=4
+.ends
+.end

@@ -40,6 +40,26 @@ from .lut import table_at
 VDS_FLOOR = 1e-9
 
 
+def newton_step(Jac, f):
+    """The least-squares Newton step ``-pinv(J) f`` for a batch of points, and
+    which points have one. LAPACK's SVD can fail to converge on a badly scaled
+    Jacobian (a design at an extreme of its space); then each point is tried on
+    its own, and one that still fails has no step (NaN, ``False``): the caller
+    drops it, and it ends unsolved."""
+    try:
+        return -np.einsum("nij,nj->ni", np.linalg.pinv(Jac), f), np.ones(len(Jac), bool)
+    except np.linalg.LinAlgError:
+        du = np.full(f.shape[:1] + Jac.shape[2:], np.nan)
+        ok = np.zeros(len(Jac), bool)
+        for i in range(len(Jac)):
+            try:
+                du[i] = -np.linalg.pinv(Jac[i]) @ f[i]
+                ok[i] = True
+            except np.linalg.LinAlgError:
+                pass
+        return du, ok
+
+
 @dataclass
 class Binding:
     """How design variables enter a circuit (design mode)."""
@@ -76,6 +96,9 @@ class OperatingPoint:
     worst: list = field(default_factory=list)
     #: (N, resistors) every resistor's value, where a design varies them; else None
     rval: np.ndarray | None = None
+    #: (N, capacitors) every capacitor's value, where a design varies them; else None
+    #: (set on a solved point; the DC solve itself never needs it)
+    cval: np.ndarray | None = None
     #: (N, M) each transistor's fingers per instance and instances (the finger plan)
     nf: np.ndarray | None = None
     m: np.ndarray | None = None
@@ -108,6 +131,8 @@ class Network:
         self.isrc = [i for i, s in enumerate(circuit.sources) if s.kind == "I"]
         self.inductors = [p for p in circuit.passives if p.kind == "L"]
         self.resistors = [p for p in circuit.passives if p.kind == "R"]
+        #: capacitors: no DC role; their values matter to the small-signal network only
+        self.capacitors = [p for p in circuit.passives if p.kind == "C"]
         self.limiters = circuit.limiters
         #: bipolar transistors: their tables, read at the deck's temperature
         self.bjts = circuit.bjts
@@ -532,6 +557,17 @@ class Network:
                 rv[:, r] = cells[p.cell]
         return rv
 
+    def capacitor_values(self, cells: dict[str, np.ndarray], N: int) -> np.ndarray | None:
+        """Every capacitor's value (N, C), those of the DUT cells given set per point;
+        None when none is given."""
+        if not cells:
+            return None
+        cv = np.tile(np.array([p.value for p in self.capacitors], dtype=float), (N, 1))
+        for j, p in enumerate(self.capacitors):
+            if p.cell in cells:
+                cv[:, j] = cells[p.cell]
+        return cv
+
     #: gmin stepping: the shunt every node starts with (S), where the ramp ends,
     #: and the largest and smallest factor one step cuts it by
     GMIN_START, GMIN_END, GMIN_FACTOR, GMIN_FACTOR_MIN = 1e-3, 1e-12, 10.0, 1.01
@@ -828,6 +864,15 @@ class Network:
                 break
             keep = ~done
             rows, ua, f, norm, Jac = rows[keep], ua[keep], f[keep], norm[keep], Jac[keep]
+            # a point whose residual or Jacobian is not finite (a table lookup gone NaN
+            # at an extreme of the design space) cannot take a Newton step: it drops
+            # out here, and the convergence check below reports it unsolved
+            finite = np.isfinite(f).all(axis=1) & np.isfinite(Jac).all(axis=(1, 2))
+            if not finite.all():
+                active[rows[~finite]] = False
+                rows, ua, f, norm, Jac = rows[finite], ua[finite], f[finite], norm[finite], Jac[finite]
+                if rows.size == 0:
+                    continue
             if damped:
                 JT = np.swapaxes(Jac, 1, 2)
                 A = JT @ Jac
@@ -835,8 +880,14 @@ class Network:
                 A = A + (lam[rows, None] * diag + 1e-12)[:, :, None] * np.eye(nu)[None]
                 try:
                     du = -np.linalg.solve(A, np.einsum("nij,nj->ni", JT, f)[..., None])[..., 0]
+                    stepped = np.ones(rows.size, bool)
                 except np.linalg.LinAlgError:
-                    du = -np.einsum("nij,nj->ni", np.linalg.pinv(Jac), f)
+                    du, stepped = newton_step(Jac, f)
+                if not stepped.all():
+                    active[rows[~stepped]] = False
+                    rows, ua, f, du = rows[stepped], ua[stepped], f[stepped], du[stepped]
+                    if rows.size == 0:
+                        continue
                 scale = np.min(np.where(np.abs(du) > 0, step_cap / np.maximum(np.abs(du), 1e-300), np.inf), axis=1)
                 trial = ua + du * np.minimum(1.0, scale)[:, None]
                 ft = F(trial, rows)
@@ -846,7 +897,12 @@ class Network:
                 lam[rows[ok]] = np.maximum(lam[rows[ok]] / 3, 1e-9)
                 lam[rows[~ok]] = np.minimum(lam[rows[~ok]] * 4, 1e9)
                 continue
-            du = -np.einsum("nij,nj->ni", np.linalg.pinv(Jac), f)
+            du, stepped = newton_step(Jac, f)
+            if not stepped.all():
+                active[rows[~stepped]] = False
+                rows, ua, f, norm, du = rows[stepped], ua[stepped], f[stepped], norm[stepped], du[stepped]
+                if rows.size == 0:
+                    continue
             scale = np.min(np.where(np.abs(du) > 0, step_cap / np.maximum(np.abs(du), 1e-300), np.inf), axis=1)
             du *= np.minimum(1.0, scale)[:, None]
             alpha = np.ones(rows.size)

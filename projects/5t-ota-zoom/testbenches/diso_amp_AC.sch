@@ -1,0 +1,70 @@
+v {xschem version=3.4.8RC file_version=1.3}
+G {}
+K {}
+V {}
+S {}
+F {}
+E {}
+N 620 -290 680 -290 {lab=OUT}
+N 470 -410 470 -370 {lab=VDD}
+N 340 -520 340 -480 {lab=VDD}
+N 340 -420 340 -380 {lab=0}
+N 250 -320 250 -280 {lab=INP}
+N 250 -220 250 -180 {lab=0}
+N 340 -290 340 -250 {lab=INN}
+N 340 -190 340 -150 {lab=0}
+N 680 -290 680 -280 {lab=OUT}
+N 680 -220 680 -180 {lab=0}
+N 620 -320 640 -320 {lab=#net1}
+N 530 -410 530 -370 {lab=0}
+N 570 -410 570 -400 {lab=0}
+N 530 -410 570 -410 {lab=0}
+N 340 -520 470 -520 {lab=VDD}
+N 470 -520 470 -410 {lab=VDD}
+N 250 -320 380 -320 {lab=INP}
+N 340 -290 380 -290 {lab=INN}
+C {dut_amp.sym} 500 -300 0 0 {name=x1}
+C {devices/lab_pin.sym} 250 -320 0 0 {name=p1 sig_type=std_logic lab=INP}
+C {devices/lab_pin.sym} 340 -290 0 0 {name=p2 sig_type=std_logic lab=INN}
+C {devices/lab_pin.sym} 680 -290 0 1 {name=p4 sig_type=std_logic lab=OUT}
+C {devices/gnd.sym} 570 -400 0 0 {name=l6 lab=0}
+C {devices/vsource.sym} 340 -450 0 0 {name=Vsup value='VDD_V'}
+C {devices/lab_pin.sym} 340 -520 0 0 {name=p7 sig_type=std_logic lab=VDD}
+C {devices/gnd.sym} 340 -380 0 0 {name=l8 lab=0}
+C {devices/vsource.sym} 250 -250 0 1 {name=Vinp value="dc 'VCM_V' ac 0.5"}
+C {devices/gnd.sym} 250 -180 0 1 {name=l12 lab=0}
+C {devices/vsource.sym} 340 -220 0 0 {name=Vinn value="dc 'VCM_V' ac -0.5"}
+C {devices/gnd.sym} 340 -150 0 0 {name=l14 lab=0}
+C {devices/capa.sym} 680 -250 0 0 {name=Cload
+m=1
+value='CL_F'
+footprint=1206
+device="ceramic capacitor"}
+C {devices/gnd.sym} 680 -180 0 0 {name=l16 lab=0}
+C {devices/code_shown.sym} 780 -510 0 0 {name=COMMANDS
+only_toplevel=false
+value=".control
+  save all
+  ac dec 40 1 1G
+
+  * open-loop gain [dB], gain-bandwidth product [MHz], phase margin [deg].
+  * Phase is measured RELATIVE to its low-frequency value, so an inverting
+  * stage -- whose phase starts at 180 deg -- reports the same margin as a
+  * non-inverting one. cph is the unwrapped phase, so a sweep that crosses
+  * +/-180 deg does not jump.
+  let gph_deg = 180/pi * cph(v(OUT))
+  meas ac gain_db find vdb(OUT) at=1
+  meas ac gbw_hz  when vdb(OUT)=0
+  meas ac ph_dc   find gph_deg at=1
+  meas ac ph_ugb  find gph_deg when vdb(OUT)=0
+  let gbw_mhz = gbw_hz / 1e6
+  let pm_deg  = 180 + (ph_ugb - ph_dc)
+
+  echo MEAS gain_db $&gain_db
+  echo MEAS gbw_mhz $&gbw_mhz
+  echo MEAS pm_deg $&pm_deg
+
+  write
+  quit 0
+.endc"}
+C {noconn.sym} 640 -320 0 1 {name=l1}

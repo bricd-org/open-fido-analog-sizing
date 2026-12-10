@@ -39,7 +39,7 @@ each moved inside by its margin`"]
         C["`**3 · check in SPICE** — the best distinct designs`"]
         Q["`**does one meet every spec?**`"]
         R["`**4 · re-anchor** — widen each missed spec's margin
-by SPICE's shortfall`"]
+by SPICE's shortfall, or the surrogate's error there`"]
         O["`**5 · confirm** — the sized schematic, every testbench`"]
         S --> A
         F --> A
@@ -72,9 +72,21 @@ A spec on a metric a testbench reports but `forward.metrics` does not model is
 **SPICE-only**: left out of the search, checked on every SPICE candidate, and
 never re-anchored (there is no margin the search could act on). A round in
 which some candidate meets every modelled spec and misses only SPICE-only ones
-ends the search — another round would only push the objective further — and
-the closest of those candidates is taken. To steer such a spec, give the search a modelled proxy for it (a
-loop bandwidth for a load-step undershoot, say). This is how
+hands those specs to SPICE itself ([learned.py](learned.py)). First a ladder of
+up to eight designs the surrogate puts inside every modelled spec, at 1.15 to 4
+times the failing design's cost, so the checks span what a design pays. Then each
+missed metric is fitted on every design SPICE has checked: a linear trend in the
+search's own coordinates (currents, ratios and capacitors in log, where a slew
+rate's current over capacitance is linear), ridge-fitted with its strength chosen
+by leave-one-out, plus a Gaussian process on what the trend leaves. The search runs
+again with each learned spec kept one standard deviation inside its bound, and its
+best designs are checked in SPICE; every round refits on everything SPICE has
+seen. The flow keeps the cheapest design that met every spec in SPICE, and stops
+once `learn_patience` rounds (2) find none cheaper, or after `learn_rounds` (6).
+If none ever passes, the closest is taken and the report says so;
+`learn_spice_only: false` restores the old behaviour, which stops at the first
+such round. A modelled proxy (a loop bandwidth for a load-step undershoot, say)
+still steers the search more cheaply where one exists. This is how
 fdda-ina's CMRR and PSRR are handled — in a symmetric nominal simulation both
 are unbounded (SPICE prints its ~200 dB floor), so the model has nothing to
 predict until mismatch is modelled.
@@ -108,7 +120,12 @@ candidates, a met spec counting as none, so one far-off candidate does not move
 the margin for the rest — and the search continues from where it was — a local,
 output-space-mapping correction [2], at most `max_rounds` times. (Widening by the
 worst candidate's shortfall had grown CS2's margins past its specs within two
-rounds: line regulation designed to ≤ −175 mV/V.)
+rounds: line regulation designed to ≤ −175 mV/V.) When the surrogate had put the
+candidates well past their margin, the shortfall understates its error there, so
+the margin widens at least to the median margin the candidates would have needed
+(CS5's GBW: the surrogate read 1.6 to 2 times SPICE where the phase margin passes
+90°). The next round re-scores every design under the new margins and skips those
+SPICE has already checked.
 
 **5 · Confirm.** The chosen design goes through the framework (`Design.measure`):
 the sized schematic is written, every testbench is run, and the plots are drawn —

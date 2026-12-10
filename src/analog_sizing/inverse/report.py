@@ -220,9 +220,17 @@ def write_report(flow, problem, doc) -> None:
     w("   | round | candidates | passed in SPICE | margins |\n   | ---: | ---: | ---: | --- |")
     for r in doc["rounds"]:
         margins = ", ".join(f"{m} {v:.3g}" for m, v in r["margins"].items())
-        w(f"   | {r['round']} | {r['candidates']} | {r['passed_in_spice']} | {margins} |")
-    w(f"\n   A round where none passed widened each missed spec's margin by SPICE's shortfall and "
-      f"searched again. Total: {sr['seconds']:.0f} s.\n")
+        stage = {"ladder": " (ladder)", "learned": " (learned)"}.get(r.get("stage"), "")
+        w(f"   | {r['round']}{stage} | {r['candidates']} | {r['passed_in_spice']} | {margins} |")
+    w("\n   A round where none passed widened each missed spec's margin by SPICE's shortfall, or by "
+      "the surrogate's error at the candidates where that was larger, and searched again, skipping "
+      "the designs SPICE had checked.")
+    if any(r.get("stage") for r in doc["rounds"]):
+        w("   Candidates that met every modelled spec but missed a SPICE-only one started the "
+          "learned rounds: a *ladder* of designs at rising cost, then *learned* rounds that fit each "
+          "missed metric on every design SPICE had checked and searched the surrogate under it; the "
+          "cheapest design that met every spec in SPICE was kept.")
+    w(f"   Total: {sr['seconds']:.0f} s.\n")
     w("![The search](plots/search.png)\n")
     w("![What the specs cost](plots/tradeoffs.png)\n")
 

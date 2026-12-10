@@ -323,8 +323,9 @@ def _surrogate_section(d, raw, sur, minfo, model_dir, fwd_dir, rel) -> str:
     volts = design.get("voltages") or {}
     ratios = design.get("ratios") or {}
     resistors = design.get("resistors") or {}
+    capacitors = design.get("capacitors") or {}
     solved = sum(1 for c in currents.values() if c.get("solve")) + sum(1 for v in volts.values() if v.get("node"))
-    dim = 2 * ng + len(currents) + len(volts) + len(ratios) + len(resistors)
+    dim = 2 * ng + len(currents) + len(volts) + len(ratios) + len(resistors) + len(capacitors)
 
     w("The surrogate is **not a black box fitted to SPICE**. It is this circuit's own netlist, "
       "solved with the gm/ID lookup tables in place of BSIM, measured by the testbenches' own code, "

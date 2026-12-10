@@ -1,0 +1,136 @@
+# CS5, Poole's fully differential folded-cascode OTA (projects/fdota-mmwave) with a generic design space, narrowed by zoom. Every design
+# variable is ranged by the rule set of the other *-generic projects, taken from the
+# PDK and nothing else -- not from the drawn design:
+#   gm/ID          3 - 25 S/A, strong to weak inversion
+#   ID/W           10 nA/um - 10 uA/um (sky130's 5 V nfet groups: its gm/ID is flat
+#                  across weak inversion, so they are placed by current density)
+#   L              each device's lookup-table span
+#   width ratios   0.1 - 10
+#   resistors      1 kohm - 1 Mohm
+#   bias currents  1 uA - 1 mA
+# After each forward pass the specs are searched on the surrogate so far, and the next
+# pass draws only in the region around the best designs (forward.zoom). Conditions,
+# specs, tolerances, characterization and the inverse settings are the case study's,
+# so the results compare directly. Reference for every key: projects/README.md.
+
+# CS5 -- the fully differential folded-cascode OTA of N. Poole and A. Arbabian's mmWave
+# motion-compensation IC (IEEE Access 11, 2023; Stanford EE272B, SKY130, measured).
+# 1.8 V, LVT input pair, two-pair continuous-time CMFB, Sooch cascode bias.
+# Reference for every key: projects/README.md. Source and import: source/make_drawings.py.
+
+name: fdota-mmwave-zoom
+description: >
+  Nikhil Poole's fully differential folded-cascode OTA, taped out in the programmable-gain
+  input amplifier of his mmWave platform-vibration compensation chip. NMOS LVT input pair,
+  PMOS/NMOS cascoded fold, CMFB by two differential pairs steering half the tail, and a
+  bias network from a 10 uA reference; 1.6 pF of MIM on each output.
+topology: fdota_mmwave              # topology/fdota_mmwave.sch and .sym
+
+interface:
+  input: differential               # -> "di"
+  output: differential              # -> "do": testbenches are dido_fdota_<analysis>
+  kind: fdota
+  dut_symbol: dut_fdota
+  ports:
+    INP: INP
+    INN: INN
+    OUTP: OUTP
+    OUTN: OUTN
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, AC, NOISE]
+
+conditions:                         # Poole's OTA testbench (diff_fold_casc_ota_lvs_commands.spice)
+  VDD_V: 1.8
+  VCM_V: 1.0                        # his vincm; the outputs' common mode is VOCM, 1.0 V, inside the cell
+  CL_F: 0.25p                       # per output: the second gain stage's feedback capacitors (2 MIM units of 8 x 8 um)
+  temp: 27
+  corner: tt
+
+# Process corners (docs/multicorner.md): design mode at conditions.corner (tt); the model,
+# its calibration, the inverse search and the SPICE check cover every one
+corners: [tt, ss, ff]
+
+# ---------------------------------------------------------------------------
+# Forward flow
+# ---------------------------------------------------------------------------
+# Every current comes from IB (10 uA into M50) through Poole's drawn bias network --
+# the PMOS cascode branch that sets VB1/VB2 (M1, M4, M26, M27), the Sooch NMOS cascode
+# that sets VB3/VB4 (M2, M3, M41-M44) -- and the CMFB (M20-M23, M46-M49, M56, M57, M19,
+# M5) keeps its drawn size. The signal path is placed by gm/ID around Poole's values:
+# the input pair, both cascode pairs, and the fold's NMOS sinks, which take their gate
+# from the Sooch generator's bottom device M44 -- so the sinks are a group led by M44
+# (with the tail's fixed half M7 at its drawn ratio) and their current is a ratio to it.
+design:
+  currents:
+    I_B: {range: [1u, 1m], source: IB}
+  groups:
+    pair:  {devices: [M8, M9], gm_id: [3, 25], L: [0.15, 8]}               # 1.8 V LVT nfet
+    ncasc: {devices: [M11, M16], gm_id: [3, 25], L: [0.15, 20]}            # 1.8 V nfet
+    pcasc: {devices: [M12, M17], gm_id: [3, 25], L: [0.15, 8]}             # 1.8 V pfet
+    sink:  {devices: [M44, M10, M14, M7], gm_id: [3, 25], L: [0.15, 20],   # 1.8 V nfet
+            ratios: {M10: "K_s", M14: "K_s"}}
+  ratios:
+    K_s: {range: [0.1, 10], of: [M10, M44]}
+
+  fingers:
+    mode: auto
+    fixed: {M1: [1, 6], M2: [1, 6], M3: [1, 6], M4: [1, 6], M5: [1, 18], M6: [1, 6], M13: [1, 6],
+            M15: [1, 12], M18: [1, 12], M19: [1, 18], M20: [1, 4], M21: [1, 4], M22: [1, 4],
+            M23: [1, 4], M26: [1, 4], M27: [1, 56], M41: [1, 50], M42: [1, 2], M43: [1, 18],
+            M45: [1, 1], M46: [1, 4], M47: [1, 4], M48: [1, 8], M49: [1, 8], M50: [1, 4], M56: [1, 8],
+            M57: [1, 8]}
+
+forward:
+  zoom: true                       # narrow to the specs' region after each pass
+  metrics: [gain_db, gbw_mhz, pm_deg, isup_ua, power_uw, vocm_v, vnoise_nv_rthz]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    isup_ua: 3%
+    power_uw: 3%
+    vocm_v: 0.005
+    vnoise_nv_rthz: 5%
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  seed: 1
+  width_limits: [0.42, 1000]
+  # the PMOS LVT sources (VB1) run in triode at |VDS| 0.11-0.13 V as drawn: the width
+  # characterisation is measured down there, and at their gm/ID (~3 S/A)
+  characterize_vds: [0.06, 0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.7]
+  characterize_gm_id: {nfet: [6, 12, 20], pfet: [3, 5, 9, 13]}
+  # the input pair's source sits ~0.53 V above VSS, the CMFB pairs' ~0.4 V, the NMOS cascodes' ~0.17 V
+  characterize_vsb: [0, 0.2, 0.4, 0.6, 0.8]
+  # out of saturation as drawn: the PMOS LVT sources M1, M2, M6, M15, M18, the Sooch branch's
+  # PMOS cascode M3, and the Sooch device M42
+  triode: [M1, M2, M3, M6, M15, M18, M42]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- Poole's drawn OTA at its worst corner (SPICE, 29 Nov:
+# tt / ss / ff gain 62.5 / 62.9 / 61.5 dB, GBW 8.11 / 9.99 / 6.79 MHz, PM 80.2 / 76.7 /
+# 83.2 deg, noise 127 / 100 / 157 nV/rtHz at 1 kHz, VOCM 1.081 / 1.134 / 1.044 V,
+# 210 / 214 / 205 uW). No block-level spec is published, so each bound sits just past
+# the drawn design's worst corner: the taped-out circuit meets every one at tt, ss and ff,
+# and the search asks for the same performance at less power.
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 61}
+  gbw_mhz: {min: 6.5}
+  pm_deg: {min: 60}
+  vnoise_nv_rthz: {max: 160}
+  vocm_v: {min: 0.9, max: 1.2}     # the outputs' common mode near VOCM (1.0 V): bounds the operating point
+
+# ---------------------------------------------------------------------------
+# Inverse flow: specs in, sizes out (asz inverse) -- every spec at its worst corner
+# ---------------------------------------------------------------------------
+inverse:
+  objective: {minimize: power_uw}
+  margin: tolerance
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

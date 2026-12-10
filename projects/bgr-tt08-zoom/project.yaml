@@ -1,0 +1,120 @@
+# CS4a, devstdin's bandgap (projects/bgr-tt08) with a generic design space, narrowed by zoom. Every design
+# variable is ranged by the rule set of the other *-generic projects, taken from the
+# PDK and nothing else -- not from the drawn design:
+#   gm/ID          3 - 25 S/A, strong to weak inversion
+#   ID/W           10 nA/um - 10 uA/um (sky130's 5 V nfet groups: its gm/ID is flat
+#                  across weak inversion, so they are placed by current density)
+#   L              each device's lookup-table span
+#   width ratios   0.1 - 10
+#   resistors      1 kohm - 1 Mohm
+#   bias currents  1 uA - 1 mA
+# After each forward pass the specs are searched on the surrogate so far, and the next
+# pass draws only in the region around the best designs (forward.zoom). Conditions,
+# specs, tolerances, characterization and the inverse settings are the case study's,
+# so the results compare directly. Reference for every key: projects/README.md.
+
+# CS4a -- devstdin's bandgap (bmbg) from the Tiny Tapeout 8 chip
+# tt_um_devstdin_LDO_OSC (silicon proven), with its OTA (CS1) inside.
+# 3.3 V, 1.21 V out, 10 uA bias in. Reference for every key: projects/README.md.
+# Source and import: source/make_drawings.py.
+#
+# The forward model reads the PNPs from their swept table and runs the TEMP
+# testbench's `dc temp` sweep; its MOS tables are at 27 C only, so the
+# temperature coefficient (tc20) is the one metric calibration must carry.
+
+name: bgr-tt08-zoom
+description: >
+  devstdin's Tiny Tapeout 8 bandgap, imported: three equal PMOS sources on the
+  OTA's output feed a unit substrate PNP (Q1, through RREF8) and eight in
+  parallel (through RREF7 and RREF2); the OTA holds their emitters equal, so
+  RREF2 carries a PTAT current that MSIT2 copies into RREF1 over Q3 to make
+  VREF. MSIT3, RSU and MSIT4 start it up. All MOS devices 5 V.
+topology: bgr_tt08                 # topology/bgr_tt08.sch and .sym
+
+interface:
+  input: single_ended              # a reference has no signal input; the socket carries none
+  output: single_ended             # -> testbenches siso_ref_<analysis>
+  kind: ref
+  dut_symbol: dut_bgr_tt08
+  ports:
+    IB: IB
+    OUT: VREF
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, LINE, TEMP, PSRR, START]
+
+# devstdin's testbench (source/devstdin/bmbg_tb.sch) at the chip's 3.3 V
+conditions:
+  VDD_V: 3.3
+  VDD_LO_V: 3.0                    # line sensitivity: from here ...
+  VDD_HI_V: 3.6                    # ... to here
+  IB_A: 10u                        # the OTA's bias, from the chip's reference
+  CL_F: 1f                         # devstdin's load on VREF
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the transistors and the two resistors that make the reference
+# -- RREF2 sets the PTAT current (VT ln 8 / RREF2), RREF1 the reference over Q3.
+# (The PNP ratio is not a variable yet.)
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    src:    {devices: [MSIT, MSIT1, MSIT2], gm_id: [3, 25], L: [0.5, 10]}      # 5 V pfet
+    pair:   {devices: [MADL, MADR], gm_id: [3, 25], L: [0.5, 10]}              # 5 V pfet
+    load:   {devices: [MAMIRL, MAMIRR], id_w: [10n, 10u], L: [0.5, 5]}         # 5 V nfet
+    stage2: {devices: [MAO], id_w: [10n, 10u], L: [0.5, 5]}                    # 5 V nfet
+    bias:   {devices: [MAMIR1, MAMIR2, MAMIR3], gm_id: [3, 25], L: [0.5, 10],  # 5 V pfet
+             ratios: {MAMIR2: "K_tail", MAMIR3: "K_2"}}
+  ratios:
+    K_tail: {range: [0.1, 10], of: [MAMIR2, MAMIR1]}
+    K_2:    {range: [0.1, 10], of: [MAMIR3, MAMIR1]}
+  resistors:
+    R_ptat: {device: RREF2, range: [1k, 1Meg]}
+    R_out:  {device: RREF1, range: [1k, 1Meg]}
+
+forward:
+  zoom: true                       # narrow to the specs' region after each pass
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  width_limits: [0.42, 1000]
+  metrics: [vref_v, isup_ua, line_mv_per_v, psrr_db, vref_pp_mv, tc20_uv_per_c]
+  # The temperature metrics' tolerances are set by the spec's scale: the MOS tables
+  # are at 27 C only, so the model's temperature behaviour is the PNPs' and the
+  # resistors' (drawn: tc20 11.7 against SPICE's -3.2 uV/C, the curvature 6.1
+  # against 7.4 mV) -- a 1 % slice of devstdin's +-1200 uV/C window, and fine for
+  # it, though not for a precision reference.
+  # (line sensitivity is signed, so its tolerance is absolute)
+  tolerance: {vref_v: 0.002, isup_ua: 3%, line_mv_per_v: 0.5, psrr_db: 1,
+              vref_pp_mv: 15% + 1, tc20_uv_per_c: 20}
+  # the startup: MSIT3 pulls VSU up through RSU (triode by design); MSIT4 is off
+  triode: [MSIT3, MSIT4]
+  # the width characterisation over the region this circuit runs in (as CS1, the same OTA):
+  # the PMOS sources and the second stage sit at |VDS| 1.6-2.5 V, past the default grid's 1.7 V;
+  # the PMOS pair's body is on VDD, ~1 V above its source; the sources and bias mirrors reach
+  # gm/ID 3-4 S/A. Without these, their gds and VGS shift were extrapolated, and the PMOS sources'
+  # current error (corr 0.85 with the VREF error) was what kept the model from converging
+  characterize_vds: [0.1, 0.2, 0.35, 0.6, 0.9, 1.3, 1.8, 2.4, 3.0]
+  characterize_vsb: [0, 0.4, 0.8, 1.2, 1.6]
+  characterize_gm_id: {nfet: [6, 12, 20], pfet: [3, 5, 9, 13]}
+
+# What it must achieve -- devstdin's spec limits for bmbg (sky130artefacts_tt08)
+specs:
+  vref_v: {min: 1.0, max: 1.4}
+  vref_pp_mv: {max: 250}           # curvature over -40..140 C
+  tc20_uv_per_c: {min: -1200, max: 1200}
+  line_mv_per_v: {min: -20, max: 20}
+  isup_ua: {min: 70, max: 85}      # devstdin's "max. supply current"
+  psrr_db: {min: 40}               # PSRR+ at 10 Hz
+  startup_us: {max: 50}
+
+# What to optimise inside the specs: the curvature over -40..140 C -- the
+# reference's whole-range accuracy
+inverse:
+  objective: {minimize: vref_pp_mv}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

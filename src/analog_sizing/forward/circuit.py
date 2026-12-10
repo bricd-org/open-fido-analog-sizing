@@ -336,6 +336,12 @@ XHIGH_PO_TC_PARAM = "asz_xhigh_po_tc"        # pdk.XHIGH_PO_TC_PARAM: the deck's
 CAP_MIM = dict(ca=2e-15, dw=0.15)
 
 
+def mim_side(C: float) -> float:
+    """The side (um) of a square sky130 MIM capacitor of value C (F):
+    :func:`pdk_passive` inverted."""
+    return math.sqrt(C / CAP_MIM["ca"]) - CAP_MIM["dw"]
+
+
 def xhigh_po_length(sub: str, R: float) -> float:
     """The length (um) of an xhigh_po resistor of model ``sub`` that has value R:
     :func:`pdk_passive` inverted."""

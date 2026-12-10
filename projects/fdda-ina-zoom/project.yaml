@@ -1,0 +1,156 @@
+# The FDDA with the generic design space of fdda-ina-generic, narrowed by zoom:
+# after each forward pass the specs are searched on the surrogate so far, and the
+# next pass draws only in the region around the best designs (forward.zoom).
+# Everything else is fdda-ina-generic's, so the results compare directly.
+#
+# fdda-ina-generic's notes:
+# The FDDA with CMFB (projects/fdda-ina) with a generic design space: every design
+# variable ranged by one rule set shared with ota-tt08-generic, vthref-tt08-generic and
+# 5t-ota-generic, taken from the PDK and nothing else -- not from the PSO study's ranges
+# or the drawn design:
+#   gm/ID          3 - 25 S/A, strong to weak inversion, every group
+#   L              the device's lookup-table span (1.8 V nfet 0.15-20, 1.8 V pfet 0.15-8 um)
+#   bias currents  1 uA - 1 mA
+#   node voltages  0.1 V to VDD - 0.1 V
+#   widths         0.42 - 1000 um
+# The CMFB load's mirror ratio follows the currents, as in fdda-ina (the circuit's own
+# balance, not a choice). Conditions, specs, tolerances, the saturation margin and the
+# inverse settings are fdda-ina's, so the two results compare directly.
+# Reference for every key: projects/README.md.
+
+name: fdda-ina-zoom
+description: >
+  Fully differential difference amplifier with CMFB (as projects/fdda-ina) sized from a
+  generic design space: folded cascode, two PMOS input pairs MP1/MP2 and MP3/MP4 with
+  tails MP11/MP12, NMOS sinks MN9/MN10 and cascodes MN3/MN4, PMOS cascode load MP5-MP8,
+  CMFB pairs MN1/MN2 and MN5/MN6 with tails MN7/MN8, loads MP9/MP10, MP13 driving V_CMFB.
+topology: fdda_cmfb                # topology/fdda_cmfb.sch and .sym
+
+interface:
+  input: differential              # -> "di"
+  output: differential             # -> "do": testbenches are dido_fdda_<analysis>
+  kind: fdda
+  dut_symbol: dut_fdda
+  ports:
+    PP: V_PP
+    PN: V_PN
+    NP: V_NP
+    NN: V_NN
+    OUTP: V_OP
+    OUTN: V_ON
+    VDD: VDD
+    VSS: VSS
+
+analyses: [AC, OP, CMRR, PSRR, NOISE]
+
+conditions:
+  VDD_V: 1.8
+  VCM_V: 0.9
+  CL_F: 2p
+  temp: 27
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the generic design space
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    pair:      {devices: [MP1, MP2, MP3, MP4], gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+    tail:      {devices: [MP11, MP12],         gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+    sink:      {devices: [MN9, MN10, MN7, MN8], gm_id: [3, 25], L: [0.15, 20]}  # 1.8 V nfet; MN7/MN8 share V_B2
+    ncasc:     {devices: [MN3, MN4],           gm_id: [3, 25], L: [0.15, 20]}   # 1.8 V nfet
+    pcasc:     {devices: [MP7, MP8],           gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+    pload:     {devices: [MP13, MP5, MP6],     gm_id: [3, 25], L: [0.15, 8],    # 1.8 V pfet; one gate: V_CMFB
+                ratios: {MP5: "I_casc / (I_tail + I_casc)", MP6: "I_casc / (I_tail + I_casc)"}}
+    cmfb_pair: {devices: [MN1, MN2, MN5, MN6], gm_id: [3, 25], L: [0.15, 20]}   # 1.8 V nfet
+    cmfb_load: {devices: [MP9, MP10],          gm_id: [3, 25], L: [0.15, 8]}    # 1.8 V pfet
+  currents:
+    I_tail: {range: [1u, 1m], device: MP11, solve: V1}
+    I_casc: {range: [1u, 1m], device: MN3, solve: V2}
+  voltages:
+    V_fold: {range: [0.1, 1.7], node: MN9.d, solve: V3}
+    V_load: {range: [0.1, 1.7], node: MP5.d, solve: V4}
+
+forward:
+  # CMRR and PSRR are not modelled, as in fdda-ina: the inverse flow checks them in SPICE
+  metrics: [gain_db, gbw_mhz, pm_deg, power_uw, vocm_v, vnoise_nv_rthz]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    power_uw: 3%
+    vocm_v: 0.015
+    vnoise_nv_rthz: 3%
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8                    # zoom: the trust region needs passes to settle at its minimum size
+  seed: 1
+  zoom: true                       # narrow to the specs' region after each pass
+  saturation_margin: -0.05
+  width_limits: [0.42, 1000]
+  characterize_vsb: [0, 0.4, 0.8]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- as fdda-ina (the paper's specs)
+# ---------------------------------------------------------------------------
+specs:
+  gain_db: {min: 72}
+  gbw_mhz: {min: 1}
+  pm_deg: {min: 60}
+  cmrr_db: {min: 120}
+  psrr_db: {min: 60}
+  vnoise_nv_rthz: {max: 400}
+  power_uw: {max: 40}
+  area_um2: {max: 5000}
+
+inverse:
+  objective: {minimize: power_uw}
+  margin: tolerance
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1
+
+# The test campaign of fdda-ina, on the zoomed model
+campaign:
+  space: declared                  # search the whole generic space with the zoomed model
+  objective: power_uw
+  screen: 3000
+  generations: 12
+  population: 60                   # the surrogate takes ~55 ms a design
+  candidates: 4
+  max_rounds: 3
+  seed: 7
+  cases:
+    study-specs:   {specs: {gain_db: {min: 72}, gbw_mhz: {min: 1}, pm_deg: {min: 60}, cmrr_db: {min: 120},
+                            psrr_db: {min: 60}, vnoise_nv_rthz: {max: 250}, power_uw: {max: 40},
+                            area_um2: {max: 5000}},
+                    note: "the study's own specs: out of reach of fdda-ina's designer ranges, met in the generic space"}
+    study-noise-400: {specs: {gain_db: {min: 72}, gbw_mhz: {min: 1}, pm_deg: {min: 60}, cmrr_db: {min: 120},
+                              psrr_db: {min: 60}, vnoise_nv_rthz: {max: 400}, area_um2: {max: 5000}},
+                      note: "the study's specs with noise relaxed to 400, as fdda-ina's designer ranges needed"}
+    low-power:     {specs: {gain_db: {min: 65}, gbw_mhz: {min: 1}, pm_deg: {min: 60}}}
+    high-gain:     {specs: {gain_db: {min: 78}, gbw_mhz: {min: 1}, pm_deg: {min: 60}}}
+    fast:          {specs: {gain_db: {min: 65}, gbw_mhz: {min: 4}, pm_deg: {min: 60}}}
+    low-noise:     {specs: {gain_db: {min: 65}, gbw_mhz: {min: 1}, pm_deg: {min: 60}, vnoise_nv_rthz: {max: 500}}}
+    robust-pm:     {specs: {gain_db: {min: 70}, gbw_mhz: {min: 1.5}, pm_deg: {min: 80}}}
+    cm-window:     {specs: {gain_db: {min: 70}, gbw_mhz: {min: 1}, pm_deg: {min: 60}, vocm_v: {min: 0.89, max: 0.91}},
+                    note: "the output common mode inside 0.9 V +- 10 mV"}
+    min-area:      {specs: {gain_db: {min: 70}, gbw_mhz: {min: 1}, pm_deg: {min: 60}, power_uw: {max: 50}},
+                    objective: area}
+    # reachable in the generic space (met in SPICE on 9 Dec), though not in fdda-ina's designer ranges
+    very-quiet:    {specs: {gain_db: {min: 65}, vnoise_nv_rthz: {max: 200}}}
+    very-fast:     {specs: {gbw_mhz: {min: 10}}}
+    too-much-gain: {specs: {gain_db: {min: 90}, gbw_mhz: {min: 1}}, expect: infeasible}
+    # out of reach for any sizing: 10 uW (1.8 V) feeds the two tails at most 2.8 uA, so an input device
+    # carries at most 1.4 uA and, at the PDK's 1.8 V pfet peak of gm/ID = 32.7 S/A (above the space's
+    # 25), gm1 <= 45 uS. With a phase margin to keep the response single-pole, GBW <= gm1 / (2 pi C_L)
+    too-fast-10uw:  {specs: {gbw_mhz: {min: 10}, pm_deg: {min: 60}, power_uw: {max: 10}},
+                     expect: infeasible, note: "GBW <= 45 uS / (2 pi 2 pF) = 3.6 MHz"}
+    too-quiet-10uw: {specs: {vnoise_nv_rthz: {max: 10}, power_uw: {max: 10}}, expect: infeasible,
+                     note: "the four input devices' thermal noise alone, 8 kT / gm1, is >= 27 nV/rtHz"}
+  generated:
+    count: 12
+    seed: 11
+    specs: {gain_db: min, gbw_mhz: min, pm_deg: min, vnoise_nv_rthz: max}
+    slack: 1.5

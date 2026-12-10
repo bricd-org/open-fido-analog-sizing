@@ -445,12 +445,41 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
         how = (f"{c.device}'s drain current, solved through {c.solve}" if c.device else
                f"the voltage at {c.node}, held by solving {c.solve}" if c.node else
                f"the width ratio {c.of[0]}/{c.of[1]}" if c.of else
-               f"{c.resistor}'s resistance" if c.resistor else f"{c.source}'s value")
+               f"{c.resistor}'s resistance" if c.resistor else
+               f"{c.capacitor}'s capacitance" if c.capacitor else f"{c.source}'s value")
         span = (f"{c.lo:g} – {c.hi:g}" if c.of else f"{c.lo / 1e3:.3g} – {c.hi / 1e3:.3g} kΩ" if c.resistor else
+                f"{c.lo * 1e12:.3g} – {c.hi * 1e12:.3g} pF" if c.capacitor else
                 f"{c.lo * 1e6:.3g} – {c.hi * 1e6:.3g} µA" if c.log else f"{c.lo:g} – {c.hi:g} V")
         w(f"\n- `{c.name}`: {span} ({how})")
     w("\nWhere each pass sampled (grey band: the declared range):\n")
     w("![Design-space coverage by pass](plots/coverage.png)\n")
+    zoomed = [h for h in history if h.get("zoom")]
+    if zoomed:
+        from .model import DesignSpace
+        from .zoom import describe
+        w("### Zoom — the region the specs point to\n")
+        zs = flow.zoom
+        if zs.region == "trust":
+            w("After each pass the project's specs were searched on the surrogate so far, over the whole "
+              "declared space (no SPICE), and the next pass drew only inside a trust region: a box centred "
+              f"on the best design, {zs.radius:.0%} of each range to either side after the first pass, "
+              f"shrinking by {zs.shrink:g} per pass down to {zs.min_radius:.0%}.\n")
+        else:
+            w("After each pass the project's specs were searched on the surrogate so far, over the whole "
+              "declared space (no SPICE), and the next pass drew only inside the box around the designs "
+              f"that came within {zs.keep:.0%} of the best objective, padded by {zs.pad:.0%} "
+              "of each range.\n")
+        w("| after pass | designs searched | meet every spec | best objective | of them in the region | region / declared range (mean) | search [s] |")
+        w("| ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for h in zoomed:
+            z = h["zoom"]
+            best = f"{z['objective']} {z['best']:.4g}" if np.isfinite(z["best"]) else "none feasible"
+            w(f"| {h['pass']} | {z['designs']} | {z['feasible']} | {best} | {z['kept']} | "
+              f"{z['fraction']:.0%} | {z['seconds']:.0f} |")
+        region = next((h["region"] for h in reversed(history) if h.get("region")), None)
+        if region:
+            w(f"\nThe last pass drew in, and the inverse flow searches: "
+              f"{describe(DesignSpace.from_yaml(region))}.\n")
     w("### How each transistor is drawn — the finger plan\n")
     w(f"{model.finger_rules.describe()[0].upper()}{model.finger_rules.describe()[1:]}. The plan is made "
       "from each point's solved widths, the point solved again with it, and every deck SPICE "
@@ -547,9 +576,15 @@ def write_report(flow, model, surrogate, baseline, history, rows, final, converg
         w(f"### Pass {k}\n")
         sized_by = "the uncalibrated model (tables + widths)" if k == 0 else f"the surrogate of pass {k - 1}"
         rej = ", ".join(f"{r}: {c}" for r, c in d.get("rejected", {}).items()) or "none"
-        w(f"1. **Draw.** {h['points']} fresh points from a Latin hypercube, sized by {sized_by}. "
+        where = " inside the zoomed region" if h.get("region") else ""
+        sk = d.get("seek")
+        found = ("" if not sk else
+                 f" Random draws found too few, so the model alone was searched for buildable designs "
+                 f"(no SPICE): {sk['evaluated']} designs in {sk['generations']} generations, {sk.get('found', 0)} "
+                 f"buildable, {sk.get('kept', 0)} of them, spread apart, complete the pass.")
+        w(f"1. **Draw.** {h['points']} fresh points from a Latin hypercube{where}, sized by {sized_by}. "
           f"Of {d.get('candidates', '?')} candidates, {d.get('realisable', '?')} were realisable; "
-          f"rejected — {rej}.")
+          f"rejected — {rej}.{found}")
         nc, wb = h.get("spice_no_convergence", 0), h.get("spice_wrong_bias", 0)
         note = ("" if not (nc or wb) else
                 f" **{nc} did not converge in SPICE and {wb} settled on a bias far from the "

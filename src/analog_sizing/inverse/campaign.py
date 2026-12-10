@@ -62,7 +62,12 @@ class Campaign:
         self.cfg = dict(raw.get("campaign") or {})
         if not self.cfg:
             raise ValueError(f"{PROJECT_FILE} has no 'campaign:' section -- nothing to test")
-        self.surrogate = load_surrogate(project)
+        # a zoomed model is verified in its region; ``space: declared`` searches the whole
+        # declared space with it -- how far one model carries beyond the specs it zoomed to
+        space = str(self.cfg.get("space", "region"))
+        if space not in ("region", "declared"):
+            raise ValueError(f"campaign: space {space!r} is not region or declared")
+        self.surrogate = load_surrogate(project, region=space == "region")
         self.forward = json.loads((self.design.results_dir / "forward" / "surrogate.json")
                                   .read_text(encoding="utf-8"))
         self.out = self.design.results_dir / "campaign"
@@ -95,8 +100,11 @@ class Campaign:
         obj = cache["area"] if self.objective == "area" else m[self.objective]
         ok = cache["valid"] & np.isfinite(obj) & np.all([np.isfinite(m[k]) for k in specs], axis=0)
         idx = np.flatnonzero(ok)[np.argsort(obj[ok])]
+        if idx.size < n:
+            self.log(f"  only {idx.size} realisable screen designs to anchor {n} generated cases on")
+            n = idx.size
         cases = []
-        for j, part in enumerate(np.array_split(idx, n)):     # one anchor per objective quantile
+        for j, part in enumerate(np.array_split(idx, n) if n else []):   # one anchor per objective quantile
             a = int(rng.choice(part))
             spec = {}
             for k, direction in specs.items():
@@ -147,7 +155,8 @@ class Campaign:
                   *[m for c in hand for m in c["specs"]], *((cfg.get("generated") or {}).get("specs") or {})}
         model.require([m for m in wanted if m in model.metrics or m in DERIVED])
         self.log(f"campaign: {self.design.name} -- one screen of {n_screen} designs on the surrogate")
-        cache = screen_cache(self.surrogate, n_screen, seed)
+        # buildable screen designs: the anchors of the generated cases and each search's start
+        cache = screen_cache(self.surrogate, n_screen, seed, int(cfg.get("buildable", 120)), self.log)
         self.log(f"  {int(cache['valid'].sum())} realisable, in {time.time() - t0:.0f} s")
         cases = hand + self.generated(cache)
         if only:

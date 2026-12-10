@@ -1,0 +1,105 @@
+{
+  "design": "ldo-tt08-zoom",
+  "conditions": {
+    "VDD_V": 3.3,
+    "VDD_LO_V": 3.0,
+    "VREF_V": 1.2,
+    "IB_A": "10u",
+    "ILOAD_A": "50u",
+    "ILOAD_MIN_A": 0,
+    "ILOAD_MAX_A": "250u",
+    "CL_F": "10p",
+    "CL_LOOP_F": "50p",
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "siso_ldo_OP": {
+      "vout_v": 1.77126,
+      "isup_ua": 110.901
+    },
+    "siso_ldo_REG": {
+      "load_reg_mv_per_ma": 9.68533,
+      "line_reg_mv_per_v": 6.43065,
+      "iq_ua": 60.8076
+    },
+    "siso_ldo_LOOP": {
+      "lg_db": 68.555,
+      "ugf_khz": 2115.4,
+      "pm_deg": 65.9112,
+      "lg_max_db": 69.0447,
+      "ugf_max_khz": 2614.77,
+      "pm_max_deg": 87.0042
+    },
+    "siso_ldo_PSRR": {
+      "psrr_db": 44.5381
+    },
+    "siso_ldo_NOISE": {
+      "vnoise_nv_rthz": 315.569,
+      "vnoise_rms_uv_rms": 451.721
+    },
+    "siso_ldo_TRAN": {
+      "load_tran_mv": 6.39,
+      "line_tran_mv": 31.154
+    }
+  },
+  "specs": {
+    "vout_v": {
+      "min": 1.7,
+      "max": 1.9
+    },
+    "load_reg_mv_per_ma": {
+      "max": 10
+    },
+    "line_reg_mv_per_v": {
+      "max": 20
+    },
+    "psrr_db": {
+      "min": 40
+    },
+    "pm_deg": {
+      "min": 45
+    },
+    "pm_max_deg": {
+      "min": 45
+    },
+    "load_tran_mv": {
+      "max": 50
+    },
+    "line_tran_mv": {
+      "max": 50
+    },
+    "ugf_khz": {
+      "min": 2000
+    }
+  },
+  "specs_met": {
+    "vout_v": true,
+    "load_reg_mv_per_ma": true,
+    "line_reg_mv_per_v": true,
+    "psrr_db": true,
+    "pm_deg": true,
+    "pm_max_deg": true,
+    "load_tran_mv": true,
+    "line_tran_mv": true,
+    "ugf_khz": true
+  },
+  "units": {
+    "vout_v": "V",
+    "isup_ua": "uA",
+    "load_reg_mv_per_ma": "mV/mA",
+    "line_reg_mv_per_v": "mV/V",
+    "iq_ua": "uA",
+    "lg_db": "dB",
+    "ugf_khz": "kHz",
+    "pm_deg": "deg",
+    "lg_max_db": "dB",
+    "ugf_max_khz": "kHz",
+    "pm_max_deg": "deg",
+    "psrr_db": "dB",
+    "vnoise_nv_rthz": "nV/sqrt(Hz)",
+    "vnoise_rms_uv_rms": "uVrms",
+    "load_tran_mv": "mV",
+    "line_tran_mv": "mV"
+  }
+}

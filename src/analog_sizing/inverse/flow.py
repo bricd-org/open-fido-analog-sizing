@@ -15,8 +15,12 @@
 4. **Re-anchor if none passes**: every spec SPICE missed gets its margin widened
    by the typical shortfall SPICE measured over the candidates (their median), and
    the search continues from where it was -- a local output space mapping, at
-   most ``max_rounds`` times. A candidate that meets every modelled spec and misses
-   only SPICE-only ones ends the search: no margin can move for those.
+   most ``max_rounds`` times.
+4b. **Learn the SPICE-only specs** if a candidate meets every modelled spec and
+   misses only SPICE-only ones (no margin can move for those): check a ladder of
+   designs at rising cost, fit each missed metric on every design SPICE has checked
+   (:mod:`.learned`), search the surrogate under it, and check again -- keeping the
+   cheapest design that meets every spec in SPICE.
 5. **Confirm** the chosen design through the framework -- the sized schematic,
    every testbench, the plots -- into ``results/inverse/``.
 """
@@ -39,8 +43,9 @@ from ..forward.model import DERIVED, EXACT
 from ..forward.circuit import rppd_length
 from ..forward.calibrate import at_corner_key
 from ..forward.spice import SpiceBatch, split_width, supply_probe
-from ..forward.circuit import xhigh_po_length
-from .search import Objective, Problem, Spec, distinct_best, optimise, screen, worst_met, worst_violation
+from ..forward.circuit import mim_side, xhigh_po_length
+from .search import (Objective, Problem, Spec, distinct_best, needed_margin, optimise, screen, worst_met,
+                     worst_violation)
 
 DEFAULT_MARGIN = {"abs": 0.0, "rel": 0.02}     # for a metric the forward flow has no tolerance for
 
@@ -71,6 +76,9 @@ def drawing_sizes(d, sizes: dict) -> dict:
         elif "value" in p and model == "rppd":
             kv = {k: str(inst.get(k)) for k in ("w", "b", "m") if inst.get(k) is not None}
             sizes[cell] = {"l": f"{rppd_length(kv, p['value']):.6g}"}
+        elif "value" in p and model.startswith("cap_mim_m3"):
+            side = round(mim_side(p["value"]), 3)
+            sizes[cell] = {"W": side, "L": side}
     return sizes
 
 class InverseFlow:
@@ -79,7 +87,8 @@ class InverseFlow:
     with a surrogate loaded once and an output folder per case."""
 
     def __init__(self, project: str, *, log=print, specs: dict | None = None,
-                 objective: str | None = None, surrogate=None, out: Path | None = None):
+                 objective: str | None = None, surrogate=None, out: Path | None = None,
+                 forward: dict | None = None):
         self.design = Design(project)
         self.log = log
         raw = TopologyConfig.raw(self.design.folder / PROJECT_FILE)
@@ -87,10 +96,18 @@ class InverseFlow:
         specs = (raw.get("specs") or {}) if specs is None else specs
         if not specs:
             raise ValueError(f"{PROJECT_FILE} has no 'specs:' -- nothing to size for")
-        forward = self.design.results_dir / "forward" / "surrogate.json"
-        if not forward.is_file():
-            raise ValueError(f"no forward model for {project} yet -- run `asz forward {project}` first")
-        self.forward = json.loads(forward.read_text(encoding="utf-8"))
+        #: the forward calibration's SPICE values of SPICE-only metrics, at its design
+        #: points ({"points": columns, "values": {metric: values}}), and the SPICE-only
+        #: specs its zoom learned (``zoom_learned``): those are searched under from the start
+        self.calibration, self.zoom_learned = None, set()
+        if forward is None:                    # a forward flow mid-run passes its own (zoom)
+            path = self.design.results_dir / "forward" / "surrogate.json"
+            if not path.is_file():
+                raise ValueError(f"no forward model for {project} yet -- run `asz forward {project}` first")
+            forward = json.loads(path.read_text(encoding="utf-8"))
+            self.zoom_learned = set(forward.get("zoom_learned") or [])
+            self.calibration = self._calibration_data(path.parent / "samples.csv")
+        self.forward = forward
         self.surrogate = surrogate or load_surrogate(project)
         self.objective = Objective(objective or str((self.cfg.get("objective") or {}).get("minimize", "power_uw")))
         model = self.surrogate.model
@@ -109,6 +126,35 @@ class InverseFlow:
         self.out = Path(out) if out else self.design.results_dir / "inverse"
         #: differential evolution's population (None: 12 per design variable)
         self.population = int(self.cfg["population"]) if self.cfg.get("population") else None
+
+    @staticmethod
+    def _calibration_data(samples: Path) -> dict | None:
+        """samples.csv's design points and its SPICE values of every ``spice.<metric>``
+        column (None without the file)."""
+        if not samples.is_file():
+            return None
+        with open(samples, newline="") as f:
+            rows = list(csv.DictReader(f))
+        if not rows:
+            return None
+
+        def num(v):
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                return float("nan")
+        cols = {k: np.array([num(r[k]) for r in rows]) for k in rows[0] if "." not in k or not
+                k.startswith(("spice.", "surrogate.", "devices.", "tables."))}
+        values = {k[len("spice."):]: np.array([num(r[k]) for r in rows]) for k in rows[0]
+                  if k.startswith("spice.") and "@" not in k}
+        return {"points": cols, "values": values}
+
+    def _learned_from_calibration(self, problem: Problem, which) -> list:
+        """The SPICE-only specs in ``which``, fitted on the forward calibration's points."""
+        from .learned import fit_spice_only
+        if not self.calibration or not which:
+            return []
+        return fit_spice_only(problem, self.specs, self.calibration["points"], self.calibration["values"], which)
 
     def _spec(self, metric: str, bound: dict, spice_only: bool = False) -> Spec:
         tol = (self.forward.get("tolerance") or {}).get(metric)
@@ -163,9 +209,12 @@ class InverseFlow:
         self.log(f"report  : {self.out / 'report.md'}")
         return self.out / "design.json"
 
-    def search(self, screen_n: int, generations: int, seed: int, cache: dict | None = None) -> Problem:
+    def search(self, screen_n: int, generations: int, seed: int, cache: dict | None = None,
+               learned=None, buildable: int = 0, carried=None) -> Problem:
         """The specs, the screen (or a precomputed one) and differential evolution,
-        all on the surrogate."""
+        all on the surrogate. ``learned(problem)`` gives SPICE-only specs to search under
+        (:mod:`.learned`); by default those the forward zoom learned, from its calibration.
+        ``buildable``, ``carried``: the screen's top-up on a sparse space (:func:`.search.screen`)."""
         self.log(f"inverse design: {self.design.name}  ({self.design.cell}) -- minimise "
                  f"{self.objective.what}")
         for sp in self.specs:
@@ -174,7 +223,13 @@ class InverseFlow:
             self.log(f"  {sp.metric:16s} spec {sp.describe():14s} "
                      + ("not modelled -- checked in SPICE only" if sp.spice_only else f"designed to {tgt}"))
         problem = Problem(self.surrogate, self.searched, self.objective)
-        X0, f0 = screen(problem, screen_n, seed, self.log, cache=cache)
+        fitted = learned(problem) if learned else self._learned_from_calibration(problem, self.zoom_learned)
+        if fitted:
+            problem.extra = [lambda X, L=L: L.violation(X, 1.0) for L in fitted]
+            self.log("  learned from the forward calibration (its zoom found them binding), searched with "
+                     "one standard deviation to spare: "
+                     + ", ".join(f"{L.spec.metric} ({L.n} points)" for L in fitted))
+        X0, f0 = screen(problem, screen_n, seed, self.log, cache=cache, buildable=buildable, carried=carried)
         optimise(problem, X0, f0, generations, seed, self.log, size=self.population)
         return problem
 
@@ -192,15 +247,17 @@ class InverseFlow:
             batch.inject = {model.bias_tb: supply_probe(name, node, model.derived)}
 
         log_rounds, checked, chosen = [], [], None
-        for r in range(rounds):
-            idx, feasible = distinct_best(problem, k)
-            X = problem.history.arrays()[0][idx]
+        seen_X, seen_sp = [], []               # every design SPICE checked: its vector, its results
+
+        def run(X, r, feasible=True, stage=None):
+            """One SPICE round on the designs ``X``: every corner, every spec, recorded."""
             ev = self.surrogate.predict(problem.decode(X))
-            sp = batch.run(ev, f"round-{r}", jobs)
+            tag = f"round-{r}"
+            sp = batch.run(ev, tag, jobs)
             # every other corner: the same sizes, SPICE at that corner, merged in as
             # <metric>@<corner>; a point SPICE failed at any corner counts as failed
             for c in others:
-                spc = batch.run(self.surrogate.at(ev, c), f"round-{r}@{c}", jobs, corner=c)
+                spc = batch.run(self.surrogate.at(ev, c), f"{tag}@{c}", jobs, corner=c)
                 for key, v in spc.items():
                     if key == "spice_status":
                         sp["spice_status"] = np.maximum(sp.get("spice_status", np.zeros(len(ev), int)), v)
@@ -220,12 +277,36 @@ class InverseFlow:
             entry = {"round": r, "candidates": int(len(ev)), "feasible_on_surrogate": feasible,
                      "passed_in_spice": int(passes.sum()),
                      "margins": {s.metric: s.margin for s in self.specs}}
+            if stage:
+                entry["stage"] = stage
             log_rounds.append(entry)
-            self.log(f"\nround {r}: {len(ev)} distinct designs checked in SPICE -- {int(passes.sum())} meet every spec")
+            seen_X.append(np.atleast_2d(X)); seen_sp.append(sp)
+            what = {"ladder": "designs at rising cost", "learned": "designs searched under the learned specs"}
+            self.log(f"\nround {r}: {len(ev)} {what.get(stage, 'distinct designs')} checked in SPICE -- "
+                     f"{int(passes.sum())} meet every spec")
             for i in range(len(ev)):
                 misses = [s.metric for s in self.specs if not per_spec[s.metric][i]]
                 self.log(f"  #{i}: {self.objective.what} {obj_spice[i]:.4g}  "
                          + ("meets all" if passes[i] else "misses " + ", ".join(misses)))
+            return ev, sp, passes, per_spec, ok_spice, obj_spice
+
+        for r in range(rounds):
+            if r == 0:
+                idx, feasible = distinct_best(problem, k)
+            else:
+                # the margins have moved since the history was scored: re-score every design
+                # under them, and keep away from the designs SPICE has already checked
+                X_all, obj, _, valid, _, seen = problem.history.arrays()
+                viol = np.sum([worst_violation(s, seen, len(obj)) for s in self.searched], axis=0)
+                for extra in problem.extra:
+                    viol = viol + extra(X_all)
+                idx, feasible = distinct_best(problem, k, viol=viol, avoid=np.vstack(seen_X))
+                if not len(idx):
+                    self.log("  the surrogate finds no design SPICE has not checked that meets every "
+                             "spec with its widened margin -- taking the closest SPICE came")
+                    chosen = (ev, self._closest(ev, sp), sp)
+                    break
+            ev, sp, passes, per_spec, ok_spice, obj_spice = run(problem.history.arrays()[0][idx], r, feasible)
             if passes.any():
                 best = np.flatnonzero(passes)[np.argmin(obj_spice[passes])]
                 chosen = (ev, int(best), sp)
@@ -239,17 +320,24 @@ class InverseFlow:
                 if self.searched else ok_spice
             if modelled.any():
                 # a candidate meets every spec the model predicts and misses only
-                # SPICE-only ones: another round has no margin to move for those,
-                # and would only push the objective further
-                self.log("  only SPICE-only specs were missed by the candidates that meet the "
-                         "modelled ones -- the search cannot act on them; taking the closest of those")
+                # SPICE-only ones: no margin can move for those, so the flow learns
+                # them from its SPICE checks and searches under them
                 rows = np.flatnonzero(modelled)
-                chosen = (ev, int(rows[self._closest(ev.select(rows), {k: v[rows] for k, v in sp.items()})]), sp)
+                closest = (ev, int(rows[self._closest(ev.select(rows), {k: v[rows] for k, v in sp.items()})]), sp)
+                if not self.cfg.get("learn_spice_only", True):
+                    self.log("  only SPICE-only specs were missed by the candidates that meet the "
+                             "modelled ones -- the search cannot act on them; taking the closest of those")
+                    chosen = closest
+                    break
+                chosen = self._learn(problem, run, seen_X, seen_sp, r + 1, k, generations, seed, closest)
                 break
             # re-anchor: widen each missed spec's margin by what SPICE fell short --
             # the typical shortfall over the candidates (their median, a met spec
             # counting as none), so one far-off candidate does not move the margin
-            # for the rest; a SPICE-only spec has no margin to widen
+            # for the rest; a SPICE-only spec has no margin to widen. A candidate the
+            # surrogate put beyond its margin fell short by less than the surrogate's
+            # error, so the margin is widened at least to that error: the typical gap
+            # between the surrogate and SPICE at each candidate's worst corner
             for s in self.specs:
                 miss = worst_violation(s, sp, len(ev), with_margin=False)     # the worst corner's
                 if s.spice_only:
@@ -259,18 +347,142 @@ class InverseFlow:
                 short = np.maximum(np.nan_to_num(miss[ok_spice], nan=0.0, posinf=0.0), 0.0)
                 typical = float(np.median(short)) if short.size else 0.0
                 if typical > 0:
-                    step = typical * (s.unit_scale if s.kind == "abs" else 0.01) + (
-                        0.25 * s.unit_scale if s.kind == "abs" else 0.005)
-                    s.margin += step
-                    self.log(f"  re-anchor: {s.metric} margin += {step:.4g} "
-                             f"({'units' if s.kind == 'abs' else 'fraction'}) -> {s.margin:.4g}")
+                    to_units = s.unit_scale if s.kind == "abs" else 0.01
+                    step = typical * to_units + (0.25 * s.unit_scale if s.kind == "abs" else 0.005)
+                    need = needed_margin(s, ev.metrics, sp)[ok_spice]
+                    need = float(np.median(np.maximum(np.nan_to_num(need, nan=0.0, posinf=0.0), 0.0))) \
+                        if need.size else 0.0
+                    wide = max(s.margin + step, need + (0.25 * s.unit_scale if s.kind == "abs" else 0.005))
+                    self.log(f"  re-anchor: {s.metric} margin += {wide - s.margin:.4g} "
+                             f"({'units' if s.kind == 'abs' else 'fraction'}) -> {wide:.4g}"
+                             + (f" (the surrogate's error at the candidates; SPICE's shortfall "
+                                f"alone gives {step:.4g})" if wide > s.margin + step else ""))
+                    s.margin = wide
             X_all, obj, _, valid, _, seen = problem.history.arrays()
             viol = np.sum([worst_violation(s, seen, len(obj)) for s in self.searched], axis=0)   # new margins
+            for extra in problem.extra:        # the SPICE-only specs the forward zoom learned
+                viol = viol + extra(X_all)
             optimise(problem, X_all, problem.fvalue(obj, viol, valid), max(10, generations // 2),
                      seed + r + 1, self.log, size=self.population)
         else:                                  # no round passed: the closest SPICE came
             chosen = (ev, self._closest(ev, sp), sp)
         return {"chosen": chosen, "rounds": log_rounds, "checked": checked}
+
+    def _learn(self, problem: Problem, run, seen_X: list, seen_sp: list, r: int, k: int,
+               generations: int, seed: int, closest: tuple) -> tuple:
+        """The SPICE-only specs the candidates missed, learned from every design SPICE
+        has checked (:mod:`.learned`). First a ladder of designs inside every modelled
+        spec at rising cost, so the data spans what a design pays; then rounds that
+        fit the missed specs, search the surrogate under them, and check the best in
+        SPICE, until one meets every spec and ``learn_patience`` rounds find none
+        cheaper (or ``learn_rounds`` are spent). Returns the cheapest design that met
+        every spec in SPICE, or ``closest`` if none did."""
+        from .learned import LADDER, LearnedMetric, ladder, worst_value
+        blind = [s for s in self.specs if s.spice_only]
+        n_rounds = int(self.cfg.get("learn_rounds", 6))
+        patience = int(self.cfg.get("learn_patience", 2))
+        self.log("  only SPICE-only specs were missed by the candidates that meet the modelled ones -- "
+                 "learning them from the designs SPICE checks")
+        best = None                            # (objective in SPICE, ev, index, spice)
+
+        def consider(out) -> bool:
+            nonlocal best
+            ev, sp, passes, _, _, obj_spice = out
+            if not passes.any():
+                return False
+            i = int(np.flatnonzero(passes)[np.argmin(obj_spice[passes])])
+            if best is None or obj_spice[i] < best[0]:
+                best = (float(obj_spice[i]), ev, i, sp)
+                return True
+            return False
+
+        def modelled():
+            X_all, obj, _, valid, _, seen = problem.history.arrays()
+            v = (np.sum([worst_violation(s, seen, len(obj)) for s in self.searched], axis=0)
+                 if self.searched else np.zeros(len(obj)))
+            return X_all, obj, valid, v
+
+        # the forward calibration's SPICE values of these metrics, where it simulated them
+        cal_X, cal_y = None, {}
+        if self.calibration:
+            try:
+                cal_X = problem.encode(self.calibration["points"])
+            except KeyError:
+                cal_X = None
+        if cal_X is not None:
+            cal_y = {s.metric: np.asarray(self.calibration["values"].get(s.metric, np.full(len(cal_X), np.nan)),
+                                          float) for s in blind}
+        enough = cal_X is not None and all(np.sum(np.isfinite(cal_y[s.metric])) >= 20 for s in blind)
+        if enough:
+            self.log(f"  the forward calibration simulated them at {len(cal_X)} points: learning from those "
+                     "and the checks")
+
+        # 1 . a ladder: designs inside every modelled spec, at rising cost (unless the
+        #     calibration already spans the region with these metrics)
+        X_all, obj, valid, vm = modelled()
+        feas = valid & (vm == 0)
+        if feas.any() and not enough:
+            t = time.time()
+            Xl = ladder(problem, modelled, float(np.min(obj[feas])), avoid=np.vstack(seen_X), seed=seed + r,
+                        generations=int(self.cfg.get("ladder_generations", 12)))
+            self.log(f"  ladder: {len(Xl)} designs inside every modelled spec, at {LADDER[0]:g} to "
+                     f"{LADDER[-1]:g} times the cheapest one's {self.objective.what} ({time.time() - t:.0f} s)")
+            if len(Xl):
+                consider(run(Xl, r, stage="ladder"))
+                r += 1
+        # 2 . learn, search under what was learned, check
+        stale = 0
+        for _ in range(n_rounds):
+            Xs = np.vstack(seen_X)
+            Xt = Xs if cal_X is None else np.vstack([Xs, cal_X])
+            learned = []
+            for s in blind:
+                y = np.concatenate([worst_value(s, sp, len(x)) for x, sp in zip(seen_X, seen_sp)])
+                if np.all(s.met(y[np.isfinite(y)])) and s.metric not in self.zoom_learned:
+                    continue                   # never missed in a check: nothing to steer
+                if cal_X is not None:
+                    y = np.concatenate([y, cal_y[s.metric]])
+                learned.append(LearnedMetric(s, problem.lo, problem.hi).fit(Xt, y))
+            if not learned:
+                break
+            self.log(f"  learned from {len(Xs)} designs checked in SPICE"
+                     + (f" and {len(cal_X)} calibration points" if cal_X is not None else "") + ": "
+                     + ", ".join(f"{L.spec.metric} ({'log, ' if L.log else ''}length {L.ell:g})" for L in learned))
+            problem.extra = [lambda X, L=L: L.violation(X, 1.0) for L in learned]
+            X_all, obj, valid, vm = modelled()
+            vl = vm + np.sum([L.violation(X_all, 1.0) for L in learned], axis=0)
+            optimise(problem, X_all, problem.fvalue(obj, vl, valid), max(10, generations // 2),
+                     seed + r + 1, self.log, size=self.population)
+            X_all, obj, valid, vm = modelled()
+            picks = np.zeros(0, int)
+            for z in (1.0, 0.0):               # a standard deviation to spare; the mean if that leaves none
+                vl = vm + np.sum([L.violation(X_all, z) for L in learned], axis=0)
+                picks, _ = distinct_best(problem, k, viol=vl, avoid=Xs, below=best[0] if best else None)
+                if len(picks):
+                    break
+            if not len(picks):
+                self.log("  the learned specs leave no new design"
+                         + (" cheaper than the best so far" if best else " to check"))
+                break
+            pred = {L.spec.metric: L.value(X_all[picks])[0] for L in learned}
+            out = run(X_all[picks], r, stage="learned")
+            r += 1
+            for L in learned:
+                got = worst_value(L.spec, out[1], len(picks))
+                self.log(f"  {L.spec.metric}: learned " + ", ".join(f"{v:.3g}" for v in pred[L.spec.metric])
+                         + "  SPICE " + ", ".join(f"{v:.3g}" for v in got))
+            if consider(out):
+                stale = 0
+            elif best is not None:
+                stale += 1
+            if best is not None and stale >= patience:
+                break
+        problem.extra = []
+        if best is None:
+            self.log("  no design SPICE checked meets every spec -- taking the closest")
+            return closest
+        self.log(f"  the cheapest design that met every spec in SPICE: {self.objective.what} {best[0]:.4g}")
+        return best[1], best[2], best[3]
 
     # ------------------------------------------------------------------
     def _others(self) -> list[str]:
