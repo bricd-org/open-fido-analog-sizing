@@ -1,0 +1,60 @@
+{
+  "design": "5t-ota-corners-zoom",
+  "conditions": {
+    "VDD_V": 1.8,
+    "VCM_V": 0.9,
+    "CL_F": "1p",
+    "temp": 27,
+    "corner": "ff"
+  },
+  "measurements": {
+    "diso_amp_AC": {
+      "gain_db": 33.1131,
+      "gbw_mhz": 34.4841,
+      "pm_deg": 85.7812
+    },
+    "diso_amp_OP": {
+      "isup_ua": 19.1237,
+      "power_uw": 34.4226,
+      "vout_v": 0.747998
+    },
+    "diso_amp_NOISE": {
+      "vnoise_nv_rthz": 290.996,
+      "vnoise_rms_uv_rms": 683.79
+    }
+  },
+  "specs": {
+    "gain_db": {
+      "min": 30
+    },
+    "gbw_mhz": {
+      "min": 20
+    },
+    "pm_deg": {
+      "min": 60
+    },
+    "power_uw": {
+      "max": 1000
+    },
+    "vnoise_nv_rthz": {
+      "max": 400
+    }
+  },
+  "specs_met": {
+    "gain_db": true,
+    "gbw_mhz": true,
+    "pm_deg": true,
+    "power_uw": true,
+    "vnoise_nv_rthz": true
+  },
+  "units": {
+    "gain_db": "dB",
+    "gbw_mhz": "MHz",
+    "pm_deg": "deg",
+    "isup_ua": "uA",
+    "power_uw": "uW",
+    "vout_v": "V",
+    "vnoise_nv_rthz": "nV/sqrt(Hz)",
+    "vnoise_rms_uv_rms": "uVrms"
+  }
+}

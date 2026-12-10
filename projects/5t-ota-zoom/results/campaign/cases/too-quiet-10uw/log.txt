@@ -1,0 +1,12 @@
+inverse design: 5t-ota-zoom  (ota_5t) -- minimise power_uw
+  vnoise_nv_rthz   spec ≤ 10           designed to ≤ 9.7
+  power_uw         spec ≤ 10           designed to ≤ 9.8
+  screen: 5000 designs in 0 s -- 849 realisable, 0 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 97 s -- best score 2.516e+04
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 12.23  misses vnoise_nv_rthz, power_uw
+  #1: power_uw 13.86  misses vnoise_nv_rthz, power_uw
+  #2: power_uw 12.1  misses vnoise_nv_rthz, power_uw
+  #3: power_uw 9.839  misses vnoise_nv_rthz
+  the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

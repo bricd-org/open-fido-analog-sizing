@@ -1,0 +1,16 @@
+inverse design: 5t-ota-zoom  (ota_5t) -- minimise power_uw
+  gain_db          spec ≥ 43           designed to ≥ 43.5
+  gbw_mhz          spec ≥ 5.86         designed to ≥ 6.036
+  pm_deg           spec ≥ 67.3         designed to ≥ 68.3
+  vnoise_nv_rthz   spec ≤ 108          designed to ≤ 104.8
+  screen: 5000 designs in 0 s -- 849 realisable, 59 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 91 s -- best score 0.2848
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 7.006  misses pm_deg
+  #1: power_uw 7.159  misses pm_deg
+  #2: power_uw 7.339  misses pm_deg
+  #3: power_uw 7.436  misses pm_deg
+  re-anchor: pm_deg margin += 44.3 (units) -> 45.3 (the surrogate's error at the candidates; SPICE's shortfall alone gives 37.37)
+  optimise: 12 generations of 84, 3276 designs so far in 29 s -- best score 2565
+  the surrogate finds no design SPICE has not checked that meets every spec with its widened margin -- taking the closest SPICE came

@@ -1,10 +1,10 @@
-"""Mosplot's 5T-OTA designs at the ss and ff corners, simulated in the projects/5t-ota-corners
-testbenches at that corner, and both predictors scored on the same SPICE results:
+"""Mosplot's 5T-OTA designs at the ss and ff corners, simulated in the 5T-OTA corner testbenches
+at that corner, and both predictors scored on the same SPICE results:
 
   mosplot   its recorner: geometry frozen at tt, the reference current into the tail mirror's
             diode held, the operating point re-solved on that corner's tables (mos5t.py recorner
             -> sample_<corner>.json)
-  T1 / T2   this work's corner model (projects/5t-ota-corners: per-corner tables, width
+  T1 / T2   this work's corner model (projects/5t-ota-corners-zoom: per-corner tables, width
             characterization and tier-2 calibration) at the same sizes and bias, before and
             after tier 2
 
@@ -14,6 +14,9 @@ that corner -- what its mirror enforces.
 
   python reproduce/mosplot/compare_corners.py sample [ss ff] -> compare_corners_<corners>.csv, _summary.json
   python reproduce/mosplot/compare_corners.py optimize   -> compare_optimize_corners.csv
+  python reproduce/mosplot/compare_corners.py rescore    -> T1/T2 of those CSVs re-predicted on the
+                                                            current model, no SPICE (the testbenches of
+                                                            projects/5t-ota-corners and -zoom are the same)
 Run on the host in the gmid env from the repo root."""
 import csv
 import json
@@ -29,7 +32,7 @@ from analog_sizing.inverse.flow import drawing_sizes
 from analog_sizing.workflow import Design
 
 HERE = Path(__file__).resolve().parent
-PROJECT = Path("projects/5t-ota-corners")
+PROJECT = Path("projects/5t-ota-corners-zoom")
 MAP = {"M1": "M1a", "M2": "M1a", "M3": "M2a", "M4": "M2a", "M5": "M3"}
 KEYS = ("gain_db", "gbw_mhz", "pm_deg", "isup_ua")
 
@@ -94,9 +97,34 @@ def summarize(rows):
     return out
 
 
+def rescore(surrogate):
+    """T1/T2 of the saved comparisons re-predicted on ``surrogate``, at each row's sizes and V1;
+    SPICE and Mosplot are kept as they are."""
+    samples = {c: json.loads((HERE / f"sample_{c}.json").read_text()) for c in ("ss", "ff")}
+    optimized = json.loads((HERE / "optimize_corners.json").read_text())["corners"]
+    for path in sorted(HERE.glob("compare_corners_*.csv")) + [HERE / "compare_optimize_corners.csv"]:
+        rows = list(csv.DictReader(open(path)))
+        for r in rows:
+            rec = optimized[r["corner"]] if path.name.startswith("compare_optimize") else samples[r["corner"]][int(r["n"])]
+            t1, t2 = ours(surrogate, rec, float(r["v1"]), r["corner"])
+            r.update({f"T1.{k}": t1.get(k) for k in KEYS}); r.update({f"T2.{k}": t2.get(k) for k in KEYS})
+        with open(path, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader(); w.writerows(rows)
+        if not path.name.startswith("compare_optimize"):
+            summary = summarize(rows)
+            path.with_name(path.stem + "_summary.json").write_text(json.dumps(summary, indent=1))
+            print(path.name, json.dumps({c: {p: {k: round(v["p90"], 3) for k, v in e.items()} for p, e in s.items()}
+                                         for c, s in summary.items()}))
+        else:
+            print(path.name, "re-predicted")
+
+
 def main(which):
     model = ForwardModel.load(PROJECT / "results/forward/model")
     surrogate = surrogate_from_doc(model, json.loads((PROJECT / "results/forward/surrogate.json").read_text()))
+    if which == "rescore":
+        return rescore(surrogate)
     if which == "sample":
         corners = sys.argv[2:] or ["ss", "ff"]
         jobs = [(n, c, r) for c in corners

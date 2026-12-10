@@ -5,11 +5,13 @@
     docs/figures/build.sh fig_lut_errors                         # -> .pdf (manuscript) and .png
 
 One IEEE column wide. For each metric (gain, GBW, phase margin) and each predictor (the
-first-order script, Mosplot, this work's model), every one of Mosplot's 40 random 5T-OTA
-designs at tt as a dot at its |error| against SPICE, and a bar at the 90th percentile -- the
-number Table IV gives: 36 of the 40 dots lie left of it. The CSV is written by
-reproduce/mosplot/score_tt.py (SPICE, Mosplot and the script from the comparison run; this
-work's model re-evaluated at the same sizes and bias). Nothing is typed in.
+first-order script, Mosplot, this work's model at tier 1), every one of Mosplot's 40 random
+5T-OTA designs at tt as a dot at its |error| against SPICE, and a bar at the 90th percentile --
+the number Table IV gives: 36 of the 40 dots lie left of it. Tier 1 (the tables with the width
+characterization) because the zoomed model's tier 2 is fitted inside its region, which none of
+these designs lies in. The CSV is written by reproduce/mosplot/score_tt.py (SPICE, Mosplot and
+the script from the comparison run; this work's model re-evaluated at the same sizes and bias,
+both tiers). Nothing is typed in.
 Colours follow fig_si_*: blue for this work, greys for the others.
 """
 
@@ -30,7 +32,7 @@ METRICS = (("gain_db", "(a) Gain", "dB", False, 4.0, (0, 1, 2, 3, 4)),
            ("pm_deg", "(c) Phase margin", r"$^\circ$", False, 10.0, (0, 5, 10)))
 #: (column prefix, row label, colour); top to bottom, Table IV's column order and names
 #: (Murmann: the first-order equations; Watfa et al.: Mosplot)
-PREDICTORS = (("script", "Murmann", "script"), ("mosplot", "Watfa et al.", "mosplot"), ("ours", "This work", "ours"))
+PREDICTORS = (("script", "Murmann", "script"), ("mosplot", "Watfa et al.", "mosplot"), ("tier1", "This work", "ours"))
 
 PREAMBLE = r"""\documentclass[border=2pt]{standalone}
 \usepackage{amsmath,amssymb}

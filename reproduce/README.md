@@ -93,7 +93,7 @@ Ghostscript).
 | Fig. 1, cost vs. accuracy | `docs/figures/fig1_cost_accuracy.py` | each converged project's `results/forward/surrogate.json`; prior work's numbers are cited in the script |
 | Figs. 2–3, framework and flow | `docs/figures/fig1_framework.tex`, `fig2_sizing_flow.tex` | drawn by hand (TikZ) |
 | Fig. 4, the drawn circuits | `docs/figures/fig_drawn_circuits.tex` | drawn by hand (circuitikz) |
-| Fig. 5, the 5T-OTA's model | `docs/figures/ota_model_figure.py` | `projects/5t-ota/results/` |
+| Fig. 5, the 5T-OTA's model | `docs/figures/ota_model_figure.py` | `projects/5t-ota-zoom/results/` |
 | Fig. 6, p90 error per design | `docs/figures/lut_error_figure.py` | `docs/figures/data/lut_errors_tt.csv`, written by `reproduce/mosplot/score_tt.py` |
 | Figs. 7–8, the case studies | `docs/figures/si_case_studies.py` | every case study's `results/forward/` and `results/inverse/` |
 
@@ -107,11 +107,15 @@ Mosplot v0.7.0 (github.com/medwatt/gmid, commit `6c4c5e1`) sizes the 5T-OTA on i
 SKY130 tables. Each of its designs is simulated in this repository's testbenches, and
 Mosplot, textbook first-order equations, and this work's model are scored on the same SPICE
 results. The committed `*.json`, `*.csv` and `*.log` files are the run behind the paper.
-Table IV and Fig. 6 re-score that run against the current model, which needs no Mosplot
-install:
+Table IV and Fig. 6 re-score that run against the current model,
+`projects/5t-ota-corners-zoom` at tier 1 and tier 2, which needs no Mosplot install and no
+SPICE (its testbenches are those the run simulated):
 
 ```bash
 conda run -n gmid python reproduce/mosplot/score_tt.py                       # tt rows -> docs/figures/data/lut_errors_tt.csv
+```
+```bash
+conda run -n gmid python reproduce/mosplot/compare_corners.py rescore        # ss/ff rows -> compare_corners_*.csv, _summary.json
 ```
 ```bash
 conda run -n gmid python reproduce/mosplot/compare_corners.py sample ss ff   # ss/ff rows (re-simulates in SPICE)
@@ -134,10 +138,10 @@ asz exec -- bash -c 'cd /foss/designs/reproduce/mosplot && python3 -m venv --sys
 | step (host, `conda run -n gmid python`) | output |
 | --- | --- |
 | `reproduce/mosplot/compare_5t.py sample` (and `optimize`) | `compare_sample.csv`, `_summary.json`: SPICE and every predictor at tt |
-| `reproduce/mosplot/compare_corners.py sample ss ff` (and `optimize`) | `compare_corners_{ss,ff}.csv`, `_summary.json` |
+| `reproduce/mosplot/compare_corners.py sample ss ff` (and `optimize`; `rescore` re-predicts without SPICE) | `compare_corners_{ss,ff}.csv`, `_summary.json` |
 | `reproduce/mosplot/score_tt.py` | `docs/figures/data/lut_errors_tt.csv` |
 
-The host steps simulate in `projects/5t-ota` and `projects/5t-ota-corners`, so they leave
+The host steps simulate in `projects/5t-ota` and `projects/5t-ota-corners-zoom`, so they leave
 those projects' `results/sim/` rewritten. Restore them with
 `git checkout -- projects/5t-ota*/results/sim`. `SIM_PROJECT=<copy of the project>` runs
 `compare_corners.py` on a copy, so two corners can run side by side.

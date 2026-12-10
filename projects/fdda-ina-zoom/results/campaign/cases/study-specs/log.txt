@@ -1,0 +1,18 @@
+inverse design: fdda-ina-zoom  (fdda_cmfb) -- minimise power_uw
+  gain_db          spec ≥ 72           designed to ≥ 72.5
+  gbw_mhz          spec ≥ 1            designed to ≥ 1.03
+  pm_deg           spec ≥ 60           designed to ≥ 61
+  cmrr_db          spec ≥ 120          not modelled -- checked in SPICE only
+  psrr_db          spec ≥ 60           not modelled -- checked in SPICE only
+  vnoise_nv_rthz   spec ≤ 250          designed to ≤ 242.5
+  power_uw         spec ≤ 40           designed to ≤ 38.8
+  area_um2         spec ≤ 5000         designed to ≤ 5000
+  screen: 3120 designs in 0 s -- 120 realisable, 0 meet every spec with its margin
+  optimise: 12 generations of 60, 780 designs so far in 227 s -- best score 386.3
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 26.46  misses vnoise_nv_rthz
+  #1: power_uw 23.57  misses cmrr_db, vnoise_nv_rthz, area_um2
+  #2: power_uw 22.84  misses vnoise_nv_rthz, area_um2
+  #3: power_uw 32.69  misses gain_db
+  the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

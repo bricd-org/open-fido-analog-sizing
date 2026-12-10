@@ -1,0 +1,10 @@
+inverse design: 5t-ota-zoom  (ota_5t) -- minimise power_uw
+  gbw_mhz          spec ≥ 300          designed to ≥ 309
+  screen: 5000 designs in 0 s -- 849 realisable, 26 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 68 s -- best score 15.01
+
+round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
+  #0: power_uw 369.8  meets all
+  #1: power_uw 370.3  meets all
+  #2: power_uw 369.2  meets all
+  #3: power_uw 371.2  meets all
