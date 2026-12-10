@@ -1,0 +1,12 @@
+inverse design: fdda-ina-zoom  (fdda_cmfb) -- minimise power_uw
+  vnoise_nv_rthz   spec ≤ 10           designed to ≤ 9.7
+  power_uw         spec ≤ 10           designed to ≤ 9.7
+  screen: 3120 designs in 0 s -- 120 realisable, 0 meet every spec with its margin
+  optimise: 12 generations of 60, 780 designs so far in 287 s -- best score 2.119e+05
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 26.52  misses vnoise_nv_rthz, power_uw
+  #1: power_uw 29.2  misses vnoise_nv_rthz, power_uw
+  #2: power_uw 70.21  misses vnoise_nv_rthz, power_uw
+  #3: power_uw 20.34  misses vnoise_nv_rthz, power_uw
+  the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

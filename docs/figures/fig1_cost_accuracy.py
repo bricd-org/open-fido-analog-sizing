@@ -50,18 +50,23 @@ EXACT = [
 ]
 
 # -- this work, from the results ----------------------------------------------------
-#: the paper's circuits: the two drawn ones (with their campaigns) and the six taped out
-PAPER = ["5t-ota", "fdda-ina", "ota-tt08", "ldo-tt08", "vthref-tt08", "bgr-tt08",
-         "opamp3-ttsky25a", "fdota-mmwave"]
-CAMPAIGNS = ["5t-ota", "fdda-ina"]
+#: the paper's circuits, each sized from its generic design space with zoom: the two drawn
+#: ones (with their campaigns and their models over the tt, ss and ff corners) and the six
+#: taped out
+PAPER = ["5t-ota-zoom", "fdda-ina-zoom", "5t-ota-corners-zoom", "fdda-ina-corners-zoom",
+         "ota-tt08-zoom", "ldo-tt08-zoom", "vthref-tt08-zoom", "bgr-tt08-zoom",
+         "opamp3-ttsky25a-zoom", "fdota-mmwave-zoom"]
+CAMPAIGNS = ["5t-ota-zoom", "fdda-ina-zoom"]
 
 
 def _results(project: str, name: str) -> dict:
     return json.loads((REPO / "projects" / project / "results" / name).read_text())
 
 
-#: a forward model counts if it converged; its relative metrics' p90 on unseen points
-CONVERGED = [p for p in PAPER if _results(p, "forward/surrogate.json").get("converged_at_pass") is not None]
+#: every forward model the paper's designs were searched on, converged or not, at its last
+#: pass (a circuit whose run has not finished yet is left out)
+MODELS_USED = [p for p in PAPER if (REPO / "projects" / p / "results/forward/surrogate.json").is_file()
+               and (REPO / "projects" / p / "results/inverse/design.json").is_file()]
 
 
 def _per_set() -> float:
@@ -72,7 +77,7 @@ def _per_set() -> float:
         for case in _results(p, "campaign/campaign.json")["cases"]:
             runs += case["spice_designs"]
             sets += 1
-    for p in PAPER:
+    for p in MODELS_USED:
         runs += sum(r["candidates"] for r in _results(p, "inverse/design.json")["rounds"])
         sets += 1
     return runs / sets
@@ -83,7 +88,7 @@ PER_SET = _per_set()
 
 def ours():
     errs, calib = [], []
-    for p in CONVERGED:
+    for p in MODELS_USED:
         s = json.loads((REPO / "projects" / p / "results/forward/surrogate.json").read_text())
         calib.append(sum(q["points"] for q in s["passes"]))
         for m, st in s["passes"][-1]["metrics"].items():
@@ -131,7 +136,7 @@ def tex() -> str:
             r"  ytick={1,10}, yticklabels={1,10}, ylabel={model error vs.\ SPICE (\%)}]",
             rf"\fill[ours, opacity=0.07] (axis cs:{XMIN},0.3) rectangle (axis cs:10,5);"]
     for (x, y), label, fill, anchor in ((hand, "hand-derived equations", "white", "west"),
-                                        (mos, "hand-derived $g_m/I_D$ eqs.", "white", "west"),
+                                        (mos, "hand-derived $g_m/I_D$ eqs.", "white", "south west"),
                                         (llm, "LLM-derived equations", "prior", "west")):
         main.append(rf"\fill[{fill}] (axis cs:{x:.3g},{y:.3g}) circle (2.4pt); "
                     rf"\draw[prior, line width=0.8pt] (axis cs:{x:.3g},{y:.3g}) circle (2.4pt);")

@@ -1,0 +1,11 @@
+inverse design: 5t-ota-zoom  (ota_5t) -- minimise area
+  gbw_mhz          spec ≥ 10           designed to ≥ 10.3
+  vnoise_nv_rthz   spec ≤ 300          designed to ≤ 291
+  screen: 5000 designs in 0 s -- 849 realisable, 377 meet every spec with its margin
+  optimise: 25 generations of 84, 2184 designs so far in 89 s -- best score 0.03193
+
+round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
+  #0: area 29.31  meets all
+  #1: area 29.64  meets all
+  #2: area 31.86  meets all
+  #3: area 32.5  meets all

@@ -1,0 +1,5526 @@
+{
+  "project": "fdda-ina-zoom",
+  "topology": "fdda_cmfb",
+  "created": "2026-12-10T03:04:26",
+  "model": "model/model.json",
+  "design": {
+    "groups": {
+      "pair": {
+        "devices": [
+          "MP1",
+          "MP2",
+          "MP3",
+          "MP4"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ]
+      },
+      "tail": {
+        "devices": [
+          "MP11",
+          "MP12"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ]
+      },
+      "sink": {
+        "devices": [
+          "MN9",
+          "MN10",
+          "MN7",
+          "MN8"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          20.0
+        ]
+      },
+      "ncasc": {
+        "devices": [
+          "MN3",
+          "MN4"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          20.0
+        ]
+      },
+      "pcasc": {
+        "devices": [
+          "MP7",
+          "MP8"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ]
+      },
+      "pload": {
+        "devices": [
+          "MP13",
+          "MP5",
+          "MP6"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ],
+        "ratios": {
+          "MP5": "I_casc / (I_tail + I_casc)",
+          "MP6": "I_casc / (I_tail + I_casc)"
+        }
+      },
+      "cmfb_pair": {
+        "devices": [
+          "MN1",
+          "MN2",
+          "MN5",
+          "MN6"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          20.0
+        ]
+      },
+      "cmfb_load": {
+        "devices": [
+          "MP9",
+          "MP10"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ]
+      }
+    },
+    "currents": {
+      "I_tail": {
+        "range": [
+          1e-06,
+          0.001
+        ],
+        "device": "MP11",
+        "solve": "V1"
+      },
+      "I_casc": {
+        "range": [
+          1e-06,
+          0.001
+        ],
+        "device": "MN3",
+        "solve": "V2"
+      }
+    },
+    "voltages": {
+      "V_fold": {
+        "range": [
+          0.1,
+          1.7
+        ],
+        "node": "MN9.d",
+        "solve": "V3"
+      },
+      "V_load": {
+        "range": [
+          0.1,
+          1.7
+        ],
+        "node": "MP5.d",
+        "solve": "V4"
+      }
+    }
+  },
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29
+  },
+  "metrics": [
+    "gain_db",
+    "gbw_mhz",
+    "pm_deg",
+    "power_uw",
+    "vocm_v",
+    "vnoise_nv_rthz"
+  ],
+  "tolerance": {
+    "gain_db": {
+      "value": 0.5,
+      "kind": "abs"
+    },
+    "gbw_mhz": {
+      "value": 3.0,
+      "kind": "rel"
+    },
+    "pm_deg": {
+      "value": 1.0,
+      "kind": "abs"
+    },
+    "power_uw": {
+      "value": 3.0,
+      "kind": "rel"
+    },
+    "vocm_v": {
+      "value": 0.015,
+      "kind": "abs"
+    },
+    "vnoise_nv_rthz": {
+      "value": 3.0,
+      "kind": "rel"
+    }
+  },
+  "region": {
+    "groups": {
+      "pair": {
+        "devices": [
+          "MP1",
+          "MP2",
+          "MP3",
+          "MP4"
+        ],
+        "gm_id": [
+          23.460255622035508,
+          25.0
+        ],
+        "L": [
+          0.3,
+          0.39999999999999997
+        ]
+      },
+      "tail": {
+        "devices": [
+          "MP11",
+          "MP12"
+        ],
+        "gm_id": [
+          13.46183521192937,
+          15.66183521192937
+        ],
+        "L": [
+          0.6,
+          0.7999999999999999
+        ]
+      },
+      "sink": {
+        "devices": [
+          "MN9",
+          "MN10",
+          "MN7",
+          "MN8"
+        ],
+        "gm_id": [
+          8.001291395045149,
+          10.201291395045148
+        ],
+        "L": [
+          10.0,
+          20.0
+        ]
+      },
+      "ncasc": {
+        "devices": [
+          "MN3",
+          "MN4"
+        ],
+        "gm_id": [
+          20.788350162121247,
+          22.98835016212125
+        ],
+        "L": [
+          0.8999999999999999,
+          4.0
+        ]
+      },
+      "pcasc": {
+        "devices": [
+          "MP7",
+          "MP8"
+        ],
+        "gm_id": [
+          7.5853569686058435,
+          9.785356968605843
+        ],
+        "L": [
+          0.8999999999999999,
+          2.0
+        ]
+      },
+      "pload": {
+        "devices": [
+          "MP13",
+          "MP5",
+          "MP6"
+        ],
+        "gm_id": [
+          11.415006195729177,
+          13.615006195729176
+        ],
+        "L": [
+          2.0,
+          4.8
+        ],
+        "ratios": {
+          "MP5": "I_casc / (I_tail + I_casc)",
+          "MP6": "I_casc / (I_tail + I_casc)"
+        }
+      },
+      "cmfb_pair": {
+        "devices": [
+          "MN1",
+          "MN2",
+          "MN5",
+          "MN6"
+        ],
+        "gm_id": [
+          20.296178928374786,
+          22.49617892837479
+        ],
+        "L": [
+          0.18,
+          0.39999999999999997
+        ]
+      },
+      "cmfb_load": {
+        "devices": [
+          "MP9",
+          "MP10"
+        ],
+        "gm_id": [
+          13.01221693532336,
+          15.21221693532336
+        ],
+        "L": [
+          0.7999999999999999,
+          1.0
+        ]
+      }
+    },
+    "currents": {
+      "I_tail": {
+        "range": [
+          1.0000000000000004e-06,
+          1.5435091027877967e-06
+        ],
+        "device": "MP11",
+        "solve": "V1"
+      },
+      "I_casc": {
+        "range": [
+          1.0000000000000004e-06,
+          1.4187694918869551e-06
+        ],
+        "device": "MN3",
+        "solve": "V2"
+      }
+    },
+    "voltages": {
+      "V_fold": {
+        "range": [
+          0.34880469841432815,
+          0.5088046984143282
+        ],
+        "node": "MN9.d",
+        "solve": "V3"
+      },
+      "V_load": {
+        "range": [
+          1.1048814039736243,
+          1.2648814039736245
+        ],
+        "node": "MP5.d",
+        "solve": "V4"
+      }
+    }
+  },
+  "spice_only": [
+    "cmrr_db",
+    "psrr_db"
+  ],
+  "zoom_learned": [],
+  "error_statistic": "p90 of |error| on fresh points",
+  "converged_at_pass": null,
+  "baseline": {
+    "metrics": {
+      "gain_db": {
+        "model": 74.50305541824014,
+        "spice": 74.5315,
+        "error": -0.028444581759856646
+      },
+      "gbw_mhz": {
+        "model": 2.138827803386074,
+        "spice": 2.14643,
+        "error": -0.35417864146167766
+      },
+      "pm_deg": {
+        "model": 74.47524401265456,
+        "spice": 73.4179,
+        "error": 1.0573440126545535
+      },
+      "power_uw": {
+        "model": 37.796249764536796,
+        "spice": 37.794,
+        "error": 0.005952702907330298
+      },
+      "vocm_v": {
+        "model": 0.947586323001683,
+        "spice": 0.949692,
+        "error": -0.0021056769983169854
+      },
+      "vnoise_nv_rthz": {
+        "model": 792.7403819569839,
+        "spice": 776.952,
+        "error": 2.0320923244915967
+      }
+    },
+    "devices": {
+      "MP11": {
+        "model_id": 4.6826289251534574e-06,
+        "spice_id": 4.70349e-06,
+        "model_gm_id": 10.15200231231934,
+        "spice_gm_id": 10.000914214763931,
+        "model_vds": 0.14951701288448405,
+        "spice_vds": 0.147717,
+        "model_vgs": 1.1022,
+        "spice_vgs": 1.10151
+      },
+      "MP1": {
+        "model_id": 3.342299295536431e-06,
+        "spice_id": 3.41194e-06,
+        "model_gm_id": 18.303257827776935,
+        "spice_gm_id": 18.50416478601617,
+        "model_vds": 1.3245179653113606,
+        "spice_vds": 1.322,
+        "model_vgs": 0.750482987115516,
+        "spice_vgs": 0.750899
+      },
+      "MP2": {
+        "model_id": 1.3403296296067707e-06,
+        "spice_id": 1.29154e-06,
+        "model_gm_id": 20.231663651302224,
+        "spice_gm_id": 20.72649705003329,
+        "model_vds": 1.3245179653113603,
+        "spice_vds": 1.32201,
+        "model_vgs": 0.7028966641138329,
+        "spice_vgs": 0.70121
+      },
+      "MP12": {
+        "model_id": 4.6826289251534574e-06,
+        "spice_id": 4.70349e-06,
+        "model_gm_id": 10.15200231231934,
+        "spice_gm_id": 10.000914214763931,
+        "model_vds": 0.14951701288448405,
+        "spice_vds": 0.147717,
+        "model_vgs": 1.1022,
+        "spice_vgs": 1.10151
+      },
+      "MP3": {
+        "model_id": 3.3422992955364305e-06,
+        "spice_id": 3.41194e-06,
+        "model_gm_id": 18.303257827776935,
+        "spice_gm_id": 18.50416478601617,
+        "model_vds": 1.3245179653113603,
+        "spice_vds": 1.322,
+        "model_vgs": 0.750482987115516,
+        "spice_vgs": 0.750899
+      },
+      "MP4": {
+        "model_id": 1.34032962960678e-06,
+        "spice_id": 1.29154e-06,
+        "model_gm_id": 20.23166365130221,
+        "spice_gm_id": 20.72649705003329,
+        "model_vds": 1.3245179653113606,
+        "spice_vds": 1.32201,
+        "model_vgs": 0.7028966641138332,
+        "spice_vgs": 0.70121
+      },
+      "MP5": {
+        "model_id": 5.67204842344803e-07,
+        "spice_id": 5.46637e-07,
+        "model_gm_id": 16.034720919594424,
+        "spice_gm_id": 16.194750812696544,
+        "model_vds": 0.39568710165703025,
+        "spice_vds": 0.397889,
+        "model_vgs": 1.065963814738582,
+        "spice_vgs": 1.06398
+      },
+      "MP7": {
+        "model_id": 5.672048423444729e-07,
+        "spice_id": 5.46638e-07,
+        "model_gm_id": 14.411028231153525,
+        "spice_gm_id": 14.13081417684098,
+        "model_vds": 0.456726575341287,
+        "spice_vds": 0.451611,
+        "model_vgs": 1.0653128983429698,
+        "spice_vgs": 1.06268
+      },
+      "MN3": {
+        "model_id": 5.672048423448044e-07,
+        "spice_id": 5.46638e-07,
+        "model_gm_id": 15.804193108771742,
+        "spice_gm_id": 15.184125509020596,
+        "model_vds": 0.6216213011975273,
+        "spice_vds": 0.620653,
+        "model_vgs": 0.7342349781958446,
+        "spice_vgs": 0.731233
+      },
+      "MN9": {
+        "model_id": 5.249833767498099e-06,
+        "spice_id": 5.25013e-06,
+        "model_gm_id": 12.386041225286615,
+        "spice_gm_id": 12.147070643965005,
+        "model_vds": 0.3259650218041555,
+        "spice_vds": 0.32849,
+        "model_vgs": 0.7133,
+        "spice_vgs": 0.713098
+      },
+      "MP6": {
+        "model_id": 5.67204842344803e-07,
+        "spice_id": 5.46637e-07,
+        "model_gm_id": 16.034720919594424,
+        "spice_gm_id": 16.194750812696544,
+        "model_vds": 0.39568710165703047,
+        "spice_vds": 0.397889,
+        "model_vgs": 1.065963814738582,
+        "spice_vgs": 1.06398
+      },
+      "MP8": {
+        "model_id": 5.672048423444701e-07,
+        "spice_id": 5.46638e-07,
+        "model_gm_id": 14.41102823115354,
+        "spice_gm_id": 14.13081417684098,
+        "model_vds": 0.45672657534128647,
+        "spice_vds": 0.451611,
+        "model_vgs": 1.0653128983429696,
+        "spice_vgs": 1.06268
+      },
+      "MN4": {
+        "model_id": 5.672048423448021e-07,
+        "spice_id": 5.46638e-07,
+        "model_gm_id": 15.804193108771754,
+        "spice_gm_id": 15.184125509020596,
+        "model_vds": 0.6216213011975276,
+        "spice_vds": 0.620653,
+        "model_vgs": 0.7342349781958445,
+        "spice_vgs": 0.731233
+      },
+      "MN10": {
+        "model_id": 5.249833767498099e-06,
+        "spice_id": 5.25013e-06,
+        "model_gm_id": 12.386041225286615,
+        "spice_gm_id": 12.147070643965005,
+        "model_vds": 0.32596502180415554,
+        "spice_vds": 0.32849,
+        "model_vgs": 0.7133,
+        "spice_vgs": 0.713098
+      },
+      "MP9": {
+        "model_id": 3.940201380718977e-06,
+        "spice_id": 3.98981e-06,
+        "model_gm_id": 13.049777938978316,
+        "spice_gm_id": 13.071725219997944,
+        "model_vds": 1.1396066410650736,
+        "spice_vds": 1.1406,
+        "model_vgs": 1.1396066410650736,
+        "spice_vgs": 1.14068
+      },
+      "MN1": {
+        "model_id": 3.9402013806619185e-06,
+        "spice_id": 3.98981e-06,
+        "model_gm_id": 22.301601131126734,
+        "spice_gm_id": 22.495883262611503,
+        "model_vds": 0.3355433554461367,
+        "spice_vds": 0.333173,
+        "model_vgs": 0.6227363195128932,
+        "spice_vgs": 0.623628
+      },
+      "MP13": {
+        "model_id": 2.617846239419967e-06,
+        "spice_id": 2.51679e-06,
+        "model_gm_id": 16.193169143057943,
+        "spice_gm_id": 16.33100099730212,
+        "model_vds": 1.065963814738582,
+        "spice_vds": 1.06396,
+        "model_vgs": 1.065963814738582,
+        "spice_vgs": 1.06398
+      },
+      "MN2": {
+        "model_id": 1.3089231196976294e-06,
+        "spice_id": 1.2584e-06,
+        "model_gm_id": 24.025756199083304,
+        "spice_gm_id": 24.182692307692307,
+        "model_vds": 0.4091861817726284,
+        "spice_vds": 0.409932,
+        "model_vgs": 0.5751499965112101,
+        "spice_vgs": 0.573943
+      },
+      "MN7": {
+        "model_id": 5.249124500428796e-06,
+        "spice_id": 5.24821e-06,
+        "model_gm_id": 12.385768422983682,
+        "spice_gm_id": 12.146350851052073,
+        "model_vds": 0.32485000348878984,
+        "spice_vds": 0.325649,
+        "model_vgs": 0.7133,
+        "spice_vgs": 0.713098
+      },
+      "MN5": {
+        "model_id": 1.308923119697636e-06,
+        "spice_id": 1.2584e-06,
+        "model_gm_id": 24.0257561990833,
+        "spice_gm_id": 24.182692307692307,
+        "model_vds": 0.4091861817726286,
+        "spice_vds": 0.409932,
+        "model_vgs": 0.5751499965112103,
+        "spice_vgs": 0.573943
+      },
+      "MP10": {
+        "model_id": 3.940201380718956e-06,
+        "spice_id": 3.98981e-06,
+        "model_gm_id": 13.049777938978334,
+        "spice_gm_id": 13.071725219997944,
+        "model_vds": 1.1396066410650734,
+        "spice_vds": 1.1406,
+        "model_vgs": 1.1396066410650734,
+        "spice_vgs": 1.14068
+      },
+      "MN6": {
+        "model_id": 3.940201380661911e-06,
+        "spice_id": 3.98981e-06,
+        "model_gm_id": 22.301601131126734,
+        "spice_gm_id": 22.495883262611503,
+        "model_vds": 0.33554335544613706,
+        "spice_vds": 0.333173,
+        "model_vgs": 0.6227363195128932,
+        "spice_vgs": 0.623628
+      },
+      "MN8": {
+        "model_id": 5.249124500428796e-06,
+        "spice_id": 5.24821e-06,
+        "model_gm_id": 12.38576842298368,
+        "spice_gm_id": 12.146350851052073,
+        "model_vds": 0.3248500034887896,
+        "spice_vds": 0.325649,
+        "model_vgs": 0.7133,
+        "spice_vgs": 0.713098
+      }
+    },
+    "valid": true,
+    "reason": ""
+  },
+  "passes": [
+    {
+      "pass": 0,
+      "points": 60,
+      "draw": {
+        "candidates": 900,
+        "realisable": 0,
+        "rejected": {
+          "no DC solution: KCL VDD": 131,
+          "no DC solution: I_casc": 128,
+          "no DC solution: I_tail": 59,
+          "tail gm/ID above its peak at this L": 53,
+          "pair gm/ID above its peak at this L": 51,
+          "no DC solution: KCL ON": 44,
+          "pcasc gm/ID above its peak at this L": 43,
+          "no DC solution: KCL x1.xdut.f_net5": 42,
+          "no DC solution: KCL x1.xdut.f_net1": 41,
+          "pload gm/ID above its peak at this L": 41,
+          "no DC solution: KCL x1.xdut.c_net3": 37,
+          "width out of range": 36,
+          "no DC solution: KCL x1.xdut.f_net3": 33,
+          "no DC solution: KCL x1.xdut.f_net6": 33,
+          "cmfb_load gm/ID above its peak at this L": 31,
+          "no DC solution: KCL x1.xdut.c_net4": 16,
+          "no DC solution: KCL x1.xdut.c_net2": 16,
+          "no DC solution: KCL x1.xdut.f_net2": 15,
+          "no DC solution: KCL OP": 13,
+          "no DC solution: KCL x1.xdut.f_net4": 12,
+          "no DC solution: pcasc gm/ID": 7,
+          "no DC solution: KCL x1.xdut.V_CMFB": 5,
+          "no DC solution: KCL NN": 4,
+          "no DC solution: KCL x1.xdut.c_net1": 3,
+          "no DC solution: ncasc gm/ID": 2,
+          "no DC solution: cmfb_pair gm/ID": 2,
+          "ncasc gm/ID above its peak at this L": 1,
+          "no DC solution: tail gm/ID": 1
+        },
+        "seek": {
+          "evaluated": 3400,
+          "generations": 33,
+          "found": 186,
+          "kept": 60
+        }
+      },
+      "spice_failed": 0,
+      "spice_no_convergence": 0,
+      "spice_wrong_bias": 0,
+      "metrics": {
+        "gain_db": {
+          "tables": {
+            "n": 60,
+            "mean": -0.8399117497454393,
+            "p90": 7.003641842684736,
+            "max": 17.7300638031172,
+            "rms": 4.339579154647693
+          },
+          "devices": {
+            "n": 60,
+            "mean": 0.07241325019536501,
+            "p90": 1.6785471778010492,
+            "max": 4.458069020345576,
+            "rms": 0.9789398478170649
+          },
+          "surrogate": {
+            "n": 60,
+            "mean": 0.07241325019536501,
+            "p90": 1.6785471778010492,
+            "max": 4.458069020345576,
+            "rms": 0.9789398478170649
+          }
+        },
+        "gbw_mhz": {
+          "tables": {
+            "n": 60,
+            "mean": -3.284968237470021,
+            "p90": 35.32537784181429,
+            "max": 57.75215375124279,
+            "rms": 23.968674829199614
+          },
+          "devices": {
+            "n": 60,
+            "mean": -0.2635791659995785,
+            "p90": 3.975110138061711,
+            "max": 10.296479329092156,
+            "rms": 2.8835337441281443
+          },
+          "surrogate": {
+            "n": 60,
+            "mean": -0.2635791659995785,
+            "p90": 3.975110138061711,
+            "max": 10.296479329092156,
+            "rms": 2.8835337441281443
+          }
+        },
+        "pm_deg": {
+          "tables": {
+            "n": 60,
+            "mean": 0.9334551995196649,
+            "p90": 3.760486688781406,
+            "max": 13.29450849576697,
+            "rms": 2.59606665050961
+          },
+          "devices": {
+            "n": 60,
+            "mean": 1.062650685195223,
+            "p90": 2.173683154015143,
+            "max": 15.533451514307593,
+            "rms": 2.413466952647741
+          },
+          "surrogate": {
+            "n": 60,
+            "mean": 1.062650685195223,
+            "p90": 2.173683154015143,
+            "max": 15.533451514307593,
+            "rms": 2.413466952647741
+          }
+        },
+        "power_uw": {
+          "tables": {
+            "n": 60,
+            "mean": -1.68574945537996,
+            "p90": 12.977856463337293,
+            "max": 28.79856698925849,
+            "rms": 8.220653357833797
+          },
+          "devices": {
+            "n": 60,
+            "mean": -0.005299511504254968,
+            "p90": 0.4661826929027135,
+            "max": 1.6046927730025695,
+            "rms": 0.3371425705809402
+          },
+          "surrogate": {
+            "n": 60,
+            "mean": -0.005299511504254968,
+            "p90": 0.4661826929027135,
+            "max": 1.6046927730025695,
+            "rms": 0.3371425705809402
+          }
+        },
+        "vocm_v": {
+          "tables": {
+            "n": 60,
+            "mean": -0.0028249667078022642,
+            "p90": 0.02288767973282013,
+            "max": 0.0507098615845476,
+            "rms": 0.01435764625365902
+          },
+          "devices": {
+            "n": 60,
+            "mean": 0.00011237327359755096,
+            "p90": 0.0011407859809183134,
+            "max": 0.002622123545009347,
+            "rms": 0.0007687806942336964
+          },
+          "surrogate": {
+            "n": 60,
+            "mean": 0.00011237327359755096,
+            "p90": 0.0011407859809183134,
+            "max": 0.002622123545009347,
+            "rms": 0.0007687806942336964
+          }
+        },
+        "vnoise_nv_rthz": {
+          "tables": {
+            "n": 60,
+            "mean": 9.863201327940564,
+            "p90": 55.75730825279522,
+            "max": 116.71375665258354,
+            "rms": 36.14836799101684
+          },
+          "devices": {
+            "n": 60,
+            "mean": 1.4262890505004178,
+            "p90": 5.694240619836054,
+            "max": 18.83493465867363,
+            "rms": 4.031792677683193
+          },
+          "surrogate": {
+            "n": 60,
+            "mean": 1.4262890505004178,
+            "p90": 5.694240619836054,
+            "max": 18.83493465867363,
+            "rms": 4.031792677683193
+          }
+        }
+      },
+      "within_tolerance": {
+        "gain_db": false,
+        "gbw_mhz": false,
+        "pm_deg": false,
+        "power_uw": true,
+        "vocm_v": true,
+        "vnoise_nv_rthz": false
+      },
+      "refit": {
+        "gain_db": {
+          "form": "none",
+          "cv_rmse": 0.9789398478170579,
+          "points": 60
+        },
+        "gbw_mhz": {
+          "form": "none",
+          "cv_rmse": 0.029139487125341333,
+          "points": 60
+        },
+        "pm_deg": {
+          "form": "offset",
+          "cv_rmse": 2.187911676966071,
+          "points": 60
+        },
+        "power_uw": {
+          "form": "none",
+          "cv_rmse": 0.0033623433650588875,
+          "points": 60
+        },
+        "vocm_v": {
+          "form": "none",
+          "cv_rmse": 0.0007687806933941283,
+          "points": 60
+        },
+        "vnoise_nv_rthz": {
+          "form": "offset",
+          "cv_rmse": 0.036426878989297945,
+          "points": 60
+        }
+      },
+      "zoom": {
+        "objective": "power_uw",
+        "best": 19.757337352957478,
+        "designs": 7160,
+        "feasible": 4,
+        "kept": 1,
+        "fraction": 0.45656852535361947,
+        "moved": true,
+        "learned": [],
+        "added": [],
+        "topup": {
+          "random": 0,
+          "carried": 0,
+          "sought": 120,
+          "seconds": 1111.0,
+          "evaluated": 4000
+        },
+        "seconds": 2418.8,
+        "region": {
+          "groups": {
+            "pair": {
+              "devices": [
+                "MP1",
+                "MP2",
+                "MP3",
+                "MP4"
+              ],
+              "gm_id": [
+                13.98513010494619,
+                24.98513010494619
+              ],
+              "L": [
+                0.19,
+                1.0
+              ]
+            },
+            "tail": {
+              "devices": [
+                "MP11",
+                "MP12"
+              ],
+              "gm_id": [
+                13.490009840187014,
+                24.490009840187014
+              ],
+              "L": [
+                0.3,
+                3.0
+              ]
+            },
+            "sink": {
+              "devices": [
+                "MN9",
+                "MN10",
+                "MN7",
+                "MN8"
+              ],
+              "gm_id": [
+                3.251085721646401,
+                14.251085721646401
+              ],
+              "L": [
+                4.0,
+                20.0
+              ]
+            },
+            "ncasc": {
+              "devices": [
+                "MN3",
+                "MN4"
+              ],
+              "gm_id": [
+                11.619922903127357,
+                22.619922903127357
+              ],
+              "L": [
+                0.3,
+                5.0
+              ]
+            },
+            "pcasc": {
+              "devices": [
+                "MP7",
+                "MP8"
+              ],
+              "gm_id": [
+                13.792305010465768,
+                24.792305010465768
+              ],
+              "L": [
+                0.35,
+                4.8
+              ]
+            },
+            "pload": {
+              "devices": [
+                "MP13",
+                "MP5",
+                "MP6"
+              ],
+              "gm_id": [
+                4.9572909232207145,
+                15.957290923220715
+              ],
+              "L": [
+                0.7,
+                8.0
+              ],
+              "ratios": {
+                "MP5": "I_casc / (I_tail + I_casc)",
+                "MP6": "I_casc / (I_tail + I_casc)"
+              }
+            },
+            "cmfb_pair": {
+              "devices": [
+                "MN1",
+                "MN2",
+                "MN5",
+                "MN6"
+              ],
+              "gm_id": [
+                15.24353955407106,
+                25.0
+              ],
+              "L": [
+                0.15,
+                0.5
+              ]
+            },
+            "cmfb_load": {
+              "devices": [
+                "MP9",
+                "MP10"
+              ],
+              "gm_id": [
+                7.2612333473627775,
+                18.261233347362776
+              ],
+              "L": [
+                0.6,
+                8.0
+              ]
+            }
+          },
+          "currents": {
+            "I_tail": {
+              "range": [
+                1.0000000000000004e-06,
+                8.723908919751161e-06
+              ],
+              "device": "MP11",
+              "solve": "V1"
+            },
+            "I_casc": {
+              "range": [
+                1.0000000000000004e-06,
+                7.004835900709324e-06
+              ],
+              "device": "MN3",
+              "solve": "V2"
+            }
+          },
+          "voltages": {
+            "V_fold": {
+              "range": [
+                0.1,
+                0.7665333663778855
+              ],
+              "node": "MN9.d",
+              "solve": "V3"
+            },
+            "V_load": {
+              "range": [
+                0.9094019195282284,
+                1.7
+              ],
+              "node": "MP5.d",
+              "solve": "V4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "pass": 1,
+      "points": 30,
+      "draw": {
+        "candidates": 990,
+        "realisable": 30,
+        "rejected": {
+          "width out of range": 480,
+          "no DC solution: KCL VDD": 174,
+          "no DC solution: KCL x1.xdut.f_net1": 63,
+          "no DC solution: KCL x1.xdut.V_CMFB": 54,
+          "no DC solution: pcasc gm/ID": 53,
+          "no DC solution: KCL x1.xdut.f_net2": 37,
+          "pcasc gm/ID above its peak at this L": 21,
+          "MN7 not saturated": 20,
+          "MN8 not saturated": 11,
+          "tail gm/ID above its peak at this L": 6,
+          "MP11 not saturated": 5,
+          "pair gm/ID above its peak at this L": 5,
+          "MP5 not saturated": 4,
+          "MN9 not saturated": 4,
+          "no DC solution: KCL x1.xdut.c_net3": 4,
+          "no DC solution: KCL x1.xdut.c_net2": 4,
+          "cmfb_pair gm/ID above its peak at this L": 3,
+          "no DC solution: KCL x1.xdut.f_net5": 3,
+          "no DC solution: I_tail": 2,
+          "MP12 not saturated": 2,
+          "no DC solution: KCL OP": 1,
+          "MN10 not saturated": 1,
+          "MP6 not saturated": 1,
+          "MP7 not saturated": 1,
+          "MP8 not saturated": 1
+        }
+      },
+      "spice_failed": 0,
+      "spice_no_convergence": 0,
+      "spice_wrong_bias": 0,
+      "metrics": {
+        "gain_db": {
+          "tables": {
+            "n": 30,
+            "mean": -3.855058996646204,
+            "p90": 6.149664128788567,
+            "max": 135.71735928319066,
+            "rms": 25.032352244227972
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.06422016954555758,
+            "p90": 0.8571795850067051,
+            "max": 1.7728613697816726,
+            "rms": 0.6079812827258853
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.06422016954555758,
+            "p90": 0.8571795850067051,
+            "max": 1.7728613697816726,
+            "rms": 0.6079812827258853
+          }
+        },
+        "gbw_mhz": {
+          "tables": {
+            "n": 29,
+            "mean": -1.75920018384838,
+            "p90": 30.5556386133239,
+            "max": 79.93184912336783,
+            "rms": 22.65418665048788
+          },
+          "devices": {
+            "n": 30,
+            "mean": -0.2077118664496713,
+            "p90": 3.21724248966401,
+            "max": 5.536336587599067,
+            "rms": 2.1355348240276233
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.2077118664496713,
+            "p90": 3.21724248966401,
+            "max": 5.536336587599067,
+            "rms": 2.1355348240276233
+          }
+        },
+        "pm_deg": {
+          "tables": {
+            "n": 29,
+            "mean": -0.9590139290793043,
+            "p90": 4.803746031055871,
+            "max": 23.50556929015532,
+            "rms": 4.929709165262729
+          },
+          "devices": {
+            "n": 30,
+            "mean": 2.0334317730355482,
+            "p90": 4.7012432778826385,
+            "max": 6.631927586412388,
+            "rms": 2.6538207067363224
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.9707810878403256,
+            "p90": 3.6385925926874156,
+            "max": 5.569276901217165,
+            "rms": 1.9622271755381502
+          }
+        },
+        "power_uw": {
+          "tables": {
+            "n": 30,
+            "mean": -3.5631704847884778,
+            "p90": 5.413149413238186,
+            "max": 6.5660266648360555,
+            "rms": 4.4349103355562765
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.0861457663481661,
+            "p90": 0.3556164293667363,
+            "max": 0.4338334064123872,
+            "rms": 0.1777709844964158
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.0861457663481661,
+            "p90": 0.3556164293667363,
+            "max": 0.4338334064123872,
+            "rms": 0.1777709844964158
+          }
+        },
+        "vocm_v": {
+          "tables": {
+            "n": 30,
+            "mean": 0.0471145615881842,
+            "p90": 0.04107932923312219,
+            "max": 0.9158533343995068,
+            "rms": 0.17094043371144796
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.0014860697400495078,
+            "p90": 0.0038989370800252355,
+            "max": 0.008668410288144357,
+            "rms": 0.0026221924815985243
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.0014860697400495078,
+            "p90": 0.0038989370800252355,
+            "max": 0.008668410288144357,
+            "rms": 0.0026221924815985243
+          }
+        },
+        "vnoise_nv_rthz": {
+          "tables": {
+            "n": 30,
+            "mean": 5076.062136664513,
+            "p90": 38.7982281368425,
+            "max": 152284.64689102306,
+            "rms": 27803.258473811442
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.4780976804949526,
+            "p90": 4.513197482121891,
+            "max": 10.887604583978462,
+            "rms": 3.1632248334682753
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.8693752396700404,
+            "p90": 4.966596086806637,
+            "max": 9.400533791356569,
+            "rms": 3.205112079214783
+          }
+        }
+      },
+      "region": {
+        "groups": {
+          "pair": {
+            "devices": [
+              "MP1",
+              "MP2",
+              "MP3",
+              "MP4"
+            ],
+            "gm_id": [
+              13.98513010494619,
+              24.98513010494619
+            ],
+            "L": [
+              0.19,
+              1.0
+            ]
+          },
+          "tail": {
+            "devices": [
+              "MP11",
+              "MP12"
+            ],
+            "gm_id": [
+              13.490009840187014,
+              24.490009840187014
+            ],
+            "L": [
+              0.3,
+              3.0
+            ]
+          },
+          "sink": {
+            "devices": [
+              "MN9",
+              "MN10",
+              "MN7",
+              "MN8"
+            ],
+            "gm_id": [
+              3.251085721646401,
+              14.251085721646401
+            ],
+            "L": [
+              4.0,
+              20.0
+            ]
+          },
+          "ncasc": {
+            "devices": [
+              "MN3",
+              "MN4"
+            ],
+            "gm_id": [
+              11.619922903127357,
+              22.619922903127357
+            ],
+            "L": [
+              0.3,
+              5.0
+            ]
+          },
+          "pcasc": {
+            "devices": [
+              "MP7",
+              "MP8"
+            ],
+            "gm_id": [
+              13.792305010465768,
+              24.792305010465768
+            ],
+            "L": [
+              0.35,
+              4.8
+            ]
+          },
+          "pload": {
+            "devices": [
+              "MP13",
+              "MP5",
+              "MP6"
+            ],
+            "gm_id": [
+              4.9572909232207145,
+              15.957290923220715
+            ],
+            "L": [
+              0.7,
+              8.0
+            ],
+            "ratios": {
+              "MP5": "I_casc / (I_tail + I_casc)",
+              "MP6": "I_casc / (I_tail + I_casc)"
+            }
+          },
+          "cmfb_pair": {
+            "devices": [
+              "MN1",
+              "MN2",
+              "MN5",
+              "MN6"
+            ],
+            "gm_id": [
+              15.24353955407106,
+              25.0
+            ],
+            "L": [
+              0.15,
+              0.5
+            ]
+          },
+          "cmfb_load": {
+            "devices": [
+              "MP9",
+              "MP10"
+            ],
+            "gm_id": [
+              7.2612333473627775,
+              18.261233347362776
+            ],
+            "L": [
+              0.6,
+              8.0
+            ]
+          }
+        },
+        "currents": {
+          "I_tail": {
+            "range": [
+              1.0000000000000004e-06,
+              8.723908919751161e-06
+            ],
+            "device": "MP11",
+            "solve": "V1"
+          },
+          "I_casc": {
+            "range": [
+              1.0000000000000004e-06,
+              7.004835900709324e-06
+            ],
+            "device": "MN3",
+            "solve": "V2"
+          }
+        },
+        "voltages": {
+          "V_fold": {
+            "range": [
+              0.1,
+              0.7665333663778855
+            ],
+            "node": "MN9.d",
+            "solve": "V3"
+          },
+          "V_load": {
+            "range": [
+              0.9094019195282284,
+              1.7
+            ],
+            "node": "MP5.d",
+            "solve": "V4"
+          }
+        }
+      },
+      "within_tolerance": {
+        "gain_db": false,
+        "gbw_mhz": false,
+        "pm_deg": false,
+        "power_uw": true,
+        "vocm_v": true,
+        "vnoise_nv_rthz": false
+      },
+      "refit": {
+        "gain_db": {
+          "form": "none",
+          "cv_rmse": 0.6079812827257735,
+          "points": 30
+        },
+        "gbw_mhz": {
+          "form": "none",
+          "cv_rmse": 0.021267422420052414,
+          "points": 30
+        },
+        "pm_deg": {
+          "form": "offset",
+          "cv_rmse": 1.7888092589095215,
+          "points": 30
+        },
+        "power_uw": {
+          "form": "offset",
+          "cv_rmse": 0.0016041682464229521,
+          "points": 30
+        },
+        "vocm_v": {
+          "form": "offset",
+          "cv_rmse": 0.0022018948702883074,
+          "points": 30
+        },
+        "vnoise_nv_rthz": {
+          "form": "none",
+          "cv_rmse": 0.030951216763561214,
+          "points": 30
+        }
+      },
+      "zoom": {
+        "objective": "power_uw",
+        "best": 17.498178535610418,
+        "designs": 7160,
+        "feasible": 69,
+        "kept": 1,
+        "fraction": 0.29170520819128554,
+        "moved": true,
+        "learned": [],
+        "added": [],
+        "topup": {
+          "random": 0,
+          "carried": 120,
+          "sought": 0,
+          "seconds": 0.0
+        },
+        "seconds": 1169.9,
+        "region": {
+          "groups": {
+            "pair": {
+              "devices": [
+                "MP1",
+                "MP2",
+                "MP3",
+                "MP4"
+              ],
+              "gm_id": [
+                19.214131040507134,
+                25.0
+              ],
+              "L": [
+                0.35,
+                0.8999999999999999
+              ]
+            },
+            "tail": {
+              "devices": [
+                "MP11",
+                "MP12"
+              ],
+              "gm_id": [
+                10.831414728469088,
+                17.431414728469086
+              ],
+              "L": [
+                0.5,
+                2.0
+              ]
+            },
+            "sink": {
+              "devices": [
+                "MN9",
+                "MN10",
+                "MN7",
+                "MN8"
+              ],
+              "gm_id": [
+                7.11238636326692,
+                13.71238636326692
+              ],
+              "L": [
+                4.0,
+                20.0
+              ]
+            },
+            "ncasc": {
+              "devices": [
+                "MN3",
+                "MN4"
+              ],
+              "gm_id": [
+                14.665355174311163,
+                21.265355174311164
+              ],
+              "L": [
+                2.0,
+                20.0
+              ]
+            },
+            "pcasc": {
+              "devices": [
+                "MP7",
+                "MP8"
+              ],
+              "gm_id": [
+                17.478083207690684,
+                24.078083207690685
+              ],
+              "L": [
+                0.39999999999999997,
+                1.0
+              ]
+            },
+            "pload": {
+              "devices": [
+                "MP13",
+                "MP5",
+                "MP6"
+              ],
+              "gm_id": [
+                10.947505355630586,
+                17.547505355630587
+              ],
+              "L": [
+                1.0,
+                8.0
+              ],
+              "ratios": {
+                "MP5": "I_casc / (I_tail + I_casc)",
+                "MP6": "I_casc / (I_tail + I_casc)"
+              }
+            },
+            "cmfb_pair": {
+              "devices": [
+                "MN1",
+                "MN2",
+                "MN5",
+                "MN6"
+              ],
+              "gm_id": [
+                15.486609469078434,
+                22.086609469078436
+              ],
+              "L": [
+                0.5,
+                4.0
+              ]
+            },
+            "cmfb_load": {
+              "devices": [
+                "MP9",
+                "MP10"
+              ],
+              "gm_id": [
+                8.957973508147262,
+                15.557973508147263
+              ],
+              "L": [
+                0.6,
+                3.0
+              ]
+            }
+          },
+          "currents": {
+            "I_tail": {
+              "range": [
+                1.0000000000000004e-06,
+                3.928746062431034e-06
+              ],
+              "device": "MP11",
+              "solve": "V1"
+            },
+            "I_casc": {
+              "range": [
+                1.0000000000000004e-06,
+                2.9732872756799613e-06
+              ],
+              "device": "MN3",
+              "solve": "V2"
+            }
+          },
+          "voltages": {
+            "V_fold": {
+              "range": [
+                0.1,
+                0.5155588602329644
+              ],
+              "node": "MN9.d",
+              "solve": "V3"
+            },
+            "V_load": {
+              "range": [
+                0.9136766836613397,
+                1.3936766836613397
+              ],
+              "node": "MP5.d",
+              "solve": "V4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "pass": 2,
+      "points": 30,
+      "draw": {
+        "candidates": 180,
+        "realisable": 44,
+        "rejected": {
+          "width out of range": 100,
+          "MP11 not saturated": 10,
+          "no DC solution: KCL VDD": 5,
+          "no DC solution: pcasc gm/ID": 5,
+          "MN7 not saturated": 4,
+          "MN9 not saturated": 4,
+          "MP12 not saturated": 3,
+          "MN10 not saturated": 3,
+          "MP8 not saturated": 1,
+          "MN8 not saturated": 1
+        }
+      },
+      "spice_failed": 0,
+      "spice_no_convergence": 0,
+      "spice_wrong_bias": 0,
+      "metrics": {
+        "gain_db": {
+          "tables": {
+            "n": 30,
+            "mean": -2.564016814542798,
+            "p90": 9.61988159302615,
+            "max": 14.079839961478832,
+            "rms": 5.10679378502486
+          },
+          "devices": {
+            "n": 30,
+            "mean": -0.3295821295252781,
+            "p90": 2.315662827566459,
+            "max": 4.840311877833045,
+            "rms": 1.4586468117033882
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.3295821295252781,
+            "p90": 2.315662827566459,
+            "max": 4.840311877833045,
+            "rms": 1.4586468117033882
+          }
+        },
+        "gbw_mhz": {
+          "tables": {
+            "n": 30,
+            "mean": -26.645300605873732,
+            "p90": 44.20228563643611,
+            "max": 70.89374710583336,
+            "rms": 30.217381830801276
+          },
+          "devices": {
+            "n": 30,
+            "mean": -3.48075515364277,
+            "p90": 6.109856398781515,
+            "max": 20.509066037513023,
+            "rms": 5.5831198058603
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -3.48075515364277,
+            "p90": 6.109856398781515,
+            "max": 20.509066037513023,
+            "rms": 5.5831198058603
+          }
+        },
+        "pm_deg": {
+          "tables": {
+            "n": 30,
+            "mean": 8.329584931410688,
+            "p90": 19.05611192911374,
+            "max": 31.71815580192544,
+            "rms": 11.841778668844649
+          },
+          "devices": {
+            "n": 30,
+            "mean": 6.516366133222933,
+            "p90": 10.445009878740484,
+            "max": 30.857715125090444,
+            "rms": 8.997098585697886
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 4.482934360187459,
+            "p90": 8.41157810570501,
+            "max": 28.82428335205497,
+            "rms": 7.653852353965381
+          }
+        },
+        "power_uw": {
+          "tables": {
+            "n": 30,
+            "mean": -2.3526687502410044,
+            "p90": 5.745069467939604,
+            "max": 6.8044935085327385,
+            "rms": 4.521499348186445
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.03269196779062492,
+            "p90": 0.23957831720552436,
+            "max": 0.3634779747960337,
+            "rms": 0.14810951934994812
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.05328723023085402,
+            "p90": 0.25634161898810626,
+            "max": 0.2832941303318681,
+            "rms": 0.1538549229345426
+          }
+        },
+        "vocm_v": {
+          "tables": {
+            "n": 30,
+            "mean": -0.01819291902714353,
+            "p90": 0.042973549076632415,
+            "max": 0.08778268810969692,
+            "rms": 0.0313786024737795
+          },
+          "devices": {
+            "n": 30,
+            "mean": -0.0002401436261161701,
+            "p90": 0.002546844074335964,
+            "max": 0.0032489287470879313,
+            "rms": 0.001283518192702358
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.0017262133578660873,
+            "p90": 0.0031849490895874085,
+            "max": 0.0047349984788378485,
+            "rms": 0.0021376535141853594
+          }
+        },
+        "vnoise_nv_rthz": {
+          "tables": {
+            "n": 30,
+            "mean": 48.75595562552927,
+            "p90": 82.39254490222312,
+            "max": 489.93852507121846,
+            "rms": 100.08687157423887
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.5398209394288941,
+            "p90": 2.419674504128546,
+            "max": 4.380982616399565,
+            "rms": 1.5021734704931693
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.5398209394288941,
+            "p90": 2.419674504128546,
+            "max": 4.380982616399565,
+            "rms": 1.5021734704931693
+          }
+        }
+      },
+      "region": {
+        "groups": {
+          "pair": {
+            "devices": [
+              "MP1",
+              "MP2",
+              "MP3",
+              "MP4"
+            ],
+            "gm_id": [
+              19.214131040507134,
+              25.0
+            ],
+            "L": [
+              0.35,
+              0.8999999999999999
+            ]
+          },
+          "tail": {
+            "devices": [
+              "MP11",
+              "MP12"
+            ],
+            "gm_id": [
+              10.831414728469088,
+              17.431414728469086
+            ],
+            "L": [
+              0.5,
+              2.0
+            ]
+          },
+          "sink": {
+            "devices": [
+              "MN9",
+              "MN10",
+              "MN7",
+              "MN8"
+            ],
+            "gm_id": [
+              7.11238636326692,
+              13.71238636326692
+            ],
+            "L": [
+              4.0,
+              20.0
+            ]
+          },
+          "ncasc": {
+            "devices": [
+              "MN3",
+              "MN4"
+            ],
+            "gm_id": [
+              14.665355174311163,
+              21.265355174311164
+            ],
+            "L": [
+              2.0,
+              20.0
+            ]
+          },
+          "pcasc": {
+            "devices": [
+              "MP7",
+              "MP8"
+            ],
+            "gm_id": [
+              17.478083207690684,
+              24.078083207690685
+            ],
+            "L": [
+              0.39999999999999997,
+              1.0
+            ]
+          },
+          "pload": {
+            "devices": [
+              "MP13",
+              "MP5",
+              "MP6"
+            ],
+            "gm_id": [
+              10.947505355630586,
+              17.547505355630587
+            ],
+            "L": [
+              1.0,
+              8.0
+            ],
+            "ratios": {
+              "MP5": "I_casc / (I_tail + I_casc)",
+              "MP6": "I_casc / (I_tail + I_casc)"
+            }
+          },
+          "cmfb_pair": {
+            "devices": [
+              "MN1",
+              "MN2",
+              "MN5",
+              "MN6"
+            ],
+            "gm_id": [
+              15.486609469078434,
+              22.086609469078436
+            ],
+            "L": [
+              0.5,
+              4.0
+            ]
+          },
+          "cmfb_load": {
+            "devices": [
+              "MP9",
+              "MP10"
+            ],
+            "gm_id": [
+              8.957973508147262,
+              15.557973508147263
+            ],
+            "L": [
+              0.6,
+              3.0
+            ]
+          }
+        },
+        "currents": {
+          "I_tail": {
+            "range": [
+              1.0000000000000004e-06,
+              3.928746062431034e-06
+            ],
+            "device": "MP11",
+            "solve": "V1"
+          },
+          "I_casc": {
+            "range": [
+              1.0000000000000004e-06,
+              2.9732872756799613e-06
+            ],
+            "device": "MN3",
+            "solve": "V2"
+          }
+        },
+        "voltages": {
+          "V_fold": {
+            "range": [
+              0.1,
+              0.5155588602329644
+            ],
+            "node": "MN9.d",
+            "solve": "V3"
+          },
+          "V_load": {
+            "range": [
+              0.9136766836613397,
+              1.3936766836613397
+            ],
+            "node": "MP5.d",
+            "solve": "V4"
+          }
+        }
+      },
+      "within_tolerance": {
+        "gain_db": false,
+        "gbw_mhz": false,
+        "pm_deg": false,
+        "power_uw": true,
+        "vocm_v": true,
+        "vnoise_nv_rthz": true
+      },
+      "refit": {
+        "gain_db": {
+          "form": "none",
+          "cv_rmse": 1.4586468117029525,
+          "points": 30
+        },
+        "gbw_mhz": {
+          "form": "offset",
+          "cv_rmse": 0.04893466262432318,
+          "points": 30
+        },
+        "pm_deg": {
+          "form": "offset",
+          "cv_rmse": 6.374910338416431,
+          "points": 30
+        },
+        "power_uw": {
+          "form": "none",
+          "cv_rmse": 0.0014799162851470973,
+          "points": 30
+        },
+        "vocm_v": {
+          "form": "none",
+          "cv_rmse": 0.0012835181905193052,
+          "points": 30
+        },
+        "vnoise_nv_rthz": {
+          "form": "none",
+          "cv_rmse": 0.015025650438594695,
+          "points": 30
+        }
+      },
+      "zoom": {
+        "objective": "power_uw",
+        "best": 15.715035443136928,
+        "designs": 7160,
+        "feasible": 250,
+        "kept": 1,
+        "fraction": 0.179757991413056,
+        "moved": true,
+        "learned": [],
+        "added": [],
+        "topup": {
+          "random": 0,
+          "carried": 120,
+          "sought": 0,
+          "seconds": 0.0
+        },
+        "seconds": 1022.8,
+        "region": {
+          "groups": {
+            "pair": {
+              "devices": [
+                "MP1",
+                "MP2",
+                "MP3",
+                "MP4"
+              ],
+              "gm_id": [
+                20.89495696976287,
+                24.85495696976287
+              ],
+              "L": [
+                0.35,
+                0.7
+              ]
+            },
+            "tail": {
+              "devices": [
+                "MP11",
+                "MP12"
+              ],
+              "gm_id": [
+                14.173770001110753,
+                18.133770001110754
+              ],
+              "L": [
+                0.3,
+                0.6
+              ]
+            },
+            "sink": {
+              "devices": [
+                "MN9",
+                "MN10",
+                "MN7",
+                "MN8"
+              ],
+              "gm_id": [
+                8.65644519971595,
+                12.616445199715951
+              ],
+              "L": [
+                8.0,
+                20.0
+              ]
+            },
+            "ncasc": {
+              "devices": [
+                "MN3",
+                "MN4"
+              ],
+              "gm_id": [
+                19.51981466728321,
+                23.47981466728321
+              ],
+              "L": [
+                0.19999999999999998,
+                0.6
+              ]
+            },
+            "pcasc": {
+              "devices": [
+                "MP7",
+                "MP8"
+              ],
+              "gm_id": [
+                14.423174115929921,
+                18.383174115929922
+              ],
+              "L": [
+                0.8999999999999999,
+                4.8
+              ]
+            },
+            "pload": {
+              "devices": [
+                "MP13",
+                "MP5",
+                "MP6"
+              ],
+              "gm_id": [
+                6.744556735667594,
+                10.704556735667595
+              ],
+              "L": [
+                0.8999999999999999,
+                4.8
+              ],
+              "ratios": {
+                "MP5": "I_casc / (I_tail + I_casc)",
+                "MP6": "I_casc / (I_tail + I_casc)"
+              }
+            },
+            "cmfb_pair": {
+              "devices": [
+                "MN1",
+                "MN2",
+                "MN5",
+                "MN6"
+              ],
+              "gm_id": [
+                21.508090385311757,
+                25.0
+              ],
+              "L": [
+                0.39999999999999997,
+                0.7999999999999999
+              ]
+            },
+            "cmfb_load": {
+              "devices": [
+                "MP9",
+                "MP10"
+              ],
+              "gm_id": [
+                10.585158746069554,
+                14.545158746069555
+              ],
+              "L": [
+                0.39999999999999997,
+                0.7999999999999999
+              ]
+            }
+          },
+          "currents": {
+            "I_tail": {
+              "range": [
+                1.0000000000000004e-06,
+                2.21457214754839e-06
+              ],
+              "device": "MP11",
+              "solve": "V1"
+            },
+            "I_casc": {
+              "range": [
+                1.0000000000000004e-06,
+                1.865034307036712e-06
+              ],
+              "device": "MN3",
+              "solve": "V2"
+            }
+          },
+          "voltages": {
+            "V_fold": {
+              "range": [
+                0.3330591635405198,
+                0.6210591635405198
+              ],
+              "node": "MN9.d",
+              "solve": "V3"
+            },
+            "V_load": {
+              "range": [
+                1.383070434980536,
+                1.6710704349805359
+              ],
+              "node": "MP5.d",
+              "solve": "V4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "pass": 3,
+      "points": 30,
+      "draw": {
+        "candidates": 90,
+        "realisable": 41,
+        "rejected": {
+          "width out of range": 24,
+          "MP5 not saturated": 22,
+          "MP6 not saturated": 3
+        }
+      },
+      "spice_failed": 0,
+      "spice_no_convergence": 0,
+      "spice_wrong_bias": 0,
+      "metrics": {
+        "gain_db": {
+          "tables": {
+            "n": 30,
+            "mean": -1.6665999789826007,
+            "p90": 7.016487511512257,
+            "max": 8.90759141505049,
+            "rms": 3.718973439029272
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.05444258449845639,
+            "p90": 0.3588052379577441,
+            "max": 0.4433935512053182,
+            "rms": 0.2172572042420529
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.05444258449845639,
+            "p90": 0.3588052379577441,
+            "max": 0.4433935512053182,
+            "rms": 0.2172572042420529
+          }
+        },
+        "gbw_mhz": {
+          "tables": {
+            "n": 30,
+            "mean": -24.74712647203517,
+            "p90": 62.08873564216615,
+            "max": 79.89236688945836,
+            "rms": 38.35065096665796
+          },
+          "devices": {
+            "n": 30,
+            "mean": -1.3606119921437752,
+            "p90": 3.8451992484248594,
+            "max": 4.390412882074102,
+            "rms": 2.1645963992200907
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 2.3098453482010077,
+            "p90": 4.701154062951285,
+            "max": 5.099070634467995,
+            "rms": 2.895591394786811
+          }
+        },
+        "pm_deg": {
+          "tables": {
+            "n": 30,
+            "mean": 2.1593424765135634,
+            "p90": 4.828958521898546,
+            "max": 17.78400268907839,
+            "rms": 4.469851866796968
+          },
+          "devices": {
+            "n": 30,
+            "mean": 2.1547459299197977,
+            "p90": 3.3838936066773417,
+            "max": 4.3606442594455785,
+            "rms": 2.3347258665606985
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -4.361620203303147,
+            "p90": 5.33541184657093,
+            "max": 5.615627888043491,
+            "rms": 4.453284815430499
+          }
+        },
+        "power_uw": {
+          "tables": {
+            "n": 30,
+            "mean": -3.3474876769622353,
+            "p90": 5.155216747190139,
+            "max": 5.338955548801683,
+            "rms": 4.075812451603074
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.12860539407556196,
+            "p90": 0.32129227128292254,
+            "max": 0.4008657273371963,
+            "rms": 0.18786683791533185
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.12860539407556196,
+            "p90": 0.32129227128292254,
+            "max": 0.4008657273371963,
+            "rms": 0.18786683791533185
+          }
+        },
+        "vocm_v": {
+          "tables": {
+            "n": 30,
+            "mean": -0.03436345573507944,
+            "p90": 0.08175694522348724,
+            "max": 0.12960726042327264,
+            "rms": 0.048279090763294466
+          },
+          "devices": {
+            "n": 30,
+            "mean": -0.0011252494203747262,
+            "p90": 0.0036039081643424193,
+            "max": 0.005765074673824366,
+            "rms": 0.0023564832493478535
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.0011252494203747262,
+            "p90": 0.0036039081643424193,
+            "max": 0.005765074673824366,
+            "rms": 0.0023564832493478535
+          }
+        },
+        "vnoise_nv_rthz": {
+          "tables": {
+            "n": 30,
+            "mean": 79.69870511309978,
+            "p90": 179.18148113088716,
+            "max": 595.7025424128458,
+            "rms": 151.5381744278392
+          },
+          "devices": {
+            "n": 30,
+            "mean": 1.0176187308527966,
+            "p90": 3.477952999354381,
+            "max": 4.5508408244597565,
+            "rms": 2.083681943328199
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 1.0176187308527966,
+            "p90": 3.477952999354381,
+            "max": 4.5508408244597565,
+            "rms": 2.083681943328199
+          }
+        }
+      },
+      "region": {
+        "groups": {
+          "pair": {
+            "devices": [
+              "MP1",
+              "MP2",
+              "MP3",
+              "MP4"
+            ],
+            "gm_id": [
+              20.89495696976287,
+              24.85495696976287
+            ],
+            "L": [
+              0.35,
+              0.7
+            ]
+          },
+          "tail": {
+            "devices": [
+              "MP11",
+              "MP12"
+            ],
+            "gm_id": [
+              14.173770001110753,
+              18.133770001110754
+            ],
+            "L": [
+              0.3,
+              0.6
+            ]
+          },
+          "sink": {
+            "devices": [
+              "MN9",
+              "MN10",
+              "MN7",
+              "MN8"
+            ],
+            "gm_id": [
+              8.65644519971595,
+              12.616445199715951
+            ],
+            "L": [
+              8.0,
+              20.0
+            ]
+          },
+          "ncasc": {
+            "devices": [
+              "MN3",
+              "MN4"
+            ],
+            "gm_id": [
+              19.51981466728321,
+              23.47981466728321
+            ],
+            "L": [
+              0.19999999999999998,
+              0.6
+            ]
+          },
+          "pcasc": {
+            "devices": [
+              "MP7",
+              "MP8"
+            ],
+            "gm_id": [
+              14.423174115929921,
+              18.383174115929922
+            ],
+            "L": [
+              0.8999999999999999,
+              4.8
+            ]
+          },
+          "pload": {
+            "devices": [
+              "MP13",
+              "MP5",
+              "MP6"
+            ],
+            "gm_id": [
+              6.744556735667594,
+              10.704556735667595
+            ],
+            "L": [
+              0.8999999999999999,
+              4.8
+            ],
+            "ratios": {
+              "MP5": "I_casc / (I_tail + I_casc)",
+              "MP6": "I_casc / (I_tail + I_casc)"
+            }
+          },
+          "cmfb_pair": {
+            "devices": [
+              "MN1",
+              "MN2",
+              "MN5",
+              "MN6"
+            ],
+            "gm_id": [
+              21.508090385311757,
+              25.0
+            ],
+            "L": [
+              0.39999999999999997,
+              0.7999999999999999
+            ]
+          },
+          "cmfb_load": {
+            "devices": [
+              "MP9",
+              "MP10"
+            ],
+            "gm_id": [
+              10.585158746069554,
+              14.545158746069555
+            ],
+            "L": [
+              0.39999999999999997,
+              0.7999999999999999
+            ]
+          }
+        },
+        "currents": {
+          "I_tail": {
+            "range": [
+              1.0000000000000004e-06,
+              2.21457214754839e-06
+            ],
+            "device": "MP11",
+            "solve": "V1"
+          },
+          "I_casc": {
+            "range": [
+              1.0000000000000004e-06,
+              1.865034307036712e-06
+            ],
+            "device": "MN3",
+            "solve": "V2"
+          }
+        },
+        "voltages": {
+          "V_fold": {
+            "range": [
+              0.3330591635405198,
+              0.6210591635405198
+            ],
+            "node": "MN9.d",
+            "solve": "V3"
+          },
+          "V_load": {
+            "range": [
+              1.383070434980536,
+              1.6710704349805359
+            ],
+            "node": "MP5.d",
+            "solve": "V4"
+          }
+        }
+      },
+      "within_tolerance": {
+        "gain_db": true,
+        "gbw_mhz": false,
+        "pm_deg": false,
+        "power_uw": true,
+        "vocm_v": true,
+        "vnoise_nv_rthz": false
+      },
+      "refit": {
+        "gain_db": {
+          "form": "none",
+          "cv_rmse": 0.21725720424183126,
+          "points": 30
+        },
+        "gbw_mhz": {
+          "form": "offset",
+          "cv_rmse": 0.017835557035260158,
+          "points": 30
+        },
+        "pm_deg": {
+          "form": "offset",
+          "cv_rmse": 0.9302289843558099,
+          "points": 30
+        },
+        "power_uw": {
+          "form": "offset",
+          "cv_rmse": 0.0014354792717199704,
+          "points": 30
+        },
+        "vocm_v": {
+          "form": "offset",
+          "cv_rmse": 0.002103239805012167,
+          "points": 30
+        },
+        "vnoise_nv_rthz": {
+          "form": "offset",
+          "cv_rmse": 0.0184422509561828,
+          "points": 30
+        }
+      },
+      "zoom": {
+        "objective": "power_uw",
+        "best": 15.694865693316896,
+        "designs": 7160,
+        "feasible": 368,
+        "kept": 2,
+        "fraction": 0.11344405542007767,
+        "moved": false,
+        "learned": [],
+        "added": [],
+        "topup": {
+          "random": 0,
+          "carried": 120,
+          "sought": 0,
+          "seconds": 0.0
+        },
+        "seconds": 1061.7,
+        "region": {
+          "groups": {
+            "pair": {
+              "devices": [
+                "MP1",
+                "MP2",
+                "MP3",
+                "MP4"
+              ],
+              "gm_id": [
+                21.68695696976287,
+                24.06295696976287
+              ],
+              "L": [
+                0.39999999999999997,
+                0.6
+              ]
+            },
+            "tail": {
+              "devices": [
+                "MP11",
+                "MP12"
+              ],
+              "gm_id": [
+                14.965770001110755,
+                17.341770001110753
+              ],
+              "L": [
+                0.35,
+                0.5
+              ]
+            },
+            "sink": {
+              "devices": [
+                "MN9",
+                "MN10",
+                "MN7",
+                "MN8"
+              ],
+              "gm_id": [
+                9.448445199715952,
+                11.82444519971595
+              ],
+              "L": [
+                8.0,
+                20.0
+              ]
+            },
+            "ncasc": {
+              "devices": [
+                "MN3",
+                "MN4"
+              ],
+              "gm_id": [
+                20.311814667283212,
+                22.68781466728321
+              ],
+              "L": [
+                0.19999999999999998,
+                0.6
+              ]
+            },
+            "pcasc": {
+              "devices": [
+                "MP7",
+                "MP8"
+              ],
+              "gm_id": [
+                15.215174115929923,
+                17.59117411592992
+              ],
+              "L": [
+                1.0,
+                3.0
+              ]
+            },
+            "pload": {
+              "devices": [
+                "MP13",
+                "MP5",
+                "MP6"
+              ],
+              "gm_id": [
+                7.536556735667594,
+                9.912556735667593
+              ],
+              "L": [
+                1.0,
+                3.0
+              ],
+              "ratios": {
+                "MP5": "I_casc / (I_tail + I_casc)",
+                "MP6": "I_casc / (I_tail + I_casc)"
+              }
+            },
+            "cmfb_pair": {
+              "devices": [
+                "MN1",
+                "MN2",
+                "MN5",
+                "MN6"
+              ],
+              "gm_id": [
+                22.30009038531176,
+                24.676090385311756
+              ],
+              "L": [
+                0.39999999999999997,
+                0.7999999999999999
+              ]
+            },
+            "cmfb_load": {
+              "devices": [
+                "MP9",
+                "MP10"
+              ],
+              "gm_id": [
+                11.377158746069554,
+                13.753158746069555
+              ],
+              "L": [
+                0.5,
+                0.7
+              ]
+            }
+          },
+          "currents": {
+            "I_tail": {
+              "range": [
+                1.0000000000000004e-06,
+                1.7269900425843928e-06
+              ],
+              "device": "MP11",
+              "solve": "V1"
+            },
+            "I_casc": {
+              "range": [
+                1.0000000000000004e-06,
+                1.4544099097861093e-06
+              ],
+              "device": "MN3",
+              "solve": "V2"
+            }
+          },
+          "voltages": {
+            "V_fold": {
+              "range": [
+                0.3906591635405198,
+                0.5634591635405197
+              ],
+              "node": "MN9.d",
+              "solve": "V3"
+            },
+            "V_load": {
+              "range": [
+                1.440670434980536,
+                1.613470434980536
+              ],
+              "node": "MP5.d",
+              "solve": "V4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "pass": 4,
+      "points": 30,
+      "draw": {
+        "candidates": 90,
+        "realisable": 65,
+        "rejected": {
+          "MP5 not saturated": 16,
+          "width out of range": 6,
+          "MP6 not saturated": 3
+        }
+      },
+      "spice_failed": 0,
+      "spice_no_convergence": 0,
+      "spice_wrong_bias": 0,
+      "metrics": {
+        "gain_db": {
+          "tables": {
+            "n": 30,
+            "mean": -3.947595934409079,
+            "p90": 8.278285009062754,
+            "max": 12.68967060475746,
+            "rms": 5.16838062429067
+          },
+          "devices": {
+            "n": 30,
+            "mean": -0.12316614781507056,
+            "p90": 0.4258768894103839,
+            "max": 0.8280850679964971,
+            "rms": 0.2743581567964991
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.12316614781507056,
+            "p90": 0.4258768894103839,
+            "max": 0.8280850679964971,
+            "rms": 0.2743581567964991
+          }
+        },
+        "gbw_mhz": {
+          "tables": {
+            "n": 30,
+            "mean": -38.772039108669254,
+            "p90": 61.79454998992028,
+            "max": 64.41439751425429,
+            "rms": 43.103028232734765
+          },
+          "devices": {
+            "n": 30,
+            "mean": -2.112957307379786,
+            "p90": 3.6958596033762263,
+            "max": 4.297895708850341,
+            "rms": 2.42503170575103
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.748234813886679,
+            "p90": 2.353205632017667,
+            "max": 2.9636352101357177,
+            "rms": 1.4197919938864636
+          }
+        },
+        "pm_deg": {
+          "tables": {
+            "n": 30,
+            "mean": 2.61026944418239,
+            "p90": 5.353217396719295,
+            "max": 6.343370235117106,
+            "rms": 3.244756466982943
+          },
+          "devices": {
+            "n": 30,
+            "mean": 2.2629325924163983,
+            "p90": 3.1325527783080336,
+            "max": 4.287231706313733,
+            "rms": 2.3717660678330192
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.10818666249663332,
+            "p90": 0.9778068483882767,
+            "max": 2.1324857763939633,
+            "rms": 0.7184112447935785
+          }
+        },
+        "power_uw": {
+          "tables": {
+            "n": 30,
+            "mean": -4.077042854782198,
+            "p90": 5.2587819258164865,
+            "max": 5.555915399371159,
+            "rms": 4.302187858710073
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.16456088093120416,
+            "p90": 0.3556862132134931,
+            "max": 0.4257771267339727,
+            "rms": 0.21284286240193984
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.036002842286461854,
+            "p90": 0.22688287126348522,
+            "max": 0.29688382531836144,
+            "rms": 0.13953946038732648
+          }
+        },
+        "vocm_v": {
+          "tables": {
+            "n": 30,
+            "mean": -0.05117582317460334,
+            "p90": 0.07122329502988957,
+            "max": 0.08236427348018915,
+            "rms": 0.05403789187142272
+          },
+          "devices": {
+            "n": 30,
+            "mean": -0.002210169415524721,
+            "p90": 0.004023618957276687,
+            "max": 0.004750673893997415,
+            "rms": 0.0026853209318507677
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.0010849199886773908,
+            "p90": 0.002898369530429357,
+            "max": 0.0036254244671500846,
+            "rms": 0.001871670655736938
+          }
+        },
+        "vnoise_nv_rthz": {
+          "tables": {
+            "n": 30,
+            "mean": 91.22868533434715,
+            "p90": 181.17750077100064,
+            "max": 219.11883837575613,
+            "rms": 110.81267576070488
+          },
+          "devices": {
+            "n": 30,
+            "mean": 2.522405025024987,
+            "p90": 5.26648457119135,
+            "max": 10.343815881144813,
+            "rms": 3.4401721777955134
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 1.5060601178657274,
+            "p90": 4.2229365246704464,
+            "max": 9.249934253222158,
+            "rms": 2.7627006876068507
+          }
+        }
+      },
+      "region": {
+        "groups": {
+          "pair": {
+            "devices": [
+              "MP1",
+              "MP2",
+              "MP3",
+              "MP4"
+            ],
+            "gm_id": [
+              21.68695696976287,
+              24.06295696976287
+            ],
+            "L": [
+              0.39999999999999997,
+              0.6
+            ]
+          },
+          "tail": {
+            "devices": [
+              "MP11",
+              "MP12"
+            ],
+            "gm_id": [
+              14.965770001110755,
+              17.341770001110753
+            ],
+            "L": [
+              0.35,
+              0.5
+            ]
+          },
+          "sink": {
+            "devices": [
+              "MN9",
+              "MN10",
+              "MN7",
+              "MN8"
+            ],
+            "gm_id": [
+              9.448445199715952,
+              11.82444519971595
+            ],
+            "L": [
+              8.0,
+              20.0
+            ]
+          },
+          "ncasc": {
+            "devices": [
+              "MN3",
+              "MN4"
+            ],
+            "gm_id": [
+              20.311814667283212,
+              22.68781466728321
+            ],
+            "L": [
+              0.19999999999999998,
+              0.6
+            ]
+          },
+          "pcasc": {
+            "devices": [
+              "MP7",
+              "MP8"
+            ],
+            "gm_id": [
+              15.215174115929923,
+              17.59117411592992
+            ],
+            "L": [
+              1.0,
+              3.0
+            ]
+          },
+          "pload": {
+            "devices": [
+              "MP13",
+              "MP5",
+              "MP6"
+            ],
+            "gm_id": [
+              7.536556735667594,
+              9.912556735667593
+            ],
+            "L": [
+              1.0,
+              3.0
+            ],
+            "ratios": {
+              "MP5": "I_casc / (I_tail + I_casc)",
+              "MP6": "I_casc / (I_tail + I_casc)"
+            }
+          },
+          "cmfb_pair": {
+            "devices": [
+              "MN1",
+              "MN2",
+              "MN5",
+              "MN6"
+            ],
+            "gm_id": [
+              22.30009038531176,
+              24.676090385311756
+            ],
+            "L": [
+              0.39999999999999997,
+              0.7999999999999999
+            ]
+          },
+          "cmfb_load": {
+            "devices": [
+              "MP9",
+              "MP10"
+            ],
+            "gm_id": [
+              11.377158746069554,
+              13.753158746069555
+            ],
+            "L": [
+              0.5,
+              0.7
+            ]
+          }
+        },
+        "currents": {
+          "I_tail": {
+            "range": [
+              1.0000000000000004e-06,
+              1.7269900425843928e-06
+            ],
+            "device": "MP11",
+            "solve": "V1"
+          },
+          "I_casc": {
+            "range": [
+              1.0000000000000004e-06,
+              1.4544099097861093e-06
+            ],
+            "device": "MN3",
+            "solve": "V2"
+          }
+        },
+        "voltages": {
+          "V_fold": {
+            "range": [
+              0.3906591635405198,
+              0.5634591635405197
+            ],
+            "node": "MN9.d",
+            "solve": "V3"
+          },
+          "V_load": {
+            "range": [
+              1.440670434980536,
+              1.613470434980536
+            ],
+            "node": "MP5.d",
+            "solve": "V4"
+          }
+        }
+      },
+      "within_tolerance": {
+        "gain_db": true,
+        "gbw_mhz": true,
+        "pm_deg": true,
+        "power_uw": true,
+        "vocm_v": true,
+        "vnoise_nv_rthz": false
+      },
+      "refit": {
+        "gain_db": {
+          "form": "offset",
+          "cv_rmse": 0.25015100659250833,
+          "points": 30
+        },
+        "gbw_mhz": {
+          "form": "offset",
+          "cv_rmse": 0.01247635923616574,
+          "points": 30
+        },
+        "pm_deg": {
+          "form": "offset",
+          "cv_rmse": 0.7260399669841193,
+          "points": 30
+        },
+        "power_uw": {
+          "form": "offset",
+          "cv_rmse": 0.0013928194297202704,
+          "points": 30
+        },
+        "vocm_v": {
+          "form": "offset",
+          "cv_rmse": 0.0015461651522321312,
+          "points": 30
+        },
+        "vnoise_nv_rthz": {
+          "form": "offset",
+          "cv_rmse": 0.023507725244986608,
+          "points": 30
+        }
+      },
+      "zoom": {
+        "objective": "power_uw",
+        "best": 15.081977891177852,
+        "designs": 7160,
+        "feasible": 457,
+        "kept": 1,
+        "fraction": 0.10219042368012772,
+        "moved": true,
+        "learned": [],
+        "added": [],
+        "topup": {
+          "random": 1,
+          "carried": 120,
+          "sought": 0,
+          "seconds": 0.0
+        },
+        "seconds": 1033.5,
+        "region": {
+          "groups": {
+            "pair": {
+              "devices": [
+                "MP1",
+                "MP2",
+                "MP3",
+                "MP4"
+              ],
+              "gm_id": [
+                23.43081049946573,
+                25.0
+              ],
+              "L": [
+                0.35,
+                0.5
+              ]
+            },
+            "tail": {
+              "devices": [
+                "MP11",
+                "MP12"
+              ],
+              "gm_id": [
+                13.839880275596109,
+                16.039880275596108
+              ],
+              "L": [
+                1.0,
+                3.0
+              ]
+            },
+            "sink": {
+              "devices": [
+                "MN9",
+                "MN10",
+                "MN7",
+                "MN8"
+              ],
+              "gm_id": [
+                9.854185655902832,
+                12.054185655902831
+              ],
+              "L": [
+                10.0,
+                20.0
+              ]
+            },
+            "ncasc": {
+              "devices": [
+                "MN3",
+                "MN4"
+              ],
+              "gm_id": [
+                22.557438643694216,
+                24.75743864369422
+              ],
+              "L": [
+                2.0,
+                5.0
+              ]
+            },
+            "pcasc": {
+              "devices": [
+                "MP7",
+                "MP8"
+              ],
+              "gm_id": [
+                8.891997238842754,
+                11.091997238842753
+              ],
+              "L": [
+                4.8,
+                8.0
+              ]
+            },
+            "pload": {
+              "devices": [
+                "MP13",
+                "MP5",
+                "MP6"
+              ],
+              "gm_id": [
+                16.159320075281688,
+                18.35932007528169
+              ],
+              "L": [
+                1.0,
+                3.0
+              ],
+              "ratios": {
+                "MP5": "I_casc / (I_tail + I_casc)",
+                "MP6": "I_casc / (I_tail + I_casc)"
+              }
+            },
+            "cmfb_pair": {
+              "devices": [
+                "MN1",
+                "MN2",
+                "MN5",
+                "MN6"
+              ],
+              "gm_id": [
+                19.802772519726798,
+                22.0027725197268
+              ],
+              "L": [
+                0.19,
+                0.5
+              ]
+            },
+            "cmfb_load": {
+              "devices": [
+                "MP9",
+                "MP10"
+              ],
+              "gm_id": [
+                12.679788487124007,
+                14.879788487124006
+              ],
+              "L": [
+                0.18,
+                0.19999999999999998
+              ]
+            }
+          },
+          "currents": {
+            "I_tail": {
+              "range": [
+                1.0000000000000004e-06,
+                1.5827294040396645e-06
+              ],
+              "device": "MP11",
+              "solve": "V1"
+            },
+            "I_casc": {
+              "range": [
+                1.0000000000000004e-06,
+                1.4269278026515514e-06
+              ],
+              "device": "MN3",
+              "solve": "V2"
+            }
+          },
+          "voltages": {
+            "V_fold": {
+              "range": [
+                0.420440467088289,
+                0.580440467088289
+              ],
+              "node": "MN9.d",
+              "solve": "V3"
+            },
+            "V_load": {
+              "range": [
+                1.383539343526372,
+                1.5435393435263722
+              ],
+              "node": "MP5.d",
+              "solve": "V4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "pass": 5,
+      "points": 30,
+      "draw": {
+        "candidates": 90,
+        "realisable": 75,
+        "rejected": {
+          "width out of range": 15
+        }
+      },
+      "spice_failed": 0,
+      "spice_no_convergence": 0,
+      "spice_wrong_bias": 0,
+      "metrics": {
+        "gain_db": {
+          "tables": {
+            "n": 30,
+            "mean": -0.38894502033916517,
+            "p90": 1.1098149246662528,
+            "max": 2.658868986445299,
+            "rms": 0.880633076713865
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.1302495674089864,
+            "p90": 0.3660371768911674,
+            "max": 0.4478340997092971,
+            "rms": 0.21282207162951008
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.2534157152244684,
+            "p90": 0.48920332470664935,
+            "max": 0.5710002475247791,
+            "rms": 0.3042167140135089
+          }
+        },
+        "gbw_mhz": {
+          "tables": {
+            "n": 30,
+            "mean": -12.976555742497016,
+            "p90": 44.77544505535187,
+            "max": 52.97151301590618,
+            "rms": 22.46046418043028
+          },
+          "devices": {
+            "n": 30,
+            "mean": -1.540511020662811,
+            "p90": 2.210337531839533,
+            "max": 2.687416188102032,
+            "rms": 1.6257869276591284
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.5922513240491223,
+            "p90": 1.1688198571296349,
+            "max": 1.6412710534380315,
+            "rms": 0.7953582530085688
+          }
+        },
+        "pm_deg": {
+          "tables": {
+            "n": 30,
+            "mean": 1.3159349501640307,
+            "p90": 6.200721565323512,
+            "max": 6.509368858925811,
+            "rms": 3.10898337908784
+          },
+          "devices": {
+            "n": 30,
+            "mean": 3.1586417598714607,
+            "p90": 4.120878105041635,
+            "max": 4.478536401953079,
+            "rms": 3.2184967393604706
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.8957091674550275,
+            "p90": 1.8579455126252016,
+            "max": 2.2156038095366455,
+            "rms": 1.0881169085778777
+          }
+        },
+        "power_uw": {
+          "tables": {
+            "n": 30,
+            "mean": -4.411132825624562,
+            "p90": 5.031004380541649,
+            "max": 5.419180320262951,
+            "rms": 4.441976283693972
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.10684110073699664,
+            "p90": 0.2674912688113795,
+            "max": 0.43793428266583057,
+            "rms": 0.16222989104581556
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.05753422389476034,
+            "p90": 0.1911288104578146,
+            "max": 0.2730153033880578,
+            "rms": 0.13477685530832523
+          }
+        },
+        "vocm_v": {
+          "tables": {
+            "n": 30,
+            "mean": -0.0014836196277424644,
+            "p90": 0.030973588812950037,
+            "max": 0.03813434954006978,
+            "rms": 0.019517650693650204
+          },
+          "devices": {
+            "n": 30,
+            "mean": 8.941293664800712e-05,
+            "p90": 0.000620669305983701,
+            "max": 0.0011183367980386327,
+            "rms": 0.0004042328553823144
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.0022995823709197763,
+            "p90": 0.0027896282068631817,
+            "max": 0.003328506232310402,
+            "rms": 0.0023331285024137736
+          }
+        },
+        "vnoise_nv_rthz": {
+          "tables": {
+            "n": 30,
+            "mean": 20.782158810413463,
+            "p90": 89.10331281402947,
+            "max": 146.61917369322214,
+            "rms": 48.24351739378589
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.8521369504711142,
+            "p90": 1.5468184643684735,
+            "max": 2.1074994024526283,
+            "rms": 1.0293071180669635
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -1.6041404291027919,
+            "p90": 2.1263000329344295,
+            "max": 3.1665060345460017,
+            "rms": 1.7001655988922217
+          }
+        }
+      },
+      "region": {
+        "groups": {
+          "pair": {
+            "devices": [
+              "MP1",
+              "MP2",
+              "MP3",
+              "MP4"
+            ],
+            "gm_id": [
+              23.43081049946573,
+              25.0
+            ],
+            "L": [
+              0.35,
+              0.5
+            ]
+          },
+          "tail": {
+            "devices": [
+              "MP11",
+              "MP12"
+            ],
+            "gm_id": [
+              13.839880275596109,
+              16.039880275596108
+            ],
+            "L": [
+              1.0,
+              3.0
+            ]
+          },
+          "sink": {
+            "devices": [
+              "MN9",
+              "MN10",
+              "MN7",
+              "MN8"
+            ],
+            "gm_id": [
+              9.854185655902832,
+              12.054185655902831
+            ],
+            "L": [
+              10.0,
+              20.0
+            ]
+          },
+          "ncasc": {
+            "devices": [
+              "MN3",
+              "MN4"
+            ],
+            "gm_id": [
+              22.557438643694216,
+              24.75743864369422
+            ],
+            "L": [
+              2.0,
+              5.0
+            ]
+          },
+          "pcasc": {
+            "devices": [
+              "MP7",
+              "MP8"
+            ],
+            "gm_id": [
+              8.891997238842754,
+              11.091997238842753
+            ],
+            "L": [
+              4.8,
+              8.0
+            ]
+          },
+          "pload": {
+            "devices": [
+              "MP13",
+              "MP5",
+              "MP6"
+            ],
+            "gm_id": [
+              16.159320075281688,
+              18.35932007528169
+            ],
+            "L": [
+              1.0,
+              3.0
+            ],
+            "ratios": {
+              "MP5": "I_casc / (I_tail + I_casc)",
+              "MP6": "I_casc / (I_tail + I_casc)"
+            }
+          },
+          "cmfb_pair": {
+            "devices": [
+              "MN1",
+              "MN2",
+              "MN5",
+              "MN6"
+            ],
+            "gm_id": [
+              19.802772519726798,
+              22.0027725197268
+            ],
+            "L": [
+              0.19,
+              0.5
+            ]
+          },
+          "cmfb_load": {
+            "devices": [
+              "MP9",
+              "MP10"
+            ],
+            "gm_id": [
+              12.679788487124007,
+              14.879788487124006
+            ],
+            "L": [
+              0.18,
+              0.19999999999999998
+            ]
+          }
+        },
+        "currents": {
+          "I_tail": {
+            "range": [
+              1.0000000000000004e-06,
+              1.5827294040396645e-06
+            ],
+            "device": "MP11",
+            "solve": "V1"
+          },
+          "I_casc": {
+            "range": [
+              1.0000000000000004e-06,
+              1.4269278026515514e-06
+            ],
+            "device": "MN3",
+            "solve": "V2"
+          }
+        },
+        "voltages": {
+          "V_fold": {
+            "range": [
+              0.420440467088289,
+              0.580440467088289
+            ],
+            "node": "MN9.d",
+            "solve": "V3"
+          },
+          "V_load": {
+            "range": [
+              1.383539343526372,
+              1.5435393435263722
+            ],
+            "node": "MP5.d",
+            "solve": "V4"
+          }
+        }
+      },
+      "within_tolerance": {
+        "gain_db": true,
+        "gbw_mhz": true,
+        "pm_deg": false,
+        "power_uw": true,
+        "vocm_v": true,
+        "vnoise_nv_rthz": true
+      },
+      "refit": {
+        "gain_db": {
+          "form": "offset",
+          "cv_rmse": 0.18177411711903002,
+          "points": 30
+        },
+        "gbw_mhz": {
+          "form": "offset",
+          "cv_rmse": 0.00566247690038054,
+          "points": 30
+        },
+        "pm_deg": {
+          "form": "offset",
+          "cv_rmse": 0.639924380065393,
+          "points": 30
+        },
+        "power_uw": {
+          "form": "offset",
+          "cv_rmse": 0.0013039387813632145,
+          "points": 30
+        },
+        "vocm_v": {
+          "form": "none",
+          "cv_rmse": 0.000404232855547262,
+          "points": 30
+        },
+        "vnoise_nv_rthz": {
+          "form": "offset",
+          "cv_rmse": 0.006098458806204351,
+          "points": 30
+        }
+      },
+      "zoom": {
+        "objective": "power_uw",
+        "best": 15.090671399511217,
+        "designs": 7160,
+        "feasible": 350,
+        "kept": 2,
+        "fraction": 0.10219042368012772,
+        "moved": false,
+        "learned": [],
+        "added": [],
+        "topup": {
+          "random": 0,
+          "carried": 120,
+          "sought": 0,
+          "seconds": 0.0
+        },
+        "seconds": 1091.7,
+        "region": {
+          "groups": {
+            "pair": {
+              "devices": [
+                "MP1",
+                "MP2",
+                "MP3",
+                "MP4"
+              ],
+              "gm_id": [
+                23.43081049946573,
+                25.0
+              ],
+              "L": [
+                0.35,
+                0.5
+              ]
+            },
+            "tail": {
+              "devices": [
+                "MP11",
+                "MP12"
+              ],
+              "gm_id": [
+                13.839880275596109,
+                16.039880275596108
+              ],
+              "L": [
+                1.0,
+                3.0
+              ]
+            },
+            "sink": {
+              "devices": [
+                "MN9",
+                "MN10",
+                "MN7",
+                "MN8"
+              ],
+              "gm_id": [
+                9.854185655902832,
+                12.054185655902831
+              ],
+              "L": [
+                10.0,
+                20.0
+              ]
+            },
+            "ncasc": {
+              "devices": [
+                "MN3",
+                "MN4"
+              ],
+              "gm_id": [
+                22.557438643694216,
+                24.75743864369422
+              ],
+              "L": [
+                2.0,
+                5.0
+              ]
+            },
+            "pcasc": {
+              "devices": [
+                "MP7",
+                "MP8"
+              ],
+              "gm_id": [
+                8.891997238842754,
+                11.091997238842753
+              ],
+              "L": [
+                4.8,
+                8.0
+              ]
+            },
+            "pload": {
+              "devices": [
+                "MP13",
+                "MP5",
+                "MP6"
+              ],
+              "gm_id": [
+                16.159320075281688,
+                18.35932007528169
+              ],
+              "L": [
+                1.0,
+                3.0
+              ],
+              "ratios": {
+                "MP5": "I_casc / (I_tail + I_casc)",
+                "MP6": "I_casc / (I_tail + I_casc)"
+              }
+            },
+            "cmfb_pair": {
+              "devices": [
+                "MN1",
+                "MN2",
+                "MN5",
+                "MN6"
+              ],
+              "gm_id": [
+                19.802772519726798,
+                22.0027725197268
+              ],
+              "L": [
+                0.19,
+                0.5
+              ]
+            },
+            "cmfb_load": {
+              "devices": [
+                "MP9",
+                "MP10"
+              ],
+              "gm_id": [
+                12.679788487124007,
+                14.879788487124006
+              ],
+              "L": [
+                0.18,
+                0.19999999999999998
+              ]
+            }
+          },
+          "currents": {
+            "I_tail": {
+              "range": [
+                1.0000000000000004e-06,
+                1.5827294040396645e-06
+              ],
+              "device": "MP11",
+              "solve": "V1"
+            },
+            "I_casc": {
+              "range": [
+                1.0000000000000004e-06,
+                1.4269278026515514e-06
+              ],
+              "device": "MN3",
+              "solve": "V2"
+            }
+          },
+          "voltages": {
+            "V_fold": {
+              "range": [
+                0.420440467088289,
+                0.580440467088289
+              ],
+              "node": "MN9.d",
+              "solve": "V3"
+            },
+            "V_load": {
+              "range": [
+                1.383539343526372,
+                1.5435393435263722
+              ],
+              "node": "MP5.d",
+              "solve": "V4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "pass": 6,
+      "points": 30,
+      "draw": {
+        "candidates": 90,
+        "realisable": 74,
+        "rejected": {
+          "width out of range": 16
+        }
+      },
+      "spice_failed": 0,
+      "spice_no_convergence": 0,
+      "spice_wrong_bias": 0,
+      "metrics": {
+        "gain_db": {
+          "tables": {
+            "n": 30,
+            "mean": -0.2909038910813583,
+            "p90": 0.9616860097469869,
+            "max": 1.3795959254557175,
+            "rms": 0.6506400365388275
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.12889475908872658,
+            "p90": 0.4280521761715477,
+            "max": 0.6444985498737594,
+            "rms": 0.24211607376411942
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.0013548083201409137,
+            "p90": 0.2978026087626802,
+            "max": 0.5142489824648919,
+            "rms": 0.20495894652343427
+          }
+        },
+        "gbw_mhz": {
+          "tables": {
+            "n": 30,
+            "mean": -12.030714090324492,
+            "p90": 33.935795613019245,
+            "max": 39.79862621062,
+            "rms": 17.439763389287272
+          },
+          "devices": {
+            "n": 30,
+            "mean": -1.4740009359090942,
+            "p90": 2.331442523929709,
+            "max": 2.6515145330678336,
+            "rms": 1.611222268694895
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.06894543875274106,
+            "p90": 1.1284964795662356,
+            "max": 1.5687976243958124,
+            "rms": 0.664436285607874
+          }
+        },
+        "pm_deg": {
+          "tables": {
+            "n": 30,
+            "mean": 1.6084202261655174,
+            "p90": 4.673971587275256,
+            "max": 7.749528935059757,
+            "rms": 2.9164128170185175
+          },
+          "devices": {
+            "n": 30,
+            "mean": 3.339584916477272,
+            "p90": 4.4227523456945,
+            "max": 4.870307446389134,
+            "rms": 3.4200038445600636
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.18094315660575783,
+            "p90": 1.2710283714057595,
+            "max": 1.7116656865176196,
+            "rms": 0.7591701445430796
+          }
+        },
+        "power_uw": {
+          "tables": {
+            "n": 30,
+            "mean": -4.374966099731479,
+            "p90": 5.093180859080438,
+            "max": 5.338829890828212,
+            "rms": 4.449942159213968
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.09197910216389937,
+            "p90": 0.26959759529897825,
+            "max": 0.37034329512855013,
+            "rms": 0.1520744136519944
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.01477183620257875,
+            "p90": 0.16706376320925978,
+            "max": 0.26329547344461357,
+            "rms": 0.12187457266559093
+          }
+        },
+        "vocm_v": {
+          "tables": {
+            "n": 30,
+            "mean": -0.0026499389865311676,
+            "p90": 0.026513662419930657,
+            "max": 0.03490147911713115,
+            "rms": 0.014825673512942492
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.00010581456322365328,
+            "p90": 0.0008208017844558491,
+            "max": 0.001362481252055403,
+            "rms": 0.0005247100971909854
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.00010581456322365328,
+            "p90": 0.0008208017844558491,
+            "max": 0.001362481252055403,
+            "rms": 0.0005247100971909854
+          }
+        },
+        "vnoise_nv_rthz": {
+          "tables": {
+            "n": 30,
+            "mean": 14.4696725170741,
+            "p90": 66.88703753393432,
+            "max": 72.08864320627144,
+            "rms": 28.72723518107626
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.9454717545621126,
+            "p90": 2.0141790248105744,
+            "max": 3.5521884203993492,
+            "rms": 1.4099733288678644
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.09418905685353086,
+            "p90": 1.5544561857379742,
+            "max": 2.678923034840719,
+            "rms": 1.0414431843769338
+          }
+        }
+      },
+      "region": {
+        "groups": {
+          "pair": {
+            "devices": [
+              "MP1",
+              "MP2",
+              "MP3",
+              "MP4"
+            ],
+            "gm_id": [
+              23.43081049946573,
+              25.0
+            ],
+            "L": [
+              0.35,
+              0.5
+            ]
+          },
+          "tail": {
+            "devices": [
+              "MP11",
+              "MP12"
+            ],
+            "gm_id": [
+              13.839880275596109,
+              16.039880275596108
+            ],
+            "L": [
+              1.0,
+              3.0
+            ]
+          },
+          "sink": {
+            "devices": [
+              "MN9",
+              "MN10",
+              "MN7",
+              "MN8"
+            ],
+            "gm_id": [
+              9.854185655902832,
+              12.054185655902831
+            ],
+            "L": [
+              10.0,
+              20.0
+            ]
+          },
+          "ncasc": {
+            "devices": [
+              "MN3",
+              "MN4"
+            ],
+            "gm_id": [
+              22.557438643694216,
+              24.75743864369422
+            ],
+            "L": [
+              2.0,
+              5.0
+            ]
+          },
+          "pcasc": {
+            "devices": [
+              "MP7",
+              "MP8"
+            ],
+            "gm_id": [
+              8.891997238842754,
+              11.091997238842753
+            ],
+            "L": [
+              4.8,
+              8.0
+            ]
+          },
+          "pload": {
+            "devices": [
+              "MP13",
+              "MP5",
+              "MP6"
+            ],
+            "gm_id": [
+              16.159320075281688,
+              18.35932007528169
+            ],
+            "L": [
+              1.0,
+              3.0
+            ],
+            "ratios": {
+              "MP5": "I_casc / (I_tail + I_casc)",
+              "MP6": "I_casc / (I_tail + I_casc)"
+            }
+          },
+          "cmfb_pair": {
+            "devices": [
+              "MN1",
+              "MN2",
+              "MN5",
+              "MN6"
+            ],
+            "gm_id": [
+              19.802772519726798,
+              22.0027725197268
+            ],
+            "L": [
+              0.19,
+              0.5
+            ]
+          },
+          "cmfb_load": {
+            "devices": [
+              "MP9",
+              "MP10"
+            ],
+            "gm_id": [
+              12.679788487124007,
+              14.879788487124006
+            ],
+            "L": [
+              0.18,
+              0.19999999999999998
+            ]
+          }
+        },
+        "currents": {
+          "I_tail": {
+            "range": [
+              1.0000000000000004e-06,
+              1.5827294040396645e-06
+            ],
+            "device": "MP11",
+            "solve": "V1"
+          },
+          "I_casc": {
+            "range": [
+              1.0000000000000004e-06,
+              1.4269278026515514e-06
+            ],
+            "device": "MN3",
+            "solve": "V2"
+          }
+        },
+        "voltages": {
+          "V_fold": {
+            "range": [
+              0.420440467088289,
+              0.580440467088289
+            ],
+            "node": "MN9.d",
+            "solve": "V3"
+          },
+          "V_load": {
+            "range": [
+              1.383539343526372,
+              1.5435393435263722
+            ],
+            "node": "MP5.d",
+            "solve": "V4"
+          }
+        }
+      },
+      "within_tolerance": {
+        "gain_db": true,
+        "gbw_mhz": true,
+        "pm_deg": false,
+        "power_uw": true,
+        "vocm_v": true,
+        "vnoise_nv_rthz": true
+      },
+      "refit": {
+        "gain_db": {
+          "form": "offset",
+          "cv_rmse": 0.20009719121837907,
+          "points": 58
+        },
+        "gbw_mhz": {
+          "form": "offset",
+          "cv_rmse": 0.005979335913815423,
+          "points": 58
+        },
+        "pm_deg": {
+          "form": "offset",
+          "cv_rmse": 0.6900112692315115,
+          "points": 58
+        },
+        "power_uw": {
+          "form": "offset",
+          "cv_rmse": 0.0012432277787359513,
+          "points": 58
+        },
+        "vocm_v": {
+          "form": "none",
+          "cv_rmse": 0.0004740049035702736,
+          "points": 58
+        },
+        "vnoise_nv_rthz": {
+          "form": "offset",
+          "cv_rmse": 0.00859300252113825,
+          "points": 58
+        }
+      },
+      "zoom": {
+        "objective": "power_uw",
+        "best": 14.71457257872783,
+        "designs": 7160,
+        "feasible": 362,
+        "kept": 1,
+        "fraction": 0.10467815348307316,
+        "moved": true,
+        "learned": [],
+        "added": [],
+        "topup": {
+          "random": 0,
+          "carried": 120,
+          "sought": 0,
+          "seconds": 0.0
+        },
+        "seconds": 1121.3,
+        "region": {
+          "groups": {
+            "pair": {
+              "devices": [
+                "MP1",
+                "MP2",
+                "MP3",
+                "MP4"
+              ],
+              "gm_id": [
+                23.460255622035508,
+                25.0
+              ],
+              "L": [
+                0.3,
+                0.39999999999999997
+              ]
+            },
+            "tail": {
+              "devices": [
+                "MP11",
+                "MP12"
+              ],
+              "gm_id": [
+                13.46183521192937,
+                15.66183521192937
+              ],
+              "L": [
+                0.6,
+                0.7999999999999999
+              ]
+            },
+            "sink": {
+              "devices": [
+                "MN9",
+                "MN10",
+                "MN7",
+                "MN8"
+              ],
+              "gm_id": [
+                8.001291395045149,
+                10.201291395045148
+              ],
+              "L": [
+                10.0,
+                20.0
+              ]
+            },
+            "ncasc": {
+              "devices": [
+                "MN3",
+                "MN4"
+              ],
+              "gm_id": [
+                20.788350162121247,
+                22.98835016212125
+              ],
+              "L": [
+                0.8999999999999999,
+                4.0
+              ]
+            },
+            "pcasc": {
+              "devices": [
+                "MP7",
+                "MP8"
+              ],
+              "gm_id": [
+                7.5853569686058435,
+                9.785356968605843
+              ],
+              "L": [
+                0.8999999999999999,
+                2.0
+              ]
+            },
+            "pload": {
+              "devices": [
+                "MP13",
+                "MP5",
+                "MP6"
+              ],
+              "gm_id": [
+                11.415006195729177,
+                13.615006195729176
+              ],
+              "L": [
+                2.0,
+                4.8
+              ],
+              "ratios": {
+                "MP5": "I_casc / (I_tail + I_casc)",
+                "MP6": "I_casc / (I_tail + I_casc)"
+              }
+            },
+            "cmfb_pair": {
+              "devices": [
+                "MN1",
+                "MN2",
+                "MN5",
+                "MN6"
+              ],
+              "gm_id": [
+                20.296178928374786,
+                22.49617892837479
+              ],
+              "L": [
+                0.18,
+                0.39999999999999997
+              ]
+            },
+            "cmfb_load": {
+              "devices": [
+                "MP9",
+                "MP10"
+              ],
+              "gm_id": [
+                13.01221693532336,
+                15.21221693532336
+              ],
+              "L": [
+                0.7999999999999999,
+                1.0
+              ]
+            }
+          },
+          "currents": {
+            "I_tail": {
+              "range": [
+                1.0000000000000004e-06,
+                1.5435091027877967e-06
+              ],
+              "device": "MP11",
+              "solve": "V1"
+            },
+            "I_casc": {
+              "range": [
+                1.0000000000000004e-06,
+                1.4187694918869551e-06
+              ],
+              "device": "MN3",
+              "solve": "V2"
+            }
+          },
+          "voltages": {
+            "V_fold": {
+              "range": [
+                0.34880469841432815,
+                0.5088046984143282
+              ],
+              "node": "MN9.d",
+              "solve": "V3"
+            },
+            "V_load": {
+              "range": [
+                1.1048814039736243,
+                1.2648814039736245
+              ],
+              "node": "MP5.d",
+              "solve": "V4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "pass": 7,
+      "points": 30,
+      "draw": {
+        "candidates": 90,
+        "realisable": 67,
+        "rejected": {
+          "MN7 not saturated": 14,
+          "MN8 not saturated": 7,
+          "width out of range": 2
+        }
+      },
+      "spice_failed": 0,
+      "spice_no_convergence": 0,
+      "spice_wrong_bias": 0,
+      "metrics": {
+        "gain_db": {
+          "tables": {
+            "n": 30,
+            "mean": -1.1724089174694106,
+            "p90": 3.164130860676561,
+            "max": 5.835438863707026,
+            "rms": 2.117100245772801
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.2217435716024582,
+            "p90": 0.6742942844144053,
+            "max": 0.8004589113802325,
+            "rms": 0.37772920231991536
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 0.09465860784918192,
+            "p90": 0.5555229034048281,
+            "max": 0.6733795505119957,
+            "rms": 0.32010840472903895
+          }
+        },
+        "gbw_mhz": {
+          "tables": {
+            "n": 30,
+            "mean": -46.069411668390586,
+            "p90": 60.31268173679469,
+            "max": 80.45106141205727,
+            "rms": 47.95791643712341
+          },
+          "devices": {
+            "n": 30,
+            "mean": -2.8743812514742926,
+            "p90": 3.9664777845886303,
+            "max": 4.644159111406198,
+            "rms": 2.991025434327811
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -1.3979284910668832,
+            "p90": 2.5066265033967423,
+            "max": 3.1946095866257407,
+            "rms": 1.630744734584323
+          }
+        },
+        "pm_deg": {
+          "tables": {
+            "n": 30,
+            "mean": 3.7390010782984877,
+            "p90": 6.08627507602069,
+            "max": 7.990716442231289,
+            "rms": 4.1855633494338065
+          },
+          "devices": {
+            "n": 30,
+            "mean": 2.072043390971564,
+            "p90": 2.8081495654524233,
+            "max": 2.872454560974063,
+            "rms": 2.1294345543657953
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -1.1534992429682176,
+            "p90": 1.7677680241017228,
+            "max": 2.002564136679908,
+            "rms": 1.2536698970567839
+          }
+        },
+        "power_uw": {
+          "tables": {
+            "n": 30,
+            "mean": -2.658204868243942,
+            "p90": 4.4515106769032995,
+            "max": 4.614870671540583,
+            "rms": 3.254938336760288
+          },
+          "devices": {
+            "n": 30,
+            "mean": 0.06776973880596653,
+            "p90": 0.25214171741744235,
+            "max": 0.35546461660060924,
+            "rms": 0.15370561033421365
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.029727348185892472,
+            "p90": 0.22510516062346997,
+            "max": 0.2576872254448803,
+            "rms": 0.14099405296111236
+          }
+        },
+        "vocm_v": {
+          "tables": {
+            "n": 30,
+            "mean": -0.038351063214197074,
+            "p90": 0.05718102997607309,
+            "max": 0.08832715056265539,
+            "rms": 0.04179379133211363
+          },
+          "devices": {
+            "n": 30,
+            "mean": -0.0012090595952683322,
+            "p90": 0.002058260721520111,
+            "max": 0.003126291964500316,
+            "rms": 0.0013956843835854563
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": -0.0012090595952683322,
+            "p90": 0.002058260721520111,
+            "max": 0.003126291964500316,
+            "rms": 0.0013956843835854563
+          }
+        },
+        "vnoise_nv_rthz": {
+          "tables": {
+            "n": 30,
+            "mean": 137.74946808629016,
+            "p90": 195.72694309967753,
+            "max": 680.3020982783163,
+            "rms": 180.53306167882263
+          },
+          "devices": {
+            "n": 30,
+            "mean": 2.797576694290138,
+            "p90": 4.278626774856454,
+            "max": 5.295770562012958,
+            "rms": 3.0479516172215044
+          },
+          "surrogate": {
+            "n": 30,
+            "mean": 1.8875155113320838,
+            "p90": 3.3554539385726905,
+            "max": 4.36359300880933,
+            "rms": 2.2361773948434385
+          }
+        }
+      },
+      "region": {
+        "groups": {
+          "pair": {
+            "devices": [
+              "MP1",
+              "MP2",
+              "MP3",
+              "MP4"
+            ],
+            "gm_id": [
+              23.460255622035508,
+              25.0
+            ],
+            "L": [
+              0.3,
+              0.39999999999999997
+            ]
+          },
+          "tail": {
+            "devices": [
+              "MP11",
+              "MP12"
+            ],
+            "gm_id": [
+              13.46183521192937,
+              15.66183521192937
+            ],
+            "L": [
+              0.6,
+              0.7999999999999999
+            ]
+          },
+          "sink": {
+            "devices": [
+              "MN9",
+              "MN10",
+              "MN7",
+              "MN8"
+            ],
+            "gm_id": [
+              8.001291395045149,
+              10.201291395045148
+            ],
+            "L": [
+              10.0,
+              20.0
+            ]
+          },
+          "ncasc": {
+            "devices": [
+              "MN3",
+              "MN4"
+            ],
+            "gm_id": [
+              20.788350162121247,
+              22.98835016212125
+            ],
+            "L": [
+              0.8999999999999999,
+              4.0
+            ]
+          },
+          "pcasc": {
+            "devices": [
+              "MP7",
+              "MP8"
+            ],
+            "gm_id": [
+              7.5853569686058435,
+              9.785356968605843
+            ],
+            "L": [
+              0.8999999999999999,
+              2.0
+            ]
+          },
+          "pload": {
+            "devices": [
+              "MP13",
+              "MP5",
+              "MP6"
+            ],
+            "gm_id": [
+              11.415006195729177,
+              13.615006195729176
+            ],
+            "L": [
+              2.0,
+              4.8
+            ],
+            "ratios": {
+              "MP5": "I_casc / (I_tail + I_casc)",
+              "MP6": "I_casc / (I_tail + I_casc)"
+            }
+          },
+          "cmfb_pair": {
+            "devices": [
+              "MN1",
+              "MN2",
+              "MN5",
+              "MN6"
+            ],
+            "gm_id": [
+              20.296178928374786,
+              22.49617892837479
+            ],
+            "L": [
+              0.18,
+              0.39999999999999997
+            ]
+          },
+          "cmfb_load": {
+            "devices": [
+              "MP9",
+              "MP10"
+            ],
+            "gm_id": [
+              13.01221693532336,
+              15.21221693532336
+            ],
+            "L": [
+              0.7999999999999999,
+              1.0
+            ]
+          }
+        },
+        "currents": {
+          "I_tail": {
+            "range": [
+              1.0000000000000004e-06,
+              1.5435091027877967e-06
+            ],
+            "device": "MP11",
+            "solve": "V1"
+          },
+          "I_casc": {
+            "range": [
+              1.0000000000000004e-06,
+              1.4187694918869551e-06
+            ],
+            "device": "MN3",
+            "solve": "V2"
+          }
+        },
+        "voltages": {
+          "V_fold": {
+            "range": [
+              0.34880469841432815,
+              0.5088046984143282
+            ],
+            "node": "MN9.d",
+            "solve": "V3"
+          },
+          "V_load": {
+            "range": [
+              1.1048814039736243,
+              1.2648814039736245
+            ],
+            "node": "MP5.d",
+            "solve": "V4"
+          }
+        }
+      },
+      "within_tolerance": {
+        "gain_db": false,
+        "gbw_mhz": true,
+        "pm_deg": false,
+        "power_uw": true,
+        "vocm_v": true,
+        "vnoise_nv_rthz": false
+      },
+      "refit": {
+        "gain_db": {
+          "form": "offset",
+          "cv_rmse": 0.3145168858428406,
+          "points": 30
+        },
+        "gbw_mhz": {
+          "form": "offset",
+          "cv_rmse": 0.008906500216690864,
+          "points": 30
+        },
+        "pm_deg": {
+          "form": "offset",
+          "cv_rmse": 0.5276471782800974,
+          "points": 30
+        },
+        "power_uw": {
+          "form": "offset",
+          "cv_rmse": 0.0013973418902556455,
+          "points": 30
+        },
+        "vocm_v": {
+          "form": "offset",
+          "cv_rmse": 0.000712390500451215,
+          "points": 30
+        },
+        "vnoise_nv_rthz": {
+          "form": "offset",
+          "cv_rmse": 0.012147968429926225,
+          "points": 30
+        }
+      }
+    }
+  ],
+  "final_in_sample": {
+    "gain_db": {
+      "n": 270,
+      "mean": -0.18934036324723072,
+      "p90": 0.797682933519404,
+      "max": 5.062055449434652,
+      "rms": 0.7524923276492744
+    },
+    "gbw_mhz": {
+      "n": 270,
+      "mean": 1.409805294164308,
+      "p90": 4.265617145886262,
+      "max": 18.153601317340463,
+      "rms": 2.94244244538567
+    },
+    "pm_deg": {
+      "n": 270,
+      "mean": 0.5571841497290677,
+      "p90": 2.347691897161512,
+      "max": 28.785671734119425,
+      "rms": 2.9417417637744396
+    },
+    "power_uw": {
+      "n": 270,
+      "mean": 0.006542564547395253,
+      "p90": 0.2870672433121735,
+      "max": 1.5359786382333152,
+      "rms": 0.20677976436422504
+    },
+    "vocm_v": {
+      "n": 270,
+      "mean": 0.0008892175621329128,
+      "p90": 0.002715271682706577,
+      "max": 0.009877469884059575,
+      "rms": 0.0018574672729813801
+    },
+    "vnoise_nv_rthz": {
+      "n": 270,
+      "mean": -1.4169531342127613,
+      "p90": 4.372349824665884,
+      "max": 15.608914193636547,
+      "rms": 2.8338137092053883
+    }
+  },
+  "calibration": {
+    "metrics": {
+      "gain_db": {
+        "kind": "abs",
+        "form": "offset",
+        "cv_rmse": 0.3145168858428406,
+        "n": 30,
+        "coef": [
+          -0.2217435716022436
+        ],
+        "mean": [
+          24.210569047947285,
+          14.551420317408915,
+          9.310671029408047,
+          21.889684745301217,
+          8.639394811217558,
+          12.512149610540616,
+          21.51045407744211,
+          14.374816669278394,
+          -1.050869554665257,
+          -0.35634775495846216,
+          2.6737508186583514,
+          0.5784508184665249,
+          0.33954955590278424,
+          1.084488985688413,
+          -1.228797680378464,
+          -0.11528313803467811,
+          6.528484976593083,
+          1.0986723478156533,
+          1.915423746537706,
+          2.0276182245115755,
+          0.10922608481708052,
+          2.5122065663745503,
+          0.5773040223981768,
+          1.1205321388934728,
+          -13.5909208788411,
+          -13.629386128899439,
+          0.4277628014939877,
+          1.1822078327375063
+        ],
+        "std": [
+          0.38489717430933207,
+          0.6263498286330181,
+          0.5175677754941377,
+          0.6609941846745154,
+          0.5666502013344328,
+          0.6566684344638759,
+          0.6425702997678886,
+          0.6010313025340321,
+          0.10809598185212245,
+          0.09440794646675352,
+          0.26457222005041386,
+          0.47690538496250157,
+          0.35450340185857404,
+          0.2963473226670923,
+          0.25686615673796365,
+          0.0706305747469271,
+          0.1977127595866585,
+          0.2610011710425215,
+          0.29341395668274695,
+          0.38791898417332155,
+          0.3574014455001601,
+          0.394066291546455,
+          0.3680061067263183,
+          0.257190223594605,
+          0.11028810666482555,
+          0.10566245930641928,
+          0.047252969251049194,
+          0.04157220369016589
+        ],
+        "ridge": 1e-06,
+        "lo": [
+          23.46105623495553,
+          13.47698677153153,
+          8.22706736354902,
+          20.80273253962746,
+          7.600606501088568,
+          11.427196896396326,
+          20.414616080870992,
+          13.093168159497509,
+          -1.2039728043259361,
+          -0.5108256237659907,
+          2.302585092994046,
+          -0.1053605156578264,
+          -0.1053605156578264,
+          0.6931471805599453,
+          -1.7147984280919266,
+          -0.22314355131420985,
+          6.206105845211948,
+          0.6365052482192978,
+          1.4207766508028903,
+          1.4157398050504157,
+          -0.44751803723112316,
+          1.8920010890605095,
+          -0.29858369385361777,
+          0.6388600589486809,
+          -13.760860951826457,
+          -13.81232450423724,
+          0.3530347171401933,
+          1.1139651697043222
+        ],
+        "hi": [
+          24.985644493905326,
+          15.477550215381635,
+          10.154604714202781,
+          22.93273510798897,
+          9.769050721060108,
+          13.532087045073506,
+          22.481406126135987,
+          15.177956833574333,
+          -0.9162907318741551,
+          -0.22314355131420985,
+          2.995732273553991,
+          1.3862943611198906,
+          0.6931471805599453,
+          1.5686159179138452,
+          -0.9162907318741551,
+          0.0,
+          6.9048183225598665,
+          1.5624888805383632,
+          2.38990665745328,
+          2.804538505785413,
+          0.8532339400859662,
+          3.2653361114676165,
+          1.1877991045888638,
+          1.562558865928222,
+          -13.387159903467388,
+          -13.46697204641465,
+          0.4996808764288469,
+          1.2576157877183904
+        ]
+      },
+      "gbw_mhz": {
+        "kind": "rel",
+        "form": "offset",
+        "cv_rmse": 0.008906500216690864,
+        "n": 30,
+        "coef": [
+          0.02920132690932938
+        ],
+        "mean": [
+          24.210569047947285,
+          14.551420317408915,
+          9.310671029408047,
+          21.889684745301217,
+          8.639394811217558,
+          12.512149610540616,
+          21.51045407744211,
+          14.374816669278394,
+          -1.050869554665257,
+          -0.35634775495846216,
+          2.6737508186583514,
+          0.5784508184665249,
+          0.33954955590278424,
+          1.084488985688413,
+          -1.228797680378464,
+          -0.11528313803467811,
+          6.528484976593083,
+          1.0986723478156533,
+          1.915423746537706,
+          2.0276182245115755,
+          0.10922608481708052,
+          2.5122065663745503,
+          0.5773040223981768,
+          1.1205321388934728,
+          -13.5909208788411,
+          -13.629386128899439,
+          0.4277628014939877,
+          1.1822078327375063
+        ],
+        "std": [
+          0.38489717430933207,
+          0.6263498286330181,
+          0.5175677754941377,
+          0.6609941846745154,
+          0.5666502013344328,
+          0.6566684344638759,
+          0.6425702997678886,
+          0.6010313025340321,
+          0.10809598185212245,
+          0.09440794646675352,
+          0.26457222005041386,
+          0.47690538496250157,
+          0.35450340185857404,
+          0.2963473226670923,
+          0.25686615673796365,
+          0.0706305747469271,
+          0.1977127595866585,
+          0.2610011710425215,
+          0.29341395668274695,
+          0.38791898417332155,
+          0.3574014455001601,
+          0.394066291546455,
+          0.3680061067263183,
+          0.257190223594605,
+          0.11028810666482555,
+          0.10566245930641928,
+          0.047252969251049194,
+          0.04157220369016589
+        ],
+        "ridge": 1e-06,
+        "lo": [
+          23.46105623495553,
+          13.47698677153153,
+          8.22706736354902,
+          20.80273253962746,
+          7.600606501088568,
+          11.427196896396326,
+          20.414616080870992,
+          13.093168159497509,
+          -1.2039728043259361,
+          -0.5108256237659907,
+          2.302585092994046,
+          -0.1053605156578264,
+          -0.1053605156578264,
+          0.6931471805599453,
+          -1.7147984280919266,
+          -0.22314355131420985,
+          6.206105845211948,
+          0.6365052482192978,
+          1.4207766508028903,
+          1.4157398050504157,
+          -0.44751803723112316,
+          1.8920010890605095,
+          -0.29858369385361777,
+          0.6388600589486809,
+          -13.760860951826457,
+          -13.81232450423724,
+          0.3530347171401933,
+          1.1139651697043222
+        ],
+        "hi": [
+          24.985644493905326,
+          15.477550215381635,
+          10.154604714202781,
+          22.93273510798897,
+          9.769050721060108,
+          13.532087045073506,
+          22.481406126135987,
+          15.177956833574333,
+          -0.9162907318741551,
+          -0.22314355131420985,
+          2.995732273553991,
+          1.3862943611198906,
+          0.6931471805599453,
+          1.5686159179138452,
+          -0.9162907318741551,
+          0.0,
+          6.9048183225598665,
+          1.5624888805383632,
+          2.38990665745328,
+          2.804538505785413,
+          0.8532339400859662,
+          3.2653361114676165,
+          1.1877991045888638,
+          1.562558865928222,
+          -13.387159903467388,
+          -13.46697204641465,
+          0.4996808764288469,
+          1.2576157877183904
+        ]
+      },
+      "pm_deg": {
+        "kind": "abs",
+        "form": "offset",
+        "cv_rmse": 0.5276471782800974,
+        "n": 30,
+        "coef": [
+          -2.0720433909715292
+        ],
+        "mean": [
+          24.210569047947285,
+          14.551420317408915,
+          9.310671029408047,
+          21.889684745301217,
+          8.639394811217558,
+          12.512149610540616,
+          21.51045407744211,
+          14.374816669278394,
+          -1.050869554665257,
+          -0.35634775495846216,
+          2.6737508186583514,
+          0.5784508184665249,
+          0.33954955590278424,
+          1.084488985688413,
+          -1.228797680378464,
+          -0.11528313803467811,
+          6.528484976593083,
+          1.0986723478156533,
+          1.915423746537706,
+          2.0276182245115755,
+          0.10922608481708052,
+          2.5122065663745503,
+          0.5773040223981768,
+          1.1205321388934728,
+          -13.5909208788411,
+          -13.629386128899439,
+          0.4277628014939877,
+          1.1822078327375063
+        ],
+        "std": [
+          0.38489717430933207,
+          0.6263498286330181,
+          0.5175677754941377,
+          0.6609941846745154,
+          0.5666502013344328,
+          0.6566684344638759,
+          0.6425702997678886,
+          0.6010313025340321,
+          0.10809598185212245,
+          0.09440794646675352,
+          0.26457222005041386,
+          0.47690538496250157,
+          0.35450340185857404,
+          0.2963473226670923,
+          0.25686615673796365,
+          0.0706305747469271,
+          0.1977127595866585,
+          0.2610011710425215,
+          0.29341395668274695,
+          0.38791898417332155,
+          0.3574014455001601,
+          0.394066291546455,
+          0.3680061067263183,
+          0.257190223594605,
+          0.11028810666482555,
+          0.10566245930641928,
+          0.047252969251049194,
+          0.04157220369016589
+        ],
+        "ridge": 1e-06,
+        "lo": [
+          23.46105623495553,
+          13.47698677153153,
+          8.22706736354902,
+          20.80273253962746,
+          7.600606501088568,
+          11.427196896396326,
+          20.414616080870992,
+          13.093168159497509,
+          -1.2039728043259361,
+          -0.5108256237659907,
+          2.302585092994046,
+          -0.1053605156578264,
+          -0.1053605156578264,
+          0.6931471805599453,
+          -1.7147984280919266,
+          -0.22314355131420985,
+          6.206105845211948,
+          0.6365052482192978,
+          1.4207766508028903,
+          1.4157398050504157,
+          -0.44751803723112316,
+          1.8920010890605095,
+          -0.29858369385361777,
+          0.6388600589486809,
+          -13.760860951826457,
+          -13.81232450423724,
+          0.3530347171401933,
+          1.1139651697043222
+        ],
+        "hi": [
+          24.985644493905326,
+          15.477550215381635,
+          10.154604714202781,
+          22.93273510798897,
+          9.769050721060108,
+          13.532087045073506,
+          22.481406126135987,
+          15.177956833574333,
+          -0.9162907318741551,
+          -0.22314355131420985,
+          2.995732273553991,
+          1.3862943611198906,
+          0.6931471805599453,
+          1.5686159179138452,
+          -0.9162907318741551,
+          0.0,
+          6.9048183225598665,
+          1.5624888805383632,
+          2.38990665745328,
+          2.804538505785413,
+          0.8532339400859662,
+          3.2653361114676165,
+          1.1877991045888638,
+          1.562558865928222,
+          -13.387159903467388,
+          -13.46697204641465,
+          0.4996808764288469,
+          1.2576157877183904
+        ]
+      },
+      "power_uw": {
+        "kind": "rel",
+        "form": "offset",
+        "cv_rmse": 0.0013973418902556455,
+        "n": 30,
+        "coef": [
+          -0.0006765177742385444
+        ],
+        "mean": [
+          24.210569047947285,
+          14.551420317408915,
+          9.310671029408047,
+          21.889684745301217,
+          8.639394811217558,
+          12.512149610540616,
+          21.51045407744211,
+          14.374816669278394,
+          -1.050869554665257,
+          -0.35634775495846216,
+          2.6737508186583514,
+          0.5784508184665249,
+          0.33954955590278424,
+          1.084488985688413,
+          -1.228797680378464,
+          -0.11528313803467811,
+          6.528484976593083,
+          1.0986723478156533,
+          1.915423746537706,
+          2.0276182245115755,
+          0.10922608481708052,
+          2.5122065663745503,
+          0.5773040223981768,
+          1.1205321388934728,
+          -13.5909208788411,
+          -13.629386128899439,
+          0.4277628014939877,
+          1.1822078327375063
+        ],
+        "std": [
+          0.38489717430933207,
+          0.6263498286330181,
+          0.5175677754941377,
+          0.6609941846745154,
+          0.5666502013344328,
+          0.6566684344638759,
+          0.6425702997678886,
+          0.6010313025340321,
+          0.10809598185212245,
+          0.09440794646675352,
+          0.26457222005041386,
+          0.47690538496250157,
+          0.35450340185857404,
+          0.2963473226670923,
+          0.25686615673796365,
+          0.0706305747469271,
+          0.1977127595866585,
+          0.2610011710425215,
+          0.29341395668274695,
+          0.38791898417332155,
+          0.3574014455001601,
+          0.394066291546455,
+          0.3680061067263183,
+          0.257190223594605,
+          0.11028810666482555,
+          0.10566245930641928,
+          0.047252969251049194,
+          0.04157220369016589
+        ],
+        "ridge": 1e-06,
+        "lo": [
+          23.46105623495553,
+          13.47698677153153,
+          8.22706736354902,
+          20.80273253962746,
+          7.600606501088568,
+          11.427196896396326,
+          20.414616080870992,
+          13.093168159497509,
+          -1.2039728043259361,
+          -0.5108256237659907,
+          2.302585092994046,
+          -0.1053605156578264,
+          -0.1053605156578264,
+          0.6931471805599453,
+          -1.7147984280919266,
+          -0.22314355131420985,
+          6.206105845211948,
+          0.6365052482192978,
+          1.4207766508028903,
+          1.4157398050504157,
+          -0.44751803723112316,
+          1.8920010890605095,
+          -0.29858369385361777,
+          0.6388600589486809,
+          -13.760860951826457,
+          -13.81232450423724,
+          0.3530347171401933,
+          1.1139651697043222
+        ],
+        "hi": [
+          24.985644493905326,
+          15.477550215381635,
+          10.154604714202781,
+          22.93273510798897,
+          9.769050721060108,
+          13.532087045073506,
+          22.481406126135987,
+          15.177956833574333,
+          -0.9162907318741551,
+          -0.22314355131420985,
+          2.995732273553991,
+          1.3862943611198906,
+          0.6931471805599453,
+          1.5686159179138452,
+          -0.9162907318741551,
+          0.0,
+          6.9048183225598665,
+          1.5624888805383632,
+          2.38990665745328,
+          2.804538505785413,
+          0.8532339400859662,
+          3.2653361114676165,
+          1.1877991045888638,
+          1.562558865928222,
+          -13.387159903467388,
+          -13.46697204641465,
+          0.4996808764288469,
+          1.2576157877183904
+        ]
+      },
+      "vocm_v": {
+        "kind": "abs",
+        "form": "offset",
+        "cv_rmse": 0.000712390500451215,
+        "n": 30,
+        "coef": [
+          0.0012090595959336628
+        ],
+        "mean": [
+          24.210569047947285,
+          14.551420317408915,
+          9.310671029408047,
+          21.889684745301217,
+          8.639394811217558,
+          12.512149610540616,
+          21.51045407744211,
+          14.374816669278394,
+          -1.050869554665257,
+          -0.35634775495846216,
+          2.6737508186583514,
+          0.5784508184665249,
+          0.33954955590278424,
+          1.084488985688413,
+          -1.228797680378464,
+          -0.11528313803467811,
+          6.528484976593083,
+          1.0986723478156533,
+          1.915423746537706,
+          2.0276182245115755,
+          0.10922608481708052,
+          2.5122065663745503,
+          0.5773040223981768,
+          1.1205321388934728,
+          -13.5909208788411,
+          -13.629386128899439,
+          0.4277628014939877,
+          1.1822078327375063
+        ],
+        "std": [
+          0.38489717430933207,
+          0.6263498286330181,
+          0.5175677754941377,
+          0.6609941846745154,
+          0.5666502013344328,
+          0.6566684344638759,
+          0.6425702997678886,
+          0.6010313025340321,
+          0.10809598185212245,
+          0.09440794646675352,
+          0.26457222005041386,
+          0.47690538496250157,
+          0.35450340185857404,
+          0.2963473226670923,
+          0.25686615673796365,
+          0.0706305747469271,
+          0.1977127595866585,
+          0.2610011710425215,
+          0.29341395668274695,
+          0.38791898417332155,
+          0.3574014455001601,
+          0.394066291546455,
+          0.3680061067263183,
+          0.257190223594605,
+          0.11028810666482555,
+          0.10566245930641928,
+          0.047252969251049194,
+          0.04157220369016589
+        ],
+        "ridge": 1e-06,
+        "lo": [
+          23.46105623495553,
+          13.47698677153153,
+          8.22706736354902,
+          20.80273253962746,
+          7.600606501088568,
+          11.427196896396326,
+          20.414616080870992,
+          13.093168159497509,
+          -1.2039728043259361,
+          -0.5108256237659907,
+          2.302585092994046,
+          -0.1053605156578264,
+          -0.1053605156578264,
+          0.6931471805599453,
+          -1.7147984280919266,
+          -0.22314355131420985,
+          6.206105845211948,
+          0.6365052482192978,
+          1.4207766508028903,
+          1.4157398050504157,
+          -0.44751803723112316,
+          1.8920010890605095,
+          -0.29858369385361777,
+          0.6388600589486809,
+          -13.760860951826457,
+          -13.81232450423724,
+          0.3530347171401933,
+          1.1139651697043222
+        ],
+        "hi": [
+          24.985644493905326,
+          15.477550215381635,
+          10.154604714202781,
+          22.93273510798897,
+          9.769050721060108,
+          13.532087045073506,
+          22.481406126135987,
+          15.177956833574333,
+          -0.9162907318741551,
+          -0.22314355131420985,
+          2.995732273553991,
+          1.3862943611198906,
+          0.6931471805599453,
+          1.5686159179138452,
+          -0.9162907318741551,
+          0.0,
+          6.9048183225598665,
+          1.5624888805383632,
+          2.38990665745328,
+          2.804538505785413,
+          0.8532339400859662,
+          3.2653361114676165,
+          1.1877991045888638,
+          1.562558865928222,
+          -13.387159903467388,
+          -13.46697204641465,
+          0.4996808764288469,
+          1.2576157877183904
+        ]
+      },
+      "vnoise_nv_rthz": {
+        "kind": "rel",
+        "form": "offset",
+        "cv_rmse": 0.012147968429926225,
+        "n": 30,
+        "coef": [
+          -0.027522360817047828
+        ],
+        "mean": [
+          24.210569047947285,
+          14.551420317408915,
+          9.310671029408047,
+          21.889684745301217,
+          8.639394811217558,
+          12.512149610540616,
+          21.51045407744211,
+          14.374816669278394,
+          -1.050869554665257,
+          -0.35634775495846216,
+          2.6737508186583514,
+          0.5784508184665249,
+          0.33954955590278424,
+          1.084488985688413,
+          -1.228797680378464,
+          -0.11528313803467811,
+          6.528484976593083,
+          1.0986723478156533,
+          1.915423746537706,
+          2.0276182245115755,
+          0.10922608481708052,
+          2.5122065663745503,
+          0.5773040223981768,
+          1.1205321388934728,
+          -13.5909208788411,
+          -13.629386128899439,
+          0.4277628014939877,
+          1.1822078327375063
+        ],
+        "std": [
+          0.38489717430933207,
+          0.6263498286330181,
+          0.5175677754941377,
+          0.6609941846745154,
+          0.5666502013344328,
+          0.6566684344638759,
+          0.6425702997678886,
+          0.6010313025340321,
+          0.10809598185212245,
+          0.09440794646675352,
+          0.26457222005041386,
+          0.47690538496250157,
+          0.35450340185857404,
+          0.2963473226670923,
+          0.25686615673796365,
+          0.0706305747469271,
+          0.1977127595866585,
+          0.2610011710425215,
+          0.29341395668274695,
+          0.38791898417332155,
+          0.3574014455001601,
+          0.394066291546455,
+          0.3680061067263183,
+          0.257190223594605,
+          0.11028810666482555,
+          0.10566245930641928,
+          0.047252969251049194,
+          0.04157220369016589
+        ],
+        "ridge": 1e-06,
+        "lo": [
+          23.46105623495553,
+          13.47698677153153,
+          8.22706736354902,
+          20.80273253962746,
+          7.600606501088568,
+          11.427196896396326,
+          20.414616080870992,
+          13.093168159497509,
+          -1.2039728043259361,
+          -0.5108256237659907,
+          2.302585092994046,
+          -0.1053605156578264,
+          -0.1053605156578264,
+          0.6931471805599453,
+          -1.7147984280919266,
+          -0.22314355131420985,
+          6.206105845211948,
+          0.6365052482192978,
+          1.4207766508028903,
+          1.4157398050504157,
+          -0.44751803723112316,
+          1.8920010890605095,
+          -0.29858369385361777,
+          0.6388600589486809,
+          -13.760860951826457,
+          -13.81232450423724,
+          0.3530347171401933,
+          1.1139651697043222
+        ],
+        "hi": [
+          24.985644493905326,
+          15.477550215381635,
+          10.154604714202781,
+          22.93273510798897,
+          9.769050721060108,
+          13.532087045073506,
+          22.481406126135987,
+          15.177956833574333,
+          -0.9162907318741551,
+          -0.22314355131420985,
+          2.995732273553991,
+          1.3862943611198906,
+          0.6931471805599453,
+          1.5686159179138452,
+          -0.9162907318741551,
+          0.0,
+          6.9048183225598665,
+          1.5624888805383632,
+          2.38990665745328,
+          2.804538505785413,
+          0.8532339400859662,
+          3.2653361114676165,
+          1.1877991045888638,
+          1.562558865928222,
+          -13.387159903467388,
+          -13.46697204641465,
+          0.4996808764288469,
+          1.2576157877183904
+        ]
+      }
+    },
+    "kinds": {
+      "gain_db": "abs",
+      "gbw_mhz": "rel",
+      "pm_deg": "abs",
+      "power_uw": "rel",
+      "vocm_v": "abs",
+      "vnoise_nv_rthz": "rel"
+    }
+  },
+  "corners": [
+    "tt"
+  ]
+}

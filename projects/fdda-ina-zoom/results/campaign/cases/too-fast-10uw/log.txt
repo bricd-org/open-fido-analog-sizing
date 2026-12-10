@@ -1,0 +1,13 @@
+inverse design: fdda-ina-zoom  (fdda_cmfb) -- minimise power_uw
+  gbw_mhz          spec ≥ 10           designed to ≥ 10.3
+  pm_deg           spec ≥ 60           designed to ≥ 61
+  power_uw         spec ≤ 10           designed to ≤ 9.7
+  screen: 3120 designs in 0 s -- 120 realisable, 0 meet every spec with its margin
+  optimise: 12 generations of 60, 780 designs so far in 303 s -- best score 1.504e+04
+
+round 0: 4 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 15.49  misses gbw_mhz, power_uw
+  #1: power_uw 16.63  misses gbw_mhz, power_uw
+  #2: power_uw 16.56  misses gbw_mhz, power_uw
+  #3: power_uw 16.77  misses gbw_mhz, power_uw
+  the surrogate finds no design that meets every spec with its margin -- the specs may be out of this design space's reach

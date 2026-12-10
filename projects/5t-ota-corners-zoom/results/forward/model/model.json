@@ -1,0 +1,115 @@
+{
+  "dut_subckt": "ota_5t_sized",
+  "testbenches": [
+    "diso_amp_AC",
+    "diso_amp_OP",
+    "diso_amp_NOISE"
+  ],
+  "bias_testbench": "diso_amp_OP",
+  "metrics": [
+    "gain_db",
+    "gbw_mhz",
+    "pm_deg",
+    "isup_ua",
+    "vout_v",
+    "vnoise_nv_rthz"
+  ],
+  "testbench_of": {
+    "gain_db": "diso_amp_AC",
+    "gbw_mhz": "diso_amp_AC",
+    "pm_deg": "diso_amp_AC",
+    "isup_ua": "diso_amp_OP",
+    "vout_v": "diso_amp_OP",
+    "vnoise_nv_rthz": "diso_amp_NOISE"
+  },
+  "design": {
+    "groups": {
+      "pair": {
+        "devices": [
+          "M1",
+          "M2"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          20.0
+        ]
+      },
+      "load": {
+        "devices": [
+          "M3",
+          "M4"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ]
+      },
+      "tail": {
+        "devices": [
+          "M5"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          20.0
+        ]
+      }
+    },
+    "currents": {
+      "I_tail": {
+        "range": [
+          1e-06,
+          0.001
+        ],
+        "device": "M5",
+        "solve": "V1"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_01v8": 0.84,
+    "sky130_fd_pr__pfet_01v8": 1.0
+  },
+  "width_limits_um": [
+    0.42,
+    1000.0
+  ],
+  "saturation_margin_v": 0.0,
+  "triode": [],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29
+  },
+  "corners": [
+    "tt",
+    "ss",
+    "ff"
+  ],
+  "nodeset": {
+    "x1.xdut.net3": 0.5959998697564352,
+    "VDD": 1.8,
+    "OUT": 0.5959998697558875,
+    "INP": 0.9,
+    "x1.xdut.net1": 0.18154988996867738,
+    "INN": 0.9,
+    "x1.xdut.net2": 0.75
+  }
+}
