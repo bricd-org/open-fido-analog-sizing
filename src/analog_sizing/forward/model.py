@@ -55,6 +55,7 @@ DERIVED = ("isup_ua", "power_uw", "area_um2")
 EXACT = ("area_um2",)
 
 SAT_MARGIN = 0.0           # V of VDS above VDSsat ~ 2/(gm/ID), required of every transistor
+RAIL_TOL_V = 1e-3          # V a bias source may sit past a supply rail (rounding only)
 RETRY_VGS = (0.15, -0.1, 0.3)   # V added to every starting VGS, for points that did not converge
 RETRY_MAXIT = 40                # Newton iterations a retry gets (damped: three times that)
 WIDTH_LIMITS = (0.42, 500.0)
@@ -940,9 +941,22 @@ class ForwardModel:
         # a transistor drawn as nf fingers in m rows is W/(nf m) wide to SPICE
         W_finger = np.column_stack([sizes[c]["W"] / (sizes[c]["nf"] * sizes[c]["m"]) for c in mos])
         widths_ok = (W_finger >= self.width_limits[0]).all(axis=1) & (W_all <= self.width_limits[1]).all(axis=1)
+        # every source inside the circuit (its bias) between the supply rails: the lowest and
+        # highest node the testbench's own voltage sources (and ground) set -- an ideal gate
+        # bias below ground or above VDD is one no on-chip bias network can make
+        top = [s for s in net.c.sources if not s.cell and s.kind == "V"]
+        ends = [net._v(op.V, x) for s in top for x in (s.pos, s.neg)]
+        lo_rail = np.minimum(0.0, np.min(ends, axis=0)) if ends else np.zeros(N)
+        hi_rail = np.maximum(0.0, np.max(ends, axis=0)) if ends else np.zeros(N)
+        rails_ok = np.ones(N, dtype=bool)
+        for cell, i in src.items():
+            s = net.c.sources[i]
+            for x in (s.pos, s.neg):
+                v = net._v(op.V, x)
+                rails_ok &= (v >= lo_rail - RAIL_TOL_V) & (v <= hi_rail + RAIL_TOL_V)
         finite = (np.all([np.isfinite(v) for v in metrics.values()], axis=0)
                   if metrics else np.ones(N, bool))
-        valid = converged & margin_ok & widths_ok & finite
+        valid = converged & margin_ok & widths_ok & rails_ok & finite
         reason = []
         for i in range(N):
             if not converged[i] and unreachable is not None and unreachable[i]:
@@ -953,6 +967,8 @@ class ForwardModel:
                 reason.append("no DC solution on a testbench")
             elif not widths_ok[i]:
                 reason.append("width out of range")
+            elif not rails_ok[i]:
+                reason.append("a bias source outside the supply rails")
             elif not margin_ok[i]:
                 worst = min((c for c in devices if c not in self.triode),
                             key=lambda c: devices[c]["vds_margin"][i])

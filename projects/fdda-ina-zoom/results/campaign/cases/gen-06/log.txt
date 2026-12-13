@@ -1,13 +1,16 @@
 inverse design: fdda-ina-zoom  (fdda_cmfb) -- minimise power_uw
-  gain_db          spec ≥ 59.3         designed to ≥ 59.8
-  gbw_mhz          spec ≥ 0.698        designed to ≥ 0.7189
-  pm_deg           spec ≥ 59.1         designed to ≥ 60.1
-  vnoise_nv_rthz   spec ≤ 3410         designed to ≤ 3308
-  screen: 3120 designs in 0 s -- 120 realisable, 34 meet every spec with its margin
-  optimise: 12 generations of 60, 780 designs so far in 284 s -- best score 0.2372
+  gain_db          spec ≥ 72.4         designed to ≥ 72.9
+  gbw_mhz          spec ≥ 1.87         designed to ≥ 1.926
+  pm_deg           spec ≥ 81.2         designed to ≥ 82.2
+  vnoise_nv_rthz   spec ≤ 564          designed to ≤ 547.1
+  screen: 3120 designs in 0 s -- 120 realisable, 1 meet every spec with its margin
+  optimise: 12 generations of 60, 780 designs so far in 247 s -- best score 1.16
 
-round 0: 4 distinct designs checked in SPICE -- 4 meet every spec
-  #0: power_uw 16.29  meets all
-  #1: power_uw 17.47  meets all
-  #2: power_uw 17.59  meets all
-  #3: power_uw 17.98  meets all
+round 0: 1 distinct designs checked in SPICE -- 0 meet every spec
+  #0: power_uw 178.9  misses pm_deg
+  re-anchor: pm_deg margin += 0.8934 (units) -> 1.893 (the surrogate's error at the candidates; SPICE's shortfall alone gives 0.2978)
+  optimise: 10 generations of 60, 1440 designs so far in 192 s -- best score 0.3892
+
+round 1: 2 distinct designs checked in SPICE -- 2 meet every spec
+  #0: power_uw 59.95  meets all
+  #1: power_uw 72.84  meets all

@@ -184,8 +184,12 @@ Run from the repository root, each prefixed `conda run -n gmid --no-capture-outp
 python -u reproduce/baselines/spice_bo.py --project 5t-ota --seed 1 --budget 300
 python -u reproduce/baselines/spice_de.py --project 5t-ota --seed 1 --budget 3000
 python -u reproduce/baselines/spice_bo.py --project fdda-ina --seed 1 --budget 300 --pool 2000 --local 40
+python -u reproduce/baselines/spice_bo.py --project 5t-ota-zoom --seed 1 --budget 300 --space raw
+python -u reproduce/baselines/spice_de.py --project 5t-ota-zoom --seed 1 --budget 3000 --space raw
+python -u reproduce/baselines/spice_bo.py --project fdda-ina-zoom --seed 1 --budget 300 --space raw
+python -u reproduce/baselines/spice_de.py --project fdda-ina-zoom --seed 1 --budget 3000 --space raw
 python reproduce/baselines/summarize.py
-python -u reproduce/robustness/pvt_check.py run 5t-ota ota-tt08 ldo-tt08 fdota-mmwave opamp3-ttsky25a
+python -u reproduce/robustness/pvt_check.py run ota-tt08-zoom ldo-tt08-zoom fdota-mmwave-zoom opamp3-ttsky25a-zoom
 python reproduce/robustness/pvt_check.py summary
 ```
 
@@ -194,12 +198,12 @@ python reproduce/robustness/pvt_check.py summary
   - The other baseline is differential evolution directly on SPICE.
   - One seed each.
   - Results: 5T-OTA, BO 20.84 µW (first feasible design after 10 SPICE designs, this work's 21.29 µW reached after 37); DE 21.20 µW after 1217 (this work's reached after 472). FDDA, BO 32.00 µW (first feasible after 29, this work's 35.10 µW beaten after 47).
+  - With `--space raw` they search widths, lengths and bias voltages directly, with nothing from this work (the paper's table). 5T-OTA: BO 19.16 µW (first feasible after 10), DE 20.63 µW after 1848 SPICE designs. FDDA: BO no feasible design in 300, DE 15.85 µW (first feasible after 383).
   - The optimisers end at the specification bounds, while this work designs inside them by its margins.
   - The baselines run their decks in a container-local copy, so compare SPICE counts, not wall times. See `baselines/summary.md`.
 - **`robustness/`: drawn vs inverse designs over PVT.**
   - The grid is 5 corners × −40/27/125 °C × VDD 0.9/1.0/1.1 (45 points); the LDO runs at nominal supply only (15 points). Specs as in each project, no margin.
   - Neither design meets every spec everywhere.
-  - Points failed, drawn against inverse: CS1 40 / 27, CS2 1 / 6, CS5 29 / 24, CS6 29 / 35.
-  - CS1's inverse design shows a degenerate AC response at −40 °C with VDD at nominal or below.
+  - Points failed, drawn against inverse: CS1 40 / 31, CS2 1 / 6, CS5 29 / 24, CS6 29 / 28.
   - Mismatch Monte Carlo was not run (testbenches holding several copies of a circuit would need deck changes).
   - See `robustness/summary.md`.

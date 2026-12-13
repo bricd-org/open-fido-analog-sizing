@@ -80,12 +80,23 @@ def fmt(v):
     return f"{v:.2f}"
 
 
+def label(d: dict, short: bool = False) -> str:
+    """The method's name, marked when it searched the circuit's raw parameters."""
+    if short:
+        base = "WEIBO" if "WEIBO" in d["method"] else "DE"
+    else:
+        base = "WEIBO (BO)" if "WEIBO" in d["method"] else "DE on SPICE"
+    return base + (" raw" if short else ", raw W/L/V") * (d.get("space") == "raw")
+
+
 def section(project: str) -> list[str]:
     runs = sorted((HERE / "results").glob(f"{project}_*.json"))
     docs = [json.loads(p.read_text()) for p in runs]
     if not docs:
         return []
     specs = docs[0]["specs"]
+    raw = next((d for d in docs if d.get("space") == "raw"), None)
+    model = next((d for d in docs if d.get("space") != "raw"), None)
     o = ours(project)
     cn, cbest, cat, unmeasured = calib_feasible(project, specs)
     head = ("| method | seed | SPICE designs run | first design meeting every spec (SPICE designs) | "
@@ -94,12 +105,14 @@ def section(project: str) -> list[str]:
     sp = ", ".join(f"{s['metric']} {'≥ ' + format(s['min'], 'g') if s['min'] is not None else '≤ ' + format(s['max'], 'g')}"
                    for s in specs)
     lines = [f"## {project}", "",
-             f"Design vector: {len(docs[0]['design_vector'])} variables ({', '.join(docs[0]['design_vector'])}). "
-             f"Specs: {sp}; objective: minimise power_uw.", "",
+             (f"Design vector: {len(model['design_vector'])} variables ({', '.join(model['design_vector'])}). "
+              if model else "")
+             + (f"Raw design vector (runs marked raw W/L/V): {len(raw['design_vector'])} variables "
+                f"({', '.join(raw['design_vector'])}). " if raw else "")
+             + f"Specs: {sp}; objective: minimise power_uw.", "",
              head, "| " + " | ".join(["---"] * (len(CHECK) + 8)) + " |"]
     for d in docs:
-        method = "WEIBO (BO)" if "WEIBO" in d["method"] else "DE on SPICE"
-        lines.append(f"| {method} | {d['seed']} | {d['spice_designs']} | {d['first_feasible_at'] or '–'} | "
+        lines.append(f"| {label(d)} | {d['seed']} | {d['spice_designs']} | {d['first_feasible_at'] or '–'} | "
                      + " | ".join((fmt(d["best_final"]) + "†" if d["best_at"].get(c) == "stopped"
                                    and d["best_final"] is not None else fmt(d["best_at"].get(c)))
                                   for c in CHECK)
@@ -124,17 +137,17 @@ def section(project: str) -> list[str]:
         rows = list(csv.DictReader(open(path.with_suffix(".csv")))) if path.with_suffix(".csv").is_file() else []
         hit = next((int(r["n"]) for r in rows if r["feasible"] == "True"
                     and float(r["power_uw"]) <= o["best"] * (1 + 1e-9)), None)
-        lines.append(f"- {('WEIBO' if 'WEIBO' in d['method'] else 'DE')} seed {d['seed']}: first design meeting every "
+        lines.append(f"- {label(d, True)} seed {d['seed']}: first design meeting every "
                      f"spec at or below this work's {o['best']:.2f} µW after "
                      + (f"{hit} SPICE designs." if hit else f"-- (not within its {d['spice_designs']})."))
     for d in docs:
         b = d.get("best_design")
         if b:
-            lines.append(f"- {('WEIBO' if 'WEIBO' in d['method'] else 'DE')} seed {d['seed']} best design (SPICE design "
+            lines.append(f"- {label(d, True)} seed {d['seed']} best design (SPICE design "
                          f"#{b['n']}): " + ", ".join(f"{s['metric']} {b.get(s['metric'], float('nan')):.4g}"
                                                      for s in specs if s["metric"] in b) + ".")
         if "stopped" in d:
-            lines.append(f"- DE seed {d['seed']}: {d['generations']} generations of {d['population']}, stopped on "
+            lines.append(f"- {label(d, True)} seed {d['seed']}: {d['generations']} generations of {d['population']}, stopped on "
                          f"{d['stopped']}.")
     return lines + [""]
 
@@ -150,7 +163,10 @@ def main():
              "SPICE's, from the decks the inverse flow's SPICE check runs. A point passes exactly as in that "
              "check: SPICE converged on a sane bias (`spice_status == 0`) and every spec met at its bound, "
              "SPICE-only ones included, no margin. A point the model cannot size counts as infeasible and "
-             "costs no SPICE run (\"unrealisable proposals\").", ""]
+             "costs no SPICE run (\"unrealisable proposals\"). Runs marked raw W/L/V use nothing of this work "
+             "(reproduce/baselines/raw_loop.py): each transistor group's width (0.42 um to 1 mm) and length "
+             "(the project's length range), both in log, and every bias source from 0 to VDD; no point is "
+             "screened, so every proposal is a SPICE run.", ""]
     for p in projects:
         lines += section(p)
     lines += ["Notes:", "",

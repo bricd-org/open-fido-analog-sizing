@@ -26,7 +26,11 @@ Optimization Approach for Automated Optimization of Analog Circuits," IEEE TCAS-
   cannot size falls back to its pool start. Unrealisable proposals therefore come only from
   the initial LHS.
 
-  python reproduce/baselines/spice_bo.py [--project 5t-ota] [--seed 1] [--budget 300]
+With ``--space raw`` (raw_loop.py) the same optimiser searches the circuit's own parameters
+instead -- each group's width and length and the bias sources' values -- on decks built from
+the project's inputs alone, with no screening before SPICE: nothing from this work.
+
+  python reproduce/baselines/spice_bo.py [--project 5t-ota] [--seed 1] [--budget 300] [--space raw]
   python reproduce/baselines/spice_bo.py --project fdda-ina --seed 1 --budget 300 --pool 2000 --local 40
 Run on the host in the gmid env from the repo root; writes reproduce/baselines/results/.
 """
@@ -42,7 +46,7 @@ from scipy.optimize import minimize
 from scipy.special import ndtr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from spice_loop import SpiceLoop  # noqa: E402
+from spice_loop import SpiceLoop  # noqa: E402,F401  (the model space; raw_loop for --space raw)
 
 LOG_METRICS = ("gbw_mhz", "power_uw", "vnoise_nv_rthz", "isup_ua", "area_um2")
 S5 = np.sqrt(5.0)
@@ -159,7 +163,7 @@ class WEIBO:
         self.pool = P[loop.realisable(P)]
         self.log(f"  pool: {len(self.pool)} of {pool} LHS points realisable ({time.time() - t:.0f} s)")
         need = max(4 * self.n_init, 100)
-        if len(self.pool) < need:          # a space random sampling barely fills: the model searched
+        if len(self.pool) < need and loop.surrogate is not None:   # model space only: the model searched
             from analog_sizing.forward.seek import seek   # for buildable designs, as this work's pass 0
             found, st = seek(loop.surrogate, need - len(self.pool), seed + 2000)
             if found is not None:
@@ -328,16 +332,26 @@ def main():
     ap.add_argument("--init", type=int, default=20)
     ap.add_argument("--pool", type=int, default=10000, help="global LHS candidates (before the realisability filter)")
     ap.add_argument("--local", type=int, default=120, help="perturbations around each of the 5 best designs, per iteration")
+    ap.add_argument("--space", choices=("model", "raw"), default="model",
+                    help="model: this work's design vector and sizing step; raw: widths, lengths "
+                         "and bias values, nothing from this work (raw_loop.py)")
     a = ap.parse_args()
-    tag = f"{a.project}_bo_s{a.seed}"
-    loop = SpiceLoop(a.project, tag)
-    print(f"WEIBO on {a.project}, seed {a.seed}, budget {a.budget} SPICE designs", flush=True)
+    if a.space == "raw":
+        from raw_loop import RawSpiceLoop
+        tag = f"{a.project}_raw-bo_s{a.seed}"
+        loop = RawSpiceLoop(a.project, tag)
+    else:
+        tag = f"{a.project}_bo_s{a.seed}"
+        loop = SpiceLoop(a.project, tag)
+    print(f"WEIBO on {a.project} ({a.space} space, {loop.dim} variables), seed {a.seed}, "
+          f"budget {a.budget} SPICE designs", flush=True)
     bo = WEIBO(loop, a.seed, a.batch, a.init, a.pool, a.local)
     try:
         bo.run(a.budget)
     finally:
         out = Path(__file__).resolve().parent / "results" / tag
-        loop.save(out, {"method": "WEIBO (wEI, Matern-5/2 ARD GPs, kriging-believer batch)",
+        loop.save(out, {"method": "WEIBO (wEI, Matern-5/2 ARD GPs, kriging-believer batch)"
+                        + (", raw parameters" if a.space == "raw" else ""),
                         "seed": a.seed, "budget": a.budget, "batch": a.batch, "init": a.init,
                         "pool": a.pool, "local": a.local})
         print(loop.trace(), flush=True)

@@ -89,9 +89,15 @@ forward:
 
 inverse:
   objective: {minimize: area_um2}
-  margin: {isink_pp_ua: 4%, isource_pp_ua: 4%, isink_line_pct_per_v: 0.05}
-  screen: 3000
-  generations: 40
+  # each modelled spec moved inside by the final model's measured p90 error on unseen points
+  # (the forward report's last pass, rounded up): 0.26 and 0.25 % on the currents, 7.5 and
+  # 7.7 % on their drift, 0.055 %/V on the line sensitivity (the report's 0.227 is with the
+  # correction fitted after pass 0, which the final model does not keep)
+  margin: {isink_ua: 0.3%, isource_ua: 0.3%, isink_pp_ua: 7.6%, isource_pp_ua: 7.7%, isink_line_pct_per_v: 0.06}
+  # a larger search than the other cases' (3000, 40): with these margins few designs are
+  # feasible, and the standard one ended in a region without any
+  screen: 5000
+  generations: 80
   candidates: 4
   max_rounds: 3
   seed: 1
