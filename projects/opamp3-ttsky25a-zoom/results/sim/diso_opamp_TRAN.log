@@ -1,0 +1,79 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * opamp3-ttsky25a-zoom on diso_opamp_tran
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                        1.8
+cm                                         0.9
+mid                                        0.9
+cmt                                        0.1
+out                                   0.100131
+x1.xdut.pdrive                          1.3426
+x1.xdut.n2                             1.30736
+x1.xdut.ndrive                        0.681946
+x1.xdut.i2                            0.734559
+x1.xdut.i3                             1.38029
+x1.xdut.n1                            0.649694
+x1.xdut.n3                            0.637594
+x1.xdut.inn2                          0.274199
+x1.xdut.i4                             1.33517
+x1.xdut.inp2                           0.27317
+x1.xdut.n4                            0.621812
+x1.xdut.cm                            0.529583
+x1.xdut.n5                             1.20554
+x1.xdut.cmfb                           1.37618
+x1.xdut.ibias                          1.15427
+x1.xdut.n7                            0.529666
+x1.xdut.n9                            0.719149
+x1.xdut.n8                             0.52676
+x1.xdut.n10                            1.37218
+x1.xdut.n11                            1.21927
+x1.xdut.n12                            1.33643
+x1.xdut.n13                           0.625365
+x1.xdut.n14                           0.610602
+x1.xdut.n15                            1.40855
+x1.xdut.n16                            1.37712
+x1.xdut.n17                            1.37117
+x1.xdut.n18                            1.20204
+x1.xdut.n19                            1.40317
+x1.xdut.bg_ncascode                    1.08223
+x1.xdut.bg_n1                         0.550776
+x1.xdut.bg_pgate                      0.781816
+x1.xdut.bg_n4                         0.547246
+x1.xdut.bg_ptat                      0.0701169
+x1.xdut.bg_startup                  0.00840447
+x1.xdut.bg_drive                       1.08848
+x1.xdut.bg_n3                         0.156732
+x1.xdut.bg_n2                          1.36389
+x1.xdut.bg_n6                          1.36906
+x1.xdut.bg_n7                          1.37075
+x1.xdut.bg_n5                          1.36892
+vin#branch                                   0
+vmid#branch                       -7.99869e-05
+vcm#branch                                   0
+vsup#branch                       -0.000477036
+
+
+No. of Data Rows : 1120
+sr_up               =  6.38671e+06 at=  2.33000e-07
+sr_dn               =  -7.74618e+06 at=  1.22500e-06
+MEAS slew_up_vus 6.38671
+MEAS slew_dn_vus 7.74618
+binary raw file "/foss/designs/projects/opamp3-ttsky25a-zoom/results/sim/diso_opamp_TRAN.raw"
+ngspice-47 done

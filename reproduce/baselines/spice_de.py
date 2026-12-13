@@ -15,7 +15,13 @@ grade, forward/seek.py); ``reference`` is the median power of the first generati
 Stops at 3000 SPICE designs, or once the best feasible power has not improved (by more than
 0.01 %) for 10 generations.
 
-  python reproduce/baselines/spice_de.py [--project 5t-ota] [--seed 1] [--budget 3000]
+With ``--space raw`` (raw_loop.py) DE searches the circuit's own parameters instead -- each
+group's width and length and the bias sources' values -- from a Latin hypercube over them, on
+decks built from the project's inputs alone: nothing from this work, and every trial is a SPICE
+run. Its violations are then in units of 1 % of each bound, and a spec SPICE did not report
+counts as a large violation.
+
+  python reproduce/baselines/spice_de.py [--project 5t-ota] [--seed 1] [--budget 3000] [--space raw]
 Run on the host in the gmid env from the repo root; writes reproduce/baselines/results/.
 """
 from __future__ import annotations
@@ -45,12 +51,21 @@ def main():
     ap.add_argument("--budget", type=int, default=3000)
     ap.add_argument("--patience", type=int, default=10)
     ap.add_argument("--maxgen", type=int, default=1000)
+    ap.add_argument("--space", choices=("model", "raw"), default="model",
+                    help="model: this work's design vector and sizing step; raw: widths, lengths "
+                         "and bias values, nothing from this work (raw_loop.py)")
     a = ap.parse_args()
-    tag = f"{a.project}_de_s{a.seed}"
-    loop = SpiceLoop(a.project, tag)
+    if a.space == "raw":
+        from raw_loop import RawSpiceLoop
+        tag = f"{a.project}_raw-de_s{a.seed}"
+        loop = RawSpiceLoop(a.project, tag)
+    else:
+        tag = f"{a.project}_de_s{a.seed}"
+        loop = SpiceLoop(a.project, tag)
     p = loop.problem
     size = 12 * p.dim
-    print(f"DE on SPICE: {a.project}, seed {a.seed}, population {size}, budget {a.budget}", flush=True)
+    print(f"DE on SPICE: {a.project} ({a.space} space, {p.dim} variables), seed {a.seed}, "
+          f"population {size}, budget {a.budget}", flush=True)
     state = {"gen": 0, "ref": None, "best": np.inf, "stale": 0}
 
     def func(Xt):                          # vectorised: (dim, population)
@@ -90,7 +105,8 @@ def main():
                    else f"no improvement for {a.patience} generations")
     finally:
         out = Path(__file__).resolve().parent / "results" / tag
-        loop.save(out, {"method": "differential evolution on SPICE (scipy; repo DE settings)",
+        loop.save(out, {"method": "differential evolution on SPICE (scipy; repo DE settings)"
+                        + (", raw parameters" if a.space == "raw" else ""),
                         "seed": a.seed, "budget": a.budget, "population": size,
                         "generations": state["gen"], "stopped": stopped,
                         "reference_power": state["ref"]})

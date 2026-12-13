@@ -19,25 +19,25 @@ Initial Transient Solution
 Node                                   Voltage
 ----                                   -------
 vdd                                          0
-x1.xdut.vp                        -1.39573e-12
-x1.xdut.vm                        -2.07407e-14
-vsinkt                             2.55698e-19
-x1.xdut.vth                        2.52304e-21
-x1.xdut.vs                        -6.14798e-19
-vsinkb                             -7.6761e-20
+x1.xdut.vp                        -3.52547e-12
+x1.xdut.vm                         4.23164e-15
+vsinkt                             2.77866e-18
+x1.xdut.vth                       -5.29042e-22
+x1.xdut.vs                        -1.55275e-18
+vsinkb                            -2.81006e-18
 isink                                        0
-x1.xdut.vm2                        4.71915e-19
-vsource                           -1.66958e-18
-x1.xdut.vm3                         5.4583e-19
+x1.xdut.vm2                        9.26158e-19
+vsource                           -8.08363e-19
+x1.xdut.vm3                        5.60991e-19
 isource                                      0
-x1.xdut.xrref1.x0.t1                2.8337e-24
+x1.xdut.xrref1.x0.t1              -5.78225e-25
 x1.xdut.xrref1.x0.rend1_3                    0
-x1.xdut.xrref1.x0.t2               2.52021e-21
+x1.xdut.xrref1.x0.t2              -5.28464e-22
 x1.xdut.xrref1.x0.rend2_3                    0
 x1.xdut.xrref1.x0.rbody_3                    0
-x1.xdut.xrsu.x0.t1                -6.14669e-19
+x1.xdut.xrsu.x0.t1                -1.55242e-18
 x1.xdut.xrsu.x0.rend1_3                      0
-x1.xdut.xrsu.x0.t2                -1.28435e-22
+x1.xdut.xrsu.x0.t2                -3.24377e-22
 x1.xdut.xrsu.x0.rend2_3                      0
 x1.xdut.xrsu.x0.rbody_3                      0
 v.x1.xdut.xrsu.x0.vrbody_3#branch               0
@@ -47,13 +47,13 @@ v.x1.xdut.xrref1.x0.vrbody_3#branch               0
 v.x1.xdut.xrref1.x0.vrend2_3#branch               0
 v.x1.xdut.xrref1.x0.vrend1_3#branch               0
 vr#branch                                    0
-vk#branch                         -3.35446e-30
-vsup#branch                       -2.82084e-24
+vk#branch                         -1.59686e-30
+vsup#branch                       -7.06641e-24
 
 
 No. of Data Rows : 5011
-ik_end              =  9.31594e-06
-t_up                =  8.02993e-06
-MEAS startup_us 8.02993
+ik_end              =  9.06841e-06
+t_up                =  8.00366e-06
+MEAS startup_us 8.00366
 binary raw file "/foss/designs/projects/vthref-tt08-zoom/results/sim/siso_ref_START.raw"
 ngspice-47 done

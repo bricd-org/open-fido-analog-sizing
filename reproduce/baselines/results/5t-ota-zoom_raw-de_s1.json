@@ -1,0 +1,145 @@
+{
+ "method": "differential evolution on SPICE (scipy; repo DE settings), raw parameters",
+ "seed": 1,
+ "budget": 3000,
+ "population": 84,
+ "generations": 22,
+ "stopped": "no improvement for 10 generations",
+ "reference_power": 10.35337,
+ "space": "raw",
+ "project": "5t-ota-zoom",
+ "objective": "power_uw",
+ "specs": [
+  {
+   "metric": "gain_db",
+   "min": 30.0,
+   "max": null
+  },
+  {
+   "metric": "gbw_mhz",
+   "min": 20.0,
+   "max": null
+  },
+  {
+   "metric": "pm_deg",
+   "min": 60.0,
+   "max": null
+  },
+  {
+   "metric": "power_uw",
+   "min": null,
+   "max": 1000.0
+  },
+  {
+   "metric": "vnoise_nv_rthz",
+   "min": null,
+   "max": 400.0
+  }
+ ],
+ "design_vector": [
+  "pair.L",
+  "pair.W",
+  "load.L",
+  "load.W",
+  "tail.L",
+  "tail.W",
+  "V1"
+ ],
+ "bounds": {
+  "lo": [
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -0.8239087409443188,
+   -0.37675070960209955,
+   0.0
+  ],
+  "hi": [
+   1.3010299956639813,
+   3.0,
+   0.9030899869919435,
+   3.0,
+   1.3010299956639813,
+   3.0,
+   1.8
+  ],
+  "integer": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "scale": [
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "linear"
+  ]
+ },
+ "first_feasible_at": 6,
+ "best_at": {
+  "50": 56.5841,
+  "100": 56.5841,
+  "200": 48.7191,
+  "300": 29.6083,
+  "1000": 20.6321,
+  "3000": "stopped"
+ },
+ "best_final": 20.6321,
+ "spice_designs": 1848,
+ "unrealisable_proposals": 0,
+ "spice_failed": 0,
+ "feasible_designs": 451,
+ "wall_s": 2651.7,
+ "best_design": {
+  "n": 926,
+  "iteration": 11,
+  "stage": "de",
+  "wall_s": 1431.8,
+  "x0": -0.46334846432003124,
+  "x1": 1.9263669820785956,
+  "x2": -0.3145606177239087,
+  "x3": 1.5972462703867814,
+  "x4": 0.9352092327808048,
+  "x5": 0.5357484748301404,
+  "x6": 1.0854889235763934,
+  "M1.W": 84.40476831000679,
+  "M1.L": 0.34500000000000003,
+  "M1.nf": 12.0,
+  "M1.m": 1.0,
+  "M3.W": 39.55908796572801,
+  "M3.L": 0.485,
+  "M3.nf": 8.0,
+  "M3.m": 1.0,
+  "M5.W": 3.4335903113693877,
+  "M5.L": 8.615,
+  "M5.nf": 1.0,
+  "M5.m": 1.0,
+  "V1": 1.0854889235763934,
+  "spice_status": 0,
+  "feasible": true,
+  "violation": 0.0,
+  "power_uw": 20.6321,
+  "gain_db": 34.6398,
+  "gbw_mhz": 20.5342,
+  "pm_deg": 80.7167,
+  "isup_ua": 11.4623,
+  "vout_v": 0.865459,
+  "vnoise_nv_rthz": 235.084,
+  "vnoise_rms_uv_rms": 1587.34,
+  "area_um2": 126.19198599310813,
+  "meets.gain_db": true,
+  "meets.gbw_mhz": true,
+  "meets.pm_deg": true,
+  "meets.power_uw": true,
+  "meets.vnoise_nv_rthz": true
+ },
+ "unrealisable": []
+}
