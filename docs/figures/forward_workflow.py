@@ -3,8 +3,7 @@
     python docs/figures/forward_workflow.py
 
 Three bands: the flow end to end, what the model does to one design point, and
-what one calibration pass does. Colours follow the repository's diagram roles
-(CLAUDE.md): green user input, blue host/Python work, amber the container and its
+what one calibration pass does. Colours: green user input, blue host/Python work, amber the container and its
 SPICE, purple generated output, grey plumbing; black text and arrows.
 """
 

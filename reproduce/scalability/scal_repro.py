@@ -1,4 +1,4 @@
-"""Numbers for the paper's Scalability and Reproducibility subsections (TCAS-I version).
+"""The forward model's size and speed per circuit, and the paper's seeds check (Reproducibility).
 Part 1: per project, its size and the forward model's evaluation time per design, one core.
 Part 2: the 5T-OTA's inverse search: the same seed twice (identical?), and seeds 1..10,
 each seed's best design checked in SPICE once. Writes scal.json and seeds.json beside this
@@ -18,8 +18,9 @@ from analog_sizing.forward.flow import load_surrogate
 from analog_sizing.inverse.flow import InverseFlow
 from analog_sizing.inverse.search import distinct_best
 
-PROJECTS = ["5t-ota", "fdda-ina", "ota-tt08", "ldo-tt08", "vthref-tt08", "bgr-tt08", "bgr-ihp",
-            "opamp3-ttsky25a", "fdota-mmwave"]
+PROJECTS = ["5t-ota-zoom", "fdda-ina-zoom", "ota-tt08-zoom", "ldo-tt08-zoom", "vthref-tt08-zoom",
+            "bgr-tt08-zoom", "fdota-mmwave-zoom", "opamp3-ttsky25a-zoom"]
+SEEDS_PROJECT = "5t-ota-zoom"                                 # the paper's B1
 res = {"scalability": {}, "seeds": {}}
 part = sys.argv[1] if len(sys.argv) > 1 else "all"
 
@@ -53,11 +54,11 @@ if part in ("all", "scal"):
 
 if part in ("all", "seeds"):
     quiet = lambda *a, **k: None                                 # noqa: E731
-    base = InverseFlow("5t-ota", log=quiet, out=OUT / "seeds" / "x")
+    base = InverseFlow(SEEDS_PROJECT, log=quiet, out=OUT / "seeds" / "x")
     st = base.settings()
     runs = {}
     for tag, seed in [("1a", 1), ("1b", 1)] + [(str(k), k) for k in range(2, 11)]:
-        f = InverseFlow("5t-ota", log=quiet, surrogate=base.surrogate, out=OUT / "seeds" / tag)
+        f = InverseFlow(SEEDS_PROJECT, log=quiet, surrogate=base.surrogate, out=OUT / "seeds" / tag)
         f.out.mkdir(parents=True, exist_ok=True)
         t = time.perf_counter()
         prob = f.search(st["screen_n"], st["generations"], seed)

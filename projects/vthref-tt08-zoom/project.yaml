@@ -1,9 +1,8 @@
-# vthref-tt08 with the generic design space of projects/vthref-tt08-generic, narrowed by zoom:
-# after each forward pass the specs are searched on the surrogate so far, and the next
-# pass draws only in the region around the best designs (forward.zoom).
-# CS3 with a generic design space: devstdin's threshold-referenced current source
-# (projects/vthref-tt08), every design variable ranged by one rule set shared with
-# ota-tt08-generic, taken from the PDK and nothing else -- not from the drawn design:
+# CS3, devstdin's threshold-referenced current source, sized from a generic design space,
+# narrowed by zoom: after each forward pass the specs are searched on the surrogate so
+# far, and the next pass draws only in the region around the best designs (forward.zoom).
+# Every design variable is ranged by the rule set that all projects share, taken from the
+# PDK and nothing else -- not from the drawn design:
 #   gm/ID         3 - 25 S/A, strong to weak inversion (every group placed by gm/ID)
 #   ID/W          10 nA/um - 10 uA/um (the 5 V nfet's groups: its gm/ID is flat across
 #                 weak inversion, so they are placed by current density)
@@ -14,18 +13,18 @@
 #   capacitors    0.1 - 10 pF
 #   widths        0.42 - 1000 um
 # Only the startup branch (MSUL, RSU, DSU), off once the reference runs, keeps its drawn
-# size. Conditions, specs, tolerances and the inverse settings are vthref-tt08's, so the
-# two results compare directly. Reference for every key: projects/README.md.
+# size. Source and import: source/make_drawings.py. Reference for every key:
+# projects/README.md.
 
 name: vthref-tt08-zoom
 description: >
-  devstdin's Tiny Tapeout 8 Vth current reference (as projects/vthref-tt08) sized from a
+  devstdin's Tiny Tapeout 8 Vth current reference sized from a
   generic design space: MVTH (a 1.8 V nfet) holds its VGS across RREF1, so the loop
   through MFB and the PMOS mirror sets I = VGS(MVTH) / RREF1; a cascoded NMOS stack
   copies it to the sink ISINK and through a PMOS mirror to the source ISOURCE. RSU, the
   pd2nw diode DSU and MSUL start it up.
 topology: vthref_tt08              # topology/vthref_tt08.sch and .sym
-# as vthref-tt08: xhigh_po's temperature coefficient applied; DSU without its series resistance
+# xhigh_po's temperature coefficient applied; DSU without its series resistance
 pdk_fixes: [xhigh_po_tc, pd2nw_rs0]
 
 interface:
@@ -53,7 +52,7 @@ conditions:
   temp: 27
   corner: tt
 
-# What it must achieve -- as vthref-tt08 (the taped-out design's own performance)
+# What it must achieve -- the taped-out design's own performance
 specs:
   isink_ua: {min: 9, max: 11}
   isource_ua: {min: 9, max: 11}

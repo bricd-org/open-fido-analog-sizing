@@ -1,7 +1,7 @@
 """Draws this project from devstdin's schematics -- run once; the drawings are then
 ordinary user content.
 
-    python projects/bgr-tt08/source/make_drawings.py
+    python projects/bgr-tt08-zoom/source/make_drawings.py
 
 Source: the bandgap ``bmbg`` of devstdin's Tiny Tapeout 8 chip
 ``tt_um_devstdin_LDO_OSC`` (https://github.com/devstdin/tt08-ldo-bg-ref-osc,

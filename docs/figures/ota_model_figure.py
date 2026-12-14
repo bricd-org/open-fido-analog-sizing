@@ -7,7 +7,7 @@
 One IEEE column wide. Top -- the model against SPICE at the drawn sizes (projects/5t-ota-zoom/
 results/forward/baseline_curves.json): (a) the open-loop gain, (b) its phase. Bottom -- (c) the calibrated model as a function over the design space: over the
 input pair's gm/ID and the tail current, every other variable held at the inverse design
-(projects/5t-ota/results/inverse/design.json), the boundaries of the two specifications that
+(projects/5t-ota-zoom/results/inverse/design.json), the boundaries of the two specifications that
 bind (GBW, noise), the region they leave, where the model has no valid design, and the design
 the inverse flow chose. Nothing is typed in.
 Colours follow fig_si_*: blue for the model, grey for SPICE and for excluded regions; orange marks
@@ -17,7 +17,6 @@ the inverse design.
 from __future__ import annotations
 
 import json
-import os
 import warnings
 from pathlib import Path
 
@@ -26,14 +25,11 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 #: the 5T-OTA sized from its generic design space with zoom: (c) spans that space and outlines
-#: the region zoom settled on (OTA_PROJECT=5t-ota draws the earlier, designer-range version)
-PROJECT = os.environ.get("OTA_PROJECT", "5t-ota-zoom")
+#: the region zoom settled on
+PROJECT = "5t-ota-zoom"
 N = 81                                       # grid per axis of the maps
 #: where (c)'s ticks and labels go, per project (axis coordinates: gm/ID in S/A, I_tail in uA)
 LAYOUT = {
-    "5t-ota": dict(xtick="10,12,14,16,18,20,22", ytick="5,10,20,50,100", nodc=(10.75, 22), nodc_rot=90,
-                   meets=(19.4, 62), fails=(15.6, 7.0), arrow_from=(21.0, 21), label_at=(20.4, 21),
-                   gbw_pos=0.35, noise_pos=0.72),
     "5t-ota-zoom": dict(xtick="3,5,10,15,20,25", ytick="1,10,100,1000", nodc=(5.0, 20), nodc_rot=90,
                         meets=(19.3, 520), fails=(16.6, 60), arrow_from=(22.6, 4.3), label_at=(21.2, 2.4),
                         gbw_pos=0.06, noise_pos=0.72, gbw_sloped=False, box_label_lift=1.15),

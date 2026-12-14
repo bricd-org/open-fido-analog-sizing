@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Re-run the paper's case studies from one commit, one job at a time: per project the
-# forward model, then the inverse flow (and, for the two drawn circuits, the campaign).
-# This is the run behind the paper's results and run times (29-30 Nov 2026; MacBook Air M2,
-# 8 GB, Docker Desktop VM with 8 CPUs / 7.6 GB). It took 9.1 h; each step is timed in $R/times.tsv.
+# Re-run the paper's circuits, one job at a time: per project the forward model, then the
+# inverse flow (and, for B1 and B5, the campaign). Each step is timed in $R/times.tsv;
+# reproduce/times.tsv holds the times behind the paper (MacBook Air M2, 8 GB, Docker Desktop
+# VM with 8 CPUs / 7.6 GB), 35 h in all.
 #
 #   reproduce/rerun_all.sh                    # every case, in the paper's order
-#   reproduce/rerun_all.sh fdda-ina bgr-ihp   # only these projects
+#   reproduce/rerun_all.sh 5t-ota-zoom ldo-tt08-zoom   # only these projects
 #
 # Each step rewrites that project's results/ (committed), so `git diff --stat projects/`
 # afterwards shows what moved. Logs go to $R (default scratch/rerun/, git-ignored).
@@ -37,17 +37,16 @@ step() {   # step <name> <analog_sizing args...>
   return $rc
 }
 
-run_case() {   # forward, then inverse; the drawn circuits also run their campaign
+run_case() {   # forward, then inverse; B1 and B5 also run their campaign
   local p=$1
   step "${p}_forward" forward "$p" || return
   step "${p}_inverse" inverse "$p"
-  case $p in 5t-ota|fdda-ina) step "${p}_campaign" campaign "$p" ;; esac   # the drawn circuits
+  case $p in 5t-ota-zoom|fdda-ina-zoom) step "${p}_campaign" campaign "$p" ;; esac
 }
 
-# The paper's order: CS3 first (the longest inverse search), then the drawn circuits, the
-# silicon cases, and the two corner projects.
-CASES=(vthref-tt08 5t-ota fdda-ina ota-tt08 ldo-tt08 bgr-tt08 bgr-ihp opamp3-ttsky25a
-       fdota-mmwave 5t-ota-corners fdda-ina-corners)
+# The paper's order: the benchmarks, with their corner projects, then CS1 to CS6.
+CASES=(5t-ota-zoom 5t-ota-corners-zoom fdda-ina-zoom fdda-ina-corners-zoom ota-tt08-zoom
+       ldo-tt08-zoom vthref-tt08-zoom bgr-tt08-zoom fdota-mmwave-zoom opamp3-ttsky25a-zoom)
 (( $# )) && CASES=("$@")
 for p in "${CASES[@]}"; do run_case "$p"; done
 echo "$(stamp) end" >> "$R/chain.log"

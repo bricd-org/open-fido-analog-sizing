@@ -63,7 +63,7 @@ c = Container()
 c.ensure_running()                       # create and start it if necessary
 c.run(["ngspice", "--version"])          # -> ExecResult(returncode, stdout, stderr)
 c.run_script("echo $PDK_ROOT")           # a shell line instead of an argv
-c.to_container("projects/5t-ota/results/sim/deck.spice")   # host path -> the container's view of it
+c.to_container("projects/5t-ota-zoom/results/sim/deck.spice")   # host path -> the container's view of it
 ```
 
 ### Commands use `bash -c`, never `bash -l`
@@ -301,7 +301,7 @@ plotting.py — annotated plots`"]
 ```python
 from analog_sizing import Design
 
-d = Design("5t-ota")             # projects/5t-ota/
+d = Design("5t-ota-zoom")        # projects/5t-ota-zoom/
 print(d.describe())              # interface, ports, devices, bias, specs
 print(d.testbenches)             # ['diso_amp_AC', 'diso_amp_OP', 'diso_amp_NOISE']
 
@@ -311,8 +311,8 @@ for sizes in candidates:         # an optimizer, a sweep, an LLM...
     if d.meets_specs():
         keep(sizes, m)
 
-sized = d.save()                 # projects/5t-ota/results/sim/ota_5t_sized.sch
-pngs  = d.plot()                 # projects/5t-ota/results/sim/plots/*.png
+sized = d.save()                 # projects/5t-ota-zoom/results/sim/ota_5t_sized.sch
+pngs  = d.plot()                 # projects/5t-ota-zoom/results/sim/plots/*.png
 ```
 
 | Member | What it gives |
@@ -343,15 +343,15 @@ vg  = res["v(v-sweep)"]                               # numpy array
 gm  = res["@m.xm1.msky130_fd_pr__nfet_01v8[gm]"]
 res = sim.run_source(netlist_text, name="iter_017")   # generated netlist
 
-sch = Schematic("projects/5t-ota/topology/ota_5t.sch")   # read/write
+sch = Schematic("projects/5t-ota-zoom/topology/ota_5t.sch")   # read/write
 sch.set_sizes({"M1": {"W": 12, "L": 0.5}})
 sch.save("scratch/ota_5t_sized.sch")
 
 xs = Xschem()
-xs.netlist("projects/5t-ota/testbenches/diso_amp_AC.sch", outdir="scratch")   # headless
-xs.open("projects/5t-ota/topology/ota_5t.sch")                       # GUI
+xs.netlist("projects/5t-ota-zoom/testbenches/diso_amp_AC.sch", outdir="scratch")   # headless
+xs.open("projects/5t-ota-zoom/topology/ota_5t.sch")                       # GUI
 
-symbol_pins("projects/5t-ota/topology/ota_5t.sym")   # port order
+symbol_pins("projects/5t-ota-zoom/topology/ota_5t.sym")   # port order
 Container().run(["magic", "-dnull", "-noconsole", "-T", "sky130A"])
 ```
 

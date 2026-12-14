@@ -1,5 +1,5 @@
 """Mosplot's 5T-OTA designs (sample.json, optimize.json from mos5t.py) simulated in the
-projects/5t-ota testbenches, and every predictor scored on the same SPICE results:
+projects/5t-ota-zoom testbenches, and every predictor scored on the same SPICE results:
 
   mosplot      Mosplot's model (its design.py: hand-written DC residuals, small-signal
                network built from the topology, tables at their own width)
@@ -8,7 +8,7 @@ projects/5t-ota testbenches, and every predictor scored on the same SPICE result
                characterization, and the calibrated surrogate
 
 The tail is current-biased in Mosplot's netlist (a diode replica fed by a reference current);
-the 5t-ota topology biases it with a voltage source V1, so V1 is set by Newton steps on the OP
+the 5T-OTA topology biases it with a voltage source V1, so V1 is set by Newton steps on the OP
 testbench until the SPICE tail current equals Mosplot's, which is what its mirror enforces.
 Run on the host in the gmid env from the repo root:  python reproduce/mosplot/compare_5t.py [sample|optimize]"""
 import csv
@@ -24,8 +24,8 @@ from analog_sizing.inverse.flow import drawing_sizes
 from analog_sizing.workflow import Design
 
 HERE = Path(__file__).resolve().parent
-PROJECT = Path("projects/5t-ota")
-MAP = {"M1": "M1a", "M2": "M1a", "M3": "M2a", "M4": "M2a", "M5": "M3"}   # 5t-ota cell -> Mosplot device
+PROJECT = Path("projects/5t-ota-zoom")
+MAP = {"M1": "M1a", "M2": "M1a", "M3": "M2a", "M4": "M2a", "M5": "M3"}   # 5T-OTA cell -> Mosplot device
 
 
 def sizes_of(rec, v1):
@@ -35,7 +35,7 @@ def sizes_of(rec, v1):
 
 
 def spice(rec):
-    des = Design("5t-ota")
+    des = Design("5t-ota-zoom")
     i_target = 2 * rec["ID"]["M1a"] * 1e6          # uA, the tail current Mosplot sized for
     gmid5 = rec["knobs"]["M3_GMID"]
     v1 = rec["VBN"]

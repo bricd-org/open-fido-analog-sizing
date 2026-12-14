@@ -1,7 +1,7 @@
 """Draws this project from Nikhil Poole's taped-out schematic -- run once; the drawings
 are then ordinary user content.
 
-    python projects/fdota-mmwave/source/make_drawings.py
+    python projects/fdota-mmwave-zoom/source/make_drawings.py
 
 Source: the fully differential folded-cascode OTA of the analog front end of N. Poole
 and A. Arbabian, "A 130-nm fusion-based deconvolution kernel generator IC for real-time

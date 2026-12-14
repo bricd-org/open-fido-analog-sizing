@@ -8,15 +8,14 @@ at that corner, and both predictors scored on the same SPICE results:
             characterization and tier-2 calibration) at the same sizes and bias, before and
             after tier 2
 
-As at tt (compare_5t.py), the 5t-ota topology biases the tail with V1, so at each corner V1 is set
+As at tt (compare_5t.py), the 5T-OTA topology biases the tail with V1, so at each corner V1 is set
 by Newton steps on the OP testbench until the SPICE tail current equals Mosplot's tail current at
 that corner -- what its mirror enforces.
 
   python reproduce/mosplot/compare_corners.py sample [ss ff] -> compare_corners_<corners>.csv, _summary.json
   python reproduce/mosplot/compare_corners.py optimize   -> compare_optimize_corners.csv
   python reproduce/mosplot/compare_corners.py rescore    -> T1/T2 of those CSVs re-predicted on the
-                                                            current model, no SPICE (the testbenches of
-                                                            projects/5t-ota-corners and -zoom are the same)
+                                                            current model, no SPICE
 Run on the host in the gmid env from the repo root."""
 import csv
 import json

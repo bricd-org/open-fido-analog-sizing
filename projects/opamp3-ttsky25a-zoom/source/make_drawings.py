@@ -1,7 +1,7 @@
 """Draws this project from Rod Burt's schematic -- run once; the drawings are then
 ordinary user content.
 
-    python projects/opamp3-ttsky25a/source/make_drawings.py
+    python projects/opamp3-ttsky25a-zoom/source/make_drawings.py
 
 Source: Rod Burt's three-stage PMOS op-amp on Tiny Tapeout SKY 25a,
 ``tt_um_rburt16_opamp_3stage`` (https://github.com/rburt16/tt09-analog-opamp-3stage,

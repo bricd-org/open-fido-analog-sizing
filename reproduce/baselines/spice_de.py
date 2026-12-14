@@ -21,7 +21,7 @@ decks built from the project's inputs alone: nothing from this work, and every t
 run. Its violations are then in units of 1 % of each bound, and a spec SPICE did not report
 counts as a large violation.
 
-  python reproduce/baselines/spice_de.py [--project 5t-ota] [--seed 1] [--budget 3000] [--space raw]
+  python reproduce/baselines/spice_de.py [--project 5t-ota-zoom] [--seed 1] [--budget 3000] [--space raw]
 Run on the host in the gmid env from the repo root; writes reproduce/baselines/results/.
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ class Stop(Exception):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--project", default="5t-ota")
+    ap.add_argument("--project", default="5t-ota-zoom")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--budget", type=int, default=3000)
     ap.add_argument("--patience", type=int, default=10)

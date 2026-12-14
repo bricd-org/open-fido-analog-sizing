@@ -87,7 +87,7 @@ If none ever passes, the closest is taken and the report says so;
 `learn_spice_only: false` restores the old behaviour, which stops at the first
 such round. A modelled proxy (a loop bandwidth for a load-step undershoot, say)
 still steers the search more cheaply where one exists. This is how
-fdda-ina's CMRR and PSRR are handled — in a symmetric nominal simulation both
+the FDDA's CMRR and PSRR are handled — in a symmetric nominal simulation both
 are unbounded (SPICE prints its ~200 dB floor), so the model has nothing to
 predict until mismatch is modelled.
 
@@ -172,103 +172,42 @@ overrides them for one run.
 
 ## Measured
 
-**5T OTA** ([report](../../../projects/5t-ota/results/inverse/report.md)) — minimise
-power, five specs. 2000 screened + 3444 optimised designs on the surrogate (~69 s),
+**5T OTA** ([report](../../../projects/5t-ota-zoom/results/inverse/report.md)): minimise
+power, five specs. 2000 screened + 3444 optimised designs on the surrogate (about 50 s),
 4 distinct candidates in SPICE, all passing; the cheapest:
 
 | spec | required | designed to | surrogate | SPICE |
 | --- | --- | --- | ---: | ---: |
-| gain | ≥ 30 dB | ≥ 30.5 | 41.29 | 41.21 |
-| GBW | ≥ 20 MHz | ≥ 20.6 | 20.61 | **20.35** |
-| phase margin | ≥ 60° | ≥ 61 | 85.30 | 84.25 |
-| power | ≤ 1000 µW | ≤ 980 | 21.22 | **21.29** |
-| noise at 1 kHz | ≤ 400 nV/√Hz | ≤ 388 | 268.5 | 272.1 |
+| gain | ≥ 30 dB | ≥ 30.5 | 33.36 | 33.35 |
+| GBW | ≥ 20 MHz | ≥ 20.6 | 20.60 | **20.59** |
+| phase margin | ≥ 60° | ≥ 61 | 86.41 | 86.15 |
+| power | ≤ 1000 µW | ≤ 980 | 19.85 | **20.07** |
+| noise at 1 kHz | ≤ 400 nV/√Hz | ≤ 388 | 298.8 | 297.7 |
 
-GBW is the binding spec: the pair goes to the top of its gm/ID range (22 S/A, the
-most gm per µA), long (L = 1 µm, W = 30.4 µm), with noise well inside its bound;
-tail and load follow. The margin is what carries GBW through: the surrogate's
-20.61 MHz lands at 20.35 MHz in SPICE, inside the 3 % it was given.
+GBW is the binding spec, and the margin is what carries it through.
 
-**5T OTA, test campaign** ([report](../../../projects/5t-ota/results/campaign/report.md)) —
-33 spec sets on the one surrogate: 10 hand-written (the spec sheet, low power,
-high speed, high gain, low noise, balanced, tight phase margin, an output
-window, two minimum-area cases), 3 impossible, 20 generated across the power
-range. **27 of the 30 achievable sets met every spec in SPICE, all in the first
-round with 4 SPICE designs each; all 3 impossible ones were flagged by the
-surrogate.** The three misses are generated sets asking 40, 82 and 134 MHz: each
-missed phase margin, by 0.5 to 1.4° after three re-anchoring rounds. At the 156
-designs checked the surrogate's p90 error stayed inside its tolerance on every
-metric but phase margin — gain 0.18 dB, GBW 0.96 %, current 0.81 %, Vout 1.2 mV,
-noise 2.3 % — while phase margin, 0.9° on random points, was 3.7° here, over-predicted
-at almost every design above 40 MHz (near the pair's fT; the 1.8 V tables hold no
-transcapacitances). The search matched or beat the anchor of all 17 generated cases
-it met. 33 cases, 156 SPICE runs, 20 minutes.
+**The other projects**: what each minimised, SPICE's value for the chosen design, and the
+rounds it took. Every design meets every spec in SPICE.
 
-**FDDA, test campaign** ([report](../../../projects/fdda-ina/results/campaign/report.md)) —
-24 spec sets: 8 hand-written (low power, high gain, fast, low noise, robust
-phase margin, a ±10 mV output common-mode window, minimum area, the study's
-specs with noise relaxed to 400 nV/√Hz), 4 impossible (among them the study's
-own specs, whose 250 nV/√Hz noise lies below the space's floor), 12 generated.
-**All 20 achievable met in SPICE in the first round, 4 SPICE designs each; all
-4 impossible flagged**; all 12 anchors matched or beaten. The surrogate's p90
-error at the 96 checked designs stayed inside every tolerance (gain 0.24 dB,
-GBW 1.1 %, phase margin 0.90°, power 0.35 %, noise 1.8 %); only phase margin
-sits above its figure on random points (0.58°).
+| Project | Minimised | SPICE | Rounds |
+| --- | --- | ---: | ---: |
+| [5t-ota-corners-zoom](../../../projects/5t-ota-corners-zoom/results/inverse/report.md) | power at tt | 23.6 µW | 1 |
+| [fdda-ina-zoom](../../../projects/fdda-ina-zoom/results/inverse/report.md) | power | 14.4 µW | 1 |
+| [fdda-ina-corners-zoom](../../../projects/fdda-ina-corners-zoom/results/inverse/report.md) | power at tt | 15.3 µW | 1 |
+| [ota-tt08-zoom](../../../projects/ota-tt08-zoom/results/inverse/report.md) | power | 55.1 µW | 1 |
+| [ldo-tt08-zoom](../../../projects/ldo-tt08-zoom/results/inverse/report.md) | gate area | 61.9 µm² | 1 |
+| [vthref-tt08-zoom](../../../projects/vthref-tt08-zoom/results/inverse/report.md) | gate area | 339 µm² | 1 |
+| [bgr-tt08-zoom](../../../projects/bgr-tt08-zoom/results/inverse/report.md) | curvature | 2.79 mV | 1 |
+| [fdota-mmwave-zoom](../../../projects/fdota-mmwave-zoom/results/inverse/report.md) | power at tt | 104.2 µW | 3 |
+| [opamp3-ttsky25a-zoom](../../../projects/opamp3-ttsky25a-zoom/results/inverse/report.md) | power | 924.9 µW | 1 |
 
-**LDO, test campaign** ([report](../../../projects/ldo/results/campaign/report.md)) —
-23 spec sets: 8 hand-written, 3 impossible, 12 generated, on the rebuilt
-surrogate (mixed tolerances, 15-point VDS characterization). **19 of 20
-achievable met in SPICE in the first round; all 3 impossible flagged**; all 12
-anchors matched or beaten — the same verdict as on the first surrogate. The
-miss is the spec sheet as written: its load-step undershoot is SPICE-only,
-and the candidate SPICE put closest undershot by 10.5 mV against ≤ 5. The same
-spec sheet with a minimum loop bandwidth added (UGF ≥ 330 kHz) — a spec the
-search *can* see — was met, at 13.2 µA (16.97 on the first surrogate). A
-modelled proxy is how a SPICE-only spec is steered. Accuracy where the search
-drives it: the eight metrics that converged stay near their random-point error
-(quiescent current 0.44 %, loop gain 0.12 dB, phase margin 0.33°, load
-regulation 0.034 mV/mA p90). The three hard ones, scored on their mixed
-tolerances at the checked designs, improved with the rebuild — p90 in units of
-tolerance, first surrogate → rebuilt: line regulation 3.1 → 1.3 (worst 10.4 →
-2.9), dropout 1.7 → 1.3, PSRR 2.3 → 1.1 — but stay a little above 1, and PSRR
-keeps one outlier near 10× (deep rejection). A tight spec on them should keep
-its measured margin (`inverse.margin` in `projects/ldo/project.yaml`).
-
-**cs-amp** ([report](../../../projects/cs-amp/results/inverse/report.md)) — minimise
-power, three specs: 58.7 µW, gain 44.8 dB, GBW 100.7 MHz. Of the four candidates
-the cheapest (58.4 µW) missed GBW in SPICE — the one-in-ten case a p90 margin
-allows — and the next passed: checking several distinct candidates is what made
-re-anchoring unnecessary.
-
-**FDDA** ([report](../../../projects/fdda-ina/results/inverse/report.md)) — the
-study's own specs, minimise power: **not all met, and the search says why.**
-3000 screened + 9840 optimised designs on the surrogate (~15 min) found none
-meeting every spec with its margin; the binding one is noise. The chosen design
-(the candidate SPICE put closest): 39.9 µW, gain 73.6 dB, GBW 2.31 MHz, area
-2238 µm², noise **357 nV/√Hz** against ≤ 250 (the study's drawn design: 777),
-phase margin 58.9° against ≥ 60. Over the whole search the lowest noise any
-realisable design reaches is ~320 nV/√Hz, at any power: at 1 kHz it is flicker
-noise, and the pair cannot grow long enough — L > 0.8 µm raises its VSG until
-the tail, at VCM = 0.9 V, loses its headroom. The study's own flow never
-enforced its noise spec. Reaching 250 needs a different design space (a lower
-input common mode, or a topology with more tail headroom), not more search.
-CMRR and PSRR were checked in SPICE only: ~210 dB, the symmetric circuit's
-numerical floor — they pass, and say nothing until mismatch is simulated.
-
-**LDO** ([report](../../../projects/ldo/results/inverse/report.md)) — minimise
-quiescent current, eight modelled specs and a SPICE-only load step, on the
-rebuilt surrogate. Every modelled spec is met in SPICE at **3.38 µA** (the
-drawn design: 9.7 µA; the first surrogate's answer: 5.36 µA): output 1.201 V,
-load regulation 0.89 mV/mA, line regulation 5.9 mV/V, dropout 8.1 mV, PSRR
-65.5 dB, phase margin 52.3° at 10 mA and 89.6° at no load — with the surrogate
-within 0.2° and 0.2 % of SPICE on phase margin and current, 0.2 mV on dropout.
-The load-step **undershoot misses: 8.7 mV against ≤ 5** (placeholder) — the
-search cannot see it, and minimising current narrows the loop (UGF 215 kHz;
-the first answer's 268 kHz gave 6.5 mV, the drawn design's 332 kHz 1.3 mV).
-All four candidates missed only that spec, so the flow stopped after one
-round and took the one SPICE put closest. With a minimum loop bandwidth added
-as a modelled proxy, the campaign meets the same spec sheet, undershoot
-included, at 13.2 µA — the price of the faster loop.
+**Test campaigns**: the [5T OTA](../../../projects/5t-ota-zoom/results/campaign/report.md)
+met 23 of 32 achievable spec sets in SPICE (20 in the first round, 172 SPICE designs) and
+the [FDDA](../../../projects/fdda-ina-zoom/results/campaign/report.md) 23 of 23 (22 in the
+first round, 92 SPICE designs). All six impossible sets were flagged on the surrogate. The
+search covered the whole declared space, not only the region the calibration zoomed into:
+the 5T OTA's nine misses are generated sets that ask for low noise or high gain, where the
+surrogate over-predicts the phase margin.
 
 ## Test campaign
 
@@ -307,10 +246,8 @@ answer came; and what it cost in SPICE runs.
   corner — the margin applies at every corner, the SPICE check runs each
   candidate at every corner and passes it only if all pass, and the report adds a
   per-corner table. The objective is taken at `conditions.corner`. On
-  `5t-ota-corners` (tt/ss/ff, the 5T OTA's specs) all 4 candidates passed in
-  round 0 at 26.9 µW, GBW 24.8/20.2/29.9 MHz at tt/ss/ff; the single-corner
-  design (21.3 µW) gives 14.0 MHz at ss and fails. `asz campaign` stays at the
-  reference corner.
+  `5t-ota-corners-zoom` all 4 candidates passed in round 0 at 23.6 µW, with a GBW of
+  23.2/20.7/25.9 MHz at tt/ss/ff. `asz campaign` stays at the reference corner.
 - **Mismatch** is not in the loop, nor temperature beyond what the testbenches
   sweep: sizing is at the nominal temperature in `conditions:`. Specs that only mismatch makes meaningful
   (CMRR, PSRR, offset) are checked in SPICE only, and a nominal SPICE run passes

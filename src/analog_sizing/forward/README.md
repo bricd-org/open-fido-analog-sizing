@@ -14,7 +14,7 @@ against SPICE — and the thing the inverse step ([sizing for specs](../inverse/
 - [Calibration](#calibration)
 - [The loop](#the-loop)
 - [What it produces, and how to use it](#what-it-produces-and-how-to-use-it)
-- [Measured on the 5T OTA](#measured-on-the-5t-ota)
+- [Measured](#measured)
 - [Limits, and what comes next](#limits-and-what-comes-next)
 - [References](#references)
 
@@ -270,9 +270,9 @@ from a finished run's saved results without touching SPICE.
 ```python
 from analog_sizing.forward import load_surrogate
 
-s = load_surrogate("5t-ota")
-ev = s.predict({"pair.gm_id": [16], "load.gm_id": [9], "tail.gm_id": [14],
-                "pair.L": [0.5], "load.L": [0.5], "tail.L": [0.5], "I_tail": [20e-6]})
+s = load_surrogate("5t-ota-zoom")
+ev = s.predict({"pair.gm_id": [23], "load.gm_id": [11], "tail.gm_id": [20],
+                "pair.L": [0.4], "load.L": [0.5], "tail.L": [0.18], "I_tail": [12e-6]})
 ev.metrics      # {'gain_db': array([...]), 'gbw_mhz': ..., ...}  calibrated
 ev.sizes        # {'M1': {'W': ..., 'L': ...}, ..., 'V1': {'value': ...}}
 ev.valid        # realisable (DC solution, saturation, widths)
@@ -281,99 +281,51 @@ ev.valid        # realisable (DC solution, saturation, widths)
 Thousands of points evaluate in seconds, vectorised — the inverse step can sweep
 or optimise over it freely and check only its final answer in SPICE.
 
-## Measured on the 5T OTA
+## Measured
 
-`asz forward 5t-ota`: 7 design variables, 40 + 2 × 24 = 88 SPICE points × 3
-testbenches, ~11 minutes with the width characterization. **Converged at pass 2**: every metric inside its
-tolerance on points the surrogate had never seen. The full run, pass by pass,
-with every figure:
-[projects/5t-ota/results/forward/report.md](../../../projects/5t-ota/results/forward/report.md).
+**The 5T OTA** (`asz forward 5t-ota-zoom`): 7 design variables, 40 + 3 × 24 = 112 SPICE
+points × 3 testbenches, about 12 minutes with the width characterization. Converged at
+pass 3: every metric inside its tolerance on points the surrogate had never seen. The
+full run, pass by pass:
+[its report](../../../projects/5t-ota-zoom/results/forward/report.md).
 
-**The drawn circuit**, before any metric calibration (tables + width
-characterization), against SPICE: gain −0.02 dB, GBW +0.24 %, PM +0.19°, supply
-current −0.02 %, Vout −0.2 mV, noise +0.21 %.
+The drawn circuit, before any metric calibration (tables + width characterization),
+against SPICE: gain −0.04 dB, GBW +0.10 %, PM +0.20°, supply current −0.03 %, noise
++0.35 %.
 
-**Across the design space**, the 90th percentile of |error| on fresh points in the
-last pass — what each layer buys:
+The 90th percentile of |error| on the fresh points of the last pass, and what each layer
+buys:
 
 | metric | bare tables | + width characterization | + metric calibration | tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| gain | 1.70 dB | 0.27 dB | **0.15 dB** | 0.5 dB |
-| GBW | 20.7 % | 1.9 % | **0.8 %** | 3 % |
-| phase margin | 1.86° | 2.02° | **0.90°** | 1° |
-| supply current | 22.6 % | 0.85 % | **0.57 %** | 3 % |
-| Vout | 57 mV | 1 mV | **1 mV** | 15 mV |
-| noise at 1 kHz | 6.9 % | 3.0 % | **1.7 %** | 3 % |
+| gain | 1.46 dB | 0.09 dB | **0.05 dB** | 0.5 dB |
+| GBW | 9.4 % | 2.0 % | **2.0 %** | 3 % |
+| phase margin | 1.18° | 1.63° | **0.86°** | 1° |
+| supply current | 11 % | 2.2 % | **2.2 %** | 3 % |
+| Vout | 45 mV | 1.8 mV | **1.8 mV** | 15 mV |
+| noise at 1 kHz | 2.1 % | 2.3 % | **1.6 %** | 3 % |
 
-The width characterization does the DC-driven metrics on its own — supply
-current and Vout need no fitting at all; the metric calibration does the rest.
-What it still has to correct says where the physics is incomplete: noise (3.0 %
-before it — flicker noise is binned and not yet characterized) and phase margin
-(2.0° — the transcapacitances the tables cannot hold). See *Limits* below.
-Tier 2 absorbs that phase-margin error on random points, but not near the pair's
-fT: the campaign's designs above 40 MHz GBW see it over-predicted by up to 4.8°.
-Until 30 Nov 2026 this build reused a 5 Nov width characterization without the
-GM and junction factors (`characterize.FORMAT` now refuses it) and needed 4 passes
-and 136 points.
+The width characterization does the DC-driven metrics on its own: supply current and Vout
+need no fitting. What the metric calibration still corrects says where the physics is
+incomplete: noise (flicker noise is binned and not yet characterized) and phase margin
+(the transcapacitances the 1.8 V tables do not hold). See *Limits* below.
 
-Three bugs the reports made visible on the way, all fixed: the characterization
-once interpolated along a falling VGS axis (device currents 5 % off at SPICE's own
-bias, 12 % for short tails), and the diode load's VDS sat above the top of the
-VDS grid; and the tables interpolated C/ID straight between VSB points, where in
-weak inversion the current falls by a decade per ~0.1 V — the 5 V nfet's Cgs came
-out 2.2x at VSB = 0.2 V, and the LDO's phase margin 30° optimistic at its widest
-loop bandwidths. The device-level check that found them — the characterized table's
-current at SPICE's own terminal voltages, per transistor — now reads 2–3 % p90.
+**Every project**, at the end of its last pass. *Outside* lists the metrics whose p90
+error on fresh points stayed above the tolerance, with the tolerance in brackets; the
+inverse flow then designs inside the spec by the measured error.
 
-**The cs-amp** converged at pass 3 — gain 0.06 dB, GBW 0.66 %, PM 0.995° (p90 on
-fresh points), from 1.0 dB, 4.7 % and 10.7° for the bare tables:
-[projects/cs-amp/results/forward/report.md](../../../projects/cs-amp/results/forward/report.md).
-On the way the flow found that **ngspice itself does not converge** at about half
-its points: the testbench biases the stage with a high-gain servo loop, and from a
-zero initial input the ideal current-source load drives the output to tens of
-volts — after which ngspice runs AC on that operating point and prints numbers
-anyway. The flow detects this (the log's convergence failure, or a probed
-transistor whose SPICE current is far from the circuit's) and excludes those
-points; the testbench needs a `.nodeset` on its input to fix it at source.
-
-**The FDDA** (`fdda-ina`: 23 transistors, 20 design variables, a CMFB loop;
-the model measures three of its five testbenches) **converged at pass 3** —
-gain 0.31 dB, GBW 1.2 %, PM 0.58°, power 0.4 %, output common mode 3 mV,
-noise 2.9 % (p90 on fresh points, 150 SPICE points):
-[projects/fdda-ina/results/forward/report.md](../../../projects/fdda-ina/results/forward/report.md).
-Drawn in fingers 1 to 20 µm wide (the `auto` finger plan), with an input pair
-~300 µm wide in all and cascodes ~1 µm, every device sits away from the tables'
-5 µm, and the bare tables miss the operating point of most unseen designs (p90
-70 dB in gain, 0.35 V in output common mode); the width characterization alone
-brings gain, GBW, PM and noise to 0.27 dB, 2.2 %, 3.2° and 3.3 %. At the study's
-own sizes the model is within 0.06 dB, 0.07 %, 1.0°, 0.01 %, 2 mV and 1.6 % of
-SPICE, every transistor's current
-within 4.2 %. What it took to get there is in the solver: a design space where a
-third of the points has no headroom for the tail, node-voltage design
-variables, and a stamped Jacobian (~50 ms a point, from ~1 s).
-
-**The LDO** (`ldo`: PMOS pass device carrying 10 mA, a 5T-OTA error amplifier,
-nine design variables; benches with four and two copies of the circuit):
-[projects/ldo/results/forward/report.md](../../../projects/ldo/results/forward/report.md).
-At the drawn sizes the model is within 0.5 mV of SPICE on output, 0.65 % on
-ground current, 0.006 dB on loop gain, 0.13° on phase margin and 0.002 dB on
-PSRR. Its first build left three metrics outside an *absolute* tolerance —
-dropout (1.3 against 1 mV), line regulation (4.3 against 1 mV/V), PSRR (1.25
-against 1 dB) — and the diagnosis showed why: dropout and line regulation span
-0.2–900 across the space (most of it drops out at 1.4 V), and their error is
-*relative* (median 0.5 % and 1.8 %), which no absolute tolerance can capture.
-The rebuild gives them **mixed tolerances** — `"5% + 1"`, the larger of 5 %
-and 1 unit, calibrated in the matching soft-relative space — and samples the
-width characterization at 15 VDS points instead of 7. Now ten of eleven
-metrics are inside tolerance (last pass, p90: dropout 2.2 %, PSRR 0.87 %,
-loop gain 0.20 dB, UGF 1.7 %, phase margin 0.25°, Iq 0.32 %, load regulation
-0.04 mV/mA). **Line regulation is not**: 5.3–8.6 % against 5 %, with the denser
-VDS grid making no difference — the error is elsewhere (the next suspects:
-the tables' own VDS interpolation, and the VGS shift's three inversion
-levels, for the error amplifier's mirror whose VDS the supply moves). What
-made the LDO solvable at all: design mode restarts a failed point from the
-drawn circuit's own operating point, and every multi-copy bench starts from
-the bias bench's solution, copy by copy.
+| Project | SPICE points | Outside tolerance |
+| --- | ---: | --- |
+| [5t-ota-zoom](../../../projects/5t-ota-zoom/results/forward/report.md) | 112 | none |
+| [5t-ota-corners-zoom](../../../projects/5t-ota-corners-zoom/results/forward/report.md) | 208 | PM 2.6, 2.3, 3.7° at tt, ss, ff (1°) |
+| [fdda-ina-zoom](../../../projects/fdda-ina-zoom/results/forward/report.md) | 270 | gain 0.56 dB (0.5), PM 1.8° (1°), noise 3.4 % (3 %) |
+| [fdda-ina-corners-zoom](../../../projects/fdda-ina-corners-zoom/results/forward/report.md) | 270 | PM 1.5, 1.7, 1.5° at tt, ss, ff (1°), noise 3.1 % at ss (3 %) |
+| [ota-tt08-zoom](../../../projects/ota-tt08-zoom/results/forward/report.md) | 270 | GBW 4.4 % (3 %), PM 2.5° (1°) |
+| [ldo-tt08-zoom](../../../projects/ldo-tt08-zoom/results/forward/report.md) | 270 | line regulation 9.9 % (5 %), PSRR 1.2 dB (1 dB) |
+| [vthref-tt08-zoom](../../../projects/vthref-tt08-zoom/results/forward/report.md) | 60 | none |
+| [bgr-tt08-zoom](../../../projects/bgr-tt08-zoom/results/forward/report.md) | 180 | VREF 3.6 mV (2), line 3.1 mV/V (0.5), PSRR 3.0 dB (1), curvature 50 % (15 %), slope at 20 °C 79 µV/°C (20) |
+| [fdota-mmwave-zoom](../../../projects/fdota-mmwave-zoom/results/forward/report.md) | 270 | GBW 11, 12, 13 % (3 %) and PM 8.2, 8.5, 7.7° (1°) at tt, ss, ff |
+| [opamp3-ttsky25a-zoom](../../../projects/opamp3-ttsky25a-zoom/results/forward/report.md) | 270 | closed-loop PM 6.2° (1°) |
 
 ## Limits, and what comes next
 
@@ -405,7 +357,7 @@ What each one would buy is visible in the report's per-pass tables and its
   measures the shift at every temperature of the tables too. The small-signal
   ratios stay at 27 °C, so an AC or noise bench run hot or cold is the
   27 °C transistor at the hot current. A bandgap's OTA offset reaches VREF
-  times R_out/R_ptat (~10×) — CS4a's case for all of this.
+  times R_out/R_ptat (~10×) — CS4's case for all of this.
 - **The finger plan is a rule, not a layout.** It knows a finger's pitch (L +
   0.29 µm) and nothing of guard rings, dummies, well spacing or routing; it makes
   each transistor's block compact and matched devices alike, and leaves
@@ -423,19 +375,16 @@ What each one would buy is visible in the report's per-pass tables and its
   `smallsignal.py`; a new analysis kind (`tran`, `dc` sweeps, `.temp` loops)
   needs a solver beside `op`/`ac`/`noise` — slew rate, settling and temperature
   coefficients are out of reach until then.
-- **Process corners** (`corners: [tt, ss, ff]` in `project.yaml`,
-  [docs/multicorner.md](../../../docs/multicorner.md)). Design mode solves at
+- **Process corners** (`corners: [tt, ss, ff]` in `project.yaml`). Design mode solves at
   `conditions.corner`; every other corner evaluates the same sizes on its own
   tables (`lookup_tables/<pdk>/<corner>/`), width characterization
   (`devices_<corner>.json`) and tier 2, and every fresh point is simulated and
   scored at every corner. The model has converged only when every corner is
   inside tolerance. The cost is about × the corner count. Tables exist for
-  sky130's `nfet_01v8`/`pfet_01v8` at ss and ff so far (`asz tables <device>
-  --corner <c>`, no temperature tables), so `projects/5t-ota-corners` is the
-  only project that uses it: drawn design within 0.5 % of SPICE at each corner;
-  after four passes tt and ff inside every tolerance, ss at p90 3.8 % on GBW and
-  4.6 % on supply current (3 % tolerance). Voltage and temperature corners are
-  not in it.
+  sky130's 1.8 V devices (`nfet_01v8`, `pfet_01v8` and their LVT versions) at ss and ff
+  (`asz tables <device> --corner <c>`, no temperature tables), which
+  `5t-ota-corners-zoom`, `fdda-ina-corners-zoom` and `fdota-mmwave-zoom` use. Voltage and
+  temperature corners are not in it.
 - **Mismatch.** The model, like a nominal SPICE run, is symmetric: CMRR, PSRR of
   a fully differential output and offset come out unbounded (SPICE: its ~200 dB
   floor). They need a mismatch analysis (Pelgrom σ per device, propagated through
@@ -444,8 +393,8 @@ What each one would buy is visible in the report's per-pass tables and its
 - **Design mode needs a well-posed bias.** Every solved current needs a source to
   solve, and every group's gm/ID needs a free width. A multi-stage amplifier whose
   output DC level the testbench leaves floating (open loop) has no unique
-  solution — in SPICE either; its testbench should close a DC loop, as
-  `siso_amp_AC` does.
+  solution — in SPICE either; its testbench should close a DC loop, as CS1's
+  `diso_ota_AC` does.
 - **Interpretable equations.** The model is exact for its network but not a set of
   closed-form expressions. Symbolic forms (dominant poles, A0 = gm/Σgds) can be
   derived from the same network for insight, or proposed by an LLM [5, 6] and

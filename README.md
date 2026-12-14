@@ -82,107 +82,89 @@ circuit needs only its drawing and a `design:` section in its `project.yaml`.
 
 Method, references and results: [src/analog_sizing/forward/README.md](src/analog_sizing/forward/README.md).
 
-## Why this workflow — its advantages
+## Why this workflow
 
-What the approach buys, each with the evidence in this repository — written to
-be lifted into a paper. *Hierarchical* below means flows that build a model from
-a library of primitives with symbolic equations and propagate ranges top-down;
-*SPICE-in-the-loop* means optimisers (PSO, GA, Bayesian) that simulate every
-candidate; *black-box surrogates* means neural networks or Gaussian processes
-fitted to SPICE samples.
+What the approach buys, each with the evidence in this repository.
 
-1. **Topology-agnostic: the model is built from the netlist.** No primitive
-   library, no symbolic templates, no per-circuit equations. The forward model
-   reads the testbench decks SPICE runs and solves them as they are — a 5-transistor
-   OTA, a 23-transistor fully differential FDDA with common-mode feedback, an LDO
-   whose benches hold four copies of the circuit at once — with *no
-   circuit-specific code*: a new circuit needs its drawing and a `design:` section.
-2. **Exact network, calibrated devices.** The only approximation is the device:
-   the gm/ID lookup tables in place of BSIM. Everything above it — KCL, the
-   small-signal network, every pole and zero, the noise transfer of every
-   source — is solved exactly (MNA), not reduced to dominant-pole or symbolic
-   forms. So errors arise where they can be measured and corrected: at the
-   transistor (tier 1: SPICE's own W/L bins) and at the metric (tier 2).
-3. **Measured like SPICE measures.** Each testbench's `.control` code — its
-   `let`, `meas` and `echo` lines — is executed on the model. Phase margin
-   relative to the low-frequency phase, a differential gain `v(OP) - v(ON)`,
-   a regulation figure across four circuit copies: model and SPICE cannot
-   disagree about what a metric *means*.
-4. **Sizing in the gm/ID domain, realisable by construction.** A design point is
-   a gm/ID and an L per matched group plus the bias currents (or node voltages);
-   the solver returns every width, every bias-source value and every node voltage
-   at once, with exact VDS and body effect — Jespers and Murmann's iteration,
-   done to convergence for any topology. Saturation and width limits are checked
-   on the solved point, not assumed through propagated ranges.
-5. **Accuracy you can quote, measured honestly.** Calibration scores every pass
-   on *fresh* SPICE points before fitting on them, and stops at a per-metric
-   tolerance. 5T OTA after 88 SPICE points: gain 0.15 dB, GBW 0.8 %, phase
-   margin 0.90°, current 0.6 %, noise 1.7 % (p90). FDDA after 150: 0.31 dB,
-   1.2 %, 0.58°, 0.4 % power, 2.9 % noise — where the bare tables missed
-   the operating point of most designs (70 dB off in gain).
-6. **Known error becomes design margin — first-time-right in SPICE.** The
-   inverse search designs each spec inside by the surrogate's measured error,
-   then checks a handful of distinct candidates in SPICE and re-anchors on a
-   miss (output space mapping). Over three test campaigns — 80 spec sets on the
-   [5T OTA](projects/5t-ota/results/campaign/report.md),
-   [FDDA](projects/fdda-ina/results/campaign/report.md) and
-   [LDO](projects/ldo/results/campaign/report.md), from low power to high speed,
-   low noise, tight regulation, minimum area and output windows — **69 of the 70
-   achievable sets were met in SPICE in the first round, with about 4 SPICE
-   simulations each**. The one miss was a spec the model cannot see (an LDO
-   load-step undershoot); adding a loop bandwidth the search can see met it.
-7. **The surrogate stays accurate where the search drives it.** Optimal designs
-   sit on active constraints, the edges of the feasible region where a fitted
-   model is usually weakest. At the 132 designs the 5T OTA campaign sent to SPICE
-   the surrogate's p90 error was *at or below* its error on random points for
-   every metric (gain 0.22 dB, GBW 1.8 %, phase margin 0.51°, noise 2.2 %); on the
-   FDDA it stayed inside every tolerance — because it is physics, not
-   interpolation. Where the forward flow had *not* converged (three LDO metrics)
-   the campaign showed it — their error grew at the edges, so the calibration's
-   own verdict predicts where the surrogate can be trusted — and showed the fix
-   working: rebuilt with tolerances that match how their error behaves, their
-   error at the checked designs fell by up to 2.5× (line regulation).
-8. **Simulate once, size many times.** The calibration set is paid once per
-   topology; every spec set after that costs a surrogate search (~150 designs a
-   second for the 5T OTA, ~20 for the 23-transistor FDDA, on one CPU core) and a
-   few SPICE runs. 80 spec sets over three circuits took 317 SPICE simulations
-   in all, against thousands per spec set for SPICE-in-the-loop optimisation,
-   and against the thousands of samples a black-box surrogate needs before its
-   first answer.
-9. **It says when a spec is out of reach — and why.** All ten impossible
-   campaign cases were flagged by the surrogate before any SPICE run said so.
-   On the FDDA the search mapped the whole design space and showed that
-   ~320 nV/√Hz is its noise floor at any power (the study's spec: 250): a
-   longer input pair would raise its VSG past the tail's headroom at a 0.9 V
-   common mode — a design insight, not a failed optimisation.
-10. **Close to optimal.** Each generated campaign case was built from a
-    realisable design, whose objective bounds the best answer: the search beat or
-    matched that bound in all 44 generated cases, confirmed in SPICE.
-11. **Transparent at every level.** Every design comes with every transistor's
-    gm/ID, current and terminal voltages; every pass with a report of what each
-    calibration tier bought; every project with a generated README showing its
-    circuit, baseline and what its surrogate is made of. Nothing is a black box
-    to the designer.
-12. **Reproducible and portable.** One folder per circuit; headless from drawing
-    to sized schematic; the PDK and simulators in a pinned container; every
-    figure and report regenerated from saved results.
+1. **The model is built from the netlist.** No primitive library, no symbolic
+   templates, no per-circuit equations. The forward model reads the testbench decks
+   SPICE runs and solves them as they are: a 5-transistor OTA, a 23-transistor fully
+   differential FDDA with common-mode feedback, a 62-transistor op-amp with its bias
+   generator, all with no circuit-specific code. A new circuit needs its drawing and a
+   `design:` section.
+2. **Exact network, calibrated devices.** The only approximation is the device: the
+   gm/ID lookup tables in place of BSIM. Everything above it (KCL, the small-signal
+   network, every pole and zero, the noise transfer of every source) is solved exactly
+   (MNA). So errors arise where they can be measured and corrected: at the transistor
+   (tier 1: SPICE's own W/L bins) and at the metric (tier 2).
+3. **Measured like SPICE measures.** Each testbench's `.control` code (its `let`,
+   `meas` and `echo` lines) is executed on the model. Phase margin relative to the
+   low-frequency phase, a differential gain `v(OP) - v(ON)`, a regulation figure
+   across four circuit copies: model and SPICE cannot disagree about what a metric
+   *means*.
+4. **Sizing in the gm/ID domain, realisable by construction.** A design point is a
+   gm/ID and an L per matched group plus the bias currents (or node voltages). The
+   solver returns every width, every bias-source value and every node voltage at once,
+   with exact VDS and body effect. Saturation and width limits are checked on the
+   solved point, not assumed through propagated ranges.
+5. **A generic start.** The design variables are ranged by the PDK's limits, not around a
+   known good design. After each calibration pass the flow searches the
+   specs on the model so far, and the next pass samples only the region around the best
+   design (*zoom*), so the SPICE points go where the answer is.
+6. **Accuracy measured on points the model has not seen.** Calibration scores every pass
+   on fresh SPICE points before fitting on them. In its last region, the 5T OTA's model
+   (112 SPICE points) has p90 errors of 0.05 dB in gain, 2.0 % in GBW, 0.86° in phase
+   margin and 1.6 % in noise. The larger circuits do not reach every tolerance, and
+   [their reports](src/analog_sizing/forward/README.md#measured) say which metrics are
+   left outside.
+7. **Known error becomes design margin.** The inverse search designs each spec inside by
+   the model's measured error, checks a few distinct candidates in SPICE, and widens the
+   margin of any spec they miss.
+8. **Simulate once, size many times.** The calibration is paid once per topology. Two
+   campaigns put 61 spec sets on two models, the
+   [5T OTA's](projects/5t-ota-zoom/results/campaign/report.md) and the
+   [FDDA's](projects/fdda-ina-zoom/results/campaign/report.md): 46 of the 55 achievable
+   sets were met in SPICE, 42 of them in the first round, with 264 SPICE designs in all.
+   The nine misses are 5T OTA sets that ask for low noise or high gain, far from the
+   region its calibration zoomed into; there the model over-predicts the phase margin,
+   and such a set needs a zoom of its own.
+9. **It says when a spec is out of reach.** All six impossible sets of the campaigns were
+   flagged on the model.
+10. **Transparent at every level.** Every design comes with every transistor's gm/ID,
+    current and terminal voltages, and every pass with a report of what each calibration
+    tier bought.
+11. **Reproducible.** One folder per circuit, headless from drawing to sized schematic;
+    the PDK and simulators in a pinned container; a seeded search; every figure
+    regenerated from saved results.
 
-**Limits, stated as plainly.** The tables hold one temperature and one corner,
-so temperature coefficients and corner sign-off are out of reach until tables
-are generated for them. Specs that only mismatch makes finite (CMRR, PSRR of a
-symmetric circuit, offset) and transient ones (slew rate, load-step response)
-are checked in SPICE only — the search cannot steer them, as the LDO's
-undershoot showed — until mismatch and transient analyses join the model.
-Lengths are restricted to the tables' own.
+**Limits.** Temperature enters through DC sweeps only, and the small-signal ratios stay
+at 27 °C. Process corners (tt, ss, ff) are covered where a project lists them. The model
+is symmetric, like a nominal SPICE run, so specs that only mismatch makes finite (CMRR,
+offset) are checked in SPICE only, and transient ones (slew rate, load steps) are
+learned from SPICE or checked there. A single spec set on a small circuit can cost fewer
+simulations with an optimizer that runs SPICE directly
+([the comparison](reproduce/baselines/summary.md)).
 
-## Status
+## Results
 
-| Flow | State |
-| --- | --- |
-| Simulation framework (`asz run`, `asz plot`) | working; `asz run 5t-ota` is the regression anchor |
-| Forward flow (`asz forward`) | converges on three projects — 5T OTA at pass 2 (gain 0.15 dB, GBW 0.8 %, PM 0.90°, current 0.6 %, Vout 1 mV, noise 1.7 % p90 on fresh points), the 23-transistor FDDA at pass 3 (gain 0.31 dB, GBW 1.2 %, PM 0.58°, power 0.4 %, noise 2.9 %); the LDO has 10 of 11 metrics inside tolerance (line regulation not: ~7 % against 5 %); see each project's `results/forward/report.md` |
-| Inverse flow (`asz inverse`) | working on all four projects: searches the surrogate, checks the best designs in SPICE, writes the sized schematic — see each project's `results/inverse/report.md` and [the method](src/analog_sizing/inverse/README.md). The FDDA meets every spec but noise (357 against ≤ 250 nV/√Hz; the study's design: 777) and misses PM by 1.1°; its search shows ~320 nV/√Hz is this design space's floor. The LDO meets every modelled spec at 3.4 µA quiescent current; its SPICE-only load-step undershoot misses (8.7 against ≤ 5 mV) — met at 13.2 µA once a loop bandwidth stands in for it |
-| Test campaign (`asz campaign`) | 80 spec sets over three circuits, each on its one surrogate: 66 of 70 achievable met in SPICE in the first round (~4 SPICE runs each), all 10 impossible flagged — [5T OTA](projects/5t-ota/results/campaign/report.md) 27/30 (the misses: phase margin at 40–134 MHz GBW, where the surrogate over-predicts it), [FDDA](projects/fdda-ina/results/campaign/report.md) 20/20, [LDO](projects/ldo/results/campaign/report.md) 19/20 (the miss: a SPICE-only load-step spec) |
+The circuits of the paper. Every inverse design meets all its specs in SPICE at the
+nominal corner (B1 and B5 also at tt, ss and ff, in their `-corners` projects; CS5 at all
+three). Layout is not included.
+
+| Paper | Project | Circuit | MOS | SPICE points | Minimised | This work | Taped out |
+| --- | --- | --- | ---: | ---: | --- | ---: | ---: |
+| B1 | [5t-ota-zoom](projects/5t-ota-zoom/results/inverse/report.md) | 5T OTA | 5 | 112 | power (µW) | 20.1 | |
+| | [5t-ota-corners-zoom](projects/5t-ota-corners-zoom/results/inverse/report.md) | the same, tt/ss/ff | 5 | 208 | power at tt (µW) | 23.6 | |
+| B5 | [fdda-ina-zoom](projects/fdda-ina-zoom/results/inverse/report.md) | FDDA with CMFB | 23 | 270 | power (µW) | 14.4 | |
+| | [fdda-ina-corners-zoom](projects/fdda-ina-corners-zoom/results/inverse/report.md) | the same, tt/ss/ff | 23 | 270 | power at tt (µW) | 15.3 | |
+| CS1 | [ota-tt08-zoom](projects/ota-tt08-zoom/results/inverse/report.md) | two-stage OTA | 8 | 270 | power (µW) | 55.1 | 197.0 |
+| CS2 | [ldo-tt08-zoom](projects/ldo-tt08-zoom/results/inverse/report.md) | LDO | 12 | 270 | gate area (µm²) | 61.9 | 1400 |
+| CS3 | [vthref-tt08-zoom](projects/vthref-tt08-zoom/results/inverse/report.md) | Vth current reference | 14 | 60 | gate area (µm²) | 339 | 3050 |
+| CS4 | [bgr-tt08-zoom](projects/bgr-tt08-zoom/results/inverse/report.md) | bandgap | 13 | 180 | curvature (mV) | 2.79 | 7.41 |
+| CS5 | [fdota-mmwave-zoom](projects/fdota-mmwave-zoom/results/inverse/report.md) | folded-cascode OTA | 37 | 270 | power (µW) | 104.2 | 209.9 |
+| CS6 | [opamp3-ttsky25a-zoom](projects/opamp3-ttsky25a-zoom/results/inverse/report.md) | three-stage op-amp | 62 | 270 | power (µW) | 924.9 | 1000.5 |
+
+The projects of B2–B4 will be added once their runs are complete.
 
 ## Quick start
 
@@ -193,17 +175,17 @@ Lengths are restricted to the tables' own.
 conda activate gmid
 asz doctor                           # nine end-to-end checks
 asz projects                         # the projects, and which have a forward model
-asz run 5t-ota                       # simulate the drawn circuit on its testbenches
-asz forward 5t-ota                   # build and calibrate its forward model (~30 min)
-asz inverse 5t-ota                   # size it for its specs, confirmed in SPICE (~3 min)
+asz run 5t-ota-zoom                  # simulate the drawn circuit on its testbenches
+asz forward 5t-ota-zoom              # build and calibrate its forward model (~12 min)
+asz inverse 5t-ota-zoom              # size it for its specs, confirmed in SPICE (~1 min)
 ```
 
 ```python
 from analog_sizing.forward import load_surrogate
 
-s = load_surrogate("5t-ota")
-ev = s.predict({"pair.gm_id": [16], "load.gm_id": [9], "tail.gm_id": [14],
-                "pair.L": [0.5], "load.L": [0.5], "tail.L": [0.5], "I_tail": [20e-6]})
+s = load_surrogate("5t-ota-zoom")
+ev = s.predict({"pair.gm_id": [23], "load.gm_id": [11], "tail.gm_id": [20],
+                "pair.L": [0.4], "load.L": [0.5], "tail.L": [0.18], "I_tail": [12e-6]})
 ev.metrics, ev.sizes                 # calibrated metrics, and the W/L/V1 that realise them
 ```
 
@@ -212,26 +194,25 @@ ev.metrics, ev.sizes                 # calibrated metrics, and the W/L/V1 that r
 ```
 projects/                  one folder per circuit — start here
     README.md              a project's files, drawing rules, every project.yaml key
-    5t-ota/                5-transistor OTA
+    5t-ota-zoom/           5-transistor OTA
         project.yaml       interface, conditions, design variables, tolerances, specs
         topology/          ota_5t.sch, ota_5t.sym — the circuit
         testbenches/       diso_amp_AC/OP/NOISE.sch, dut_amp.sym — its measurements
         results/sim/       asz run / plot output
         results/forward/   asz forward output: surrogate.json, report.md, plots/
         results/inverse/   asz inverse output: the sized schematic, design.json, report.md
-    cs-amp/                common-source stage, same structure
-    fdda-ina/              FDDA + CMFB of an instrumentation amplifier (23 transistors),
-        source/            imported from a published study: its netlist, and the script that drew it
-    ldo/                   PMOS low-dropout regulator, 1.8 V -> 1.2 V at 0-10 mA (drawn by source/)
-    bgr/                   proposal: a low-voltage bandgap reference -- topology and DESIGN.md, not simulated
+        results/campaign/  asz campaign output: many spec sets on the one model
+    ...                    one per circuit of the table above; source/ holds an imported
+                           circuit's original drawings and licence, and the script that drew it
 src/
     analog_sizing/         the package: the simulation framework (host ↔ container)
         forward/           the forward flow — model, calibration, report
         inverse/           the inverse flow — search, SPICE check, report
     wrappers/              environment setup and asz wrappers
-lookup_tables/             read-only gm/ID tables (sky130), generated by ngspice
+lookup_tables/             read-only gm/ID tables (sky130, IHP SG13G2), generated by ngspice
 docs/framework.md          the simulation framework in depth
-reproduce/                 the paper's results: the re-run script, the Mosplot comparison, scalability
+docs/figures/              the paper's figures and the scripts that draw them
+reproduce/                 the paper's results: the re-run script, the comparisons, PVT, the seeds
 config.toml                machine-neutral settings; overrides in config.local.toml
 ```
 
@@ -282,7 +263,6 @@ to build it (netlisting) and for the SPICE runs that calibrate it.
 | [src/analog_sizing/forward/README.md](src/analog_sizing/forward/README.md) | the forward model level by level, calibration, the loop, results, references |
 | [src/analog_sizing/inverse/README.md](src/analog_sizing/inverse/README.md) | the inverse flow: margins, the search, the SPICE check and re-anchoring, outputs |
 | [docs/framework.md](docs/framework.md) | the host ↔ container bridge, the `analog_sizing` API, the `asz` CLI, units, sky130 netlist rules |
-| [docs/case-studies.md](docs/case-studies.md) | the six target case studies — silicon-proven TinyTapeout and IHP designs on two PDKs — and where each stands |
 | [src/README.md](src/README.md) | the source tree, module by module |
 | [src/wrappers/README.md](src/wrappers/README.md) | the environment wrappers |
 | [reproduce/README.md](reproduce/README.md) | reproducing the paper: which command makes each number, figure and table |

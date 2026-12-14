@@ -30,8 +30,8 @@ With ``--space raw`` (raw_loop.py) the same optimiser searches the circuit's own
 instead -- each group's width and length and the bias sources' values -- on decks built from
 the project's inputs alone, with no screening before SPICE: nothing from this work.
 
-  python reproduce/baselines/spice_bo.py [--project 5t-ota] [--seed 1] [--budget 300] [--space raw]
-  python reproduce/baselines/spice_bo.py --project fdda-ina --seed 1 --budget 300 --pool 2000 --local 40
+  python reproduce/baselines/spice_bo.py [--project 5t-ota-zoom] [--seed 1] [--budget 300] [--space raw]
+  python reproduce/baselines/spice_bo.py --project fdda-ina-zoom --seed 1 --budget 300 --pool 2000 --local 40
 Run on the host in the gmid env from the repo root; writes reproduce/baselines/results/.
 """
 from __future__ import annotations
@@ -325,7 +325,7 @@ class WEIBO:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--project", default="5t-ota")
+    ap.add_argument("--project", default="5t-ota-zoom")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--budget", type=int, default=300)
     ap.add_argument("--batch", type=int, default=8)

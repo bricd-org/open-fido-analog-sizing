@@ -29,7 +29,7 @@ flows use it to simulate; neither knows anything about docker.
 | `rawfile.py` | ngspice `.raw` reader (binary/ASCII, real/complex) |
 | `xschem.py` | headless netlisting and GUI launch |
 | `fsutil.py` | host-side writes that retry through the bind mount |
-| `drawing.py` | writes Xschem schematics and symbols from code — for importing a netlist as a project (`projects/fdda-ina/source/make_drawings.py`) |
+| `drawing.py` | writes Xschem schematics and symbols from code — for importing a netlist as a project (`projects/fdda-ina-zoom/source/make_drawings.py`) |
 | `cli.py` | the `asz` command line tool |
 
 How these fit together, and the full Python API:

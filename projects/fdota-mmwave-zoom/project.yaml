@@ -1,6 +1,6 @@
-# CS5, Poole's fully differential folded-cascode OTA (projects/fdota-mmwave) with a generic design space, narrowed by zoom. Every design
-# variable is ranged by the rule set of the other *-generic projects, taken from the
-# PDK and nothing else -- not from the drawn design:
+# CS5, Poole's fully differential folded-cascode OTA, with a generic design space,
+# narrowed by zoom. Every design variable is ranged by the rule set of the other projects,
+# taken from the PDK and nothing else -- not from the drawn design:
 #   gm/ID          3 - 25 S/A, strong to weak inversion
 #   ID/W           10 nA/um - 10 uA/um (sky130's 5 V nfet groups: its gm/ID is flat
 #                  across weak inversion, so they are placed by current density)
@@ -9,14 +9,13 @@
 #   resistors      1 kohm - 1 Mohm
 #   bias currents  1 uA - 1 mA
 # After each forward pass the specs are searched on the surrogate so far, and the next
-# pass draws only in the region around the best designs (forward.zoom). Conditions,
-# specs, tolerances, characterization and the inverse settings are the case study's,
-# so the results compare directly. Reference for every key: projects/README.md.
+# pass draws only in the region around the best designs (forward.zoom). Reference for
+# every key: projects/README.md.
 
 # CS5 -- the fully differential folded-cascode OTA of N. Poole and A. Arbabian's mmWave
-# motion-compensation IC (IEEE Access 11, 2023; Stanford EE272B, SKY130, measured).
-# 1.8 V, LVT input pair, two-pair continuous-time CMFB, Sooch cascode bias.
-# Reference for every key: projects/README.md. Source and import: source/make_drawings.py.
+# motion-compensation IC (IEEE Access 11, 2023; Stanford EE272B, SKY130, measured). 1.8 V,
+# LVT input pair, two-pair continuous-time CMFB, Sooch cascode bias. Reference for every
+# key: projects/README.md. Source and import: source/make_drawings.py.
 
 name: fdota-mmwave-zoom
 description: >
@@ -49,7 +48,7 @@ conditions:                         # Poole's OTA testbench (diff_fold_casc_ota_
   temp: 27
   corner: tt
 
-# Process corners (docs/multicorner.md): design mode at conditions.corner (tt); the model,
+# Process corners: design mode at conditions.corner (tt); the model,
 # its calibration, the inverse search and the SPICE check cover every one
 corners: [tt, ss, ff]
 

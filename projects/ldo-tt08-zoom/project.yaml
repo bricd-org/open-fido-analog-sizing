@@ -1,18 +1,17 @@
-# The LDO (projects/ldo-tt08) with a generic design space, narrowed by zoom. Every
-# design variable is ranged by the rule set of the other *-generic projects, taken
-# from the PDK and nothing else -- not from the drawn design:
+# CS2, devstdin's LDO, with a generic design space, narrowed by zoom. Every design
+# variable is ranged by the rule set of the other projects, taken from the PDK and nothing
+# else -- not from the drawn design:
 #   gm/ID          3 - 25 S/A, strong to weak inversion (the 5 V pfet groups)
 #   ID/W           10 nA/um - 10 uA/um (the 5 V nfet groups: its gm/ID is flat across
 #                  weak inversion)
 #   L              the device's lookup-table span (5 V nfet 0.5-5, 5 V pfet 0.5-10 um)
 #   width ratios   0.1 - 10
 #   widths         0.42 - 1000 um
-# The design variables are ldo-tt08's: R1, C1, RT and RB stay as drawn (the
-# objective, gate area, would not see a capacitor's or a resistor's area).
-# After each forward pass the specs are searched on the surrogate so far, and the
-# next pass draws only in the region around the best designs (forward.zoom).
-# Conditions, specs, tolerances and the inverse settings are ldo-tt08's, so the
-# results compare directly. Reference for every key: projects/README.md.
+# R1, C1, RT and RB stay as drawn (the objective, gate area, would not see a capacitor's
+# or a resistor's area). After each forward pass the specs are searched on the surrogate
+# so far, and the next pass draws only in the region around the best designs
+# (forward.zoom). Source and import: source/make_drawings.py. Reference for every key:
+# projects/README.md.
 
 name: ldo-tt08-zoom
 description: >
@@ -48,7 +47,7 @@ analyses: [OP, REG, LOOP, PSRR, NOISE, TRAN]
 conditions:
   VDD_V: 3.3                       # Tiny Tapeout 8's analog supply; devstdin measured at 3.3 V
   VDD_LO_V: 3.0                    # line regulation: from here to VDD_V
-  VREF_V: 1.2                      # the bandgap (CS4a) gives 1.21 V
+  VREF_V: 1.2                      # the bandgap (CS4) gives 1.21 V
   IB_A: 10u                        # from the chip's reference current source
   ILOAD_A: 50u                     # devstdin's nominal load
   ILOAD_MIN_A: 0

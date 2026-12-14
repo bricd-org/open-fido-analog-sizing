@@ -1,10 +1,10 @@
-"""Mosplot on the 5T-OTA of projects/5t-ota, with Mosplot's own design file
+"""Mosplot on the 5T-OTA of projects/5t-ota-zoom, with Mosplot's own design file
 (examples/designs/VoltageAmplifiers/SingleEnded/5T/nmos/design.py at 6c4c5e1) and SKY130 tables
 built by Mosplot's generator (gen_tables.py). Run inside the container with the venv.
 
-  python mos5t.py sample N SEED   -> sample.json: N Latin-hypercube designs in the 5t-ota design
-                                     space, each sized and predicted by Mosplot's model at tt
-  python mos5t.py optimize        -> optimize.json: Mosplot's optimizer for the 5t-ota specs
+  python mos5t.py sample N SEED   -> sample.json: N Latin-hypercube designs in SPACE below,
+                                     each sized and predicted by Mosplot's model at tt
+  python mos5t.py optimize        -> optimize.json: Mosplot's optimizer for the 5T-OTA specs
                                      (gain >= 30 dB, GBW >= 20 MHz, PM >= 60 deg, least current)
   python mos5t.py recorner [ss ff] -> sample_<corner>.json: the sample designs there (frozen)
   python mos5t.py optimize_corners -> optimize_corners.json: the optimizer over tt, ss and ff
@@ -23,10 +23,10 @@ from mosplot.optimizer import Corner, Knob, Optimizer, Spec  # noqa: E402
 from mosplot.optimizer.evaluate import size_reference  # noqa: E402
 
 NMOS, PMOS = "sky130_fd_pr__nfet_01v8", "sky130_fd_pr__pfet_01v8"
-# the 5t-ota testbench conditions: VDD 1.8 V, input common mode 0.9 V, 1 pF load
+# the 5T-OTA testbench conditions: VDD 1.8 V, input common mode 0.9 V, 1 pF load
 COND = dict(vdd=1.8, vin_cm=0.9, vout_dc=0.9, cout=1e-12)
 LENGTHS = [0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
-# the 5t-ota design space (project.yaml design:), the tail current as half of it per branch
+# the ranges the 40 designs are drawn from, a designer's usual ones; the tail current as half of it per branch
 SPACE = {"M1a_GMID": (10, 22), "M2a_GMID": (5, 12), "M3_GMID": (10, 20),
          "M1a_L": LENGTHS, "M2a_L": LENGTHS, "M3_L": LENGTHS, "M1a_ID": (2.5e-6, 50e-6)}
 

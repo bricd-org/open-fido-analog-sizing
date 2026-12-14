@@ -1,9 +1,10 @@
 # Reproducing the paper
 
 Every number, figure and table of the Open-FIDO manuscript (IEEE TCAS-I submission) comes
-from this repository at the tag `tcas-i-v1`: the projects' committed `results/`, and the
-scripts in this folder and in [`docs/figures/`](../docs/figures/). This page says which
-command makes which result. The manuscript's LaTeX source is kept on Overleaf, not here.
+from this repository: the projects' committed `results/`, and the scripts in this folder and
+in [`docs/figures/`](../docs/figures/). This page says which command makes which result. The
+manuscript's LaTeX source is kept on Overleaf, not here. The benchmarks B2–B4, and Fig. 1
+with them, will be added once their runs are complete.
 
 ## Environment
 
@@ -35,52 +36,27 @@ conda run -n gmid --no-capture-output asz doctor
 that name already exists from an earlier clone, it still mounts the old folder: remove it
 (`docker rm -f iic-osic-tools_xserver`) and `asz` recreates it.
 
-Check the regression anchors in [`CLAUDE.md`](../CLAUDE.md) (*Verifying a change*) before
-anything else: `asz run 5t-ota` must give 38.35 dB, 17.66 MHz, 87.87°.
+Check one circuit before anything else: `asz run 5t-ota-zoom` must give 38.35 dB, 17.66 MHz
+and 87.87°.
 
-## The case studies (Tables II, III and V, Figs. 7–8, the run times)
+## The circuits (the forward and inverse results, the campaigns, the run times)
 
 ```bash
-reproduce/rerun_all.sh                    # every case: 9.1 h on the machine above
+reproduce/rerun_all.sh                        # every circuit: 35 h on the machine above
 ```
 ```bash
-reproduce/rerun_all.sh fdda-ina bgr-ihp   # or only some
+reproduce/rerun_all.sh 5t-ota-zoom            # or only some
 ```
 
-For each project, in the paper's order, it runs `asz forward`, then `asz inverse`, and the
-drawn circuits' campaigns. Each step rewrites that project's committed `results/`. Its logs and
-`times.tsv`, the wall-clock time of every step, go to `scratch/rerun/` (git-ignored). The run behind the paper's run times is [`times.tsv`](times.tsv). Run one
+For each project, in the paper's order, it runs `asz forward`, then `asz inverse`, and for B1
+and B5 the campaign. Each step rewrites that project's committed `results/`. Its logs and
+`times.tsv`, the wall-clock time of every step, go to `scratch/rerun/` (git-ignored). Run one
 job at a time: each flow already runs one ngspice deck per CPU.
 
-Every case in the paper is this script's run at the code of `tcas-i-v1` (29–30 Nov 2026,
-with the re-runs below), and the paper's run times are its `times.tsv`. The search is seeded;
-`scalability/` checks that one seed gives one design. Run times depend on the machine.
-
-### Re-runs on 30 Nov 2026
-
-The chain above ran first. Three steps were re-run afterwards, and `times.tsv` holds their times:
-
-- **The 5T-OTA and the FDDA, freshly characterized.** `asz forward` reuses the width
-  characterization a previous build left in `results/forward/model/devices*.json` when its
-  sweep matches. It used to reuse it whatever code had made it, so the 5T-OTA and the FDDA's
-  nfet ran on a 5 Nov characterization without the GM and junction factors. A saved
-  characterization now carries a `format` (`characterize.FORMAT`), and only the current one is
-  reused. Re-run (`reproduce/rerun_all.sh 5t-ota fdda-ina`), the 5T-OTA converged at pass 2 on
-  88 points (it took 4 passes and 136 before), and its campaign met 27 of 30 achievable sets:
-  the three misses are phase margin at 40 to 134 MHz GBW, where the surrogate over-predicts it
-  (`projects/5t-ota/results/campaign/report.md`). The two forward logs of the 5T-OTA,
-  [`5t-ota/rerun_reused_characterization.log`](5t-ota/rerun_reused_characterization.log) and
-  [`5t-ota/fresh_characterization.log`](5t-ota/fresh_characterization.log), show the difference.
-- **CS6's inverse, at the standard search budget** (3000 screened, 40 generations, as the other
-  cases but CS4b). At half of it the search's end point moved with the length grid: 893 µW,
-  then 953 µW once the tables gained 1.2 and 4.8 µm for CS5. At the full budget it reaches
-  847 µW, with the forward model unchanged.
-- **CS5 with a seventh calibration pass** was tried and not kept: phase margin at tt went from
-  1.03 to 1.46° p90 (tolerance 1°). The paper reports the six-pass run.
-
-The regression anchors of [`CLAUDE.md`](../CLAUDE.md) are this re-run's: `asz run 5t-ota` is
-unchanged (38.35 dB, 17.66 MHz, 87.87°); the model, characterized afresh, gives 38.33 dB,
-17.70 MHz, 88.06°.
+The paper's runs were made one by one between 7 and 12 December 2026, while the flow was
+being finished. [`times.tsv`](times.tsv) lists when each step whose results are committed
+here ended and how long it took. The search is seeded, and `scalability/` checks that one
+seed gives one design. Run times depend on the machine.
 
 ## The figures
 
@@ -90,15 +66,15 @@ Ghostscript).
 
 | figure | generator | reads |
 | --- | --- | --- |
-| Fig. 1, cost vs. accuracy | `docs/figures/fig1_cost_accuracy.py` | each converged project's `results/forward/surrogate.json`; prior work's numbers are cited in the script |
+| Fig. 1, cost vs. accuracy | `docs/figures/fig1_cost_accuracy.py` | each circuit's `results/forward/surrogate.json`; prior work's numbers are cited in the script |
 | Figs. 2–3, framework and flow | `docs/figures/fig1_framework.tex`, `fig2_sizing_flow.tex` | drawn by hand (TikZ) |
-| Fig. 4, the drawn circuits | `docs/figures/fig_drawn_circuits.tex` | drawn by hand (circuitikz) |
+| Fig. 4, the benchmark circuits | `docs/figures/fig_drawn_circuits.tex` | drawn by hand (circuitikz) |
 | Fig. 5, the 5T-OTA's model | `docs/figures/ota_model_figure.py` | `projects/5t-ota-zoom/results/` |
 | Fig. 6, p90 error per design | `docs/figures/lut_error_figure.py` | `docs/figures/data/lut_errors_tt.csv`, written by `reproduce/mosplot/score_tt.py` |
-| Figs. 7–8, the case studies | `docs/figures/si_case_studies.py` | every case study's `results/forward/` and `results/inverse/` |
+| Fig. 7, the silicon-proven designs | `docs/figures/si_case_studies.py` | CS1–CS6: `results/forward/` and `results/inverse/` |
 
 ```bash
-conda run -n gmid python docs/figures/si_case_studies.py && docs/figures/build.sh fig_si_forward fig_si_inverse
+conda run -n gmid python docs/figures/si_case_studies.py && docs/figures/build.sh fig_si_inverse
 ```
 
 ## Comparison with gm/ID lookup-table methods (Table IV, Fig. 6): `mosplot/`
@@ -141,12 +117,12 @@ asz exec -- bash -c 'cd /foss/designs/reproduce/mosplot && python3 -m venv --sys
 | `reproduce/mosplot/compare_corners.py sample ss ff` (and `optimize`; `rescore` re-predicts without SPICE) | `compare_corners_{ss,ff}.csv`, `_summary.json` |
 | `reproduce/mosplot/score_tt.py` | `docs/figures/data/lut_errors_tt.csv` |
 
-The host steps simulate in `projects/5t-ota` and `projects/5t-ota-corners-zoom`, so they leave
-those projects' `results/sim/` rewritten. Restore them with
+The host steps simulate in `projects/5t-ota-zoom` and `projects/5t-ota-corners-zoom`, so they
+leave those projects' `results/sim/` rewritten. Restore them with
 `git checkout -- projects/5t-ota*/results/sim`. `SIM_PROJECT=<copy of the project>` runs
 `compare_corners.py` on a copy, so two corners can run side by side.
 
-## Scalability and reproducibility (Table VI and the seeds): `scalability/`
+## Model speed and the seeds check: `scalability/`
 
 ```bash
 conda run -n gmid --no-capture-output python reproduce/scalability/scal_repro.py
@@ -154,13 +130,13 @@ conda run -n gmid --no-capture-output python reproduce/scalability/scal_repro.py
 
 It runs in two parts (`scal` or `seeds` runs only one):
 
-- **Scalability.** For every case study it records the netlist size (MOS, MNA unknowns,
+- **Scalability.** For every circuit it records the netlist size (MOS, MNA unknowns,
   variables) and the forward model's evaluation time per design on one core. Writes
   `scal.json`.
-- **Seeds.** It runs the 5T-OTA's inverse search twice with the same seed, then with seeds
+- **Seeds.** It runs the 5T-OTA's inverse search (`5t-ota-zoom`) twice with the same seed, then with seeds
   1–10, and checks each seed's best design once in SPICE. Writes `seeds.json`.
 
-The committed files are the paper's.
+The committed `seeds.json` and `seeds.log` are the paper's ten-seed check.
 
 ## Lookup-table extensions: `tables/`
 
@@ -181,9 +157,10 @@ which is read-only to the framework. The committed logs are the runs that made t
 Run from the repository root, each prefixed `conda run -n gmid --no-capture-output`:
 
 ```bash
-python -u reproduce/baselines/spice_bo.py --project 5t-ota --seed 1 --budget 300
-python -u reproduce/baselines/spice_de.py --project 5t-ota --seed 1 --budget 3000
-python -u reproduce/baselines/spice_bo.py --project fdda-ina --seed 1 --budget 300 --pool 2000 --local 40
+python -u reproduce/baselines/spice_bo.py --project 5t-ota-zoom --seed 1 --budget 300
+python -u reproduce/baselines/spice_de.py --project 5t-ota-zoom --seed 1 --budget 3000
+python -u reproduce/baselines/spice_bo.py --project fdda-ina-zoom --seed 1 --budget 300 --pool 2000 --local 40
+python -u reproduce/baselines/spice_de.py --project fdda-ina-zoom --seed 1 --budget 3000
 python -u reproduce/baselines/spice_bo.py --project 5t-ota-zoom --seed 1 --budget 300 --space raw
 python -u reproduce/baselines/spice_de.py --project 5t-ota-zoom --seed 1 --budget 3000 --space raw
 python -u reproduce/baselines/spice_bo.py --project fdda-ina-zoom --seed 1 --budget 300 --space raw
@@ -197,7 +174,7 @@ python reproduce/robustness/pvt_check.py summary
   - The constrained Bayesian optimisation is in the manner of WEIBO (Lyu et al., IEEE TCAS-I 2018): one Gaussian process per metric (numpy, Matérn 5/2 with ARD), expected improvement weighted by the probability of feasibility, batches of 8 by kriging believer.
   - The other baseline is differential evolution directly on SPICE.
   - One seed each.
-  - Results: 5T-OTA, BO 20.84 µW (first feasible design after 10 SPICE designs, this work's 21.29 µW reached after 37); DE 21.20 µW after 1217 (this work's reached after 472). FDDA, BO 32.00 µW (first feasible after 29, this work's 35.10 µW beaten after 47).
+  - Results in this work's design space: 5T-OTA (this work 20.08 µW), BO 20.14 µW, within 1 % after 63 SPICE designs; DE 21.60 µW after 836. FDDA (this work 14.42 µW), BO 14.21 µW, DE 20.34 µW after 1563.
   - With `--space raw` they search widths, lengths and bias voltages directly, with nothing from this work (the paper's table). 5T-OTA: BO 19.16 µW (first feasible after 10), DE 20.63 µW after 1848 SPICE designs. FDDA: BO no feasible design in 300, DE 15.85 µW (first feasible after 383).
   - The optimisers end at the specification bounds, while this work designs inside them by its margins.
   - The baselines run their decks in a container-local copy, so compare SPICE counts, not wall times. See `baselines/summary.md`.

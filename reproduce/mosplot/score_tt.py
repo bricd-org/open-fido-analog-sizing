@@ -2,7 +2,7 @@
 the tail current held at Mosplot's (compare_5t.py -> compare_sample.csv: SPICE, Mosplot and the
 first-order script), and this work's model -- projects/5t-ota-corners-zoom at tt -- evaluated at
 the same sizes and bias at both tiers: tier 1 (the tables with the width characterization) and
-tier 2 (also the metric calibration). The testbenches are those of projects/5t-ota-corners, so
+tier 2 (also the metric calibration). The testbenches are those of projects/5t-ota-corners-zoom, so
 the saved SPICE results stand. Writes docs/figures/data/lut_errors_tt.csv, which
 docs/figures/lut_error_figure.py draws.
 

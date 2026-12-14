@@ -1,21 +1,17 @@
-# The 5T OTA with the generic design space of 5t-ota-generic, narrowed by zoom:
-# after each forward pass the specs are searched on the surrogate so far, and the
-# next pass draws only in the region around the best designs (forward.zoom).
-# Everything else is 5t-ota-generic's, so the three results compare directly.
-#
-# 5t-ota-generic's notes: the 5T OTA (projects/5t-ota) with a generic design space: every design variable
-# ranged by one rule set shared with ota-tt08-generic, vthref-tt08-generic and
-# fdda-ina-generic, taken from the PDK and nothing else -- not from the drawn design:
+# The 5T OTA (B1 of the paper) sized from a generic design space, narrowed by zoom. After
+# each forward pass the specs are searched on the surrogate so far, and the next pass
+# draws only in the region around the best designs (forward.zoom). Every design variable
+# is ranged by the rule set that all projects share, taken from the PDK and nothing else
+# -- not from the drawn design:
 #   gm/ID          3 - 25 S/A, strong to weak inversion, every group
 #   L              the device's lookup-table span (1.8 V nfet 0.15-20, 1.8 V pfet 0.15-8 um)
 #   bias currents  1 uA - 1 mA
 #   widths         0.42 - 1000 um
-# Conditions, specs, tolerances and the inverse settings are 5t-ota's, so the two
-# results compare directly. Reference for every key: projects/README.md.
+# Reference for every key: projects/README.md.
 
 name: 5t-ota-zoom
 description: >
-  Five-transistor OTA (as projects/5t-ota) sized from a generic design space: NMOS
+  Five-transistor OTA sized from a generic design space: NMOS
   differential pair M1/M2, PMOS current-mirror load M3/M4 (M3 the diode), NMOS tail
   source M5 biased by the voltage source V1.
 topology: ota_5t                  # topology/ota_5t.sch and .sym
@@ -70,7 +66,7 @@ forward:
   characterize_vsb: [0, 0.4, 0.8]
 
 # ---------------------------------------------------------------------------
-# What it must achieve -- as 5t-ota
+# What it must achieve
 # ---------------------------------------------------------------------------
 specs:
   gain_db: {min: 30}
@@ -88,7 +84,7 @@ inverse:
   max_rounds: 3
   seed: 1
 
-# The test campaign of 5t-ota, on the zoomed model
+# The test campaign, on the zoomed model
 campaign:
   space: declared                  # search the whole generic space with the zoomed model
   objective: power_uw              # what every case minimises, unless it says otherwise
@@ -112,7 +108,7 @@ campaign:
                   objective: area}
     small-quiet: {specs: {gbw_mhz: {min: 10}, vnoise_nv_rthz: {max: 300}}, objective: area,
                   note: "area against flicker noise"}
-    # reachable in the generic space (met in SPICE on 7 Dec), though not in 5t-ota's designer ranges
+    # reachable in the generic space (met in SPICE)
     very-high-gain: {specs: {gain_db: {min: 45}, gbw_mhz: {min: 5}}}
     very-fast:      {specs: {gbw_mhz: {min: 300}}}
     # out of reach for any sizing: P (1.8 V) all in the tail gives each input device at most P / 3.6 V,

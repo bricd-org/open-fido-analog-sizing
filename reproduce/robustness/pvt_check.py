@@ -17,7 +17,7 @@ condition (``VDD_V``); every other condition (input common mode, references, loa
 its nominal value. Specs are project.yaml's, no margin; a metric no testbench reported at a
 point (a deck that did not converge or was stopped) counts as a failed spec there.
 
-  python reproduce/robustness/pvt_check.py run 5t-ota ota-tt08 ...   [--grid full|reduced]
+  python reproduce/robustness/pvt_check.py run ota-tt08-zoom ldo-tt08-zoom ...   [--grid full|reduced]
   python reproduce/robustness/pvt_check.py summary
 Run on the host in the gmid env from the repo root. Writes reproduce/robustness/results/
 <project>.json and .csv, and reproduce/robustness/summary.md.
@@ -296,10 +296,6 @@ def summarize() -> str:
               "source values the inverse design solved) differ. Every inverse design was sized at tt, "
               "27 °C, nominal supply, with margins only for the model's error -- none for PVT -- except "
               "fdota-mmwave's, also checked at ss and ff (27 °C, nominal supply).",
-              "- 5t-ota's drawn design is the repo's worked example, not a taped-out circuit, and misses "
-              "its own specs at nominal. Its tail is biased by a fixed gate voltage (V1) in both designs, "
-              "so the tail current follows the threshold voltage over corner and temperature (GBW at "
-              "-40 °C).",
               "- ota-tt08's inverse design at -40 °C with the supply at 0.9 or 1.0 of nominal, at every "
               "corner (at 1.1 it is normal: GBW ~41 MHz, PM ~77°): every deck converges, but the AC "
               "response degenerates -- at tt/-40 °C, 99.6 dB at 1 Hz and 160-210 dB between 100 Hz and "
@@ -311,8 +307,7 @@ def summarize() -> str:
               "`MC_MM_SWITCH=1`, per-instance AGAUSS), but the deck path runs every testbench as its own "
               "ngspice process, so one Monte Carlo sample would need the same draw in each -- and several "
               "testbenches hold more than one copy of the circuit (ota-tt08 and opamp3 AC: copies a and b; "
-              "ldo-tt08's regulation decks: several), each of which draws its own mismatch. 5t-ota's "
-              "testbenches are open loop, so offset times gain would move the output bias. A consistent "
+              "ldo-tt08's regulation decks: several), each of which draws its own mismatch. A consistent "
               "per-sample analysis needs deck changes beyond the existing path.", ""]
     i = lines.index("OVERVIEW")
     lines[i:i + 1] = overview

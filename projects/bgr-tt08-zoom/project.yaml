@@ -1,6 +1,6 @@
-# CS4a, devstdin's bandgap (projects/bgr-tt08) with a generic design space, narrowed by zoom. Every design
-# variable is ranged by the rule set of the other *-generic projects, taken from the
-# PDK and nothing else -- not from the drawn design:
+# CS4, devstdin's bandgap, with a generic design space, narrowed by zoom. Every design
+# variable is ranged by the rule set of the other projects, taken from the PDK and nothing
+# else -- not from the drawn design:
 #   gm/ID          3 - 25 S/A, strong to weak inversion
 #   ID/W           10 nA/um - 10 uA/um (sky130's 5 V nfet groups: its gm/ID is flat
 #                  across weak inversion, so they are placed by current density)
@@ -9,18 +9,16 @@
 #   resistors      1 kohm - 1 Mohm
 #   bias currents  1 uA - 1 mA
 # After each forward pass the specs are searched on the surrogate so far, and the next
-# pass draws only in the region around the best designs (forward.zoom). Conditions,
-# specs, tolerances, characterization and the inverse settings are the case study's,
-# so the results compare directly. Reference for every key: projects/README.md.
+# pass draws only in the region around the best designs (forward.zoom). Reference for
+# every key: projects/README.md.
 
-# CS4a -- devstdin's bandgap (bmbg) from the Tiny Tapeout 8 chip
-# tt_um_devstdin_LDO_OSC (silicon proven), with its OTA (CS1) inside.
-# 3.3 V, 1.21 V out, 10 uA bias in. Reference for every key: projects/README.md.
-# Source and import: source/make_drawings.py.
+# CS4 -- devstdin's bandgap (bmbg) from the Tiny Tapeout 8 chip tt_um_devstdin_LDO_OSC
+# (silicon proven), with its OTA (CS1) inside. 3.3 V, 1.21 V out, 10 uA bias in. Reference
+# for every key: projects/README.md. Source and import: source/make_drawings.py.
 #
-# The forward model reads the PNPs from their swept table and runs the TEMP
-# testbench's `dc temp` sweep; its MOS tables are at 27 C only, so the
-# temperature coefficient (tc20) is the one metric calibration must carry.
+# The forward model reads the PNPs from their swept table and runs the TEMP testbench's
+# `dc temp` sweep; its MOS tables are at 27 C only, so the temperature coefficient (tc20)
+# is the one metric calibration must carry.
 
 name: bgr-tt08-zoom
 description: >
