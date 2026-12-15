@@ -50,10 +50,11 @@ EXACT = [
 ]
 
 # -- this work, from the results ----------------------------------------------------
-#: the paper's circuits, each sized from its generic design space with zoom: the two drawn
-#: ones (with their campaigns and their models over the tt, ss and ff corners) and the six
-#: taped out
-PAPER = ["5t-ota-zoom", "fdda-ina-zoom", "5t-ota-corners-zoom", "fdda-ina-corners-zoom",
+#: the paper's circuits, each sized from its generic design space with zoom: the benchmarks
+#: B1 to B5 (B1 and B5 with their campaigns and their models over the tt, ss and ff corners)
+#: and the six taped out
+PAPER = ["5t-ota-zoom", "opamp2-zoom", "ldo-zoom", "foldcasc-zoom",
+         "fdda-ina-zoom", "5t-ota-corners-zoom", "fdda-ina-corners-zoom",
          "ota-tt08-zoom", "ldo-tt08-zoom", "vthref-tt08-zoom", "bgr-tt08-zoom",
          "opamp3-ttsky25a-zoom", "fdota-mmwave-zoom"]
 CAMPAIGNS = ["5t-ota-zoom", "fdda-ina-zoom"]
@@ -84,6 +85,16 @@ def _per_set() -> float:
 
 
 PER_SET = _per_set()
+
+
+def _first_design() -> tuple[float, float, float]:
+    """SPICE runs to one circuit's first design, its calibration included: the least, the
+    median and the most over the models (one specification set each)."""
+    n = []
+    for p in MODELS_USED:
+        calib = sum(q["points"] for q in _results(p, "forward/surrogate.json")["passes"])
+        n.append(calib + sum(r["candidates"] for r in _results(p, "inverse/design.json")["rounds"]))
+    return float(np.min(n)), float(np.median(n)), float(np.max(n))
 
 
 def ours():
@@ -131,6 +142,7 @@ def tex() -> str:
     mos = (1.0, pts["Mosplot"][3])
     llm = (gm(pts["LLM-derived eqs."][1]), gm(pts["LLM-derived eqs."][2]))
     me = (PER_SET, med)
+    first = _first_design()
     main = [rf"\begin{{axis}}[base, name=M, xmode=log, ymode=log, at={{(0,0)}}, anchor=south west, width={W}cm, height={H}cm,",
             rf"  xmin={XMIN}, xmax={XMAX}, ymin=0.3, ymax=40, xmajorgrids, ymajorgrids, {xt}, xticklabels={{}},",
             r"  ytick={1,10}, yticklabels={1,10}, ylabel={model error vs.\ SPICE (\%)}]",
@@ -143,8 +155,15 @@ def tex() -> str:
         main.append(rf"\node[anchor={anchor}, font=\scriptsize, text=ink, inner sep=4pt] at (axis cs:{x:.3g},{y:.3g}) {{{label}}};")
     main += [rf"\node[star, star points=5, star point ratio=2.3, fill=ours, draw=white, line width=0.3pt, "
              rf"minimum size=10pt, inner sep=0pt] at (axis cs:{me[0]:.3g},{me[1]:.3g}) {{}};",
-             rf"\node[anchor=west, font=\scriptsize, text=ours, inner sep=5pt, align=left] at (axis cs:{me[0]:.3g},{me[1]:.3g}) "
+             # ... and a circuit's first set, which also pays for its calibration (line: least to most)
+             rf"\draw[ours, line width=1.8pt] (axis cs:{first[0]:.4g},{med:.3g}) -- (axis cs:{first[2]:.4g},{med:.3g});",
+             rf"\node[star, star points=5, star point ratio=2.3, fill=white, draw=ours, line width=0.7pt, "
+             rf"minimum size=9pt, inner sep=0pt] at (axis cs:{first[1]:.4g},{med:.3g}) {{}};",
+             rf"\node[anchor=south west, font=\scriptsize, text=ours, inner sep=0pt] at ([xshift=-3pt, yshift=6pt]axis cs:{me[0]:.3g},{med:.3g}) "
              r"{\textbf{this work} (generated from the netlist)};",
+             rf"\node[anchor=north, font=\scriptsize, text=ours, inner sep=0pt] at ([yshift=-7pt]axis cs:{me[0]:.3g},{med:.3g}) {{later sets}};",
+             rf"\node[anchor=north, font=\scriptsize, text=ours, inner sep=0pt] at ([yshift=-7pt]axis cs:{first[1]:.4g},{med:.3g}) "
+             r"{first set, with calibration};",
              r"\end{axis}"]
     strip = [rf"\begin{{axis}}[base, xmode=log, at={{(0,-{HS + 0.1:.2f}cm)}}, anchor=south west, width={W}cm, height={HS}cm,",
              rf"  xmin={XMIN}, xmax={XMAX}, ymin=0, ymax=1, xmajorgrids, {xt},",
@@ -170,7 +189,9 @@ def main() -> None:
         f.write(head + tex())
     lo, med, hi, calib = ours()
     print(f"{path.relative_to(REPO)}  (this work: p90 {lo:.2f}-{hi:.2f} %, median {med:.2f} %; "
-          f"{PER_SET:.2f} runs per set; calibration up to {calib})")
+          f"{PER_SET:.2f} runs per set; first design with its calibration "
+          f"{'/'.join(f'{v:.0f}' for v in _first_design())} (min/median/max); {len(MODELS_USED)} models: "
+          f"{', '.join(MODELS_USED)})")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,205 @@
+{
+ "method": "SCBO (trust region, constrained Thompson sampling, Matern-5/2 ARD GPs), raw parameters",
+ "seed": 1,
+ "budget": 300,
+ "batch": 8,
+ "init": 20,
+ "candidates": 3200,
+ "success_tolerance": 3,
+ "failure_tolerance": 2,
+ "restarts": 0,
+ "space": "raw",
+ "project": "ldo-zoom",
+ "objective": "iq_ua",
+ "specs": [
+  {
+   "metric": "vout_v",
+   "min": 1.584,
+   "max": 1.616
+  },
+  {
+   "metric": "iq_ua",
+   "min": null,
+   "max": 70.0
+  },
+  {
+   "metric": "pm_l1_deg",
+   "min": 60.0,
+   "max": null
+  },
+  {
+   "metric": "pm_l2_deg",
+   "min": 60.0,
+   "max": null
+  },
+  {
+   "metric": "pm_l3_deg",
+   "min": 60.0,
+   "max": null
+  },
+  {
+   "metric": "eff_pct",
+   "min": 67.5,
+   "max": null
+  },
+  {
+   "metric": "dropout_mv",
+   "min": null,
+   "max": 80.0
+  },
+  {
+   "metric": "load_reg_pct",
+   "min": null,
+   "max": 0.4
+  },
+  {
+   "metric": "line_reg_pct",
+   "min": null,
+   "max": 0.25
+  },
+  {
+   "metric": "psrr_l1_db",
+   "min": 30.0,
+   "max": null
+  },
+  {
+   "metric": "psrr_l2_db",
+   "min": 30.0,
+   "max": null
+  },
+  {
+   "metric": "psrr_l3_db",
+   "min": 30.0,
+   "max": null
+  },
+  {
+   "metric": "dvout_mv",
+   "min": null,
+   "max": 20.0
+  },
+  {
+   "metric": "ring_mv",
+   "min": null,
+   "max": 0.5
+  },
+  {
+   "metric": "min_vov_mv",
+   "min": 10.0,
+   "max": null
+  },
+  {
+   "metric": "min_vdsm_mv",
+   "min": 50.0,
+   "max": null
+  }
+ ],
+ "design_vector": [
+  "bias.L",
+  "bias.W",
+  "bias.MT.W",
+  "bias.M7.W",
+  "pair.L",
+  "pair.W",
+  "load.L",
+  "load.W",
+  "stage2.L",
+  "stage2.W",
+  "pass.L",
+  "pass.W",
+  "IB",
+  "RZ",
+  "R2",
+  "CC"
+ ],
+ "bounds": {
+  "lo": [
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -0.37675070960209955,
+   -0.37675070960209955,
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -6.0,
+   3.0,
+   3.0,
+   -13.0
+  ],
+  "hi": [
+   0.9030899869919435,
+   3.0,
+   3.0,
+   3.0,
+   0.9030899869919435,
+   3.0,
+   1.3010299956639813,
+   3.0,
+   1.3010299956639813,
+   3.0,
+   0.9030899869919435,
+   3.0,
+   -3.0,
+   6.0,
+   5.326335860928752,
+   -11.0
+  ],
+  "integer": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "scale": [
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10"
+  ]
+ },
+ "first_feasible_at": null,
+ "best_at": {
+  "50": null,
+  "100": null,
+  "200": null,
+  "300": null,
+  "1000": "stopped",
+  "3000": "stopped"
+ },
+ "best_final": null,
+ "spice_designs": 300,
+ "unrealisable_proposals": 0,
+ "spice_failed": 10,
+ "feasible_designs": 0,
+ "wall_s": 2430.9,
+ "best_design": null,
+ "unrealisable": []
+}

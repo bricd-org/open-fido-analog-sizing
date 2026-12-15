@@ -164,6 +164,7 @@ class Table:
     """One device type's lookup table."""
 
     temp_c = TABLE_TEMP
+    _vt = None                 # the threshold voltages, read when first asked for
 
     def __init__(self, device: str, pdk=None, corner: str = REFERENCE_CORNER):
         from pygmid import Lookup
@@ -252,6 +253,19 @@ class Table:
                     logj = logj + wi * wk * self._logj[li, i + di, j + dj, k + dk]
             out = out + wj * np.exp(logj)
         return out
+
+    def threshold(self, li, vgs, vds, vsb) -> np.ndarray:
+        """The threshold voltage (V, a magnitude) the sweep reported, trilinear."""
+        if self._vt is None:
+            from pygmid import Lookup
+            self._vt = np.abs(np.asarray(Lookup(str(self.path))["VT"], dtype=float))
+        li, (i, ti), (j, tj), (k, tk) = self._cells(li, vgs, vds, vsb)
+        acc = 0.0
+        for di, wi in ((0, 1 - ti), (1, ti)):
+            for dj, wj in ((0, 1 - tj), (1, tj)):
+                for dk, wk in ((0, 1 - tk), (1, tk)):
+                    acc = acc + wi * wj * wk * self._vt[li, i + di, j + dj, k + dk]
+        return acc
 
     def isub_density(self, li, vgs, vds, vsb) -> np.ndarray:
         """The drain-to-bulk current per width, A/um (impact ionization and GIDL;

@@ -55,6 +55,7 @@ class ZoomSettings:
     keep: float = 0.2           # envelope: near-optimal, objective within this fraction of the best
     pad: float = 0.1            # envelope: padding each side, a fraction of each variable's full span
     min_designs: int = 8        # envelope: the box spans at least this many designs
+    ignore: tuple = ()          # SPICE-only metrics zoom does not learn (still checked in SPICE)
     buildable: int = 120        # the search's screen holds at least this many buildable designs: on a
                                 # sparse generic space, the last zoom's best, then the buildability search's
 
@@ -123,7 +124,7 @@ def locate(project: str, surrogate, tolerance: dict, st: ZoomSettings, seed: int
             if ok.any():
                 best_x = X_s[np.flatnonzero(ok)[np.argmin(obj_s[ok])]][None, :]
                 for L in fitted(problem, None):
-                    if L.spec.metric not in active and L.violation(best_x, 0.0)[0] > 0:
+                    if L.spec.metric not in active and L.spec.metric not in st.ignore and L.violation(best_x, 0.0)[0] > 0:
                         added.append(L.spec.metric)
             if added:
                 active |= set(added)

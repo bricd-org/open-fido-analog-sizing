@@ -1,0 +1,111 @@
+* foldcasc-zoom on diso_opamp_TRAN
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=1.8 VCM_V=0.35 CL_F=1p SR_STEP_V=0.2
+.temp 27
+
+** sch_path: /foss/designs/projects/foldcasc-zoom/testbenches/diso_opamp_TRAN.sch
+**.subckt diso_opamp_TRAN
+Vsup VDD 0 'VDD_V'
+Vina INa 0 pulse('VCM_V - SR_STEP_V/2' 'VCM_V + SR_STEP_V/2' 5n 10p 10p 50n 100n)
+Vinb INb 0 pulse('VCM_V - 0.005' 'VCM_V + 0.005' 5n 10p 10p 50n 100n)
+xa INa OUTa OUTa VDD 0 dut_opamp
+CLa OUTa 0 'CL_F'
+xb INb OUTb OUTb VDD 0 dut_opamp
+CLb OUTb 0 'CL_F'
+**** begin user architecture code
+
+.control
+  save all
+  tran 2p 105n
+  * (a) slew rates [V/us]: 20 to 80 % of the output's own step, up then down
+  meas tran va0 find v(OUTa) at=4.5n
+  meas tran va1 find v(OUTa) at=54.5n
+  let lo = va0 + 0.2 * (va1 - va0)
+  let hi = va0 + 0.8 * (va1 - va0)
+  meas tran tu1 when v(OUTa)=lo rise=1
+  meas tran tu2 when v(OUTa)=hi rise=1
+  meas tran td1 when v(OUTa)=hi fall=1
+  meas tran td2 when v(OUTa)=lo fall=1
+  let slew_up_vus = (hi - lo) / (tu2 - tu1) / 1e6
+  let slew_dn_vus = (hi - lo) / (td2 - td1) / 1e6
+  * (b) settling of a 10 mV step: the largest error over the last fifth of the high
+  * and the low level, in % of the step (an unstable loop never settles)
+  meas tran vb0 find v(OUTb) at=4.5n
+  meas tran vb1 find v(OUTb) at=54.5n
+  let eu = abs(v(OUTb) - vb1) / abs(vb1 - vb0) * 100
+  let ed = abs(v(OUTb) - vb0) / abs(vb1 - vb0) * 100
+  meas tran ru max eu from=45n to=55n
+  meas tran rd max ed from=95n to=105n
+  let ring_pct = (ru + rd + abs(ru - rd)) / 2
+  * settling time [ns]: from the step until the error stays within 1 % of the step
+  meas tran tsx when eu=1 cross=last from=5n to=54n
+  let ts_ns = (tsx - 5e-9) * 1e9
+  * rise time [ns]: 10 to 90 % of the step
+  let l10 = vb0 + 0.1 * (vb1 - vb0)
+  let l90 = vb0 + 0.9 * (vb1 - vb0)
+  meas tran tr10 when v(OUTb)=l10 rise=1
+  meas tran tr90 when v(OUTb)=l90 rise=1
+  let tr_ns = (tr90 - tr10) * 1e9
+  echo MEAS slew_up_vus $&slew_up_vus
+  echo MEAS slew_dn_vus $&slew_dn_vus
+  echo MEAS ring_pct $&ring_pct
+  echo MEAS ts_ns $&ts_ns
+  echo MEAS tr_ns $&tr_ns
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_opamp.sym # of pins=5
+** sym_path: /foss/designs/projects/foldcasc-zoom/testbenches/dut_opamp.sym
+** sch_path: /foss/designs/projects/foldcasc-zoom/testbenches/dut_opamp.sch
+.subckt dut_opamp INP INN OUT VDD VSS
+XDUT INP INN OUT VDD VSS foldcasc_sized
+.ends
+
+.subckt foldcasc_sized INP INN OUT VDD VSS
+XMB0 NB NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=20.3754 nf=4 ad=2.954433 as=4.4316495 pd=21.5354 ps=32.3031
++ nrd=0.0142328494164532 nrs=0.0142328494164532 sa=0 sb=0 sd=0 mult=1
+XMB1 VBN NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=8.19568 nf=2 ad=1.1883736 as=2.3767472 pd=8.77568 ps=17.55136
++ nrd=0.0353844952462761 nrs=0.0353844952462761 sa=0 sb=0 sd=0 mult=1
+XMB2 VBNC NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=11.4973 nf=2 ad=1.6671085 as=3.334217 pd=12.0773 ps=24.1546
++ nrd=0.0252233132996443 nrs=0.0252233132996443 sa=0 sb=0 sd=0 mult=1
+XMT TAIL NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=48.664 nf=10 ad=7.05628 as=8.467536 pd=51.564 ps=61.8768
++ nrd=0.00595923064277495 nrs=0.00595923064277495 sa=0 sb=0 sd=0 mult=1
+XMN0 VBN VBN VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=8.08366 nf=2 ad=1.1721307 as=2.3442614 pd=8.66366 ps=17.32732
++ nrd=0.0358748388724909 nrs=0.0358748388724909 sa=0 sb=0 sd=0 mult=1
+XMN1 VBPC VBN VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=7.47101 nf=2 ad=1.08329645 as=2.1665929 pd=8.05101 ps=16.10202
++ nrd=0.0388167061749348 nrs=0.0388167061749348 sa=0 sb=0 sd=0 mult=1
+XMPS1 PS1 VBPC VDD VDD sky130_fd_pr__pfet_01v8 L=0.35 W=2.33881 nf=1 ad=0.6782549 as=0.6782549 pd=5.25762 ps=5.25762
++ nrd=0.123994681055751 nrs=0.123994681055751 sa=0 sb=0 sd=0 mult=1
+XMPS2 VBPC VBPC PS1 VDD sky130_fd_pr__pfet_01v8 L=0.35 W=13.7945 nf=4 ad=2.0002025 as=3.00030375 pd=14.9545 ps=22.43175
++ nrd=0.0210228714342673 nrs=0.0210228714342673 sa=0 sb=0 sd=0 mult=1
+XMNS2 VBNC VBNC NS1 VSS sky130_fd_pr__nfet_01v8 L=13.1 W=22.0814 nf=2 ad=3.201803 as=6.403606 pd=22.6614 ps=45.3228
++ nrd=0.0131332252483991 nrs=0.0131332252483991 sa=0 sb=0 sd=0 mult=2 m=2
+XMNS1 NS1 VBNC VSS VSS sky130_fd_pr__nfet_01v8 L=13.1 W=24.4625 nf=4 ad=3.5470625 as=5.32059375 pd=25.6225 ps=38.43375
++ nrd=0.0118548799182422 nrs=0.0118548799182422 sa=0 sb=0 sd=0 mult=3 m=3
+XM1 FL INP TAIL VDD sky130_fd_pr__pfet_01v8 L=0.35 W=69.7191 nf=10 ad=10.1092695 as=12.1311234 pd=72.6191 ps=87.14292
++ nrd=0.00415954881804269 nrs=0.00415954881804269 sa=0 sb=0 sd=0 mult=1
+XM2 FR INN TAIL VDD sky130_fd_pr__pfet_01v8 L=0.35 W=69.7191 nf=10 ad=10.1092695 as=12.1311234 pd=72.6191 ps=87.14292
++ nrd=0.00415954881804269 nrs=0.00415954881804269 sa=0 sb=0 sd=0 mult=1
+XMSL FL VBN VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=32.4402 nf=8 ad=4.703829 as=5.87978625 pd=34.7602 ps=43.45025
++ nrd=0.00893952565027343 nrs=0.00893952565027343 sa=0 sb=0 sd=0 mult=1
+XMSR FR VBN VSS VSS sky130_fd_pr__nfet_01v8 L=1 W=32.4402 nf=8 ad=4.703829 as=5.87978625 pd=34.7602 ps=43.45025
++ nrd=0.00893952565027343 nrs=0.00893952565027343 sa=0 sb=0 sd=0 mult=1
+XMCNL NML VBNC FL VSS sky130_fd_pr__nfet_01v8 L=0.4 W=27.5044 nf=6 ad=3.988138 as=5.31751733333333 pd=29.2444 ps=38.9925333333333
++ nrd=0.0105437675426477 nrs=0.0105437675426477 sa=0 sb=0 sd=0 mult=1
+XMCNR OUT VBNC FR VSS sky130_fd_pr__nfet_01v8 L=0.4 W=27.5044 nf=6 ad=3.988138 as=5.31751733333333 pd=29.2444 ps=38.9925333333333
++ nrd=0.0105437675426477 nrs=0.0105437675426477 sa=0 sb=0 sd=0 mult=1
+XMCPL NML VBPC PL VDD sky130_fd_pr__pfet_01v8 L=0.35 W=13.7021 nf=4 ad=1.9868045 as=2.98020675 pd=14.8621 ps=22.29315
++ nrd=0.0211646389969421 nrs=0.0211646389969421 sa=0 sb=0 sd=0 mult=1
+XMCPR OUT VBPC PR VDD sky130_fd_pr__pfet_01v8 L=0.35 W=13.7021 nf=4 ad=1.9868045 as=2.98020675 pd=14.8621 ps=22.29315
++ nrd=0.0211646389969421 nrs=0.0211646389969421 sa=0 sb=0 sd=0 mult=1
+XMPL PL NML VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=54.9169 nf=8 ad=7.9629505 as=9.953688125 pd=57.2369 ps=71.546125
++ nrd=0.00528070593933744 nrs=0.00528070593933744 sa=0 sb=0 sd=0 mult=1
+XMPR PR NML VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=54.9169 nf=8 ad=7.9629505 as=9.953688125 pd=57.2369 ps=71.546125
++ nrd=0.00528070593933744 nrs=0.00528070593933744 sa=0 sb=0 sd=0 mult=1
+IB NB VSS 5.62603e-05
+.ends
+.end

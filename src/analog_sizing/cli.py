@@ -429,7 +429,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("projects", help="list the projects").set_defaults(func=cmd_projects)
 
     dv = sub.add_parser("devices", help="show a project: interface, devices, specs")
-    dv.add_argument("design", metavar="project", help="project name, e.g. 5t-ota")
+    dv.add_argument("design", metavar="project", help="project name, e.g. 5t-ota-zoom")
     dv.set_defaults(func=cmd_devices)
 
     sz = sub.add_parser(

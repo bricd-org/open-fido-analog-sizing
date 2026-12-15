@@ -33,6 +33,8 @@ from .lut import TRANSCAPS
 K_BOLTZMANN = 1.380649e-23
 Q_ELECTRON = 1.602176634e-19
 CHUNK = 64          # design points per batched solve
+#: a current step's time grid: (time step as a fraction of the edge, how many of them)
+STEP_GRID = ((0.02, 50), (0.1, 60), (0.5, 60), (2.0, 60))
 
 
 def _solve(A: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -185,6 +187,14 @@ class SmallSignal:
         rv = self.op.rval
         for r, p in enumerate(net.resistors):
             conductance(G, p.a, p.b, np.full(N, 1.0 / net.r0[r]) if rv is None else 1.0 / (rv[:, r] * net.rscale[r]))
+        for r, p in enumerate(net.resistors):      # a PDK resistor's capacitance to the substrate
+            if p.sub and (p.sub == GROUND or p.sub in net.ix):
+                c = np.full(N, p.csub)
+                if rv is not None:
+                    c = np.where(np.isclose(rv[:, r], net.r0[r], rtol=1e-12, atol=0), c,
+                                 p.csub_of_r[0] + p.csub_of_r[1] * rv[:, r])
+                for end in (p.a, p.b):
+                    conductance(C, end, p.sub, c)
         cv = self.op.cval
         for j, p in enumerate(net.capacitors):
             conductance(C, p.a, p.b, np.full(N, p.value) if cv is None else cv[:, j])
@@ -271,6 +281,45 @@ class SmallSignal:
             x = _solve(A, np.broadcast_to(rhs, A.shape[:-1])[..., None])[..., 0]
             H[sl] = x[..., out] - (x[..., ref] if ref is not None else 0.0)
         return H
+
+    def step_deviation(self, sources, step: float, edge: float) -> np.ndarray:
+        """How far the node each current source draws from goes past its final value, V,
+        when that source alone rises by ``step`` A over ``edge`` s: (N, len(sources)). The
+        linear network's, by the trapezoidal rule; an unstable one grows without bound."""
+        known = {self.net.c.sources[i].name.lower(): self.net.c.sources[i] for i in self.net.isrc}
+        rhs, out = np.zeros((self.size, len(sources))), []
+        for j, name in enumerate(sources):
+            if name.lower() not in known:
+                raise ValueError(f"{name!r} is not a current source of the testbench")
+            s = known[name.lower()]
+            out.append(self._i(s.pos))
+            for node, sign in ((s.pos, -1.0), (s.neg, 1.0)):
+                i = self._i(node)
+                if i is not None:
+                    rhs[i, j] += sign * step
+        cols = np.arange(len(sources))
+        dev = np.full((self.N, len(sources)), np.nan)
+        for lo in range(0, self.N, CHUNK):
+            G, C = self.G[lo:lo + CHUNK], self.C[lo:lo + CHUNK]
+            eye = np.broadcast_to(np.eye(self.size), G.shape)
+            b = np.broadcast_to(rhs, (len(G),) + rhs.shape)
+            final = _solve(G, b)[:, out, cols]
+            x, worst, t = np.zeros(b.shape), np.zeros(final.shape), 0.0
+            with np.errstate(over="ignore", invalid="ignore"):
+                for frac, count in STEP_GRID:
+                    h = frac * edge
+                    first, then = _solve(G + C / h, eye), _solve(G + 2 * C / h, eye)
+                    for k in range(count):
+                        u0, u1 = min(t / edge, 1.0), min((t + h) / edge, 1.0)
+                        if k < 2:            # backward Euler: damps what the new time step excites
+                            x = first @ (C @ x / h + b * u1)
+                        else:
+                            x = then @ (2 * C @ x / h - G @ x + b * (u0 + u1))
+                        t += h
+                        worst = np.fmax(worst, np.where(np.isnan(x[:, out, cols]), np.inf,
+                                                        final - x[:, out, cols]))
+            dev[lo:lo + CHUNK] = np.where(np.isfinite(final), worst, np.nan)
+        return dev
 
     def noise(self, freqs: np.ndarray, node, source: str, temp_c: float):
         """Output noise PSD (V^2/Hz) at ``node`` -- a node, or (node, reference) for

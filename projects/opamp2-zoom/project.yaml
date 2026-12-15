@@ -1,0 +1,110 @@
+# Benchmark 1 of Park et al. (arXiv 2611.25908, Fig. 5a and Table I): a
+# two-stage Miller op-amp, there in a commercial 28 nm process, here in SKY130 1.8 V
+# devices (user's call, 11 Dec 2026: 1.8 V supply, the paper's VCM, load and every spec
+# limit as given). Drawn by source/make_drawings.py from the paper's figure; the paper
+# gives no sizes, so the drawn ones are placeholders.
+#
+# Generic design space with zoom, as the case studies: every variable ranged from the
+# PDK alone --
+#   gm/ID          3 - 25 S/A, every group
+#   L              the device's lookup-table span (1.8 V nfet 0.15-20, pfet 0.15-8 um)
+#   bias current   1 uA - 1 mA (IB, inside the circuit)
+#   width ratios   0.1 - 10
+#   resistors      1 kohm - 1 Mohm;  capacitors 0.1 - 10 pF
+#   widths         0.42 - 1000 um
+# Reference for every key: projects/README.md.
+
+name: opamp2-zoom
+description: >
+  Benchmark 1 of Park et al.: two-stage Miller op-amp. PMOS pair M1/M2 over an NMOS mirror load
+  M3/M4, PMOS tail MT; NMOS common-source second stage M6 with its PMOS source M7; MT and
+  M7 mirrored from the bias current IB through the diode MB; RZ + CC Miller compensation.
+  SKY130 1.8 V devices.
+topology: opamp2                   # topology/opamp2.sch and .sym
+
+interface:
+  input: differential              # -> "di"
+  output: single_ended             # -> "so": testbenches are diso_opamp_<analysis>
+  kind: opamp
+  dut_symbol: dut_opamp
+  ports:
+    INP: INP
+    INN: INN
+    OUT: OUT
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, AC, TRAN, SWING, RULES]
+
+conditions:
+  VDD_V: 1.8                       # SKY130's 1.8 V devices (the paper's 28 nm supply is not given)
+  VCM_V: 0.62                      # the paper's
+  CL_F: 1p                         # the paper's
+  SR_STEP_V: 0.5                   # the slew-rate step: the swing spec
+  temp: 27                         # the 1.8 V tables' temperature (the paper's HSPICE check: 25 C)
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the generic design space
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    bias:   {devices: [MB, MT, M7], gm_id: [3, 25], L: [0.15, 8],              # 1.8 V pfet
+             ratios: {MT: "K_tail", M7: "K_2"}}
+    pair:   {devices: [M1, M2], gm_id: [3, 25], L: [0.15, 8]}                  # 1.8 V pfet
+    load:   {devices: [M3, M4], gm_id: [3, 25], L: [0.15, 20]}                 # 1.8 V nfet
+    stage2: {devices: [M6], gm_id: [3, 25], L: [0.15, 20]}                     # 1.8 V nfet
+  currents:
+    I_B: {range: [1u, 1m], source: IB}
+  ratios:
+    K_tail: {range: [0.1, 10], of: [MT, MB]}
+    K_2:    {range: [0.1, 10], of: [M7, MB]}
+  resistors:
+    R_z: {device: RZ, range: [1k, 1Meg]}
+  capacitors:
+    C_c: {device: CC, range: [0.1p, 10p]}
+
+forward:
+  zoom: true                       # narrow to the specs' region after each pass
+  # slew, settling (stability), swing and the device rules are SPICE-only
+  metrics: [gain_db, gbw_mhz, pm_deg, cmrr_db, isup_ua, power_uw, vos_mv]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    cmrr_db: 1
+    isup_ua: 3%
+    power_uw: 3%
+    vos_mv: 0.2
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8
+  seed: 1
+  width_limits: [0.42, 1000]
+  characterize_vsb: [0, 0.4, 0.8]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- the paper's Table I for B1 and its device rules, with the speed
+# specs (UGBW, SR) halved for SKY130 (user's call, 11 Dec 2026)
+# ---------------------------------------------------------------------------
+specs:
+  isup_ua: {max: 110}                    # IQ
+  gain_db: {min: 55}                     # A0: loop gain at 1 Hz
+  cmrr_db: {min: 50}
+  gbw_mhz: {min: 50}                     # UGBW; the paper's 100 MHz halved for SKY130
+  pm_deg: {min: 60}
+  vos_mv: {min: -1, max: 1}              # |Vos| <= 1 mV
+  slew_up_vus: {min: 10}                 # SR, the paper's 20 halved with the bandwidth; SPICE only
+  slew_dn_vus: {min: 10}                 # SPICE only
+  swing_vpp: {min: 0.5}                  # SPICE only
+  ring_pct: {max: 1}                     # closed-loop stability: a 10 mV step settles; SPICE only
+  min_vov_mv: {min: 10}                  # device rule |VGS| - |Vth| >= 10 mV; SPICE only
+  min_vdsm_mv: {min: 50}                 # device rule |VDS| - |VDSAT| >= 50 mV; SPICE only
+
+inverse:
+  objective: {minimize: power_uw}        # the paper's benchmarks only ask to pass; we minimize power
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

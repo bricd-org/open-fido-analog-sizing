@@ -1,0 +1,147 @@
+{
+ "method": "SCBO (trust region, constrained Thompson sampling, Matern-5/2 ARD GPs), raw parameters",
+ "seed": 1,
+ "budget": 300,
+ "batch": 8,
+ "init": 20,
+ "candidates": 2000,
+ "success_tolerance": 3,
+ "failure_tolerance": 1,
+ "restarts": 2,
+ "space": "raw",
+ "project": "5t-ota-zoom",
+ "objective": "power_uw",
+ "specs": [
+  {
+   "metric": "gain_db",
+   "min": 30.0,
+   "max": null
+  },
+  {
+   "metric": "gbw_mhz",
+   "min": 20.0,
+   "max": null
+  },
+  {
+   "metric": "pm_deg",
+   "min": 60.0,
+   "max": null
+  },
+  {
+   "metric": "power_uw",
+   "min": null,
+   "max": 1000.0
+  },
+  {
+   "metric": "vnoise_nv_rthz",
+   "min": null,
+   "max": 400.0
+  }
+ ],
+ "design_vector": [
+  "pair.L",
+  "pair.W",
+  "load.L",
+  "load.W",
+  "tail.L",
+  "tail.W",
+  "V1"
+ ],
+ "bounds": {
+  "lo": [
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -0.8239087409443188,
+   -0.37675070960209955,
+   -0.8239087409443188,
+   -0.37675070960209955,
+   0.0
+  ],
+  "hi": [
+   1.3010299956639813,
+   3.0,
+   0.9030899869919435,
+   3.0,
+   1.3010299956639813,
+   3.0,
+   1.8
+  ],
+  "integer": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "scale": [
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "log10",
+   "linear"
+  ]
+ },
+ "first_feasible_at": 10,
+ "best_at": {
+  "50": 29.8557,
+  "100": 21.5185,
+  "200": 19.4009,
+  "300": 18.647,
+  "1000": "stopped",
+  "3000": "stopped"
+ },
+ "best_final": 18.647,
+ "spice_designs": 300,
+ "unrealisable_proposals": 0,
+ "spice_failed": 0,
+ "feasible_designs": 50,
+ "wall_s": 511.1,
+ "best_design": {
+  "n": 277,
+  "iteration": 33,
+  "stage": "scbo",
+  "wall_s": 478.0,
+  "x0": 0.4229896031672028,
+  "x1": 2.090741735991117,
+  "x2": -0.51942505187876,
+  "x3": 0.7538469854536939,
+  "x4": 0.7409432185992221,
+  "x5": 0.668782958613683,
+  "x6": 0.8602987101404896,
+  "M1.W": 123.23717547819163,
+  "M1.L": 2.65,
+  "M1.nf": 8.0,
+  "M1.m": 1.0,
+  "M3.W": 5.673446781998458,
+  "M3.L": 0.3,
+  "M3.nf": 4.0,
+  "M3.m": 1.0,
+  "M5.W": 4.66426222633222,
+  "M5.L": 5.505,
+  "M5.nf": 1.0,
+  "M5.m": 1.0,
+  "V1": 0.8602987101404896,
+  "spice_status": 0,
+  "feasible": true,
+  "violation": 0.0,
+  "power_uw": 18.647,
+  "gain_db": 36.6201,
+  "gbw_mhz": 20.0119,
+  "pm_deg": 60.1172,
+  "isup_ua": 10.3594,
+  "vout_v": 0.863006,
+  "vnoise_nv_rthz": 187.679,
+  "vnoise_rms_uv_rms": 214.621,
+  "area_um2": 682.2378616595737,
+  "meets.gain_db": true,
+  "meets.gbw_mhz": true,
+  "meets.pm_deg": true,
+  "meets.power_uw": true,
+  "meets.vnoise_nv_rthz": true
+ },
+ "unrealisable": []
+}

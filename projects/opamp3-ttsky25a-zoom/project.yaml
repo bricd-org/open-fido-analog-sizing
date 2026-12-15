@@ -57,7 +57,7 @@ conditions:                        # Burt's testbench and design goals
 # ---------------------------------------------------------------------------
 # Every current comes from the 1 uA beta multiplier (MB1..MB18) through the drawn
 # mirrors (M21..M44); those and the common-mode loop's devices keep their drawn size.
-# The signal path is placed by gm/ID, every range around Burt's drawn value. The output
+# The signal path is placed by gm/ID, over the PDK-generic ranges below. The output
 # transistors cannot take a gm/ID of their own -- the class-AB control fixes their gate
 # voltages -- so they are width ratios to the control's diodes (K_q: the quiescent
 # current); the input pair's tail is a ratio to the bias mirror's diode M26 (K_tail).

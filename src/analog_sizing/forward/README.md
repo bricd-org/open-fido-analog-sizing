@@ -318,6 +318,9 @@ inverse flow then designs inside the spec by the measured error.
 | --- | ---: | --- |
 | [5t-ota-zoom](../../../projects/5t-ota-zoom/results/forward/report.md) | 112 | none |
 | [5t-ota-corners-zoom](../../../projects/5t-ota-corners-zoom/results/forward/report.md) | 208 | PM 2.6, 2.3, 3.7° at tt, ss, ff (1°) |
+| [opamp2-zoom](../../../projects/opamp2-zoom/results/forward/report.md) | 270 | GBW 3.5 % (3 %), PM 4.6° (1°), CMRR 1.4 dB (1 dB) |
+| [ldo-zoom](../../../projects/ldo-zoom/results/forward/report.md) | 270 | PM 3.0, 3.3, 3.5° at the three loads (1°) |
+| [foldcasc-zoom](../../../projects/foldcasc-zoom/results/forward/report.md) | 270 | gain 0.52 dB (0.5), GBW 4.5 % (3 %), PM 2.4° (1°), CMRR 12 dB (1 dB) |
 | [fdda-ina-zoom](../../../projects/fdda-ina-zoom/results/forward/report.md) | 270 | gain 0.56 dB (0.5), PM 1.8° (1°), noise 3.4 % (3 %) |
 | [fdda-ina-corners-zoom](../../../projects/fdda-ina-corners-zoom/results/forward/report.md) | 270 | PM 1.5, 1.7, 1.5° at tt, ss, ff (1°), noise 3.1 % at ss (3 %) |
 | [ota-tt08-zoom](../../../projects/ota-tt08-zoom/results/forward/report.md) | 270 | GBW 4.4 % (3 %), PM 2.5° (1°) |

@@ -36,9 +36,9 @@ def ours(project: str) -> dict:
             "wall": wall, "all_met": inv["all_specs_met"], "passes": len(sur.get("passes", []))}
 
 
-def calib_feasible(project: str, specs: list[dict]):
+def calib_feasible(project: str, specs: list[dict], obj: str = "power_uw"):
     """How many calibration points already met every spec SPICE measured on them (power =
-    isup x VDD if only isup was kept; area = sum of W*L). Returns (count, best power, its
+    isup x VDD if only isup was kept; area = sum of W*L). Returns (count, best objective, its
     index, specs not measured on the calibration points)."""
     rows = list(csv.DictReader(open(REPO / "projects" / project / "results" / "forward" / "samples.csv")))
     vdd = 1.8
@@ -67,8 +67,8 @@ def calib_feasible(project: str, specs: list[dict]):
                        and (s["max"] is None or v <= s["max"]))
         if ok:
             n += 1
-            if best is None or m["power_uw"] < best:
-                best, at = m["power_uw"], i + 1
+            if obj in m and (best is None or m[obj] < best):
+                best, at = m[obj], i + 1
     return n, best, at, sorted(unmeasured)
 
 
@@ -82,10 +82,12 @@ def fmt(v):
 
 def label(d: dict, short: bool = False) -> str:
     """The method's name, marked when it searched the circuit's raw parameters."""
-    if short:
-        base = "WEIBO" if "WEIBO" in d["method"] else "DE"
+    if "WEIBO" in d["method"]:
+        base = "WEIBO" if short else "WEIBO (BO)"
+    elif d["method"].startswith("SCBO"):
+        base = "SCBO"
     else:
-        base = "WEIBO (BO)" if "WEIBO" in d["method"] else "DE on SPICE"
+        base = "DE" if short else "DE on SPICE"
     return base + (" raw" if short else ", raw W/L/V") * (d.get("space") == "raw")
 
 
@@ -95,13 +97,15 @@ def section(project: str) -> list[str]:
     if not docs:
         return []
     specs = docs[0]["specs"]
+    obj = docs[0].get("objective", "power_uw")
+    unit = "µA" if obj.endswith("_ua") else "µW"
     raw = next((d for d in docs if d.get("space") == "raw"), None)
     model = next((d for d in docs if d.get("space") != "raw"), None)
     o = ours(project)
-    cn, cbest, cat, unmeasured = calib_feasible(project, specs)
+    cn, cbest, cat, unmeasured = calib_feasible(project, specs, obj)
     head = ("| method | seed | SPICE designs run | first design meeting every spec (SPICE designs) | "
-            + " | ".join(f"best µW @ {c}" for c in CHECK)
-            + " | final best µW | unrealisable proposals (no SPICE) | SPICE failures | wall time |")
+            + " | ".join(f"best {unit} @ {c}" for c in CHECK)
+            + f" | final best {unit} | unrealisable proposals (no SPICE) | SPICE failures | wall time |")
     sp = ", ".join(f"{s['metric']} {'≥ ' + format(s['min'], 'g') if s['min'] is not None else '≤ ' + format(s['max'], 'g')}"
                    for s in specs)
     lines = [f"## {project}", "",
@@ -109,7 +113,7 @@ def section(project: str) -> list[str]:
               if model else "")
              + (f"Raw design vector (runs marked raw W/L/V): {len(raw['design_vector'])} variables "
                 f"({', '.join(raw['design_vector'])}). " if raw else "")
-             + f"Specs: {sp}; objective: minimise power_uw.", "",
+             + f"Specs: {sp}; objective: minimise {obj}.", "",
              head, "| " + " | ".join(["---"] * (len(CHECK) + 8)) + " |"]
     for d in docs:
         lines.append(f"| {label(d)} | {d['seed']} | {d['spice_designs']} | {d['first_feasible_at'] or '–'} | "
@@ -128,17 +132,17 @@ def section(project: str) -> list[str]:
                   f"(device-level decks, not circuit designs) is not counted."]
     if cn:
         lines.append(f"- Of the {o['cal']} calibration points themselves (a design-agnostic Latin hypercube), "
-                     f"{cn} already meet every spec SPICE measured on them; the lowest-power one is "
-                     f"{cbest:.2f} µW (point {cat})" + (f" -- {', '.join(unmeasured)} not measured on them" if unmeasured else "") + ".")
+                     f"{cn} already meet every spec SPICE measured on them; the best is "
+                     f"{cbest:.2f} {unit} (point {cat})" + (f" -- {', '.join(unmeasured)} not measured on them" if unmeasured else "") + ".")
     else:
         lines.append(f"- None of the {o['cal']} calibration points meets every spec SPICE measured on them"
                      + (f" ({', '.join(unmeasured)} not measured on them)" if unmeasured else "") + ".")
     for d, path in zip(docs, runs):
         rows = list(csv.DictReader(open(path.with_suffix(".csv")))) if path.with_suffix(".csv").is_file() else []
         hit = next((int(r["n"]) for r in rows if r["feasible"] == "True"
-                    and float(r["power_uw"]) <= o["best"] * (1 + 1e-9)), None)
+                    and float(r[obj]) <= o["best"] * (1 + 1e-9)), None)
         lines.append(f"- {label(d, True)} seed {d['seed']}: first design meeting every "
-                     f"spec at or below this work's {o['best']:.2f} µW after "
+                     f"spec at or below this work's {o['best']:.2f} {unit} after "
                      + (f"{hit} SPICE designs." if hit else f"-- (not within its {d['spice_designs']})."))
     for d in docs:
         b = d.get("best_design")
@@ -188,6 +192,11 @@ def main():
               "- The SPICE-in-the-loop optimisers check specs with no margin and end on the bounds "
               "(5T-OTA WEIBO: GBW 20.00 MHz; FDDA WEIBO: gain 72.1 dB, GBW 1.00 MHz); this work designs "
               "inside each spec by the model's tolerance (5T-OTA: GBW 20.59 MHz), which costs it some power.",
+              "- SCBO (spice_scbo.py, raw parameters only): the constrained trust-region BO of Eriksson and "
+              "Poloczek (AISTATS 2021) on the same GPs as WEIBO: the same 20 initial designs, then batches of 8 "
+              "by constrained Thompson sampling on Sobol candidates inside a trust region centred on the best "
+              "design; the region doubles after 3 improving batches in a row and halves after max(4, dim) / 8 "
+              "batches without one (TuRBO's settings), and restarts when it falls below 0.5^7.",
               "- †: the run ended before that budget (its budget reached, early stop, or -- for this work -- "
               "done); the value is its final best. –: no design meeting every spec yet."]
     (HERE / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

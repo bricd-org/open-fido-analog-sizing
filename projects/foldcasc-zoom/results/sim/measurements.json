@@ -1,0 +1,114 @@
+{
+  "design": "foldcasc-zoom",
+  "conditions": {
+    "VDD_V": 1.8,
+    "VCM_V": 0.35,
+    "CL_F": "1p",
+    "SR_STEP_V": 0.2,
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "diso_opamp_OP": {
+      "isup_ua": 301.778,
+      "power_uw": 543.201,
+      "vos_mv": 0.40292
+    },
+    "diso_opamp_AC": {
+      "gain_db": 54.2648,
+      "gbw_mhz": 116.976,
+      "pm_deg": 61.7111,
+      "cmrr_db": 80.1857,
+      "psrr_db": 65.3063
+    },
+    "diso_opamp_TRAN": {
+      "slew_up_vus": 64.2096,
+      "slew_dn_vus": 46.1443,
+      "ring_pct": 0.000545219,
+      "ts_ns": 5.92184,
+      "tr_ns": 1.97765
+    },
+    "diso_opamp_SWING": {
+      "swing_vpp": 0.0
+    },
+    "diso_opamp_RULES": {
+      "min_vov_mv": -6.32102,
+      "min_vdsm_mv": 58.9987
+    }
+  },
+  "specs": {
+    "isup_ua": {
+      "max": 400
+    },
+    "gain_db": {
+      "min": 54
+    },
+    "cmrr_db": {
+      "min": 60
+    },
+    "psrr_db": {
+      "min": 48
+    },
+    "gbw_mhz": {
+      "min": 110
+    },
+    "pm_deg": {
+      "min": 60
+    },
+    "vos_mv": {
+      "min": -1,
+      "max": 1
+    },
+    "slew_up_vus": {
+      "min": 45
+    },
+    "slew_dn_vus": {
+      "min": 45
+    },
+    "ts_ns": {
+      "max": 7.4
+    },
+    "tr_ns": {
+      "max": 3.4
+    },
+    "ring_pct": {
+      "max": 1
+    },
+    "min_vdsm_mv": {
+      "min": 50
+    }
+  },
+  "specs_met": {
+    "isup_ua": true,
+    "gain_db": true,
+    "cmrr_db": true,
+    "psrr_db": true,
+    "gbw_mhz": true,
+    "pm_deg": true,
+    "vos_mv": true,
+    "slew_up_vus": true,
+    "slew_dn_vus": true,
+    "ts_ns": true,
+    "tr_ns": true,
+    "ring_pct": true,
+    "min_vdsm_mv": true
+  },
+  "units": {
+    "isup_ua": "uA",
+    "power_uw": "uW",
+    "vos_mv": "mV",
+    "gain_db": "dB",
+    "gbw_mhz": "MHz",
+    "pm_deg": "deg",
+    "cmrr_db": "dB",
+    "psrr_db": "dB",
+    "slew_up_vus": "",
+    "slew_dn_vus": "",
+    "ring_pct": "",
+    "ts_ns": "",
+    "tr_ns": "",
+    "swing_vpp": "",
+    "min_vov_mv": "mV",
+    "min_vdsm_mv": "mV"
+  }
+}

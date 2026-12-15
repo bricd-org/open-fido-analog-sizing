@@ -4,6 +4,12 @@ step	end	seconds
 5t-ota-zoom_campaign	2026-12-10 06:48	3768
 5t-ota-corners-zoom_forward	2026-12-10 07:57	4148
 5t-ota-corners-zoom_inverse	2026-12-10 07:59	103
+opamp2-zoom_forward	2026-12-12 04:57	7237
+opamp2-zoom_inverse	2026-12-12 05:06	561
+ldo-zoom_forward	2026-12-14 21:42	23635
+ldo-zoom_inverse	2026-12-15 05:19	999
+foldcasc-zoom_forward	2026-12-12 10:25	19112
+foldcasc-zoom_inverse	2026-12-12 12:17	2481
 fdda-ina-zoom_forward	2026-12-10 03:04	11864
 fdda-ina-zoom_inverse	2026-12-11 04:50	412
 fdda-ina-zoom_campaign	2026-12-11 07:58	9226

@@ -2,7 +2,7 @@
 
 A project is a folder of user content and generated results::
 
-    projects/5t-ota/
+    projects/5t-ota-zoom/
         project.yaml           interface, conditions, specs, design variables
         topology/ota_5t.sch    the circuit alone -- ports, devices, default sizes
         topology/ota_5t.sym    its symbol, the port list testbenches connect to
@@ -16,14 +16,14 @@ Everything after the drawing is headless::
 
     from analog_sizing import Design
 
-    d = Design("5t-ota")
+    d = Design("5t-ota-zoom")
     d.set_sizes({"M1": {"W": 16, "L": 0.5}})
     m = d.measure()                     # {"gain_db": 36.0, "gbw_mhz": 63.1, ...}
-    sized = d.save()                    # projects/5t-ota/results/sim/ota_5t_sized.sch
+    sized = d.save()                    # projects/5t-ota-zoom/results/sim/ota_5t_sized.sch
 
 Every artifact of a simulation run lands in one directory::
 
-    projects/5t-ota/results/sim/
+    projects/5t-ota-zoom/results/sim/
         ota_5t_sized.sch / .sym       the circuit with current sizes (open this)
         diso_amp_AC.spice             the combined deck actually simulated
         diso_amp_AC.log / .raw        ngspice output
@@ -104,7 +104,7 @@ class Design:
     are applied to a working copy in ``results/sim/``, and that copy is what
     gets netlisted, simulated, and handed back to the user to open.
 
-    ``name`` is the project (``5t-ota``); ``cell`` is the topology's file stem
+    ``name`` is the project (``5t-ota-zoom``); ``cell`` is the topology's file stem
     (``ota_5t``), which names its netlist subcircuit and the sized copy.
     """
 

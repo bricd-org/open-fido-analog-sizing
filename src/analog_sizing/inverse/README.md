@@ -192,6 +192,9 @@ rounds it took. Every design meets every spec in SPICE.
 | Project | Minimised | SPICE | Rounds |
 | --- | --- | ---: | ---: |
 | [5t-ota-corners-zoom](../../../projects/5t-ota-corners-zoom/results/inverse/report.md) | power at tt | 23.6 µW | 1 |
+| [opamp2-zoom](../../../projects/opamp2-zoom/results/inverse/report.md) | power | 38.3 µW | 1 |
+| [ldo-zoom](../../../projects/ldo-zoom/results/inverse/report.md) | quiescent current | 22.7 µA | 1 |
+| [foldcasc-zoom](../../../projects/foldcasc-zoom/results/inverse/report.md) | power | 543.2 µW | 1 |
 | [fdda-ina-zoom](../../../projects/fdda-ina-zoom/results/inverse/report.md) | power | 14.4 µW | 1 |
 | [fdda-ina-corners-zoom](../../../projects/fdda-ina-corners-zoom/results/inverse/report.md) | power at tt | 15.3 µW | 1 |
 | [ota-tt08-zoom](../../../projects/ota-tt08-zoom/results/inverse/report.md) | power | 55.1 µW | 1 |

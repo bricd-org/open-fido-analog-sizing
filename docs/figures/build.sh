@@ -2,7 +2,7 @@
 # Build the TikZ figures in this folder (needs a TeX installation with pdflatex; the PNG needs Ghostscript).
 #
 #   docs/figures/build.sh            every figure
-#   docs/figures/build.sh fig3_layout_framework
+#   docs/figures/build.sh fig2_sizing_flow
 #
 # For each <name>.tex:  <name>.pdf (manuscript), and for the README  <name>_status.pdf + .png with the stage
 # overlay (\FigStatus defined) when the source has one, else <name>.png.

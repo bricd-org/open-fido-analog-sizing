@@ -3,8 +3,8 @@
 Every number, figure and table of the Open-FIDO manuscript (IEEE TCAS-I submission) comes
 from this repository: the projects' committed `results/`, and the scripts in this folder and
 in [`docs/figures/`](../docs/figures/). This page says which command makes which result. The
-manuscript's LaTeX source is kept on Overleaf, not here. The benchmarks B2–B4, and Fig. 1
-with them, will be added once their runs are complete.
+manuscript's LaTeX source is kept on Overleaf, not here. The benchmarks B2, B3 and B4 are the
+projects `opamp2-zoom`, `ldo-zoom` and `foldcasc-zoom`.
 
 ## Environment
 
@@ -42,7 +42,7 @@ and 87.87°.
 ## The circuits (the forward and inverse results, the campaigns, the run times)
 
 ```bash
-reproduce/rerun_all.sh                        # every circuit: 35 h on the machine above
+reproduce/rerun_all.sh                        # every circuit: 50 h on the machine above
 ```
 ```bash
 reproduce/rerun_all.sh 5t-ota-zoom            # or only some
@@ -53,7 +53,7 @@ and B5 the campaign. Each step rewrites that project's committed `results/`. Its
 `times.tsv`, the wall-clock time of every step, go to `scratch/rerun/` (git-ignored). Run one
 job at a time: each flow already runs one ngspice deck per CPU.
 
-The paper's runs were made one by one between 7 and 12 December 2026, while the flow was
+The paper's runs were made one by one between 7 and 15 December 2026, while the flow was
 being finished. [`times.tsv`](times.tsv) lists when each step whose results are committed
 here ended and how long it took. The search is seeded, and `scalability/` checks that one
 seed gives one design. Run times depend on the machine.
@@ -158,13 +158,16 @@ Run from the repository root, each prefixed `conda run -n gmid --no-capture-outp
 
 ```bash
 python -u reproduce/baselines/spice_bo.py --project 5t-ota-zoom --seed 1 --budget 300
-python -u reproduce/baselines/spice_de.py --project 5t-ota-zoom --seed 1 --budget 3000
 python -u reproduce/baselines/spice_bo.py --project fdda-ina-zoom --seed 1 --budget 300 --pool 2000 --local 40
-python -u reproduce/baselines/spice_de.py --project fdda-ina-zoom --seed 1 --budget 3000
 python -u reproduce/baselines/spice_bo.py --project 5t-ota-zoom --seed 1 --budget 300 --space raw
 python -u reproduce/baselines/spice_de.py --project 5t-ota-zoom --seed 1 --budget 3000 --space raw
 python -u reproduce/baselines/spice_bo.py --project fdda-ina-zoom --seed 1 --budget 300 --space raw
 python -u reproduce/baselines/spice_de.py --project fdda-ina-zoom --seed 1 --budget 3000 --space raw
+python -u reproduce/baselines/spice_bo.py --project ldo-zoom --seed 1 --budget 300 --space raw
+python -u reproduce/baselines/spice_de.py --project ldo-zoom --seed 1 --budget 3000 --space raw
+python -u reproduce/baselines/spice_scbo.py --project 5t-ota-zoom --seed 1 --budget 300 --space raw
+python -u reproduce/baselines/spice_scbo.py --project ldo-zoom --seed 1 --budget 300 --space raw
+python -u reproduce/baselines/spice_scbo.py --project fdda-ina-zoom --seed 1 --budget 300 --space raw
 python reproduce/baselines/summarize.py
 python -u reproduce/robustness/pvt_check.py run ota-tt08-zoom ldo-tt08-zoom fdota-mmwave-zoom opamp3-ttsky25a-zoom
 python reproduce/robustness/pvt_check.py summary
@@ -172,10 +175,11 @@ python reproduce/robustness/pvt_check.py summary
 
 - **`baselines/`: SPICE-in-the-loop optimisers.** They search the same design vector and sizing step as `asz inverse`, but every metric comes from SPICE.
   - The constrained Bayesian optimisation is in the manner of WEIBO (Lyu et al., IEEE TCAS-I 2018): one Gaussian process per metric (numpy, Matérn 5/2 with ARD), expected improvement weighted by the probability of feasibility, batches of 8 by kriging believer.
-  - The other baseline is differential evolution directly on SPICE.
+  - SCBO (`spice_scbo.py`; Eriksson and Poloczek, AISTATS 2021) is the constrained form of TuRBO: the same Gaussian processes, Thompson sampling inside a trust region that grows after improvements and shrinks after failures, batches of 8 after the same 20 initial designs. Raw parameters only.
+  - The third baseline is differential evolution directly on SPICE.
   - One seed each.
-  - Results in this work's design space: 5T-OTA (this work 20.08 µW), BO 20.14 µW, within 1 % after 63 SPICE designs; DE 21.60 µW after 836. FDDA (this work 14.42 µW), BO 14.21 µW, DE 20.34 µW after 1563.
-  - With `--space raw` they search widths, lengths and bias voltages directly, with nothing from this work (the paper's table). 5T-OTA: BO 19.16 µW (first feasible after 10), DE 20.63 µW after 1848 SPICE designs. FDDA: BO no feasible design in 300, DE 15.85 µW (first feasible after 383).
+  - Results of BO in this work's design space: 5T-OTA (this work 20.08 µW), BO 20.14 µW, within 1 % after 63 SPICE designs. FDDA (this work 14.42 µW), BO 14.21 µW, at or below this work's power after 222.
+  - With `--space raw` they search widths, lengths and bias voltages directly, with nothing from this work (the paper's Table VI). 5T-OTA: BO 19.16 µW (first feasible after 10), SCBO 18.65 µW (first feasible after 10, within 1 % after 118), DE 20.63 µW after 1848 SPICE designs. FDDA: BO and SCBO no feasible design in 300, DE 15.85 µW (first feasible after 383). LDO (this work 22.75 µA): no feasible design from BO or SCBO in 300, or from DE in 3000.
   - The optimisers end at the specification bounds, while this work designs inside them by its margins.
   - The baselines run their decks in a container-local copy, so compare SPICE counts, not wall times. See `baselines/summary.md`.
 - **`robustness/`: drawn vs inverse designs over PVT.**

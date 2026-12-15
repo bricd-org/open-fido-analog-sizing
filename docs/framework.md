@@ -457,9 +457,11 @@ automatically:
 
 ```
 container      : iic-osic-tools_xserver [running]
-host mount     : D:\ic\work  ->  /work/designs
-repo (host)    : D:\ic\work\llm-analog-sizing
-repo (in cont.): /work/designs/llm-analog-sizing
+image          : hpretl/iic-osic-tools:2026.10
+host mount     : ~/work/open-fido-analog-sizing
+  -> container : /foss/designs
+repo (host)    : ~/work/open-fido-analog-sizing
+repo (in cont.): /foss/designs
 pdk            : sky130A at /foss/pdks
 ```
 

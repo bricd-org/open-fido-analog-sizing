@@ -1,6 +1,6 @@
 """A project's README: the circuit, its baseline, its testbenches and its surrogate.
 
-    asz readme 5t-ota
+    asz readme 5t-ota-zoom
 
 Written from the project's own sources, so it cannot drift from them:
 

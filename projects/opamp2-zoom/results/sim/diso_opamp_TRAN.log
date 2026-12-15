@@ -1,0 +1,65 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * opamp2-zoom on diso_opamp_tran
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                        1.8
+ina                                       0.37
+inb                                      0.615
+xa.xdut.nb                             0.62571
+xa.xdut.tail                            1.3036
+outa                                  0.369992
+xa.xdut.n1                            0.790445
+xa.xdut.n2                            0.790303
+xa.xdut.nz                            0.790303
+xa.xdut.xrz.x0.t1                     0.790303
+xa.xdut.xrz.x0.t2                     0.790303
+xa.xdut.xrz.x0.rbody_3                       0
+xb.xdut.nb                             0.62571
+xb.xdut.tail                           1.50222
+outb                                   0.61486
+xb.xdut.n1                            0.787428
+xb.xdut.n2                            0.784778
+xb.xdut.nz                            0.784778
+xb.xdut.xrz.x0.t1                     0.784778
+xb.xdut.xrz.x0.t2                     0.784778
+xb.xdut.xrz.x0.rbody_3                       0
+v.xb.xdut.xrz.x0.vrbody_3#branch               0
+v.xa.xdut.xrz.x0.vrbody_3#branch               0
+vinb#branch                                  0
+vina#branch                                  0
+vsup#branch                       -4.28016e-05
+
+
+No. of Data Rows : 21020
+va0                 =  3.69992e-01
+va1                 =  8.71410e-01
+tu1                 =  6.22273e-08
+tu2                 =  9.21405e-08
+td1                 =  5.51377e-07
+td2                 =  5.54656e-07
+vb0                 =  6.14860e-01
+vb1                 =  6.24865e-01
+ru                  =  3.82006e-04 at=  5.46025e-07
+rd                  =  1.14156e-04 at=  9.87025e-07
+MEAS slew_up_vus 10.0575
+MEAS slew_dn_vus 91.7676
+MEAS ring_pct 0.000382006
+binary raw file "/foss/designs/projects/opamp2-zoom/results/sim/diso_opamp_TRAN.raw"
+ngspice-47 done

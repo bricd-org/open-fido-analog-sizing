@@ -30,6 +30,9 @@ it is. It is generated, so edit the drawings and settings, not it.
 | Project | Circuit | Testbenches |
 | --- | --- | --- |
 | [5t-ota-zoom](5t-ota-zoom/), [5t-ota-corners-zoom](5t-ota-corners-zoom/) (tt/ss/ff) | B1: 5-transistor OTA: NMOS pair, PMOS mirror load, NMOS tail biased by V1 | `diso_amp_AC`, `_OP`, `_NOISE` |
+| [opamp2-zoom](opamp2-zoom/) | B2: two-stage Miller op-amp biased from one current, after Park et al. | `diso_opamp_AC`, `_OP`, `_SWING`, `_TRAN`, `_RULES` |
+| [ldo-zoom](ldo-zoom/) | B3: LDO, the op-amp of B2 driving a PMOS pass device, at three loads | `siso_ldo_OP`, `_REG`, `_LOOP`, `_PSRR`, `_DROPOUT`, `_TRAN`, `_RULES` |
+| [foldcasc-zoom](foldcasc-zoom/) | B4: folded-cascode amplifier, PMOS pair and wide-swing cascode mirror | `diso_opamp_AC`, `_OP`, `_SWING`, `_TRAN`, `_RULES` |
 | [fdda-ina-zoom](fdda-ina-zoom/), [fdda-ina-corners-zoom](fdda-ina-corners-zoom/) (tt/ss/ff) | B5: fully differential difference amplifier with CMFB, the core of an FDDA-based instrumentation amplifier; imported from [SkillSurf/os-ina-pso-smacd_2026](https://github.com/SkillSurf/os-ina-pso-smacd_2026) | `dido_fdda_AC`, `_OP`, `_NOISE`, `_CMRR`, `_PSRR` |
 | [ota-tt08-zoom](ota-tt08-zoom/) | CS1: two-stage OTA of devstdin's bandgap, Tiny Tapeout 8 | `diso_ota_AC`, `_OP`, `_NOISE`, `_TRAN` |
 | [ldo-tt08-zoom](ldo-tt08-zoom/) | CS2: devstdin's low-dropout regulator, Tiny Tapeout 8 | `siso_ldo_OP`, `_REG`, `_LOOP`, `_PSRR`, `_NOISE`, `_TRAN` |
@@ -144,7 +147,7 @@ Measurement gotchas worth knowing:
 | `name` | the project's name (normally its folder's) |
 | `description` | one paragraph: what the circuit is |
 | `topology` | the cell, i.e. `topology/<cell>.sch` (optional when there is only one `.sch`) |
-| `pdk` | `sky130A` (default) or `ihp-sg13g2`: the symbols the netlister finds, the model libraries a deck loads (IHP's: its MOS, resistor and capacitor corners, `tt` → `mos_tt`), and the `.spiceinit` that loads IHP's OSDI models in every run directory. A transistor's PDK otherwise follows from its model name ([`pdk.py`](../src/analog_sizing/pdk.py)); its tables live in `lookup_tables/<pdk's>/` (`sky130_lookup`, `sg13g2_lookup`) |
+| `pdk` | `sky130A` (default) or `ihp-sg13g2`: the symbols the netlister finds, the model libraries a deck loads (IHP's: its MOS, resistor and capacitor corners, `tt` → `mos_tt`), and the `.spiceinit` that loads IHP's OSDI models in every run directory. A transistor's PDK otherwise follows from its model name ([`pdk.py`](../src/analog_sizing/pdk.py)); its tables live in `lookup_tables/<pdk's>/` (`sky130_lookup`; IHP's `sg13g2_lookup` is not included, so sweep it first with `asz tables`) |
 | `pdk_fixes` | fixes to the PDK's models, from `pdk.FIXES` — `[xhigh_po_tc]` (sky130A): xhigh_po with its model cards' temperature coefficients, which ngspice 47 does not apply to the resistor's behavioural body (in SPICE it does not move with temperature at all). The decks then load a fixed copy of the PDK's library, made from the container's PDK on first use (`src/analog_sizing/models/`), and carry `.param asz_xhigh_po_tc=1`, by which the forward model applies the same coefficients. For a circuit whose behaviour over temperature hangs on an xhigh_po resistor (CS3). `pd2nw_rs0` (sky130A): the pd2nw_11v0 diode without its 600 Ω series resistance, whose femtosecond internal node collapses ngspice's time step in a supply-ramp transient (CS3's startup stalled for hours; rs = 0 runs in seconds, at most ~60 µV of error, and the model's diode has none). Several fixes combine into one library copy (`[xhigh_po_tc, pd2nw_rs0]`) |
 
 ### How it meets its testbenches — used by every flow

@@ -40,8 +40,12 @@
 \node[anchor=south west, font=\scriptsize, text=ink, inner sep=4pt] at (axis cs:1,2) {hand-derived $g_m/I_D$ eqs.};
 \fill[prior] (axis cs:4.3,15.2) circle (2.4pt); \draw[prior, line width=0.8pt] (axis cs:4.3,15.2) circle (2.4pt);
 \node[anchor=west, font=\scriptsize, text=ink, inner sep=4pt] at (axis cs:4.3,15.2) {LLM-derived equations};
-\node[star, star points=5, star point ratio=2.3, fill=ours, draw=white, line width=0.3pt, minimum size=10pt, inner sep=0pt] at (axis cs:4.39,0.802) {};
-\node[anchor=west, font=\scriptsize, text=ours, inner sep=5pt, align=left] at (axis cs:4.39,0.802) {\textbf{this work} (generated from the netlist)};
+\node[star, star points=5, star point ratio=2.3, fill=ours, draw=white, line width=0.3pt, minimum size=10pt, inner sep=0pt] at (axis cs:4.38,0.764) {};
+\draw[ours, line width=1.8pt] (axis cs:64,0.764) -- (axis cs:282,0.764);
+\node[star, star points=5, star point ratio=2.3, fill=white, draw=ours, line width=0.7pt, minimum size=9pt, inner sep=0pt] at (axis cs:274,0.764) {};
+\node[anchor=south west, font=\scriptsize, text=ours, inner sep=0pt] at ([xshift=-3pt, yshift=6pt]axis cs:4.38,0.764) {\textbf{this work} (generated from the netlist)};
+\node[anchor=north, font=\scriptsize, text=ours, inner sep=0pt] at ([yshift=-7pt]axis cs:4.38,0.764) {later sets};
+\node[anchor=north, font=\scriptsize, text=ours, inner sep=0pt] at ([yshift=-7pt]axis cs:274,0.764) {first set, with calibration};
 \end{axis}
 \begin{axis}[base, xmode=log, at={(0,-0.72cm)}, anchor=south west, width=5.6cm, height=0.62cm,
   xmin=0.6, xmax=20000.0, ymin=0, ymax=1, xmajorgrids, xtick={1,10,100,1000,10000}, xticklabels={1,10,100,1000,10\,000},

@@ -7,7 +7,9 @@ what a designer would hand a SPICE optimizer instead:
 * the design vector: each matched group's total width per transistor (0.42 um to 1 mm, in
   log) and length (the project's own length range, in log), a separate width for the
   ratioed transistors of a group, and every bias source the circuit declares (``solve:``
-  in project.yaml), as its plain value from 0 to VDD;
+  in project.yaml), as its plain value from 0 to VDD; a bias current set by a source
+  (``source:``), the resistors and the capacitors, each as its value over the project's
+  range (in log), a resistor ``tied:`` to another at the ratio project.yaml gives;
 * the decks: built from the project's own schematics and testbenches, in a copy of its
   inputs under scratch/ (no results/ of this work are read);
 * the check: every spec of project.yaml met at its bound, measured in SPICE, and
@@ -35,7 +37,7 @@ import numpy as np
 from scipy.stats import qmc
 
 from analog_sizing.connector import TopologyConfig
-from analog_sizing.forward.circuit import load_deck
+from analog_sizing.forward.circuit import load_deck, spice_number
 from analog_sizing.forward.fingers import FingerRules
 from analog_sizing.forward.spice import SpiceBatch, supply_probe
 from analog_sizing.workflow import Design
@@ -185,6 +187,21 @@ class RawSpiceLoop:
             for _, b in (design.get(kind) or {}).items():
                 if b.get("solve"):
                     self.sources.append((b["solve"], var(b["solve"], 0.0, self.vdd)))
+        # values set directly: a bias current's source, resistors (with those tied to them)
+        # and capacitors, each one variable over its project range, in log
+        self.values: list[tuple[int, dict[str, float]]] = []     # (index, {cell: factor})
+
+        def value(cell, rng, tied=None):
+            a, b = (np.log10(spice_number(str(x))) for x in rng)
+            self.values.append((var(cell, a, b), {cell: 1.0, **{str(d): float(k) for d, k in (tied or {}).items()}}))
+
+        for _, b in (design.get("currents") or {}).items():
+            if b.get("source"):
+                value(b["source"], b["range"])
+        for _, b in (design.get("resistors") or {}).items():
+            value(b["device"], b["range"], b.get("tied"))
+        for _, b in (design.get("capacitors") or {}).items():
+            value(b["device"], b["range"])
         self.problem = RawProblem(names, lo, hi)
         self.fingers = FingerRules()
         self.rows: list[dict] = []
@@ -222,6 +239,10 @@ class RawSpiceLoop:
                 sizes[dev] = {"W": W, "L": L, "nf": np.asarray(nf, float), "m": np.asarray(m, float)}
         for name, i in self.sources:
             sizes[name] = {"value": X[:, i].copy()}
+        for i, cells in self.values:
+            v = 10 ** X[:, i]
+            for cell, k in cells.items():
+                sizes[cell] = {"value": v * k}
         return RawSizes(sizes)
 
     def violation(self, metrics: dict, n: int) -> np.ndarray:
@@ -283,6 +304,7 @@ class RawSpiceLoop:
                    **{f"{dev}.{p}": float(sz[dev][p][j]) for _, devs, _, _ in self.cells
                       for dev in devs[:1] for p in ("W", "L", "nf", "m")},
                    **{name: float(sz[name]["value"][j]) for name, _ in self.sources},
+                   **{cell: float(sz[cell]["value"][j]) for _, cells in self.values for cell in cells},
                    "spice_status": int(status[j]), "feasible": bool(feas[j]),
                    "violation": float(viol[j]),
                    self.objective: float(sp.get(self.objective, np.full(k, np.nan))[j]),
@@ -326,13 +348,14 @@ class RawSpiceLoop:
                 w.writeheader()
                 w.writerows(self.rows)
         feas = [r for r in self.rows if r["feasible"]]
+        logv = {i for i, _ in self.values}
         best = min(feas, key=lambda r: r[self.objective]) if feas else None
         doc = {**extra, "space": "raw", "project": self.design.name, "objective": self.objective,
                "specs": [{"metric": s.metric, "min": s.lo, "max": s.hi} for s in self.specs],
                "design_vector": self.problem.names,
                "bounds": {"lo": self.problem.lo.tolist(), "hi": self.problem.hi.tolist(),
                           "integer": self.problem.integer.tolist(),
-                          "scale": ["log10" if n.endswith((".W", ".L")) else "linear"
-                                    for n in self.problem.names]},
+                          "scale": ["log10" if n.endswith((".W", ".L")) or i in logv else "linear"
+                                    for i, n in enumerate(self.problem.names)]},
                **self.trace(), "best_design": best, "unrealisable": []}
         out.with_suffix(".json").write_text(json.dumps(doc, indent=1, default=float))
