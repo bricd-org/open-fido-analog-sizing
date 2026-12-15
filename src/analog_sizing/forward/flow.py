@@ -1,6 +1,6 @@
 """The forward flow: build the model, baseline it, calibrate it pass by pass.
 
-    asz forward 5t-ota
+    asz forward 5t-ota-zoom
 
 1. **Build** the model from the project's testbench decks (``model/``), and
    characterize every device type at every finger width and length it may
@@ -377,7 +377,9 @@ class ForwardFlow:
             if converged_at is not None:
                 break
             if self.zoom and k < passes - 1:
-                learn = ({"points": data_points, "active": set(self._zoom_learned), "values": data_blind}
+                # (the modelled metrics too: a spec's ``learn_where`` may bound them)
+                learn = ({"points": data_points, "active": set(self._zoom_learned),
+                          "values": {**{m: data_spice[m] for m in self.metrics if m in data_spice}, **data_blind}}
                          if self.spice_only else None)
                 entry["zoom"] = self._zoom(model, drawer, generic, seed + 1000 * k + 17, k, learn)
 

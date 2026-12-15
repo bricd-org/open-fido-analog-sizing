@@ -1,6 +1,6 @@
 """A test campaign: many spec sets on one surrogate, every answer checked in SPICE.
 
-    asz campaign 5t-ota
+    asz campaign 5t-ota-zoom
 
 The forward flow builds the surrogate once; the inverse flow sizes for one
 spec set. This asks the question in between -- *can the surrogate size this

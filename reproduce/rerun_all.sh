@@ -2,7 +2,7 @@
 # Re-run the paper's circuits, one job at a time: per project the forward model, then the
 # inverse flow (and, for B1 and B5, the campaign). Each step is timed in $R/times.tsv;
 # reproduce/times.tsv holds the times behind the paper (MacBook Air M2, 8 GB, Docker Desktop
-# VM with 8 CPUs / 7.6 GB), 35 h in all.
+# VM with 8 CPUs / 7.6 GB), 50 h in all.
 #
 #   reproduce/rerun_all.sh                    # every case, in the paper's order
 #   reproduce/rerun_all.sh 5t-ota-zoom ldo-tt08-zoom   # only these projects
@@ -44,9 +44,11 @@ run_case() {   # forward, then inverse; B1 and B5 also run their campaign
   case $p in 5t-ota-zoom|fdda-ina-zoom) step "${p}_campaign" campaign "$p" ;; esac
 }
 
-# The paper's order: the benchmarks, with their corner projects, then CS1 to CS6.
-CASES=(5t-ota-zoom 5t-ota-corners-zoom fdda-ina-zoom fdda-ina-corners-zoom ota-tt08-zoom
-       ldo-tt08-zoom vthref-tt08-zoom bgr-tt08-zoom fdota-mmwave-zoom opamp3-ttsky25a-zoom)
+# The paper's order: the benchmarks B1 to B5, B1 and B5 with their corner projects, then CS1 to
+# CS6. B2, B3 and B4 are opamp2-zoom, ldo-zoom and foldcasc-zoom.
+CASES=(5t-ota-zoom 5t-ota-corners-zoom opamp2-zoom ldo-zoom foldcasc-zoom
+       fdda-ina-zoom fdda-ina-corners-zoom ota-tt08-zoom ldo-tt08-zoom vthref-tt08-zoom bgr-tt08-zoom
+       fdota-mmwave-zoom opamp3-ttsky25a-zoom)
 (( $# )) && CASES=("$@")
 for p in "${CASES[@]}"; do run_case "$p"; done
 echo "$(stamp) end" >> "$R/chain.log"

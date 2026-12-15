@@ -1,0 +1,89 @@
+* opamp2-zoom on diso_opamp_RULES
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=1.8 VCM_V=0.62 CL_F=1p SR_STEP_V=0.5
+.temp 27
+
+** sch_path: /foss/designs/projects/opamp2-zoom/testbenches/diso_opamp_RULES.sch
+**.subckt diso_opamp_RULES
+Vsup VDD 0 'VDD_V'
+Vcm CM 0 'VCM_V'
+x1 CM OUT OUT VDD 0 dut_opamp
+CL OUT 0 'CL_F'
+**** begin user architecture code
+
+.control
+  save all @m.x1.xdut.xmb.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmb.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmb.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmb.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xm7.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xm7.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xm7.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xm7.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xm3.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xm3.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xm3.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xm3.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xm4.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xm4.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xm4.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xm4.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xm6.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xm6.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xm6.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xm6.msky130_fd_pr__nfet_01v8[vdsat]
+  op
+  let vovm = (abs(@m.x1.xdut.xmb.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmb.msky130_fd_pr__pfet_01v8[vth]))
+  let vdsm = (abs(@m.x1.xdut.xmb.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmb.msky130_fd_pr__pfet_01v8[vdsat]))
+  let t = (abs(@m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm7.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xm7.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm7.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xm7.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm3.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xm3.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm3.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xm3.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm4.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xm4.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm4.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xm4.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm6.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xm6.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm6.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xm6.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let a = vovm - 0.0
+  let b = vdsm - 0.0
+  let mrg = (a + b - abs(a - b)) / 2
+  let min_vov_mv = vovm * 1e3
+  let min_vdsm_mv = vdsm * 1e3
+  echo MEAS min_vov_mv $&min_vov_mv
+  echo MEAS min_vdsm_mv $&min_vdsm_mv
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_opamp.sym # of pins=5
+** sym_path: /foss/designs/projects/opamp2-zoom/testbenches/dut_opamp.sym
+** sch_path: /foss/designs/projects/opamp2-zoom/testbenches/dut_opamp.sch
+.subckt dut_opamp INP INN OUT VDD VSS
+XDUT INP INN OUT VDD VSS opamp2_sized
+.ends
+
+.subckt opamp2_sized INP INN OUT VDD VSS
+XMB NB NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
++ mult=1
+XMT TAIL NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.03625 nrs=0.03625 sa=0 sb=0
++ sd=0 mult=1
+XM7 OUT NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=16 nf=1 ad=4.64 as=4.64 pd=32.58 ps=32.58 nrd=0.018125 nrs=0.018125 sa=0 sb=0
++ sd=0 mult=1
+XM1 N1 INN TAIL VDD sky130_fd_pr__pfet_01v8 L=0.5 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM2 N2 INP TAIL VDD sky130_fd_pr__pfet_01v8 L=0.5 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XM3 N1 N1 VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
++ mult=1
+XM4 N2 N1 VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
++ mult=1
+XM6 OUT N2 VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=1
+XRZ NZ N2 VSS sky130_fd_pr__res_xhigh_po_1p41 L=2 mult=1
+XCC NZ OUT sky130_fd_pr__cap_mim_m3_1 W=15 L=15 MF=1
+IB NB VSS 10u
+.ends
+.end

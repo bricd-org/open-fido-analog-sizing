@@ -11,23 +11,22 @@ Design vector: 7 variables (pair.gm_id, load.gm_id, tail.gm_id, pair.L, load.L, 
 | method | seed | SPICE designs run | first design meeting every spec (SPICE designs) | best µW @ 50 | best µW @ 100 | best µW @ 200 | best µW @ 300 | best µW @ 1000 | best µW @ 3000 | final best µW | unrealisable proposals (no SPICE) | SPICE failures | wall time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | WEIBO (BO) | 1 | 300 | 10 | 21.66 | 20.14 | 20.14 | 20.14 | 20.14† | 20.14† | 20.14 | 118 | 0 | 28.5 min |
-| DE on SPICE | 1 | 836 | 5 | 26.43 | 26.43 | 25.35 | 25.35 | 21.60† | 21.60† | 21.60 | 1180 | 0 | 24.1 min |
 | WEIBO (BO), raw W/L/V | 1 | 300 | 10 | 50.22 | 50.22 | 21.08 | 19.16 | 19.16† | 19.16† | 19.16 | 0 | 0 | 22.6 min |
 | DE on SPICE, raw W/L/V | 1 | 1848 | 6 | 56.58 | 56.58 | 48.72 | 29.61 | 20.63 | 20.63† | 20.63 | 0 | 0 | 44.2 min |
+| SCBO, raw W/L/V | 1 | 300 | 10 | 29.86 | 21.52 | 19.40 | 18.65 | 18.65† | 18.65† | 18.65 | 0 | 0 | 8.5 min |
 | this work (`asz forward` + `asz inverse`) | 1 | 116 (112 calibration + 4 checks) | 113 | – | – | 20.08† | 20.08† | 20.08† | 20.08† | 20.08 | – | – | 13.2 min |
 
 - This work: 112 calibration points (each one design point through the same testbenches) plus 4 SPICE checks of the inverse step's candidates, all of which passed (the first check is its first feasible design); the one-time width characterization (device-level decks, not circuit designs) is not counted.
-- Of the 112 calibration points themselves (a design-agnostic Latin hypercube), 29 already meet every spec SPICE measured on them; the lowest-power one is 20.16 µW (point 96).
+- Of the 112 calibration points themselves (a design-agnostic Latin hypercube), 29 already meet every spec SPICE measured on them; the best is 20.16 µW (point 96).
 - WEIBO seed 1: first design meeting every spec at or below this work's 20.08 µW after -- (not within its 300).
-- DE seed 1: first design meeting every spec at or below this work's 20.08 µW after -- (not within its 836).
 - WEIBO raw seed 1: first design meeting every spec at or below this work's 20.08 µW after 255 SPICE designs.
 - DE raw seed 1: first design meeting every spec at or below this work's 20.08 µW after -- (not within its 1848).
+- SCBO raw seed 1: first design meeting every spec at or below this work's 20.08 µW after 140 SPICE designs.
 - WEIBO seed 1 best design (SPICE design #67): gain_db 38.36, gbw_mhz 20, pm_deg 81.91, power_uw 20.14, vnoise_nv_rthz 239.6.
-- DE seed 1 best design (SPICE design #436): gain_db 33.23, gbw_mhz 20.03, pm_deg 64.98, power_uw 21.6, vnoise_nv_rthz 297.8.
-- DE seed 1: 24 generations of 84, stopped on no improvement for 10 generations.
 - WEIBO raw seed 1 best design (SPICE design #260): gain_db 30.26, gbw_mhz 20.14, pm_deg 60.19, power_uw 19.16, vnoise_nv_rthz 147.7.
 - DE raw seed 1 best design (SPICE design #926): gain_db 34.64, gbw_mhz 20.53, pm_deg 80.72, power_uw 20.63, vnoise_nv_rthz 235.1.
 - DE raw seed 1: 22 generations of 84, stopped on no improvement for 10 generations.
+- SCBO raw seed 1 best design (SPICE design #277): gain_db 36.62, gbw_mhz 20.01, pm_deg 60.12, power_uw 18.65, vnoise_nv_rthz 187.7.
 
 ## fdda-ina-zoom
 
@@ -36,22 +35,38 @@ Design vector: 20 variables (pair.gm_id, tail.gm_id, sink.gm_id, ncasc.gm_id, pc
 | method | seed | SPICE designs run | first design meeting every spec (SPICE designs) | best µW @ 50 | best µW @ 100 | best µW @ 200 | best µW @ 300 | best µW @ 1000 | best µW @ 3000 | final best µW | unrealisable proposals (no SPICE) | SPICE failures | wall time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | WEIBO (BO) | 1 | 300 | 38 | 19.37 | 15.54 | 14.71 | 14.21 | 14.21† | 14.21† | 14.21 | 200 | 0 | 165.4 min |
-| DE on SPICE | 1 | 1563 | 979 | – | – | – | – | 39.88 | 20.34† | 20.34 | 19557 | 0 | 140.7 min |
 | WEIBO (BO), raw W/L/V | 1 | 300 | – | – | – | – | – | (stopped) | (stopped) | – | 0 | 0 | 98.3 min |
 | DE on SPICE, raw W/L/V | 1 | 3000 | 383 | – | – | – | – | 15.85 | 15.85 | 15.85 | 0 | 1 | 119.3 min |
+| SCBO, raw W/L/V | 1 | 300 | – | – | – | – | – | (stopped) | (stopped) | – | 0 | 0 | 29.4 min |
 | this work (`asz forward` + `asz inverse`) | 1 | 274 (270 calibration + 4 checks) | 271 | – | – | – | 14.42† | 14.42† | 14.42† | 14.42 | – | – | 204.6 min |
 
 - This work: 270 calibration points (each one design point through the same testbenches) plus 4 SPICE checks of the inverse step's candidates, all of which passed (the first check is its first feasible design); the one-time width characterization (device-level decks, not circuit designs) is not counted.
-- Of the 270 calibration points themselves (a design-agnostic Latin hypercube), 82 already meet every spec SPICE measured on them; the lowest-power one is 14.99 µW (point 215).
+- Of the 270 calibration points themselves (a design-agnostic Latin hypercube), 82 already meet every spec SPICE measured on them; the best is 14.99 µW (point 215).
 - WEIBO seed 1: first design meeting every spec at or below this work's 14.42 µW after 222 SPICE designs.
-- DE seed 1: first design meeting every spec at or below this work's 14.42 µW after -- (not within its 1563).
 - WEIBO raw seed 1: first design meeting every spec at or below this work's 14.42 µW after -- (not within its 300).
 - DE raw seed 1: first design meeting every spec at or below this work's 14.42 µW after -- (not within its 3000).
+- SCBO raw seed 1: first design meeting every spec at or below this work's 14.42 µW after -- (not within its 300).
 - WEIBO seed 1 best design (SPICE design #222): gain_db 72.08, gbw_mhz 1.001, pm_deg 68.89, cmrr_db 179.6, psrr_db 188.4, vnoise_nv_rthz 347.2, power_uw 14.21, area_um2 3864.
-- DE seed 1 best design (SPICE design #1055): gain_db 77.68, gbw_mhz 1.156, pm_deg 74.66, cmrr_db 192.9, psrr_db 209.3, vnoise_nv_rthz 352.3, power_uw 20.34, area_um2 1523.
-- DE seed 1: 88 generations of 240, stopped on no improvement for 10 generations.
 - DE raw seed 1 best design (SPICE design #383): gain_db 79.76, gbw_mhz 1.782, pm_deg 86.99, cmrr_db 227.1, psrr_db 223.8, vnoise_nv_rthz 288.4, power_uw 15.85, area_um2 416.5.
 - DE raw seed 1: 12 generations of 252, stopped on budget.
+
+## ldo-zoom
+
+Raw design vector (runs marked raw W/L/V): 16 variables (bias.L, bias.W, bias.MT.W, bias.M7.W, pair.L, pair.W, load.L, load.W, stage2.L, stage2.W, pass.L, pass.W, IB, RZ, R2, CC). Specs: vout_v ≥ 1.584, iq_ua ≤ 70, pm_l1_deg ≥ 60, pm_l2_deg ≥ 60, pm_l3_deg ≥ 60, eff_pct ≥ 67.5, dropout_mv ≤ 80, load_reg_pct ≤ 0.4, line_reg_pct ≤ 0.25, psrr_l1_db ≥ 30, psrr_l2_db ≥ 30, psrr_l3_db ≥ 30, dvout_mv ≤ 20, ring_mv ≤ 0.5, min_vov_mv ≥ 10, min_vdsm_mv ≥ 50; objective: minimise iq_ua.
+
+| method | seed | SPICE designs run | first design meeting every spec (SPICE designs) | best µA @ 50 | best µA @ 100 | best µA @ 200 | best µA @ 300 | best µA @ 1000 | best µA @ 3000 | final best µA | unrealisable proposals (no SPICE) | SPICE failures | wall time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WEIBO (BO), raw W/L/V | 1 | 300 | – | – | – | – | – | (stopped) | (stopped) | – | 0 | 1 | 155.1 min |
+| DE on SPICE, raw W/L/V | 1 | 3000 | – | – | – | – | – | – | – | – | 0 | 79 | 267.5 min |
+| SCBO, raw W/L/V | 1 | 300 | – | – | – | – | – | (stopped) | (stopped) | – | 0 | 10 | 40.5 min |
+| this work (`asz forward` + `asz inverse`) | 1 | 274 (270 calibration + 4 checks) | 271 | – | – | – | 22.75† | 22.75† | 22.75† | 22.75 | – | – | 410.6 min |
+
+- This work: 270 calibration points (each one design point through the same testbenches) plus 4 SPICE checks of the inverse step's candidates, all of which passed (the first check is its first feasible design); the one-time width characterization (device-level decks, not circuit designs) is not counted.
+- None of the 270 calibration points meets every spec SPICE measured on them.
+- WEIBO raw seed 1: first design meeting every spec at or below this work's 22.75 µA after -- (not within its 300).
+- DE raw seed 1: first design meeting every spec at or below this work's 22.75 µA after -- (not within its 3000).
+- SCBO raw seed 1: first design meeting every spec at or below this work's 22.75 µA after -- (not within its 300).
+- DE raw seed 1: 16 generations of 192, stopped on budget.
 
 Notes:
 
@@ -59,4 +74,5 @@ Notes:
 - Wall times are not like for like: the baselines run their decks in a container-local temporary directory (5T-OTA: about 1.3 s of wall time per 3-testbench design, 8 decks in parallel), the paper's flow on the bind mount (about 4.6 s per 5T-OTA design); compare SPICE-design counts. WEIBO's wall time is mostly its own GP fits and acquisition search, which grow with the data (5T-OTA: about 1 min per batch of 8 near 300 points; FDDA, 20 variables and a model ~8x slower to size: about 4 min).
 - WEIBO settings: 20 initial LHS designs, batches of 8 by kriging believer, Matern-5/2 ARD GPs; acquisition pool 10 000 LHS points + 5 x 120 local perturbations per batch (5T-OTA), 2 000 + 5 x 40 (FDDA). For the FDDA, CMRR and PSRR (SPICE-only specs, ~200 dB with no mismatch) were checked in SPICE on every design and modelled by a GP only after SPICE saw one missed (it did, late in the run). DE: scipy, population 12 per variable, mutation (0.5, 1), recombination 0.7, the inverse flow's penalty score with no margin; stops at the budget, or 10 generations after the best feasible design last improved (patience starts at the first feasible design).
 - The SPICE-in-the-loop optimisers check specs with no margin and end on the bounds (5T-OTA WEIBO: GBW 20.00 MHz; FDDA WEIBO: gain 72.1 dB, GBW 1.00 MHz); this work designs inside each spec by the model's tolerance (5T-OTA: GBW 20.59 MHz), which costs it some power.
+- SCBO (spice_scbo.py, raw parameters only): the constrained trust-region BO of Eriksson and Poloczek (AISTATS 2021) on the same GPs as WEIBO: the same 20 initial designs, then batches of 8 by constrained Thompson sampling on Sobol candidates inside a trust region centred on the best design; the region doubles after 3 improving batches in a row and halves after max(4, dim) / 8 batches without one (TuRBO's settings), and restarts when it falls below 0.5^7.
 - †: the run ended before that budget (its budget reached, early stop, or -- for this work -- done); the value is its final best. –: no design meeting every spec yet.

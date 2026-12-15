@@ -115,6 +115,11 @@ class Passive:
     tc1: float = 0.0
     tc2: float = 0.0
     tnom: float = 27.0
+    #: a PDK resistor's substrate node, the capacitance to it at each end as drawn (F), and
+    #: (c0, c1) of one unit of value R, c0 + c1 R -- for a resistor the design varies
+    sub: str = ""
+    csub: float = 0.0
+    csub_of_r: tuple[float, float] = (0.0, 0.0)
 
 
 @dataclass
@@ -330,6 +335,9 @@ XHIGH_PO_RS = 2000.0
 #: the body's (SkyWater's -1.47e-3 at nominal; it moves with the sheet
 #: resistance's deviation from 2 kohm/sq) and the heads'
 XHIGH_PO_TC = dict(body=(-1.47e-3 - 5e-7 * (XHIGH_PO_RS - 2000.0), 2.7e-6), head=(-4.3e-4, -1.3e-5), tnom=25.0)
+#: its capacitance to the substrate (models_capacitors.spice, cap_p2ps): F/um^2 of the
+#: effective width times the length and ``dl`` um of heads
+XHIGH_PO_CSUB = dict(ca=1.06e-16, dl=2.08)
 XHIGH_PO_TC_PARAM = "asz_xhigh_po_tc"        # pdk.XHIGH_PO_TC_PARAM: the deck's flag
 #: sky130's MIM capacitor (models_capacitors.spice, parameters_cap_nom.spice):
 #: F/um^2 and the drawn-to-effective growth of each side, um
@@ -395,6 +403,25 @@ def _xhigh_po(low: str, kv, params) -> tuple[float, float]:
     return XHIGH_PO_RS * leff / (weff - crowd), 2 * head
 
 
+def xhigh_po_substrate(sub: str, kv: dict[str, str], params: dict[str, float]):
+    """An xhigh_po resistor's capacitance to the substrate, half of it at each end, as its
+    subcircuit places it: (F at each end as drawn, (c0, c1) of one unit of value R, c0 + c1 R);
+    None for any other passive."""
+    low = sub.lower().removeprefix(PDK_PREFIX)
+    if not low.startswith("res_xhigh_po"):
+        return None
+    body, heads = _xhigh_po(low, kv, params)
+    length = spice_number(kv.get("l", "1"), params)
+    tag = low.removeprefix("res_xhigh_po").lstrip("_")
+    w = float(tag.replace("p", ".")) if tag else spice_number(kv["w"], params)
+    per_um = 0.5 * XHIGH_PO_CSUB["ca"] * (w - 0.056)                 # F per um of length, each end
+    um_per_ohm = (length - 0.0592) / body
+    m = spice_number(kv.get("m", kv.get("mult", "1")), params)
+    extra = XHIGH_PO_CSUB["dl"]
+    return (per_um * (length + extra) * m,
+            (per_um * (0.0592 + extra - heads * um_per_ohm), per_um * um_per_ohm))
+
+
 def pdk_passive_tc(sub: str, kv: dict[str, str], params: dict[str, float]) -> tuple[float, float, float]:
     """A PDK resistor's (tc1, tc2, tnom) as SPICE applies them; (0, 0, 27) for the rest."""
     low = sub.lower().removeprefix(PDK_PREFIX)
@@ -413,7 +440,8 @@ def pdk_passive_tc(sub: str, kv: dict[str, str], params: dict[str, float]) -> tu
 
 def pdk_passive(sub: str, kv: dict[str, str], params: dict[str, float]) -> tuple[str, float] | None:
     """A PDK resistor or capacitor instance as ``("R"|"C", value)`` -- the model's
-    nominal value, without its voltage coefficients or substrate parasitics -- or
+    nominal value, without its voltage coefficients (a sky130 resistor's substrate
+    capacitance: :func:`xhigh_po_substrate`) -- or
     None if ``sub`` is not one. ``m`` (Xschem's MF/mult) multiplies a capacitor,
     divides a resistor."""
     low = sub.lower().removeprefix(PDK_PREFIX)
@@ -497,8 +525,11 @@ def parse_deck(text: str, *, dut_subckt: str | None = None, title: str = "") -> 
                 if passive is not None:
                     pkind, value = passive
                     tc1, tc2, tnom = pdk_passive_tc(sub, kv, params)
-                    circuit.passives.append(Passive(flat, pkind, node(pos[0]), node(pos[1]), value, cell,
-                                                    tc1, tc2, tnom))
+                    p = Passive(flat, pkind, node(pos[0]), node(pos[1]), value, cell, tc1, tc2, tnom)
+                    substrate = xhigh_po_substrate(sub, kv, params)
+                    if substrate is not None and len(pos) > 3:
+                        p.sub, (p.csub, p.csub_of_r) = node(pos[2]), substrate
+                    circuit.passives.append(p)
                     continue
                 low = sub.lower().removeprefix(PDK_PREFIX)
                 if sub.lower().startswith(PDK_PREFIX) and low.startswith("diode_"):

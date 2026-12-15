@@ -107,6 +107,9 @@ class Current:
     of: tuple[str, str] | None = None
     #: or: this resistor's value (ohm) -- a PDK poly resistor's length in SPICE
     resistor: str | None = None
+    #: resistors that follow this one at a fixed ratio (device -> its value over this one's):
+    #: a divider whose ratio the specifications set
+    tied: dict[str, float] = field(default_factory=dict)
     #: or: this capacitor's value (F) -- a square sky130 MIM capacitor's side in SPICE
     capacitor: str | None = None
 
@@ -159,7 +162,13 @@ class DesignSpace:
             lo, hi = (spice_number(str(x)) for x in r["range"])
             if not r.get("device"):
                 raise ValueError(f"resistor {name}: 'device: <resistor>' -- the instance it sets")
-            currents.append(Current(name, lo, hi, resistor=str(r["device"])))
+            tied = {str(d): float(k) for d, k in (r.get("tied") or {}).items()}
+            if any(k <= 0 for k in tied.values()):
+                raise ValueError(f"resistor {name}: 'tied: {{<resistor>: <ratio>}}' -- a positive ratio to it")
+            currents.append(Current(name, lo, hi, resistor=str(r["device"]), tied=tied))
+        cells = [d for c in currents if c.resistor for d in (c.resistor, *c.tied)]
+        if len(cells) != len(set(cells)):
+            raise ValueError(f"resistors: one is set twice ({', '.join(cells)})")
         for name, r in (data.get("capacitors") or {}).items():  # capacitor values, F
             lo, hi = (spice_number(str(x)) for x in r["range"])
             if not r.get("device"):
@@ -180,7 +189,8 @@ class DesignSpace:
         ratios = {c.name: {"range": [c.lo, c.hi], "of": list(c.of)} for c in self.currents if c.of}
         if ratios:
             out["ratios"] = ratios
-        res = {c.name: {"range": [c.lo, c.hi], "device": c.resistor} for c in self.currents if c.resistor}
+        res = {c.name: {"range": [c.lo, c.hi], "device": c.resistor, **({"tied": dict(c.tied)} if c.tied else {})}
+               for c in self.currents if c.resistor}
         if res:
             out["resistors"] = res
         caps = {c.name: {"range": [c.lo, c.hi], "device": c.capacitor} for c in self.currents if c.capacitor}
@@ -645,6 +655,7 @@ class ForwardModel:
                 vgs_guess[:, k] = guess
         solved, targets, pinned, pins = [], [], [], []
         rcells = {c.resistor: points[c.name] for c in self.space.currents if c.resistor}
+        rcells.update({d: k * points[c.name] for c in self.space.currents for d, k in c.tied.items()})
         rval = net.resistor_values(rcells, N)
         for c in self.space.currents:
             if c.of or c.resistor or c.capacitor:   # a width ratio (the groups' ratios apply it), a passive
@@ -786,6 +797,39 @@ class ForwardModel:
         cache[key] = (self.devices, op if op.converged[0] else None)
         return cache[key][1]
 
+    def overdrive(self, ev: "Evaluation") -> np.ndarray:
+        """The smallest |VGS| - |VTH| of the circuit's transistors at each design, mV: each
+        transistor's VGS as solved, less its width's shift, against its table's threshold.
+        SPICE's thresholds are binned and shift with width by more than the characterized VGS
+        does, so this is where a learned overdrive rule starts from (a spec's ``learn_from``),
+        not a modelled metric."""
+        net, mos, _ = self._index(self.bias_tb)
+        out = []
+        for cell, k in mos.items():
+            t, d, s = net.tables[k], ev.devices[cell], ev.sizes[cell]
+            vgs, vds, vsb = (np.abs(np.asarray(d[q], float)) for q in ("vgs", "vds", "vsb"))
+            L = np.asarray(s["L"], float)
+            if self.devices is not None:
+                w = np.asarray(s["W"], float) / (np.asarray(s["nf"], float) * np.asarray(s["m"], float))
+                vgs = vgs - np.reshape(self.devices.dvth(net.mos[k].model, w, L, vgs, vds, vsb), vgs.shape)
+            out.append(1e3 * (vgs - t.threshold(t.length_index(L), vgs, vds, vsb)))
+        return np.min(out, axis=0)
+
+    def load_step(self, ev: "Evaluation", testbench: str, sources, step: float, edge: float) -> np.ndarray:
+        """How far the output dips past its final value when the load rises by ``step`` A over
+        ``edge`` s, mV, the worst over ``sources``: the load of each copy of the circuit on
+        ``testbench``, a closed-loop one the model solves. The linear network's response, so no
+        slewing; at most the highest voltage on the testbench (an unstable design's grows without
+        bound). Where a learned load-step deviation starts from (a spec's ``learn_from``), not a
+        modelled metric."""
+        from .smallsignal import SmallSignal
+
+        if testbench not in ev.ops:
+            raise ValueError(f"learn_from load_step: the model does not solve testbench {testbench!r}")
+        op = ev.ops[testbench]
+        dev = SmallSignal(self.nets[testbench], op).step_deviation(sources, float(step), float(edge)).max(axis=1)
+        return 1e3 * np.where(ev.valid, np.minimum(dev, np.abs(op.V).max(axis=1)), np.nan)
+
     def evaluate_sizes(self, sizes: dict[str, dict[str, np.ndarray]]) -> "Evaluation":
         """Analysis mode: the circuit at given sizes (``{cell: {"W","L"[,"nf","m"]}
         or {"value"}}``, each an array over points; W the total width) -> metrics.
@@ -852,7 +896,7 @@ class ForwardModel:
         for cell, i in src.items():
             sizes[cell] = {"value": op.src[:, i]}
         rcells = {}
-        varied = {c.resistor for c in self.space.currents if c.resistor}
+        varied = {d for c in self.space.currents if c.resistor for d in (c.resistor, *c.tied)}
         for r, p in enumerate(net.resistors):          # the resistors this design varies
             if p.cell in varied:
                 # as solved, or -- for sizes that leave them out -- as drawn

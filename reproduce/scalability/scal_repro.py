@@ -18,8 +18,8 @@ from analog_sizing.forward.flow import load_surrogate
 from analog_sizing.inverse.flow import InverseFlow
 from analog_sizing.inverse.search import distinct_best
 
-PROJECTS = ["5t-ota-zoom", "fdda-ina-zoom", "ota-tt08-zoom", "ldo-tt08-zoom", "vthref-tt08-zoom",
-            "bgr-tt08-zoom", "fdota-mmwave-zoom", "opamp3-ttsky25a-zoom"]
+PROJECTS = ["5t-ota-zoom", "opamp2-zoom", "ldo-zoom", "foldcasc-zoom", "fdda-ina-zoom", "ota-tt08-zoom",
+            "ldo-tt08-zoom", "vthref-tt08-zoom", "bgr-tt08-zoom", "fdota-mmwave-zoom", "opamp3-ttsky25a-zoom"]
 SEEDS_PROJECT = "5t-ota-zoom"                                 # the paper's B1
 res = {"scalability": {}, "seeds": {}}
 part = sys.argv[1] if len(sys.argv) > 1 else "all"

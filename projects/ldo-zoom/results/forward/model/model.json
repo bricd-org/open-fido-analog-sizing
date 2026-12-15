@@ -1,0 +1,212 @@
+{
+  "dut_subckt": "ldo_sized",
+  "testbenches": [
+    "siso_ldo_OP",
+    "siso_ldo_REG",
+    "siso_ldo_LOOP",
+    "siso_ldo_PSRR",
+    "siso_ldo_DROPOUT",
+    "siso_ldo_TRAN",
+    "siso_ldo_RULES"
+  ],
+  "bias_testbench": "siso_ldo_OP",
+  "metrics": [
+    "vout_v",
+    "iq_ua",
+    "load_reg_pct",
+    "line_reg_pct",
+    "eff_pct",
+    "pm_l1_deg",
+    "pm_l2_deg",
+    "pm_l3_deg",
+    "psrr_l1_db",
+    "psrr_l2_db",
+    "psrr_l3_db"
+  ],
+  "testbench_of": {
+    "vout_v": "siso_ldo_OP",
+    "iq_ua": "siso_ldo_OP",
+    "load_reg_pct": "siso_ldo_REG",
+    "line_reg_pct": "siso_ldo_REG",
+    "eff_pct": "siso_ldo_REG",
+    "pm_l1_deg": "siso_ldo_LOOP",
+    "pm_l2_deg": "siso_ldo_LOOP",
+    "pm_l3_deg": "siso_ldo_LOOP",
+    "psrr_l1_db": "siso_ldo_PSRR",
+    "psrr_l2_db": "siso_ldo_PSRR",
+    "psrr_l3_db": "siso_ldo_PSRR"
+  },
+  "design": {
+    "groups": {
+      "bias": {
+        "devices": [
+          "MB",
+          "MT",
+          "M7"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ],
+        "ratios": {
+          "MT": "K_tail",
+          "M7": "K_2"
+        }
+      },
+      "pair": {
+        "devices": [
+          "M1",
+          "M2"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ]
+      },
+      "load": {
+        "devices": [
+          "M3",
+          "M4"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          20.0
+        ]
+      },
+      "stage2": {
+        "devices": [
+          "M6"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          20.0
+        ]
+      },
+      "pass": {
+        "devices": [
+          "MP"
+        ],
+        "gm_id": [
+          3.0,
+          25.0
+        ],
+        "L": [
+          0.15,
+          8.0
+        ]
+      }
+    },
+    "currents": {
+      "I_B": {
+        "range": [
+          1e-06,
+          0.001
+        ],
+        "source": "IB"
+      }
+    },
+    "ratios": {
+      "K_tail": {
+        "range": [
+          0.1,
+          10.0
+        ],
+        "of": [
+          "MT",
+          "MB"
+        ]
+      },
+      "K_2": {
+        "range": [
+          0.1,
+          10.0
+        ],
+        "of": [
+          "M7",
+          "MB"
+        ]
+      }
+    },
+    "resistors": {
+      "R_z": {
+        "range": [
+          1000.0,
+          1000000.0
+        ],
+        "device": "RZ"
+      },
+      "R_2": {
+        "range": [
+          1000.0,
+          212000.0
+        ],
+        "device": "R2",
+        "tied": {
+          "R1": 4.7143
+        }
+      }
+    },
+    "capacitors": {
+      "C_c": {
+        "range": [
+          1e-13,
+          1e-11
+        ],
+        "device": "CC"
+      }
+    }
+  },
+  "flicker_exponent": {
+    "sky130_fd_pr__nfet_01v8": 0.84,
+    "sky130_fd_pr__pfet_01v8": 1.0
+  },
+  "width_limits_um": [
+    0.42,
+    1000.0
+  ],
+  "saturation_margin_v": 0.0,
+  "triode": [],
+  "fingers": {
+    "mode": "auto",
+    "finger_w": [
+      1.0,
+      20.0
+    ],
+    "aspect": 1.0,
+    "max_aspect": 3.0,
+    "even": true,
+    "sd": 0.29
+  },
+  "corners": [
+    "tt"
+  ],
+  "nodeset": {
+    "x1.xdut.NB": 0.659598059615702,
+    "VIN": 1.8,
+    "x1.xdut.TAIL": 1.428011297821273,
+    "EA": 0.8631832324588068,
+    "x1.xdut.N1": 0.6925950389646316,
+    "REF": 0.27999999999999997,
+    "x1.xdut.N2": 0.6889249867128858,
+    "DIV": 0.28006404618297287,
+    "OUT": 1.5975389176699903,
+    "LD": 1.5975389176699903,
+    "x1.xdut.NZ": 0.6889249867128836
+  }
+}

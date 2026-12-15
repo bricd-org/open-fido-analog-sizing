@@ -1,6 +1,6 @@
 """The inverse flow: specs in, transistor sizes out.
 
-    asz inverse 5t-ota
+    asz inverse 5t-ota-zoom
 
 1. **Specs and margins.** ``project.yaml``'s ``specs:``, each moved inside by a
    margin -- by default the forward flow's tolerance for that metric, the error
@@ -44,7 +44,7 @@ from ..forward.circuit import rppd_length
 from ..forward.calibrate import at_corner_key
 from ..forward.spice import SpiceBatch, split_width, supply_probe
 from ..forward.circuit import mim_side, xhigh_po_length
-from .search import (Objective, Problem, Spec, distinct_best, needed_margin, optimise, screen, worst_met,
+from .search import (PRIORS, Objective, Problem, Spec, distinct_best, needed_margin, optimise, screen, worst_met,
                      worst_violation)
 
 DEFAULT_MARGIN = {"abs": 0.0, "rel": 0.02}     # for a metric the forward flow has no tolerance for
@@ -160,6 +160,13 @@ class InverseFlow:
         tol = (self.forward.get("tolerance") or {}).get(metric)
         kind = tol["kind"] if tol else metric_kind(metric, None)
         setting = self.cfg.get("margin", "tolerance")
+        where = tuple((m, b.get("min"), b.get("max")) for m, b in (bound.get("learn_where") or {}).items())
+        source, at = bound.get("learn_from") or "", ()
+        if isinstance(source, dict):           # {name: {setting: value, ...}}
+            (source, given), = source.items()
+            at = tuple(sorted((k, tuple(v) if isinstance(v, list) else v) for k, v in given.items()))
+        if source and source not in PRIORS:
+            raise ValueError(f"spec {metric!r}: learn_from {source!r} is not one of {', '.join(PRIORS)}")
         if isinstance(setting, dict) and metric in setting:
             text = str(setting[metric]).strip()
             margin = float(text.rstrip("% ")) / 100 if text.endswith("%") else float(text)
@@ -169,7 +176,7 @@ class InverseFlow:
             margin = max(tol["value"] / 100 * abs(b or 0.0), tol.get("floor") or 0.0)
             kind = "abs"
             return Spec(metric, bound.get("min"), bound.get("max"), kind, 0.0 if spice_only else margin,
-                        margin or 1.0, spice_only)
+                        margin or 1.0, spice_only, where, source, at)
         elif tol:
             margin = tol["value"] / 100 if kind == "rel" else tol["value"]
         elif metric in EXACT:                  # geometry: the model has no error to allow for
@@ -178,7 +185,7 @@ class InverseFlow:
             margin = DEFAULT_MARGIN[kind]
         scale = tol["value"] if (tol and kind == "abs") else 1.0
         return Spec(metric, bound.get("min"), bound.get("max"), kind, 0.0 if spice_only else margin,
-                    scale, spice_only)
+                    scale, spice_only, where, source, at)
 
     # ------------------------------------------------------------------
     def settings(self, screen_n=None, generations=None, candidates=None, rounds=None) -> dict:
@@ -223,6 +230,7 @@ class InverseFlow:
             self.log(f"  {sp.metric:16s} spec {sp.describe():14s} "
                      + ("not modelled -- checked in SPICE only" if sp.spice_only else f"designed to {tgt}"))
         problem = Problem(self.surrogate, self.searched, self.objective)
+        problem.track(self.specs)
         fitted = learned(problem) if learned else self._learned_from_calibration(problem, self.zoom_learned)
         if fitted:
             problem.extra = [lambda X, L=L: L.violation(X, 1.0) for L in fitted]
@@ -377,7 +385,7 @@ class InverseFlow:
         SPICE, until one meets every spec and ``learn_patience`` rounds find none
         cheaper (or ``learn_rounds`` are spent). Returns the cheapest design that met
         every spec in SPICE, or ``closest`` if none did."""
-        from .learned import LADDER, LearnedMetric, ladder, worst_value
+        from .learned import LADDER, LearnedMetric, ladder, learnable, worst_value
         blind = [s for s in self.specs if s.spice_only]
         n_rounds = int(self.cfg.get("learn_rounds", 6))
         patience = int(self.cfg.get("learn_patience", 2))
@@ -410,8 +418,10 @@ class InverseFlow:
             except KeyError:
                 cal_X = None
         if cal_X is not None:
-            cal_y = {s.metric: np.asarray(self.calibration["values"].get(s.metric, np.full(len(cal_X), np.nan)),
-                                          float) for s in blind}
+            vals = self.calibration["values"]
+            cal_y = {s.metric: np.where(learnable(s, vals, len(cal_X)),
+                                        np.asarray(vals.get(s.metric, np.full(len(cal_X), np.nan)), float), np.nan)
+                     for s in blind}
         enough = cal_X is not None and all(np.sum(np.isfinite(cal_y[s.metric])) >= 20 for s in blind)
         if enough:
             self.log(f"  the forward calibration simulated them at {len(cal_X)} points: learning from those "
@@ -440,9 +450,10 @@ class InverseFlow:
                 y = np.concatenate([worst_value(s, sp, len(x)) for x, sp in zip(seen_X, seen_sp)])
                 if np.all(s.met(y[np.isfinite(y)])) and s.metric not in self.zoom_learned:
                     continue                   # never missed in a check: nothing to steer
+                y = np.where(np.concatenate([learnable(s, sp, len(x)) for x, sp in zip(seen_X, seen_sp)]), y, np.nan)
                 if cal_X is not None:
                     y = np.concatenate([y, cal_y[s.metric]])
-                learned.append(LearnedMetric(s, problem.lo, problem.hi).fit(Xt, y))
+                learned.append(LearnedMetric(s, problem.lo, problem.hi, problem.prior(s)).fit(Xt, y))
             if not learned:
                 break
             self.log(f"  learned from {len(Xs)} designs checked in SPICE"

@@ -1,0 +1,76 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * foldcasc-zoom on diso_opamp_tran
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                        1.8
+ina                                       0.25
+inb                                      0.345
+xa.xdut.nb                            0.583819
+xa.xdut.vbn                           0.729343
+xa.xdut.vbnc                          0.880639
+xa.xdut.tail                           1.35988
+xa.xdut.vbpc                          0.510478
+xa.xdut.ps1                            1.59285
+xa.xdut.ns1                          0.0663101
+xa.xdut.fl                             0.20591
+xa.xdut.fr                            0.191494
+outa                                  0.250991
+xa.xdut.nml                            0.79184
+xa.xdut.pl                             1.59493
+xa.xdut.pr                             1.58929
+xb.xdut.nb                            0.583819
+xb.xdut.vbn                           0.729343
+xb.xdut.vbnc                          0.880639
+xb.xdut.tail                           1.43659
+xb.xdut.vbpc                          0.510478
+xb.xdut.ps1                            1.59285
+xb.xdut.ns1                          0.0663101
+xb.xdut.fl                            0.204365
+xb.xdut.fr                            0.198446
+outb                                  0.345412
+xb.xdut.nml                           0.789353
+xb.xdut.pl                             1.59733
+xb.xdut.pr                             1.59264
+vinb#branch                                  0
+vina#branch                                  0
+vsup#branch                       -0.000603261
+
+
+No. of Data Rows : 52520
+va0                 =  2.50991e-01
+va1                 =  4.50275e-01
+tu1                 =  6.11833e-09
+tu2                 =  7.98052e-09
+td1                 =  5.58608e-08
+td2                 =  5.84520e-08
+vb0                 =  3.45412e-01
+vb1                 =  3.55394e-01
+ru                  =  1.62728e-04 at=  4.50010e-08
+rd                  =  5.45219e-04 at=  9.50010e-08
+tsx                 =  1.09218e-08
+tr10                =  5.43855e-09
+tr90                =  7.41620e-09
+MEAS slew_up_vus 64.2096
+MEAS slew_dn_vus 46.1443
+MEAS ring_pct 0.000545219
+MEAS ts_ns 5.92184
+MEAS tr_ns 1.97765
+binary raw file "/foss/designs/projects/foldcasc-zoom/results/sim/diso_opamp_TRAN.raw"
+ngspice-47 done

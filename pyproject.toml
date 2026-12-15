@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "analog-sizing"
 version = "0.1.0"
-description = "LLM-assisted analog circuit sizing on top of IIC-OSIC-TOOLS (ngspice + Xschem)"
+description = "Open-FIDO: forward and inverse design of analog circuits with SPICE-calibrated gm/ID models, on IIC-OSIC-TOOLS (ngspice + Xschem)"
 requires-python = ">=3.13"
 dependencies = ["numpy", "scipy", "sympy", "matplotlib", "pyyaml", "scienceplots",
                 "control>=0.10", "pygmid>=1.2"]

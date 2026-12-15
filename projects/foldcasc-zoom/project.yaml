@@ -1,0 +1,120 @@
+# Benchmark 2 of Park et al. (arXiv 2611.25908, Fig. 5b and Table I): a
+# folded-cascode amplifier, there in a commercial 28 nm process, here in SKY130 1.8 V
+# devices (user's call, 11 Dec 2026: 1.8 V supply, the paper's VCM, load and every spec
+# limit as given). Drawn by source/make_drawings.py from the paper's figure; the paper
+# gives no sizes, so the drawn ones are placeholders. The two triode devices the paper
+# exempts from its device rules are the self-cascode stacks' MPS1 and MNS1.
+#
+# Generic design space with zoom, as the case studies -- every variable ranged from
+# the PDK alone: gm/ID 3 - 25 S/A; L the table's span (1.8 V nfet 0.15-20, pfet 0.15-8
+# um); bias current 1 uA - 1 mA; width ratios 0.1 - 10; widths 0.42 - 1000 um.
+# Reference for every key: projects/README.md.
+
+name: foldcasc-zoom
+description: >
+  Benchmark 2 of Park et al.: folded-cascode amplifier. PMOS pair M1/M2 on the PMOS tail MT, folded
+  into NMOS sinks MSL/MSR through NMOS cascodes MCNL/MCNR to a wide-swing PMOS cascode
+  mirror MPL/MPR under MCPL/MCPR; bias from IB through MB0 to the NMOS diode MN0 and two
+  self-cascode stacks (MPS1/MPS2, MNS1/MNS2) for the cascode gates. SKY130 1.8 V devices.
+topology: foldcasc                 # topology/foldcasc.sch and .sym
+
+interface:
+  input: differential              # -> "di"
+  output: single_ended             # -> "so": testbenches are diso_opamp_<analysis>
+  kind: opamp
+  dut_symbol: dut_opamp
+  ports:
+    INP: INP
+    INN: INN
+    OUT: OUT
+    VDD: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, AC, TRAN, SWING, RULES]
+
+conditions:
+  VDD_V: 1.8                       # SKY130's 1.8 V devices (the paper's 28 nm supply is not given)
+  VCM_V: 0.35                      # the paper's 0.20 V raised for SKY130: at a 0.2 V output the NMOS
+                                   # cascode and sink cannot both keep |VDS| - |VDSAT| >= 50 mV
+  CL_F: 1p                         # the paper's
+  SR_STEP_V: 0.2                   # the slew-rate step: the swing spec
+  temp: 27                         # the 1.8 V tables' temperature (the paper's HSPICE check: 25 C)
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the generic design space
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    pbias: {devices: [MB0, MB1, MB2, MT], gm_id: [3, 25], L: [0.15, 8],        # 1.8 V pfet
+            ratios: {MB1: "K_n", MB2: "K_c", MT: "K_tail"}}
+    nbias: {devices: [MN0, MN1, MSL, MSR], gm_id: [3, 25], L: [0.15, 20],      # 1.8 V nfet
+            ratios: {MN1: "K_b", MSL: "K_s", MSR: "K_s"}}
+    pstack: {devices: [MPS2, MPS1], gm_id: [3, 25], L: [0.15, 8],              # 1.8 V pfet
+             ratios: {MPS1: "K_ps"}}
+    nstack: {devices: [MNS2, MNS1], gm_id: [3, 25], L: [0.15, 20],             # 1.8 V nfet
+             ratios: {MNS1: "K_ns"}}
+    pair:   {devices: [M1, M2], gm_id: [3, 25], L: [0.15, 8]}                  # 1.8 V pfet
+    ncasc:  {devices: [MCNL, MCNR], gm_id: [3, 25], L: [0.15, 20]}             # 1.8 V nfet
+    pcasc:  {devices: [MCPL, MCPR], gm_id: [3, 25], L: [0.15, 8]}              # 1.8 V pfet
+    pmir:   {devices: [MPL, MPR], gm_id: [3, 25], L: [0.15, 8]}                # 1.8 V pfet
+  currents:
+    I_B: {range: [1u, 1m], source: IB}
+  ratios:
+    K_n:    {range: [0.1, 10], of: [MB1, MB0]}
+    K_c:    {range: [0.1, 10], of: [MB2, MB0]}
+    K_tail: {range: [0.1, 10], of: [MT, MB0]}
+    K_b:    {range: [0.1, 10], of: [MN1, MN0]}
+    K_s:    {range: [0.1, 10], of: [MSL, MN0]}
+    K_ps:   {range: [0.1, 10], of: [MPS1, MPS2]}
+    K_ns:   {range: [0.1, 10], of: [MNS1, MNS2]}
+
+forward:
+  zoom: true                       # narrow to the specs' region after each pass
+  # slew, settling and rise times, stability, swing and the device rules are SPICE-only
+  metrics: [gain_db, gbw_mhz, pm_deg, cmrr_db, psrr_db, isup_ua, power_uw, vos_mv]
+  tolerance:
+    gain_db: 0.5
+    gbw_mhz: 3%
+    pm_deg: 1
+    cmrr_db: 1
+    psrr_db: 1
+    isup_ua: 3%
+    power_uw: 3%
+    vos_mv: 0.2
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8
+  seed: 1
+  width_limits: [0.42, 1000]
+  characterize_vsb: [0, 0.4, 0.8]
+  triode: [MPS1, MNS1]             # the self-cascode stacks' top devices: the paper's two triode devices
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- the paper's Table I for B2 and its device rules, with the speed
+# specs (GBW, SR, Ts, Tr) scaled by half for SKY130 and VCM raised (user's call, 11 Dec 2026)
+# ---------------------------------------------------------------------------
+specs:
+  # the swing and the overdrive rule (|VGS| - |Vth| >= 10 mV) dropped for SKY130 (user's call,
+  # 12 Dec 2026); the |VDS| - |VDSAT| rule stays
+  isup_ua: {max: 400}                    # IQ
+  gain_db: {min: 54}                     # A0: loop gain at 1 Hz
+  cmrr_db: {min: 60}
+  psrr_db: {min: 48}
+  gbw_mhz: {min: 110}                    # the paper's 220 MHz halved for SKY130
+  pm_deg: {min: 60}                     # the paper's 70 relaxed for SKY130 (user's call, 12 Dec 2026)
+  vos_mv: {min: -1, max: 1}              # |Vos| <= 1 mV
+  slew_up_vus: {min: 45}                 # SR, the paper's 90 halved; SPICE only
+  slew_dn_vus: {min: 45}                 # SPICE only
+  ts_ns: {max: 7.4}                      # settling to 1 %, 10 mV step; the paper's 3.7 doubled; SPICE only
+  tr_ns: {max: 3.4}                      # 10-90 % rise, 10 mV step; the paper's 1.7 doubled; SPICE only
+  ring_pct: {max: 1}                     # closed-loop stability: a 10 mV step settles; SPICE only
+  min_vdsm_mv: {min: 50}                 # device rule |VDS| - |VDSAT| >= 50 mV (triode pair excepted); SPICE only
+
+inverse:
+  objective: {minimize: power_uw}        # the paper's benchmarks only ask to pass; we minimize power
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

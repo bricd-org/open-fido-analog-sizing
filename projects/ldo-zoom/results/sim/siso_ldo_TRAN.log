@@ -1,0 +1,61 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ldo-zoom on siso_ldo_tran
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vin                                        1.8
+ref                                       0.28
+x1.xdut.nb                             1.07718
+x1.xdut.tail                           1.37765
+ea                                    0.953784
+x1.xdut.n1                            0.731086
+x1.xdut.n2                            0.792322
+div                                   0.279058
+out                                    1.59372
+x1.xdut.nz                            0.792322
+x1.xdut.xrz.x0.t1                     0.792322
+x1.xdut.xrz.x0.t2                     0.792322
+x1.xdut.xrz.x0.rbody_3                       0
+x1.xdut.xr1.x0.t1                     0.279543
+x1.xdut.xr1.x0.t2                      1.59324
+x1.xdut.xr1.x0.rbody_3                       0
+x1.xdut.xr2.x0.t1                  0.000484547
+x1.xdut.xr2.x0.t2                     0.278574
+x1.xdut.xr2.x0.rbody_3                       0
+v.x1.xdut.xr2.x0.vrbody_3#branch               0
+v.x1.xdut.xr1.x0.vrbody_3#branch               0
+v.x1.xdut.xrz.x0.vrbody_3#branch               0
+vref#branch                                  0
+vsup#branch                       -0.000522031
+
+
+No. of Data Rows : 22020
+v1                  =  1.59372e+00
+vmin                =  1.57865e+00 at=  2.05700e-05
+v2                  =  1.59287e+00
+vmax                =  1.61053e+00 at=  2.22014e-04
+v3                  =  1.59372e+00
+a1                  =  1.59287e+00 at=  2.18410e-04
+b1                  =  1.59287e+00 at=  2.06550e-04
+a2                  =  1.59372e+00 at=  4.31650e-04
+b2                  =  1.59372e+00 at=  4.30950e-04
+MEAS dvout_mv 16.805
+MEAS ring_mv 0
+binary raw file "/foss/designs/projects/ldo-zoom/results/sim/siso_ldo_TRAN.raw"
+ngspice-47 done

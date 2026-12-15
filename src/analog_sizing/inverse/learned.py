@@ -20,7 +20,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from .search import Spec
+from .search import PRIORS, Spec
 
 S5 = np.sqrt(5.0)
 RIDGE = (1e-3, 1e-2, 1e-1, 1.0, 10.0)
@@ -47,11 +47,36 @@ def worst_value(spec: Spec, metrics: dict, n: int) -> np.ndarray:
     return vals[np.argmax(viol, axis=0), np.arange(vals.shape[1])]
 
 
+def learnable(spec: Spec, values: dict, n: int) -> np.ndarray:
+    """The designs ``spec``'s metric may be learned from: those inside every bound of its
+    ``learn_where`` (all of them without one). A load step's deviation, say, means nothing
+    on an unstable design, and one such value can outweigh every other in the fit. A design
+    without a number for a bounding metric is left out."""
+    ok = np.ones(n, bool)
+    for metric, lo, hi in spec.learn_where:
+        if metric not in values:
+            raise ValueError(f"spec {spec.metric!r}: learn_where names {metric!r}, which no testbench reports")
+        y = np.asarray(values[metric], float)
+        ok &= np.isfinite(y)
+        with np.errstate(invalid="ignore"):
+            if lo is not None:
+                ok &= y >= float(lo)
+            if hi is not None:
+                ok &= y <= float(hi)
+    return ok
+
+
 class LearnedMetric:
     """One SPICE-only metric over the design vector: trend plus Gaussian process."""
 
-    def __init__(self, spec: Spec, lo, hi):
-        self.spec = spec
+    def __init__(self, spec: Spec, lo, hi, prior=None):
+        """``prior(X)``: a quantity the model computes that the metric is close to or in
+        proportion to; the fit is then of the difference or of the ratio, in log
+        (:meth:`.search.Problem.prior`, :data:`.search.PRIORS`). A ratio counts as one until
+        there is something to fit."""
+        self.spec, self.prior = spec, prior
+        self.ratio = prior is not None and PRIORS[spec.learn_from][1] == "ratio"
+        self.log = self.ratio
         self.lo, self.span = np.asarray(lo, float), np.where(np.asarray(hi) > lo, np.asarray(hi) - lo, 1.0)
         self.n = 0
 
@@ -60,10 +85,15 @@ class LearnedMetric:
 
     def fit(self, X, y) -> "LearnedMetric":
         X, y = np.atleast_2d(np.asarray(X, float)), np.asarray(y, float)
+        if self.prior is not None:
+            base = self.prior(X)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                y = np.where((y > 0) & (base > 0), y / base, np.nan) if self.ratio else \
+                    np.where(np.isfinite(y), y - base, np.nan)
         ok = np.isfinite(y)
         U, y = self._u(X[ok]), y[ok]
         self.n = len(y)
-        self.log = bool(np.all(y > 0))
+        self.log = self.ratio or (bool(np.all(y > 0)) and self.prior is None)
         t = np.log(y) if self.log else y
         # the trend: ridge on the slopes (never the intercept), strength by leave-one-out
         A = np.c_[np.ones(len(U)), U]
@@ -98,6 +128,8 @@ class LearnedMetric:
     def predict(self, X):
         """Mean and standard deviation, in the modelled scale (log for a positive metric)."""
         U = self._u(X)
+        if not self.n:                         # nothing fitted: the prior as it is
+            return np.zeros(len(U)), np.zeros(len(U))
         Ks = _matern(U, self.U, self.ell)
         mean = np.c_[np.ones(len(U)), U] @ self.w + Ks @ self.a
         v = np.linalg.solve(self.L, Ks.T)
@@ -108,7 +140,8 @@ class LearnedMetric:
         """The metric at ``z`` standard deviations: below the mean for a lower bound's
         side (``z`` > 0 is cautious), above it for an upper bound's."""
         m, s = self.predict(X)
-        back = np.exp if self.log else (lambda v: v)
+        base = (1.0 if self.log else 0.0) if self.prior is None else self.prior(X)
+        back = (lambda v: base * np.exp(v)) if self.log else (lambda v: base + v)
         return back(m - z * s), back(m + z * s)
 
     def violation(self, X, z: float = 1.0) -> np.ndarray:
@@ -128,7 +161,8 @@ def fit_spice_only(problem, specs, points: dict, values: dict, which=None, min_p
     """A :class:`LearnedMetric` for each SPICE-only spec (``which``: only those metrics)
     with at least ``min_points`` finite values, fitted on designs given by their design
     variables (``points``, as the forward flow's samples hold them) in ``problem``'s
-    coordinates. A design variable missing from ``points`` leaves nothing to fit."""
+    coordinates. With fewer, one learned as a ratio to what the model computes is that value
+    itself. A design variable missing from ``points`` leaves nothing to fit."""
     try:
         X = problem.encode(points)
     except KeyError:
@@ -138,9 +172,14 @@ def fit_spice_only(problem, specs, points: dict, values: dict, which=None, min_p
         if not s.spice_only or (which is not None and s.metric not in which):
             continue
         y = np.asarray(values.get(s.metric, []), float)
-        if len(y) != len(X) or np.sum(np.isfinite(y)) < min_points:
+        if len(y) != len(X):
             continue
-        out.append(LearnedMetric(s, problem.lo, problem.hi).fit(X, y))
+        y = np.where(learnable(s, values, len(y)), y, np.nan)
+        learned = LearnedMetric(s, problem.lo, problem.hi, problem.prior(s))
+        if np.sum(np.isfinite(y)) >= min_points:
+            out.append(learned.fit(X, y))
+        elif learned.ratio:
+            out.append(learned)
     return out
 
 

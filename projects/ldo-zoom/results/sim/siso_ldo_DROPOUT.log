@@ -1,0 +1,2408 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * ldo-zoom on siso_ldo_dropout
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Error: -51092.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -14546.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -19657.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -11214.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -27099.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -627.376 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -125149 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -126581 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -427.12 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -18464.2 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -240271 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -12526.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -10802.5 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -26517.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -13885.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -30774.3 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -2.11047e+07 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -954.491 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -75186.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -25083.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2017.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -27535.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1135.94 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -103248 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -43376.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -11720.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -12659.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5084.28 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -70236.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -88482 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -99940.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -108263 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -26675.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -134779 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -696303 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -8431.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -63939.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -102956 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -38391.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -19506.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -50185.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -26042.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -24386.6 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -77726.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -144179 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -34422 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -10044 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -13356.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -17424.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -148499 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -8388.05 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -22951.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -13856.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -43370.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -54438.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -129997 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -21214.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -36401.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -25824.2 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -682.249 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -25296.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -29152.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -51683.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -48780.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3308.91 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -11493.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -60659.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -160254 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -37930.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -486876 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -19930 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -51122.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -7767.7 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -16318.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -22615.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -80345.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -26249.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -55172.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -12875.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -20038.1 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -4709.77 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -102900 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -32506.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5197.04 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -136197 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -28424.7 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -34053.7 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -239875 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -17511 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -196893 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -17426.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3886.42 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3806.01 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -4620.23 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -18332.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -8744.56 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -87394 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3427.12 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2962.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2871.49 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -15144.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -51567.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -367793 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -213218 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -4294.72 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -7035.53 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -212951 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -7584.08 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -48360.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -506307 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3635.74 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3564.96 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -111059 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -313309 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -33790.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5725.63 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5298.98 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -4705.02 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -261542 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -21428.8 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -23232.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5022.91 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -89872.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -91841.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -30221.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -40148.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -6513.16 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -954731 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -115600 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3483.82 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5053.46 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -29517.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -78601.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -17195.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -426246 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5.34588e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -10064.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -22227 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -12798.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -96441.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -31781.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -26717.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -7028.84 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -698054 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -9675.18 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -1859.34 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -10621.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -982876 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -28992.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -14983.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -74964.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -22589.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -27405.9 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -753836 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -76228.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -8292.33 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2.73504e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2488.09 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -86487 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -42542.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -20123.2 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Error: -35100.4 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -23142.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1175.48 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2.3154e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -3041.27 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -47227.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1.34579e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -39713 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -494816 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -313421 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -9807.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -16503.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -423748 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -156760 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -322856 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -459164 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2953.17 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -149828 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1184 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -629361 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -25057.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -41425.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -173383 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -88398.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -2691.11 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -409751 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -612412 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -95237.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -5413.13 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -14309.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -104085 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -7366.83 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -144337 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -158703 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -158759 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -10229 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5508.87 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -117563 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -7397.64 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -6674.33 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -164298 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -6195.66 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -106158 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -209500 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -615775 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -46860.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -17059 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -12703.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -2016.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -2497.45 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -100760 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -23503 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -259582 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -22694.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -36212.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -110083 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -2181.96 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -8925.02 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -3569.19 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -101847 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1.2045e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -11741.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -6442.55 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -381852 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -5628.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -143028 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -32817.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1.46674e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -17156.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -127691 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -166420 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -275274 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -104589 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -100732 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -107162 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -785602 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -107597 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -108449 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -10487.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -167154 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -121269 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -8859.81 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -44226.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -8662.07 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -133439 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -95313.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -870613 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -3894.57 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -8988.13 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -243488 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -146639 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -114576 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -28588.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -6195.34 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -93237.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -141274 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -4687.59 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -49836.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -18930.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -52905 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -34463.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -108835 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -22091.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -70232.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -5214.85 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -3971.94 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -19065.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -121589 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -21919.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -32524.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -18568.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -416350 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -182956 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -24655.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2790.22 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -223777 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -23181.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -4684.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -1680.08 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -332558 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -102268 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -38102.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -29389.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -87210.6 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -90658.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -105131 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -102840 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -17206.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -552312 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -19256.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -34888.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -139920 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -121751 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -41208.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -108291 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -74539 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -11038.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -132281 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -104066 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -9235.13 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -11047.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -74281.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -16864.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -8031.76 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -29311 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -156902 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -24133.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -158578 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -38256.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -13025.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Error: -35217 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -83627 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -2956.75 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -201088 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -150634 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -12134.2 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Error: -181194 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -12584.8 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -2502.26 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -26258.3 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -234125 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -29567.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -39348.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -26137.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -5286.4 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -116781 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -27826.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -22938.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -17421.9 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -6594.22 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -6128.33 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -7174.59 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -23181.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -230421 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -43178.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -12098.9 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -93448.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -69171.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -4756.54 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -222463 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -209146 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -14014.2 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -436860 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -26686.1 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -445931 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -86.7808 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -343150 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -19584.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -6621.93 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -1676.35 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -2.54922e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -737.52 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -8070.13 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -198271 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -568473 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1.46688e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -13552.3 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -909.686 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -28040.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -20985.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -21901.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -79.5245 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -23616.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -912.866 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -4380.64 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -905.063 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -811.463 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -27689.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -943.93 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -19402.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -1164.92 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -31665.2 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -865189 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1063.76 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -6602.72 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -37907.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -319935 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -550.856 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1382.15 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -698.07 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -15868.3 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -1824.71 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -23420.3 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -1844.79 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -212447 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -7032.84 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -11311.3 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1418.53 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -69.1239 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -215562 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -223.201 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -9810.61 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -810.844 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -63879 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -179356 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -6047.75 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1299.41 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -392900 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -145924 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2154.59 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -13760.9 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -892.463 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -29578.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -91559 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -371589 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2041.01 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -8073.04 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -377451 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -10375.2 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -28833.7 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -1886.99 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1080.43 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Note: Starting dynamic gmin stepping
+Error: -51154 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -159542 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Error: -47736.4 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Dynamic gmin stepping completed
+Error: -59891.8 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1.75597e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -15547.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -237290 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -867649 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1400.16 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -1.30721e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -129.259 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -87551.5 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -4898.71 out of range for sqrt
+    in line b.x1.xdut.xr1.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -4.42996e+06 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+Error: -2038.18 out of range for sqrt
+    in line b.x1.xdut.xr2.x0.brbody_1
+
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 1201
+MEAS dropout_mv 18.8878
+binary raw file "/foss/designs/projects/ldo-zoom/results/sim/siso_ldo_DROPOUT.raw"
+ngspice-47 done

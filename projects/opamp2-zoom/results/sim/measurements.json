@@ -1,0 +1,104 @@
+{
+  "design": "opamp2-zoom",
+  "conditions": {
+    "VDD_V": 1.8,
+    "VCM_V": 0.62,
+    "CL_F": "1p",
+    "SR_STEP_V": 0.5,
+    "temp": 27,
+    "corner": "tt"
+  },
+  "measurements": {
+    "diso_opamp_OP": {
+      "isup_ua": 21.2653,
+      "power_uw": 38.2776,
+      "vos_mv": -0.137801
+    },
+    "diso_opamp_AC": {
+      "gain_db": 59.7105,
+      "gbw_mhz": 63.1686,
+      "pm_deg": 80.7271,
+      "cmrr_db": 56.373
+    },
+    "diso_opamp_TRAN": {
+      "slew_up_vus": 10.0575,
+      "slew_dn_vus": 91.7676,
+      "ring_pct": 0.000382006
+    },
+    "diso_opamp_SWING": {
+      "swing_vpp": 1.09007
+    },
+    "diso_opamp_RULES": {
+      "min_vov_mv": 33.0966,
+      "min_vdsm_mv": 51.0281
+    }
+  },
+  "specs": {
+    "isup_ua": {
+      "max": 110
+    },
+    "gain_db": {
+      "min": 55
+    },
+    "cmrr_db": {
+      "min": 50
+    },
+    "gbw_mhz": {
+      "min": 50
+    },
+    "pm_deg": {
+      "min": 60
+    },
+    "vos_mv": {
+      "min": -1,
+      "max": 1
+    },
+    "slew_up_vus": {
+      "min": 10
+    },
+    "slew_dn_vus": {
+      "min": 10
+    },
+    "swing_vpp": {
+      "min": 0.5
+    },
+    "ring_pct": {
+      "max": 1
+    },
+    "min_vov_mv": {
+      "min": 10
+    },
+    "min_vdsm_mv": {
+      "min": 50
+    }
+  },
+  "specs_met": {
+    "isup_ua": true,
+    "gain_db": true,
+    "cmrr_db": true,
+    "gbw_mhz": true,
+    "pm_deg": true,
+    "vos_mv": true,
+    "slew_up_vus": true,
+    "slew_dn_vus": true,
+    "swing_vpp": true,
+    "ring_pct": true,
+    "min_vov_mv": true,
+    "min_vdsm_mv": true
+  },
+  "units": {
+    "isup_ua": "uA",
+    "power_uw": "uW",
+    "vos_mv": "mV",
+    "gain_db": "dB",
+    "gbw_mhz": "MHz",
+    "pm_deg": "deg",
+    "cmrr_db": "dB",
+    "slew_up_vus": "",
+    "slew_dn_vus": "",
+    "ring_pct": "",
+    "swing_vpp": "",
+    "min_vov_mv": "mV",
+    "min_vdsm_mv": "mV"
+  }
+}

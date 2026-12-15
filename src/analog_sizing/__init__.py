@@ -4,10 +4,10 @@ Headless automation around a schematic the user drew in the Xschem GUI::
 
     from analog_sizing import Design
 
-    d = Design("5t-ota")                  # projects/5t-ota/
+    d = Design("5t-ota-zoom")                  # projects/5t-ota-zoom/
     d.set_sizes({"M1": {"W": 12, "L": 0.5}})
     m = d.measure()                       # netlist + ngspice, no GUI
-    sized = d.save()                      # projects/5t-ota/results/sim/ota_5t_sized.sch
+    sized = d.save()                      # projects/5t-ota-zoom/results/sim/ota_5t_sized.sch
 
 Or drive the tools directly::
 

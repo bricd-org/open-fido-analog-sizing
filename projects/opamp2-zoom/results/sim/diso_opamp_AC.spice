@@ -1,0 +1,78 @@
+* opamp2-zoom on diso_opamp_AC
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=1.8 VCM_V=0.62 CL_F=1p SR_STEP_V=0.5
+.temp 27
+
+** sch_path: /foss/designs/projects/opamp2-zoom/testbenches/diso_opamp_AC.sch
+**.subckt diso_opamp_AC
+Vsup VDD 0 'VDD_V'
+Vcm CM 0 'VCM_V'
+xa CM INNa OUTa VDD 0 dut_opamp
+CLa OUTa 0 'CL_F'
+LFBa OUTa INNa 4G
+CINa INNa ACa 4G
+Vaca ACa 0 dc 0 ac 1
+Vcmb CMb 0 dc 'VCM_V' ac 1
+xb CMb INNb OUTb VDD 0 dut_opamp
+CLb OUTb 0 'CL_F'
+LFBb OUTb INNb 4G
+CINb INNb CMb 4G
+**** begin user architecture code
+
+.control
+  save all
+  ac dec 20 0.1 10g
+  * loop gain: DC gain at 1 Hz [dB], unity-gain frequency [MHz], phase margin [deg]
+  * relative to the low-frequency phase
+  let gph = 180/pi * cph(v(OUTa))
+  meas ac gain_db find vdb(OUTa) at=1
+  meas ac gbw_hz when vdb(OUTa)=0
+  meas ac ph_dc find gph at=1
+  meas ac ph_u find gph when vdb(OUTa)=0
+  let gbw_mhz = gbw_hz / 1e6
+  * (a phase that rises instead, as from a right-half-plane pole, counts against it)
+  let dph = ph_u - ph_dc
+  let pm_deg = 180 - abs(dph) - (dph + abs(dph))
+  * CMRR at 1 Hz [dB]: differential gain over common-mode gain
+  meas ac acm_db find vdb(OUTb) at=1
+  let cmrr_db = gain_db - acm_db
+  echo MEAS gain_db $&gain_db
+  echo MEAS gbw_mhz $&gbw_mhz
+  echo MEAS pm_deg $&pm_deg
+  echo MEAS cmrr_db $&cmrr_db
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_opamp.sym # of pins=5
+** sym_path: /foss/designs/projects/opamp2-zoom/testbenches/dut_opamp.sym
+** sch_path: /foss/designs/projects/opamp2-zoom/testbenches/dut_opamp.sch
+.subckt dut_opamp INP INN OUT VDD VSS
+XDUT INP INN OUT VDD VSS opamp2_sized
+.ends
+
+.subckt opamp2_sized INP INN OUT VDD VSS
+XMB NB NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=0.974618 nf=1 ad=0.28263922 as=0.28263922 pd=2.529236 ps=2.529236
++ nrd=0.297552476970464 nrs=0.297552476970464 sa=0 sb=0 sd=0 mult=1
+XMT TAIL NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=1.9422 nf=2 ad=0.281619 as=0.563238 pd=2.5222 ps=5.0444 nrd=0.149315209556173
++ nrs=0.149315209556173 sa=0 sb=0 sd=0 mult=1
+XM7 OUT NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.7 W=2.19227 nf=2 ad=0.31787915 as=0.6357583 pd=2.77227 ps=5.54454
++ nrd=0.132282976093273 nrs=0.132282976093273 sa=0 sb=0 sd=0 mult=2 m=2
+XM1 N1 INN TAIL VDD sky130_fd_pr__pfet_01v8 L=0.19 W=2.49148 nf=2 ad=0.3612646 as=0.7225292 pd=3.07148 ps=6.14296
++ nrd=0.116396679885048 nrs=0.116396679885048 sa=0 sb=0 sd=0 mult=1
+XM2 N2 INP TAIL VDD sky130_fd_pr__pfet_01v8 L=0.19 W=2.49148 nf=2 ad=0.3612646 as=0.7225292 pd=3.07148 ps=6.14296
++ nrd=0.116396679885048 nrs=0.116396679885048 sa=0 sb=0 sd=0 mult=1
+XM3 N1 N1 VSS VSS sky130_fd_pr__nfet_01v8 L=0.6 W=0.426391 nf=1 ad=0.12365339 as=0.12365339 pd=1.432782 ps=1.432782
++ nrd=0.680126925755938 nrs=0.680126925755938 sa=0 sb=0 sd=0 mult=1
+XM4 N2 N1 VSS VSS sky130_fd_pr__nfet_01v8 L=0.6 W=0.426391 nf=1 ad=0.12365339 as=0.12365339 pd=1.432782 ps=1.432782
++ nrd=0.680126925755938 nrs=0.680126925755938 sa=0 sb=0 sd=0 mult=1
+XM6 OUT N2 VSS VSS sky130_fd_pr__nfet_01v8 L=0.3 W=1.62142 nf=1 ad=0.4702118 as=0.4702118 pd=3.82284 ps=3.82284
++ nrd=0.178855571042666 nrs=0.178855571042666 sa=0 sb=0 sd=0 mult=1
+XRZ NZ N2 VSS sky130_fd_pr__res_xhigh_po_1p41 L=60.193 mult=1
+XCC NZ OUT sky130_fd_pr__cap_mim_m3_1 W=8.148 L=8.148 MF=1
+IB NB VSS 2.97999e-06
+.ends
+.end

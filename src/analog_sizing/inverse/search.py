@@ -38,6 +38,12 @@ PENALTY = 100.0
 INVALID = 1e6
 
 
+#: what a SPICE-only metric can be learned from: name -> (the model's value at each design, and
+#: what is then learned: the metric's "difference" from that value, or its "ratio" to it)
+PRIORS = {"overdrive": (lambda model, ev: model.overdrive(ev), "difference"),
+          "load_step": (lambda model, ev, **at: model.load_step(ev, **at), "ratio")}
+
+
 @dataclass
 class Spec:
     """One line of ``specs:``, with the margin the design keeps inside it."""
@@ -51,6 +57,14 @@ class Spec:
     #: True for a metric the forward model does not predict (a CMRR that only
     #: mismatch makes finite, a transient): not searched, checked in SPICE only
     spice_only: bool = False
+    #: a SPICE-only metric is learned only from designs inside these bounds, as
+    #: (metric, min, max) each (``learn_where:`` in the spec); empty: from every design
+    learn_where: tuple = ()
+    #: a SPICE-only metric learned as its difference from, or ratio to, a quantity the model
+    #: computes (``learn_from:`` in the spec, a key of :data:`PRIORS`), and that quantity's
+    #: settings as (name, value) pairs; empty: learned outright
+    learn_from: str = ""
+    learn_at: tuple = ()
 
     def target(self) -> tuple[float | None, float | None]:
         """The bounds the search must meet: the spec, moved inside by the margin."""
@@ -216,6 +230,37 @@ class Problem:
         #: a floor on the objective (the flow's ladder of designs at rising cost):
         #: a design below it violates by its shortfall, in percent of the floor
         self.floor = None
+        #: the priors (:data:`PRIORS`) kept for every design scored: (name, settings) -> {design: value}
+        self.priors = {}
+
+    def track(self, specs) -> None:
+        """Keep the priors that ``specs`` learn from (``learn_from``) for every design scored."""
+        for s in specs:
+            if s.learn_from:
+                self.priors.setdefault((s.learn_from, s.learn_at), {})
+
+    def _keep_priors(self, X, ev) -> None:
+        for (name, at), kept in self.priors.items():
+            kept.update(zip((x.tobytes() for x in X),
+                            np.asarray(PRIORS[name][0](self.model, ev, **dict(at)), float)))
+
+    def prior(self, spec):
+        """The quantity ``spec`` is learned from, as a function of the design vector (None
+        without one). A design not scored yet is evaluated."""
+        if not spec.learn_from:
+            return None
+        self.track([spec])
+        kept = self.priors[spec.learn_from, spec.learn_at]
+
+        def value(X):
+            X = np.atleast_2d(np.asarray(X, float))
+            keys = [x.tobytes() for x in X]
+            new = np.flatnonzero([k not in kept for k in keys])
+            for i in range(0, len(new), 500):
+                x = X[new[i:i + 500]]
+                self._keep_priors(x, self.s.predict(self.decode(x)))
+            return np.array([kept[k] for k in keys])
+        return value
 
     @property
     def dim(self) -> int:
@@ -263,6 +308,7 @@ class Problem:
         """Evaluate designs on the surrogate; returns (f, Evaluation)."""
         X = np.atleast_2d(np.asarray(X, float))
         ev = self.s.predict(self.decode(X))
+        self._keep_priors(X, ev)
         obj = self.objective(ev, self.model)
         viol = np.sum([worst_violation(sp, ev.metrics, len(ev)) for sp in self.specs], axis=0)
         for extra in self.extra:

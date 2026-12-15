@@ -1,0 +1,114 @@
+* ldo-zoom on siso_ldo_LOOP
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VIN_V=1.8 VIN_LO_V=1.7 VIN_HI_V=1.9 VREF_V=0.28 CL_F=500p IL1_A=0.5m IL2_A=0.75m IL3_A=1m
+.temp 27
+
+** sch_path: /foss/designs/projects/ldo-zoom/testbenches/siso_ldo_LOOP.sch
+**.subckt siso_ldo_LOOP
+Vsup VIN 0 'VIN_V'
+Vref REF 0 'VREF_V'
+xv1 REF DIVv1 GPv1 OUTv1 DIVv1 EAv1 VIN 0 dut_ldo
+ILv1 OUTv1 0 'IL1_A'
+CLv1 OUTv1 0 'CL_F'
+VPv1 GPv1 EAv1 dc 0 ac 1
+xi1 REF DIVi1 GPi1 OUTi1 DIVi1 EAi1 VIN 0 dut_ldo
+ILi1 OUTi1 0 'IL1_A'
+CLi1 OUTi1 0 'CL_F'
+VPi1 GPi1 EAi1 0
+IPi1 0 GPi1 dc 0 ac 1
+xv2 REF DIVv2 GPv2 OUTv2 DIVv2 EAv2 VIN 0 dut_ldo
+ILv2 OUTv2 0 'IL2_A'
+CLv2 OUTv2 0 'CL_F'
+VPv2 GPv2 EAv2 dc 0 ac 1
+xi2 REF DIVi2 GPi2 OUTi2 DIVi2 EAi2 VIN 0 dut_ldo
+ILi2 OUTi2 0 'IL2_A'
+CLi2 OUTi2 0 'CL_F'
+VPi2 GPi2 EAi2 0
+IPi2 0 GPi2 dc 0 ac 1
+xv3 REF DIVv3 GPv3 OUTv3 DIVv3 EAv3 VIN 0 dut_ldo
+ILv3 OUTv3 0 'IL3_A'
+CLv3 OUTv3 0 'CL_F'
+VPv3 GPv3 EAv3 dc 0 ac 1
+xi3 REF DIVi3 GPi3 OUTi3 DIVi3 EAi3 VIN 0 dut_ldo
+ILi3 OUTi3 0 'IL3_A'
+CLi3 OUTi3 0 'CL_F'
+VPi3 GPi3 EAi3 0
+IPi3 0 GPi3 dc 0 ac 1
+**** begin user architecture code
+
+.control
+  save all
+  ac dec 20 1 1g
+  * loop gain T from the voltage (tv) and current (ti) injections: its phase margin
+  * [deg] at the unity-gain frequency, relative to the low-frequency phase, at each
+  * load (a phase that rises instead counts against it)
+  let tv1 = -v(EAv1) / v(GPv1)
+  let ti1 = i(vpi1) / (1 - i(vpi1))
+  let lg1 = (tv1 * ti1 - 1) / (tv1 + ti1 + 2)
+  let lg1_db = db(lg1)
+  let ph1 = 180/pi * cph(lg1)
+  meas ac ph1_dc find ph1 at=1
+  meas ac ph1_u find ph1 when lg1_db=0
+  let d1 = ph1_u - ph1_dc
+  let pm_l1_deg = 180 - abs(d1) - (d1 + abs(d1))
+  echo MEAS pm_l1_deg $&pm_l1_deg
+  let tv2 = -v(EAv2) / v(GPv2)
+  let ti2 = i(vpi2) / (1 - i(vpi2))
+  let lg2 = (tv2 * ti2 - 1) / (tv2 + ti2 + 2)
+  let lg2_db = db(lg2)
+  let ph2 = 180/pi * cph(lg2)
+  meas ac ph2_dc find ph2 at=1
+  meas ac ph2_u find ph2 when lg2_db=0
+  let d2 = ph2_u - ph2_dc
+  let pm_l2_deg = 180 - abs(d2) - (d2 + abs(d2))
+  echo MEAS pm_l2_deg $&pm_l2_deg
+  let tv3 = -v(EAv3) / v(GPv3)
+  let ti3 = i(vpi3) / (1 - i(vpi3))
+  let lg3 = (tv3 * ti3 - 1) / (tv3 + ti3 + 2)
+  let lg3_db = db(lg3)
+  let ph3 = 180/pi * cph(lg3)
+  meas ac ph3_dc find ph3 at=1
+  meas ac ph3_u find ph3 when lg3_db=0
+  let d3 = ph3_u - ph3_dc
+  let pm_l3_deg = 180 - abs(d3) - (d3 + abs(d3))
+  echo MEAS pm_l3_deg $&pm_l3_deg
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_ldo.sym # of pins=8
+** sym_path: /foss/designs/projects/ldo-zoom/testbenches/dut_ldo.sym
+** sch_path: /foss/designs/projects/ldo-zoom/testbenches/dut_ldo.sch
+.subckt dut_ldo REF FB GP OUT DIV EAO VIN VSS
+XDUT REF FB GP OUT DIV EAO VIN VSS ldo_sized
+.ends
+
+.subckt ldo_sized VREF FB GP VOUT DIV EAO VDD VSS
+XMB NB NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.994161 nf=1 ad=0.28830669 as=0.28830669 pd=2.568322 ps=2.568322
++ nrd=0.291703255307742 nrs=0.291703255307742 sa=0 sb=0 sd=0 mult=1
+XMT TAIL NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=3.87378 nf=4 ad=0.5616981 as=0.84254715 pd=5.03378 ps=7.55067
++ nrd=0.0748622792208127 nrs=0.0748622792208127 sa=0 sb=0 sd=0 mult=1
+XM7 EAO NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=3.69751 nf=4 ad=0.53613895 as=0.804208425 pd=4.85751 ps=7.286265
++ nrd=0.0784311604295864 nrs=0.0784311604295864 sa=0 sb=0 sd=0 mult=1
+XM1 N1 VREF TAIL VDD sky130_fd_pr__pfet_01v8 L=0.5 W=4.20498 nf=2 ad=0.6097221 as=1.2194442 pd=4.78498 ps=9.56996
++ nrd=0.0689658452596683 nrs=0.0689658452596683 sa=0 sb=0 sd=0 mult=1
+XM2 N2 FB TAIL VDD sky130_fd_pr__pfet_01v8 L=0.5 W=4.20498 nf=2 ad=0.6097221 as=1.2194442 pd=4.78498 ps=9.56996
++ nrd=0.0689658452596683 nrs=0.0689658452596683 sa=0 sb=0 sd=0 mult=1
+XM3 N1 N1 VSS VSS sky130_fd_pr__nfet_01v8 L=0.6 W=0.728561 nf=1 ad=0.21128269 as=0.21128269 pd=2.037122 ps=2.037122
++ nrd=0.398044913191895 nrs=0.398044913191895 sa=0 sb=0 sd=0 mult=1
+XM4 N2 N1 VSS VSS sky130_fd_pr__nfet_01v8 L=0.6 W=0.728561 nf=1 ad=0.21128269 as=0.21128269 pd=2.037122 ps=2.037122
++ nrd=0.398044913191895 nrs=0.398044913191895 sa=0 sb=0 sd=0 mult=1
+XM6 EAO N2 VSS VSS sky130_fd_pr__nfet_01v8 L=0.17 W=0.726263 nf=1 ad=0.21061627 as=0.21061627 pd=2.032526 ps=2.032526
++ nrd=0.399304384224448 nrs=0.399304384224448 sa=0 sb=0 sd=0 mult=1
+XMP VOUT GP VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=256.153 nf=24 ad=37.142185 as=40.2373670833333 pd=263.113 ps=285.039083333333
++ nrd=0.0011321358719203 nrs=0.0011321358719203 sa=0 sb=0 sd=0 mult=1
+XRZ NZ N2 VSS sky130_fd_pr__res_xhigh_po_1p41 L=131.019 mult=1
+XCC NZ VOUT sky130_fd_pr__cap_mim_m3_1 W=65.364 L=65.364 MF=1
+XR1 DIV VOUT VSS sky130_fd_pr__res_xhigh_po_1p41 L=125.03 mult=1
+XR2 VSS DIV VSS sky130_fd_pr__res_xhigh_po_1p41 L=26.495 mult=1
+IB NB VSS 1.88048e-06
+.ends
+.end

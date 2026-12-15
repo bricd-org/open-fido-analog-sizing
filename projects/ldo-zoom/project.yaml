@@ -1,0 +1,145 @@
+# Benchmark 3 of Park et al. (arXiv 2611.25908, Fig. 5c and Table I): a
+# low-dropout regulator, there in a commercial 28 nm process, here in SKY130 1.8 V
+# devices. User's calls (11 Dec 2026): the paper's Vref, load and every spec limit as
+# given; the paper gives neither input nor output voltage, so VIN 1.8 V and VOUT 1.6 V,
+# set by the divider (its two resistors are design variables, and VOUT is held to 1 %
+# by a spec); dropout is the smallest VIN - VOUT that keeps VOUT within 1 % at 1 mA.
+# Drawn by source/make_drawings.py from the paper's figure; the drawn sizes are
+# placeholders. Each metric is taken at all three loads and the worst kept (the paper's).
+#
+# Generic design space with zoom, as the case studies -- every variable ranged from
+# the PDK alone: gm/ID 3 - 25 S/A; L the table's span (1.8 V nfet 0.15-20, pfet 0.15-8
+# um); bias current 1 uA - 1 mA; width ratios 0.1 - 10; resistors 1 kohm - 1 Mohm;
+# capacitors 0.1 - 10 pF; widths 0.42 - 1000 um.
+# Reference for every key: projects/README.md.
+
+name: ldo-zoom
+description: >
+  Benchmark 3 of Park et al.: low-dropout regulator. Two-stage error amplifier (PMOS pair M1/M2 on
+  VREF/FB over an NMOS mirror, PMOS tail MT, NMOS second stage M6 over its PMOS source M7,
+  all mirrored from IB through MB), PMOS pass device MP, RZ + CC from the second stage's
+  input to VOUT, divider R1/R2. SKY130 1.8 V devices.
+topology: ldo                      # topology/ldo.sch and .sym
+
+interface:
+  input: single_ended              # -> "si"
+  output: single_ended             # -> "so": testbenches are siso_ldo_<analysis>
+  kind: ldo
+  dut_symbol: dut_ldo
+  ports:
+    REF: VREF
+    FB: FB
+    OUT: VOUT
+    DIV: DIV
+    GP: GP                         # the pass gate and the amplifier's output: one net, split for
+    EAO: EAO                       # the loop-gain probe and joined by every testbench
+    VIN: VDD
+    VSS: VSS
+
+# OP first: it is the bias testbench
+analyses: [OP, REG, LOOP, PSRR, DROPOUT, TRAN, RULES]
+
+conditions:
+  VIN_V: 1.8                       # SKY130's 1.8 V devices
+  VIN_LO_V: 1.7                    # line regulation: VIN_LO_V to VIN_HI_V
+  VIN_HI_V: 1.9
+  VREF_V: 0.28                     # the paper's
+  CL_F: 500p                       # the paper's
+  IL1_A: 0.5m                      # the paper's three loads
+  IL2_A: 0.75m
+  IL3_A: 1m
+  temp: 27                         # the 1.8 V tables' temperature (the paper's HSPICE check: 25 C)
+  corner: tt
+
+# ---------------------------------------------------------------------------
+# Forward flow: the generic design space
+# ---------------------------------------------------------------------------
+design:
+  groups:
+    bias:   {devices: [MB, MT, M7], gm_id: [3, 25], L: [0.15, 8],              # 1.8 V pfet
+             ratios: {MT: "K_tail", M7: "K_2"}}
+    pair:   {devices: [M1, M2], gm_id: [3, 25], L: [0.15, 8]}                  # 1.8 V pfet
+    load:   {devices: [M3, M4], gm_id: [3, 25], L: [0.15, 20]}                 # 1.8 V nfet
+    stage2: {devices: [M6], gm_id: [3, 25], L: [0.15, 20]}                     # 1.8 V nfet
+    pass:   {devices: [MP], gm_id: [3, 25], L: [0.15, 8]}                      # 1.8 V pfet
+  currents:
+    I_B: {range: [1u, 1m], source: IB}
+  ratios:
+    K_tail: {range: [0.1, 10], of: [MT, MB]}
+    K_2:    {range: [0.1, 10], of: [M7, MB]}
+  resistors:
+    R_z: {device: RZ, range: [1k, 1Meg]}
+    # the divider's ratio is set by the specifications, R1 / R2 = VOUT / VREF - 1 = 1.6 / 0.28 - 1,
+    # so R1 follows R2; the range of R2 keeps both within 1 kohm - 1 Mohm
+    R_2: {device: R2, range: [1k, 212k], tied: {R1: 4.7143}}
+  capacitors:
+    C_c: {device: CC, range: [0.1p, 10p]}
+
+forward:
+  # narrow to the specs' region after each pass. zoom does not learn ring_mv: pm_l*_deg already
+  # measures stability, and unstable designs ring by anything up to 83 V, which no fit can use
+  # the region search runs 120 generations, not the default 20: with 16 variables and few
+  # buildable designs it first meets the modelled specs after about 70
+  zoom: {ignore: [ring_mv], generations: 120}
+  # dropout, the load transient (and its settling) and the device rules are SPICE-only
+  metrics: [vout_v, iq_ua, load_reg_pct, line_reg_pct, eff_pct, pm_l1_deg, pm_l2_deg, pm_l3_deg,
+            psrr_l1_db, psrr_l2_db, psrr_l3_db]
+  tolerance:
+    vout_v: 0.003
+    iq_ua: 3%
+    load_reg_pct: "5% + 0.02"
+    line_reg_pct: "5% + 0.02"
+    eff_pct: 0.5
+    pm_l1_deg: 1
+    pm_l2_deg: 1
+    pm_l3_deg: 1
+    psrr_l1_db: 1
+    psrr_l2_db: 1
+    psrr_l3_db: 1
+  samples: {initial: 60, per_pass: 30}
+  max_passes: 8
+  seed: 1
+  width_limits: [0.42, 1000]
+  characterize_vsb: [0, 0.4, 0.8]
+
+# ---------------------------------------------------------------------------
+# What it must achieve -- the paper's Table I for B3 (worst over the three loads), its
+# device rules, and VOUT = 1.6 V within 1 %
+# ---------------------------------------------------------------------------
+specs:
+  vout_v: {min: 1.584, max: 1.616}       # 1.6 V within 1 % (our choice of VOUT)
+  iq_ua: {max: 70}                       # IQ
+  pm_l1_deg: {min: 60}                   # PM at 0.5, 0.75 and 1 mA, of the loop gain at the pass
+                                         # gate: CC's second path around M6 and MP stays closed when
+                                         # the loop is broken at FB, whose PM does not show stability
+  pm_l2_deg: {min: 60}
+  pm_l3_deg: {min: 60}
+  eff_pct: {min: 67.5}                   # efficiency, at the lightest load
+  dropout_mv: {max: 80}                  # SPICE only
+  load_reg_pct: {max: 0.4}
+  line_reg_pct: {max: 0.25}
+  psrr_l1_db: {min: 30}                  # PSRR at 1 kHz, each load
+  psrr_l2_db: {min: 30}
+  psrr_l3_db: {min: 30}
+  dvout_mv: {max: 20,                    # |dVout| on the load step (1 us edges); our limit for this
+                                         # circuit in SKY130; SPICE only
+             # learned as its ratio to the model's own response to the step, at each load
+             learn_from: {load_step: {testbench: siso_ldo_PSRR, sources: [IL1, IL2, IL3], step: 0.5e-3, edge: 1.0e-6}},
+             # learned from stable designs only: an unstable one reports up to 48 V here
+             learn_where: {ring_mv: {max: 0.5}, pm_l1_deg: {min: 30}, pm_l2_deg: {min: 30}, pm_l3_deg: {min: 30}}}
+  ring_mv: {max: 0.5}                    # closed-loop stability: the output settles; SPICE only
+  # device rule |VGS| - |Vth| >= 10 mV, SPICE only. Learned as the difference from the overdrive
+  # the tables give: the smallest of nine transistors' is too rough to learn outright
+  min_vov_mv: {min: 10, learn_from: overdrive}
+  min_vdsm_mv: {min: 50}                 # device rule |VDS| - |VDSAT| >= 50 mV; SPICE only
+
+inverse:
+  objective: {minimize: iq_ua}           # the paper's benchmarks only ask to pass; we minimize IQ
+  # the phase margins stayed outside their 1 deg tolerance (p90 on the last pass: 2.996, 3.348 and
+  # 3.456 deg), so their margin is that measured error; every other metric met its tolerance
+  margin: {pm_l1_deg: 3.0, pm_l2_deg: 3.35, pm_l3_deg: 3.46}
+  screen: 3000
+  generations: 40
+  candidates: 4
+  max_rounds: 3
+  seed: 1

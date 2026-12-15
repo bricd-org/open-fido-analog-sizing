@@ -1,0 +1,190 @@
+* foldcasc-zoom on diso_opamp_SWING
+.lib $PDK_ROOT/sky130A/libs.tech/combined/sky130.lib.spice tt
+.param VDD_V=1.8 VCM_V=0.35 CL_F=1p SR_STEP_V=0.2
+.temp 27
+
+** sch_path: /foss/designs/projects/foldcasc-zoom/testbenches/diso_opamp_SWING.sch
+**.subckt diso_opamp_SWING
+Vsup VDD 0 'VDD_V'
+Vcm CM 0 'VCM_V'
+Vin IN 0 'VCM_V'
+RIN IN INN 1Meg
+RFB OUT INN 1Meg
+x1 CM INN OUT VDD 0 dut_opamp
+CL OUT 0 'CL_F'
+**** begin user architecture code
+
+.control
+  save all @m.x1.xdut.xmb0.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmb0.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmb0.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmb0.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmb1.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmb1.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmb1.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmb1.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmb2.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmb2.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmb2.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmb2.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmn0.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xmn0.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xmn0.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xmn0.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xmn1.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xmn1.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xmn1.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xmn1.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xmps2.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmps2.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmps2.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmps2.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmns2.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xmns2.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xmns2.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xmns2.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmsl.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xmsl.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xmsl.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xmsl.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xmsr.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xmsr.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xmsr.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xmsr.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xmcnl.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xmcnl.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xmcnl.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xmcnl.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xmcnr.msky130_fd_pr__nfet_01v8[vgs] @m.x1.xdut.xmcnr.msky130_fd_pr__nfet_01v8[vth] @m.x1.xdut.xmcnr.msky130_fd_pr__nfet_01v8[vds] @m.x1.xdut.xmcnr.msky130_fd_pr__nfet_01v8[vdsat] @m.x1.xdut.xmcpl.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmcpl.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmcpl.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmcpl.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmcpr.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmcpr.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmcpr.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmcpr.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmpl.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmpl.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmpl.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmpl.msky130_fd_pr__pfet_01v8[vdsat] @m.x1.xdut.xmpr.msky130_fd_pr__pfet_01v8[vgs] @m.x1.xdut.xmpr.msky130_fd_pr__pfet_01v8[vth] @m.x1.xdut.xmpr.msky130_fd_pr__pfet_01v8[vds] @m.x1.xdut.xmpr.msky130_fd_pr__pfet_01v8[vdsat]
+  dc vin 0 1.8 2m
+  let vovm = (abs(@m.x1.xdut.xmb0.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmb0.msky130_fd_pr__pfet_01v8[vth]))
+  let vdsm = (abs(@m.x1.xdut.xmb0.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmb0.msky130_fd_pr__pfet_01v8[vdsat]))
+  let t = (abs(@m.x1.xdut.xmb1.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmb1.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmb1.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmb1.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmb2.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmb2.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmb2.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmb2.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmt.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmn0.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xmn0.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmn0.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xmn0.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmn1.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xmn1.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmn1.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xmn1.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmps2.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmps2.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmps2.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmps2.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmns2.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xmns2.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmns2.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xmns2.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xm1.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xm2.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmsl.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xmsl.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmsl.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xmsl.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmsr.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xmsr.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmsr.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xmsr.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmcnl.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xmcnl.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmcnl.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xmcnl.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmcnr.msky130_fd_pr__nfet_01v8[vgs]) - abs(@m.x1.xdut.xmcnr.msky130_fd_pr__nfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmcnr.msky130_fd_pr__nfet_01v8[vds]) - abs(@m.x1.xdut.xmcnr.msky130_fd_pr__nfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmcpl.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmcpl.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmcpl.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmcpl.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmcpr.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmcpr.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmcpr.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmcpr.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmpl.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmpl.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmpl.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmpl.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmpr.msky130_fd_pr__pfet_01v8[vgs]) - abs(@m.x1.xdut.xmpr.msky130_fd_pr__pfet_01v8[vth]))
+  let vovm = (vovm + t - abs(vovm - t)) / 2
+  let t = (abs(@m.x1.xdut.xmpr.msky130_fd_pr__pfet_01v8[vds]) - abs(@m.x1.xdut.xmpr.msky130_fd_pr__pfet_01v8[vdsat]))
+  let vdsm = (vdsm + t - abs(vdsm - t)) / 2
+  let a = vovm - 0.0
+  let b = vdsm - 0.01
+  let mrg = (a + b - abs(a - b)) / 2
+  * the sweep point whose output is nearest VCM, then outward while every rule holds
+  let dv = abs(v(OUT) - v(CM))
+  let n = length(dv)
+  let ic = 0
+  let k = 1
+  while k < n
+    if dv[k] < dv[ic]
+      let ic = k
+    end
+    let k = k + 1
+  end
+  let lo = ic
+  let hi = ic
+  if mrg[ic] >= 0
+    let go = 1
+    while go > 0
+      let go = 0
+      if lo > 0
+        if mrg[lo - 1] >= 0
+          let lo = lo - 1
+          let go = 1
+        end
+      end
+    end
+    let go = 1
+    while go > 0
+      let go = 0
+      if hi < n - 1
+        if mrg[hi + 1] >= 0
+          let hi = hi + 1
+          let go = 1
+        end
+      end
+    end
+    let vo = v(OUT)
+    let swing_vpp = abs(vo[hi] - vo[lo])
+  else
+    let swing_vpp = 0
+  end
+  echo MEAS swing_vpp $&swing_vpp
+  write
+  quit 0
+.endc
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  dut_opamp.sym # of pins=5
+** sym_path: /foss/designs/projects/foldcasc-zoom/testbenches/dut_opamp.sym
+** sch_path: /foss/designs/projects/foldcasc-zoom/testbenches/dut_opamp.sch
+.subckt dut_opamp INP INN OUT VDD VSS
+XDUT INP INN OUT VDD VSS foldcasc_sized
+.ends
+
+.subckt foldcasc_sized INP INN OUT VDD VSS
+XMB0 NB NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
++ mult=1
+XMB1 VBN NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
++ mult=1
+XMB2 VBNC NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0 sd=0
++ mult=1
+XMT TAIL NB VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725 sa=0 sb=0
++ sd=0 mult=1
+XMN0 VBN VBN VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0
++ mult=1
+XMN1 VBPC VBN VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0
++ mult=1
+XMPS1 PS1 VBPC VDD VDD sky130_fd_pr__pfet_01v8 L=2 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=1
+XMPS2 VBPC VBPC PS1 VDD sky130_fd_pr__pfet_01v8 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.0725 nrs=0.0725 sa=0 sb=0
++ sd=0 mult=1
+XMNS2 VBNC VBNC NS1 VSS sky130_fd_pr__nfet_01v8 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.145 nrs=0.145 sa=0 sb=0 sd=0
++ mult=1
+XMNS1 NS1 VBNC VSS VSS sky130_fd_pr__nfet_01v8 L=2 W=0.5 nf=1 ad=0.145 as=0.145 pd=1.58 ps=1.58 nrd=0.58 nrs=0.58 sa=0 sb=0 sd=0
++ mult=1
+XM1 FL INP TAIL VDD sky130_fd_pr__pfet_01v8 L=0.3 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725 sa=0 sb=0
++ sd=0 mult=1
+XM2 FR INN TAIL VDD sky130_fd_pr__pfet_01v8 L=0.3 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.00725 nrs=0.00725 sa=0 sb=0
++ sd=0 mult=1
+XMSL FL VBN VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=1
+XMSR FR VBN VSS VSS sky130_fd_pr__nfet_01v8 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=1
+XMCNL NML VBNC FL VSS sky130_fd_pr__nfet_01v8 L=0.3 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XMCNR OUT VBNC FR VSS sky130_fd_pr__nfet_01v8 L=0.3 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.029 nrs=0.029 sa=0 sb=0 sd=0
++ mult=1
+XMCPL NML VBPC PL VDD sky130_fd_pr__pfet_01v8 L=0.3 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=1
+XMCPR OUT VBPC PR VDD sky130_fd_pr__pfet_01v8 L=0.3 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=1
+XMPL PL NML VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=1
+XMPR PR NML VDD VDD sky130_fd_pr__pfet_01v8 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.0145 nrs=0.0145 sa=0 sb=0 sd=0
++ mult=1
+IB NB VSS 20u
+.ends
+.end
